@@ -4,12 +4,12 @@ import { train } from '../../../../common/test/fixtures'
 import isMoving from '../../../src/utils/isMoving'
 
 describe('isMoving', () => {
-  it('is true while driving in the show', () => {
+  it('is true while running the timetable', () => {
     expect(isMoving(train({ state: 'running' }))).toBe(true)
-    expect(isMoving(train({ state: 'approaching' }))).toBe(true)
+    expect(isMoving(train({ state: 'arriving' }))).toBe(true)
   })
   it('is false while waiting, stopped or stalled', () => {
-    expect(isMoving(train({ state: 'dwelling' }))).toBe(false)
+    expect(isMoving(train({ state: 'boarding' }))).toBe(false)
     expect(isMoving(train({ state: 'stopped' }))).toBe(false)
     expect(isMoving(train({ state: 'stalled', speed: 30 }))).toBe(false)
   })

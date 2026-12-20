@@ -11,11 +11,11 @@ export interface ZoneRowProps {
   onChange: (zone: TrainZone) => void
 }
 
-const TIMING_FIELDS = ['approach_speed', 'stop_delay_s', 'dwell_s', 'timeout_s']
+const TIMING_FIELDS = ['approach_speed', 'stop_delay_s', 'timeout_s']
 
 /**
- * One stop in a compact row: number, name, track spot and a "Stops here" switch, with its
- * timings folded under "Timing".
+ * One zone in a compact row: number, name, track spot and a Station switch, with its timings
+ * folded under "Timing".
  */
 export default function ZoneRow({
   zone,
@@ -39,7 +39,7 @@ export default function ZoneRow({
           <Input
             value={zone.name}
             maxLength={23}
-            aria-label={`Name of stop ${number}`}
+            aria-label={`Name of zone ${number}`}
             aria-invalid={error('name') ? true : undefined}
             onChange={(event) =>
               onChange({ ...zone, name: event.target.value })
@@ -56,7 +56,7 @@ export default function ZoneRow({
             min={1}
             max={2048}
             value={Number.isNaN(zone.sensor) ? '' : zone.sensor}
-            aria-label={`Track spot of stop ${number}`}
+            aria-label={`Track spot of zone ${number}`}
             aria-invalid={error('sensor') ? true : undefined}
             onChange={(event) =>
               onChange({
@@ -70,7 +70,7 @@ export default function ZoneRow({
           />
         </div>
         <Switch
-          label="Stops here"
+          label="Station"
           checked={zone.station}
           onCheckedChange={(station) => onChange({ ...zone, station })}
         />
@@ -87,6 +87,7 @@ export default function ZoneRow({
             <>
               <NumberField
                 label="Arrival speed"
+                hint="In the zone before and into the station"
                 value={zone.approach_speed}
                 min={0}
                 max={126}
@@ -105,19 +106,11 @@ export default function ZoneRow({
                   onChange({ ...zone, stop_delay_s })
                 }
               />
-              <NumberField
-                label="Seconds at the platform"
-                value={zone.dwell_s}
-                min={0}
-                max={3600}
-                error={error('dwell_s')}
-                onValueChange={(dwell_s) => onChange({ ...zone, dwell_s })}
-              />
             </>
           )}
           <NumberField
-            label="Seconds to reach the next stop"
-            hint="Longer than this and the train is stopped."
+            label="Seconds to cross this zone"
+            hint="At regular speed. Longer than this and the train is stopped."
             value={zone.timeout_s}
             min={5}
             max={600}

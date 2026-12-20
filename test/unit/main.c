@@ -9,6 +9,8 @@ static const TestSuite *const suites[] = {
     &throttle_tests,
     &json_request_tests,
     &train_tests,
+    &train_service_tests,
+    &train_plan_tests,
     &json_train_tests,
 };
 

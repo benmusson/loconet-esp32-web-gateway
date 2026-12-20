@@ -1,9 +1,11 @@
-export type SettingsSection = 'track' | 'train' | 'buttons' | 'show' | 'guests'
+export type SettingsSection =
+  'track' | 'timetable' | 'train' | 'buttons' | 'hours' | 'guests'
 
 const byPrefix: [string, SettingsSection][] = [
   ['zones', 'track'],
+  ['timetable', 'timetable'],
   ['functions', 'buttons'],
-  ['schedule', 'show'],
+  ['hours', 'hours'],
 ]
 
 /**

@@ -12,5 +12,5 @@ export default function useZoneLabel(): string {
   const time = useGateway((state) => state.status?.system.time ?? null)
   const settings = useResource(trainSettingsResource)
   if (!time) return ''
-  return zoneLabel(time, Date.now(), settings.data?.config.schedule.time_zone)
+  return zoneLabel(time, Date.now(), settings.data?.config.hours.time_zone)
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { trainConfig } from '../../../../common/test/fixtures'
-import backupFile from '../../../src/utils/backupFile'
+import backupFile, { BACKUP_KIND } from '../../../src/utils/backupFile'
 import readBackup from '../../../src/utils/readBackup'
 
 describe('readBackup', () => {
@@ -14,6 +14,25 @@ describe('readBackup', () => {
       error: null,
     })
   })
+  it('brings a backup from before the timetable up to date', () => {
+    const { timetable: _, hours, zones, ...rest } = trainConfig()
+    const earlier = {
+      ...rest,
+      cruise_speed: 40,
+      zones: zones.map((zone) => ({ ...zone, dwell_s: 20 })),
+      schedule: {
+        enabled: true,
+        start: hours.open,
+        end: hours.close,
+        time_zone: hours.time_zone,
+      },
+    }
+    const text = JSON.stringify({ kind: BACKUP_KIND, config: earlier })
+    const { config } = readBackup(text)
+    expect(config?.hours).toEqual(hours)
+    expect(config?.zones).toEqual(zones)
+    expect(config?.timetable.regular_speed).toBe(40)
+  })
   it('rejects files that are not JSON', () => {
     expect(readBackup('hello').error).toBe(
       'This file is not a settings backup.'
@@ -25,7 +44,7 @@ describe('readBackup', () => {
     )
   })
   it('rejects backups with settings that do not validate', () => {
-    const config = trainConfig({ cruise_speed: 120, speed_limit: 60 })
+    const config = trainConfig({ speed_limit: 30 })
     const { text } = backupFile(config, new Date())
     expect(readBackup(text).error).toBe(
       'This backup has settings the train cannot use.'

@@ -10,7 +10,7 @@ describe('backupFile', () => {
     expect(file.name).toBe('christmas-train-2026-12-20.json')
     expect(JSON.parse(file.text)).toEqual({
       kind: BACKUP_KIND,
-      version: 1,
+      version: 2,
       saved: '2026-12-20',
       config,
     })

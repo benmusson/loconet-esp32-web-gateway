@@ -116,6 +116,18 @@
   dominant-baseline: middle;
 }
 
+.map-plaque[data-station] .map-plaque-board {
+  fill: #1f2a44;
+  stroke: #f2c14e;
+  stroke-width: 1.8;
+}
+
+.map-plaque[data-station] .map-plaque-text {
+  fill: #f2c14e;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
 .map-plaque[data-current] .map-plaque-board {
   fill: #a8231f;
   stroke: #f2c14e;
@@ -668,10 +680,6 @@
   fill: #fff1b0;
 }
 
-.map-train > g:not(.map-smoke) {
-  filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / 0.35));
-}
-
 .map-puff {
   fill: #f2f2f2;
   stroke: #c8cdd2;
@@ -713,19 +721,19 @@
   }
 }
 
-.village-map[data-show] .map-window,
-.village-map[data-show] .map-skyline-window,
-.village-map[data-show] .map-building-glow {
+.village-map[data-running] .map-window,
+.village-map[data-running] .map-skyline-window,
+.village-map[data-running] .map-building-glow {
   transition: opacity 1.6s var(--ui-ease);
 }
 
-.village-map[data-show="off"] .map-window,
-.village-map[data-show="off"] .map-skyline-window {
+.village-map[data-running="off"] .map-window,
+.village-map[data-running="off"] .map-skyline-window {
   opacity: 0.5;
   animation: none;
 }
 
-.village-map[data-show="off"] .map-building-glow {
+.village-map[data-running="off"] .map-building-glow {
   opacity: calc(var(--map-night) * 0.35);
 }
 
@@ -1011,7 +1019,7 @@
   }
 }
 
-.village-map[data-show="on"]
+.village-map[data-running="on"]
   .map-station:not([data-next], [data-boarding])
   .map-person {
   opacity: 0;

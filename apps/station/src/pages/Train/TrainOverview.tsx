@@ -6,55 +6,34 @@ import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import useZoneLabel from '../../hooks/useZoneLabel'
+import directionLabel from '../../utils/directionLabel'
 import formatElapsed from '../../utils/formatElapsed'
-import formatShowTime from '../../utils/formatShowTime'
-import formatSpan from '../../utils/formatSpan'
-import type { Lap } from '../../utils/lapTimes'
-import lastLapMs from '../../utils/lastLapMs'
+import hoursLook from '../../utils/hoursLook'
+import modeLabel from '../../utils/modeLabel'
 import trainStateLook from '../../utils/trainStateLook'
+import zoneName from '../../utils/zoneName'
 import ProblemNotice from './ProblemNotice'
 import TrainButtons from './TrainButtons'
+import TripStat from './TripStat'
 
 const NO_ZONES: TrainZone[] = []
 
 export interface TrainOverviewProps {
   train: TrainStatus
   config: TrainConfig | null
-  laps: Lap[]
-}
-
-function zoneName(config: TrainConfig | null, zone: number | null) {
-  if (zone === null) return 'Unknown'
-  return config?.zones[zone - 1]?.name ?? `Zone ${zone}`
-}
-
-function showText(config: TrainConfig | null) {
-  if (!config?.schedule.enabled) return 'Not scheduled'
-  return `${formatShowTime(config.schedule.start)} to ${formatShowTime(config.schedule.end)}`
-}
-
-function showDetail(train: TrainStatus, zone: string) {
-  const now = train.time
-    ? `Now ${formatShowTime(train.time)} ${zone}`.trim()
-    : 'Time not set'
-  if (!train.show.scheduled) return now
-  return `${now} · ${train.show.active ? 'show on' : 'outside the show'}`
 }
 
 /**
- * The train's state, where it is, its figures, and buttons to start and stop attract mode.
+ * The train's state, where it is, its figures, and buttons to start, finish and stop the
+ * timetable.
  */
-export default function TrainOverview({
-  train,
-  config,
-  laps,
-}: TrainOverviewProps) {
+export default function TrainOverview({ train, config }: TrainOverviewProps) {
   const driver = useTrainDriver(train)
   const power = useGateway((state) => state.power.state)
   const look = trainStateLook(train.state, power)
   const moving = train.state !== 'stopped'
-  const lastLap = lastLapMs(train, laps)
-  const zone = useZoneLabel()
+  const zones = config?.zones ?? NO_ZONES
+  const hours = hoursLook(config?.hours ?? null, train, useZoneLabel())
 
   return (
     <section className="train-hero" data-state={train.state}>
@@ -65,14 +44,11 @@ export default function TrainOverview({
             <Badge tone={look.tone} dot>
               {look.label}
             </Badge>
-            <Badge tone="outline">
-              {train.mode === 'attract'
-                ? 'Show (attract mode)'
-                : 'Drive by hand (manual)'}
-            </Badge>
+            <Badge tone="outline">{modeLabel(train.mode)}</Badge>
+            <Badge tone="outline">{directionLabel(train.direction)}</Badge>
             {train.finishing && (
               <Badge tone="warning" dot>
-                Parking at the next station
+                Finishing at the next station
               </Badge>
             )}
             {config && <Badge tone="outline">Loco {config.address}</Badge>}
@@ -96,7 +72,7 @@ export default function TrainOverview({
       <ErrorText error={driver.error} />
       <ProblemNotice
         train={train}
-        zones={config?.zones ?? NO_ZONES}
+        zones={zones}
         address={config?.address ?? null}
         driver={driver}
       />
@@ -108,7 +84,7 @@ export default function TrainOverview({
           meter={train.speed / SPEED_MAX}
           detail={
             config
-              ? `Cruise ${config.cruise_speed}, limit ${config.speed_limit}`
+              ? `Regular ${config.timetable.regular_speed}, limit ${config.speed_limit}`
               : `of ${SPEED_MAX}`
           }
           tone={moving ? 'success' : undefined}
@@ -116,35 +92,14 @@ export default function TrainOverview({
         <Stat
           label="Zone"
           icon="mapPin"
-          value={zoneName(config, train.zone)}
-          detail={train.zone === null ? 'Not seen yet' : `Zone ${train.zone}`}
-        />
-        <Stat
-          label="Next"
-          icon="arrowRight"
-          value={
+          value={zoneName(zones, train.zone)}
+          detail={
             train.next_zone === null
-              ? 'None'
-              : zoneName(config, train.next_zone)
-          }
-          detail={
-            train.departs_in_ms !== null
-              ? `Leaves in ${formatElapsed(train.departs_in_ms)}`
-              : train.next_zone === null
-                ? 'Not moving'
-                : `Zone ${train.next_zone}`
+              ? 'Not moving'
+              : `Next ${zoneName(zones, train.next_zone)}`
           }
         />
-        <Stat
-          label="Laps"
-          icon="flag"
-          value={train.laps}
-          detail={
-            lastLap !== null
-              ? `Last lap ${formatSpan(lastLap)}`
-              : 'No lap timed yet'
-          }
-        />
+        <TripStat train={train} zones={zones} />
         <Stat
           label={moving ? 'Running for' : 'Last run'}
           icon="clock"
@@ -158,11 +113,17 @@ export default function TrainOverview({
           }
         />
         <Stat
-          label="Show"
+          label="Trips"
+          icon="flag"
+          value={train.trips}
+          detail="Since the gateway started"
+        />
+        <Stat
+          label="Hours"
           icon="treePine"
-          value={showText(config)}
-          detail={showDetail(train, zone)}
-          tone={train.show.active ? 'success' : undefined}
+          value={hours.value}
+          detail={hours.detail}
+          tone={hours.open ? 'success' : undefined}
         />
       </div>
     </section>

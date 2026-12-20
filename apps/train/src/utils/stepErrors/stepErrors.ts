@@ -5,16 +5,16 @@ import validateConfig, { type ConfigErrors } from '../validateConfig'
 
 const checkedFields: Record<WizardStep, RegExp> = {
   welcome: /^$/,
-  track: /^(address|cruise_speed|speed_limit)$/,
+  track: /^(address|speed_limit|timetable\.\w+_speed)$/,
   lap: /^$/,
   stops: /^zones(\.\d+\.(name|sensor))?$/,
-  times: /^schedule\./,
+  hours: /^hours\./,
   done: /./,
 }
 
 /**
  * What must be fixed before leaving a step: the train step checks the train number and speeds,
- * the stops step the names and track spots, the times step the schedule, and the last step,
+ * the zones step the names, track spots and stations, the hours step the opening hours, and the last step,
  * which saves, everything.
  * @param step The current step.
  * @param config The configuration being set up.

@@ -1,5 +1,5 @@
 import { coalesce, errorMessage } from '@esp32-web/ui'
-import type { TrainDrive, TrainStatus } from '@loconet-gateway/api'
+import type { Direction, TrainDrive, TrainStatus } from '@loconet-gateway/api'
 import { clampSpeed, gateway } from '@loconet-gateway/common'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
@@ -13,6 +13,7 @@ export interface TrainDriver {
   startDrag: () => void
   endDrag: () => void
   setFunction: (number: number, on: boolean) => void
+  setDirection: (direction: Direction) => void
   start: () => void
   finish: () => void
   stop: () => void
@@ -67,11 +68,10 @@ export default function useTrainDriver(train: TrainStatus): TrainDriver {
     [apply, report]
   )
 
-  const setFunction = useCallback(
-    (number: number, on: boolean) => {
-      const drive: TrainDrive = { functions: { [number]: on } }
+  const drive = useCallback(
+    (request: TrainDrive) => {
       setError(null)
-      apply(gateway.driveTrain(drive)).catch(report)
+      apply(gateway.driveTrain(request)).catch(report)
     },
     [apply, report]
   )
@@ -88,7 +88,8 @@ export default function useTrainDriver(train: TrainStatus): TrainDriver {
       dragging.current = false
       settle()
     },
-    setFunction,
+    setFunction: (number, on) => drive({ functions: { [number]: on } }),
+    setDirection: (direction) => drive({ direction }),
     start: () => command(gateway.startTrain),
     finish: () => command(gateway.finishTrain),
     stop: () => {

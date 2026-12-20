@@ -19,7 +19,7 @@ const lightsChoices = [
 ]
 
 /**
- * The train number, its speeds and which button on the train turns its lights on.
+ * The train number, its top speed and which button on the train turns its lights on.
  */
 export default function TrainEditor({
   config,
@@ -36,17 +36,6 @@ export default function TrainEditor({
           max={9999}
           error={errors.address}
           onValueChange={(address) => onChange({ ...config, address })}
-        />
-        <NumberField
-          label="Running speed"
-          hint="How fast it goes in the show, 0 to 126"
-          value={config.cruise_speed}
-          min={0}
-          max={126}
-          error={errors.cruise_speed}
-          onValueChange={(cruise_speed) =>
-            onChange({ ...config, cruise_speed })
-          }
         />
         <NumberField
           label="Top speed"

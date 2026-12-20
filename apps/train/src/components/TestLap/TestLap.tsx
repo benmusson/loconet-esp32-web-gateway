@@ -16,7 +16,7 @@ export interface TestLapProps {
 }
 
 /**
- * A test lap: drives the train once round at cruise speed and ticks each stop as its track spot
+ * A test lap: drives the train once round, forward at regular speed, and ticks each stop as its track spot
  * answers, then stops. Stops that stay silent are listed with what to check.
  */
 export default function TestLap({ config, beforeStart }: TestLapProps) {
@@ -45,7 +45,11 @@ export default function TestLap({ config, beforeStart }: TestLapProps) {
         config.lights_function === null
           ? undefined
           : { [String(config.lights_function)]: true }
-      await driveTrain({ speed: config.cruise_speed, functions: lights })
+      await driveTrain({
+        speed: config.timetable.regular_speed,
+        direction: 'forward',
+        functions: lights,
+      })
     })
 
   const stop = () =>
@@ -77,7 +81,7 @@ export default function TestLap({ config, beforeStart }: TestLapProps) {
       )}
       {done && (
         <Alert tone="success" title="Every track spot answered">
-          The train has stopped. All set for the show.
+          The train has stopped. All set for the trains.
         </Alert>
       )}
       {silent.length > 0 && (

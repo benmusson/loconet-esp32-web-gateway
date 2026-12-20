@@ -3,9 +3,14 @@ import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 
 import useTrain from '../../hooks/useTrain'
-import { finishShow, startShow, stopTrain, turnPowerOn } from '../../store'
+import {
+  finishTimetable,
+  startTimetable,
+  stopTrain,
+  turnPowerOn,
+} from '../../store'
+import finishStation from '../../utils/finishStation'
 import isPowered from '../../utils/isPowered'
-import parkingStation from '../../utils/parkingStation'
 import zoneName from '../../utils/zoneName'
 import './mainAction.css'
 
@@ -19,12 +24,12 @@ type Mode = 'start' | 'finish' | 'finishing' | 'retry' | 'power'
 function actionMode(train: TrainStatus, powerOff: boolean): Mode {
   if (train.state === 'stalled') return 'retry'
   if (powerOff) return 'power'
-  if (train.mode !== 'attract' || train.state === 'stopped') return 'start'
+  if (train.mode !== 'timetable' || train.state === 'stopped') return 'start'
   return train.finishing ? 'finishing' : 'finish'
 }
 
 /**
- * The one obvious thing to do now: turn the track power on, start the show, finish it gracefully
+ * The one obvious thing to do now: turn the track power on, start the trains, finish gracefully
  * at the next station (or keep going), or try again or stop after a stall, with a smaller
  * "Stop now" while the train runs.
  */
@@ -33,7 +38,7 @@ export default function MainAction({ train, config }: MainActionProps) {
   const power = useTrain((state) => state.power.state)
   const powerOff = !isPowered(power)
   const mode = actionMode(train, powerOff)
-  const station = parkingStation(config, train)
+  const station = finishStation(config, train)
   const parkAt = station === null ? null : zoneName(config, station)
   const canStopNow =
     mode === 'finish' ||
@@ -49,10 +54,10 @@ export default function MainAction({ train, config }: MainActionProps) {
           size="lg"
           block
           disabled={busy}
-          onClick={() => run(startShow)}
+          onClick={() => run(startTimetable)}
         >
           <Icon name="sparkles" size={24} />
-          Start the show
+          Start the trains
         </Button>
       )}
       {mode === 'power' && (
@@ -87,7 +92,7 @@ export default function MainAction({ train, config }: MainActionProps) {
               variant="primary"
               size="lg"
               disabled={busy}
-              onClick={() => run(startShow)}
+              onClick={() => run(startTimetable)}
             >
               <Icon name="refresh" size={24} />
               Try again
@@ -101,7 +106,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             onClick={() => run(stopTrain)}
           >
             <Icon name="octagonX" size={24} />
-            Stop the show
+            Stop the trains
           </Button>
         </div>
       )}
@@ -111,21 +116,23 @@ export default function MainAction({ train, config }: MainActionProps) {
           size="lg"
           block
           disabled={busy}
-          onClick={() => run(finishShow)}
+          onClick={() => run(finishTimetable)}
         >
           <Icon name="flag" size={24} />
-          {parkAt ? `Finish at ${parkAt}` : 'Finish the show'}
+          {parkAt ? `Finish at ${parkAt}` : 'Finish at the next station'}
         </Button>
       )}
       {mode === 'finishing' && (
         <div className="main-action-note" role="status">
           <Icon name="flag" size={20} />
-          <span>{parkAt ? `Parking at ${parkAt}` : 'Finishing the show'}</span>
+          <span>
+            {parkAt ? `Last stop ${parkAt}` : 'Last stop next station'}
+          </span>
           <Button
             className="main-action-keep"
             variant="ghost"
             disabled={busy}
-            onClick={() => run(startShow)}
+            onClick={() => run(startTimetable)}
           >
             Keep going
           </Button>

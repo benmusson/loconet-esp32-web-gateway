@@ -1,44 +1,19 @@
 import type { TrainConfig } from '@loconet-gateway/api'
 import { type CSSProperties, useEffect, useRef } from 'react'
+
 import useReducedMotion from '../../hooks/useReducedMotion'
 import { trainStore } from '../../store'
 import chaseFraction from '../../utils/chaseFraction'
-import isMoving from '../../utils/isMoving'
 import isPowered from '../../utils/isPowered'
 import trackPoint, {
   type TrackGeometry,
   trackLength,
 } from '../../utils/trackPoint'
+import trainFraction from '../../utils/trainFraction'
 import type { TrainSound } from '../../utils/trainSound'
-import zoneProgress from '../../utils/zoneProgress'
-import zoneSpan from '../../utils/zoneSpan'
-import zoneTravelMs from '../../utils/zoneTravelMs'
 import { TUNNEL_MASK_ID } from '../MapTunnelMask'
 
 const CARS = [0, 29, 56, 89]
-
-function targetFraction(config: TrainConfig, reduced: boolean): number | null {
-  const { train, trainAt, zoneEntries } = trainStore.getState()
-  if (!train || train.zone === null) return null
-  const zone = config.zones[train.zone - 1]
-  if (!zone) return null
-  const span = zoneSpan(train.zone, config.zones.length)
-  if (reduced) return span.center
-  const now = Date.now()
-  const enteredAt =
-    zoneEntries.findLast((entry) => entry.zone === train.zone)?.at ??
-    trainAt ??
-    now
-  const live = isMoving(train) || train.state === 'dwelling'
-  const elapsedMs = (live ? now : (trainAt ?? now)) - enteredAt
-  const progress = zoneProgress({
-    train,
-    zone,
-    travelMs: zoneTravelMs(zoneEntries, train.zone, config),
-    elapsedMs,
-  })
-  return span.start + (span.end - span.start) * progress
-}
 
 function isHalted(): boolean {
   const { train, power } = trainStore.getState()
@@ -59,7 +34,8 @@ function place(
 
 /**
  * The train on the map: a steam engine with its tender and two carriages, gliding along the track
- * between sensor reports and standing still where it was when the power goes or it stalls, with
+ * between sensor reports in either direction (in reverse the engine pushes its train, still facing
+ * forward), standing at platforms, and standing still where it was when the power goes or it stalls, with
  * a soft headlamp when the lights are on, steam while it moves (more of it the faster it goes),
  * and rings or a puff while the bell or whistle is held. Drawn outside React's render loop so the
  * animation stays smooth and cheap. It disappears inside tunnels.
@@ -94,7 +70,8 @@ export default function MapTrain({
     let last = performance.now()
     let frame = 0
     const draw = (time: number) => {
-      const target = targetFraction(config, reduced)
+      const state = trainStore.getState()
+      const target = trainFraction(state, config, Date.now(), reduced)
       group.current?.setAttribute(
         'visibility',
         target === null ? 'hidden' : 'visible'
@@ -105,7 +82,12 @@ export default function MapTrain({
             ? target
             : isHalted()
               ? shown
-              : chaseFraction(shown, target, time - last)
+              : chaseFraction(
+                  shown,
+                  target,
+                  time - last,
+                  state.train?.direction
+                )
         CARS.forEach((offset, index) => {
           place(
             parts.current[index],

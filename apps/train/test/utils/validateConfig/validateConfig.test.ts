@@ -13,28 +13,44 @@ describe('validateConfig', () => {
     config.zones[2] = { ...config.zones[2], sensor: 5000 }
     expect(validateConfig(config)).toEqual({
       'zones.1.name': 'Enter a name.',
-      'zones.1.sensor': 'Another stop uses this track spot.',
+      'zones.1.sensor': 'Another zone uses this track spot.',
       'zones.2.sensor': 'Enter a whole number from 1 to 2048.',
     })
   })
   it('checks zone timings', () => {
     const config = trainConfig()
-    config.zones[0] = { ...config.zones[0], timeout_s: 2, dwell_s: 1.5 }
+    config.zones[0] = { ...config.zones[0], timeout_s: 2, stop_delay_s: 1.5 }
     expect(validateConfig(config)).toMatchObject({
       'zones.0.timeout_s': 'Enter a whole number from 5 to 600.',
-      'zones.0.dwell_s': 'Enter a whole number from 0 to 3600.',
+      'zones.0.stop_delay_s': 'Enter a whole number from 0 to 600.',
     })
   })
-  it('needs between 1 and 8 zones', () => {
+  it('needs between 1 and 8 zones and a station', () => {
     expect(validateConfig(trainConfig({ zones: [] })).zones).toBe(
-      'Add at least one stop.'
+      'Add at least one zone.'
     )
+    const config = trainConfig()
+    config.zones = config.zones.map((zone) => ({ ...zone, station: false }))
+    expect(validateConfig(config).zones).toBe('Pick at least one station.')
   })
-  it('keeps cruise speed within the speed limit', () => {
-    expect(
-      validateConfig(trainConfig({ cruise_speed: 90, speed_limit: 60 }))
-    ).toEqual({
-      cruise_speed: 'Keep the running speed at or below the top speed.',
+  it('keeps the timetable speeds within the speed limit', () => {
+    expect(validateConfig(trainConfig({ speed_limit: 45 }))).toEqual({
+      'timetable.express_speed': 'Keep it at or below the top speed.',
+    })
+  })
+  it('checks the waits and chances', () => {
+    const config = trainConfig()
+    config.timetable = {
+      ...config.timetable,
+      dwell_min_s: 60,
+      dwell_max_s: 30,
+      reverse_percent: 120,
+      extra_laps_max: 0,
+    }
+    expect(validateConfig(config)).toEqual({
+      'timetable.dwell_max_s': 'Make it at least the shortest wait.',
+      'timetable.reverse_percent': 'Enter a whole number from 0 to 100.',
+      'timetable.extra_laps_max': 'Enter a whole number from 1 to 3.',
     })
   })
   it('rejects empty number fields', () => {
@@ -54,17 +70,17 @@ describe('validateConfig', () => {
       'functions.1.number': 'Another button uses this button on the train.',
     })
   })
-  it('checks the schedule', () => {
+  it('checks the opening hours', () => {
     const config = trainConfig()
-    config.schedule = {
+    config.hours = {
       enabled: true,
-      start: '18:00',
-      end: '18:00',
+      open: '18:00',
+      close: '18:00',
       time_zone: '',
     }
     expect(validateConfig(config)).toEqual({
-      'schedule.end': 'Pick an end time after the start time.',
-      'schedule.time_zone': 'Pick a time zone.',
+      'hours.close': 'Pick a closing time after the opening time.',
+      'hours.time_zone': 'Pick a time zone.',
     })
   })
 })

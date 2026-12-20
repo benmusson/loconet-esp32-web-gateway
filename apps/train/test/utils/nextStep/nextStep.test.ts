@@ -8,7 +8,7 @@ describe('nextStep', () => {
       'track',
       'lap',
       'stops',
-      'times',
+      'hours',
       'done',
       null,
     ])

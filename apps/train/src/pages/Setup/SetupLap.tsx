@@ -43,7 +43,11 @@ export default function SetupLap({
         config.lights_function === null
           ? undefined
           : { [String(config.lights_function)]: true }
-      await driveTrain({ speed: config.cruise_speed, functions: lights })
+      await driveTrain({
+        speed: config.timetable.regular_speed,
+        direction: 'forward',
+        functions: lights,
+      })
     })
 
   const stop = () =>
@@ -55,9 +59,9 @@ export default function SetupLap({
   return (
     <>
       <p className="setup-intro">
-        The train drives once round the loop. Each place where the layout can
-        see the train is a track spot; they are added below as the train passes
-        them.
+        The train drives forward once round the loop. Each place where the
+        layout can see the train is a track spot; they are added below as the
+        train passes them.
       </p>
       <Card>
         <ol className="setup-spots" aria-live="polite">
@@ -66,7 +70,7 @@ export default function SetupLap({
               <span className="setup-spot-mark" aria-hidden>
                 <Icon name="check" size={16} />
               </span>
-              Stop {index + 1}
+              Zone {index + 1}
               <span className="muted">track spot {spot.address}</span>
             </li>
           ))}
@@ -79,7 +83,7 @@ export default function SetupLap({
         </ol>
         {finished && learned.length > 1 && (
           <Alert tone="success" title={`Found ${learned.length} track spots`}>
-            The train has stopped. Continue to name the stops.
+            The train has stopped. Continue to name them and pick the stations.
           </Alert>
         )}
         <div className="setup-row">

@@ -1,4 +1,4 @@
-import { Button, Card, Slider } from '@esp32-web/ui'
+import { Button, Card, Slider, ToggleGroup } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
 
@@ -13,7 +13,7 @@ export interface TrainDriveCardProps {
 }
 
 /**
- * The train's raw controls: speed, which switches it to manual mode, and its functions.
+ * The train's raw controls: speed and direction, which end the timetable, and its functions.
  */
 export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
   const driver = useTrainDriver(train)
@@ -22,8 +22,8 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
 
   return (
     <Card
-      title="Drive by hand (manual)"
-      description="Setting a speed ends attract mode. Functions leave the mode as it is."
+      title="Drive by hand"
+      description="A speed or direction ends the timetable. Functions leave it running."
     >
       <div className="train-speed">
         <span className="train-speed-value">{driver.speed}</span>
@@ -47,6 +47,16 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
         onValueChange={driver.setSpeed}
         onDragStart={driver.startDrag}
         onDragEnd={driver.endDrag}
+      />
+      <ToggleGroup
+        block
+        aria-label="Train direction"
+        value={train.direction}
+        onValueChange={driver.setDirection}
+        items={[
+          { value: 'reverse', label: 'Reverse', icon: 'arrowLeft' },
+          { value: 'forward', label: 'Forward', iconEnd: 'arrowRight' },
+        ]}
       />
       {buttons.length > 0 && (
         <div className="train-buttons">

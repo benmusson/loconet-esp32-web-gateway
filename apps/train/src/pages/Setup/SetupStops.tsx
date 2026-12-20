@@ -5,8 +5,8 @@ import numberedZones from '../../utils/numberedZones'
 import type { SetupStepProps } from './setupStep'
 
 /**
- * Setup step 4: name the stops in the order the train passes them and say where it stops to let
- * people on. Track spot numbers are under Advanced.
+ * Setup step 4: name the places in the order the train passes them and pick the stations the
+ * trains run between. Track spot numbers are under Advanced.
  */
 export default function SetupStops({
   config,
@@ -21,8 +21,8 @@ export default function SetupStops({
   return (
     <>
       <p className="setup-intro">
-        Give each stop a name, like Bakery or Church, and switch on "Stops here"
-        where people get on.
+        Give each place a name, like Bakery or Church, and pick the two
+        stations. The train slows down in the place before a station by itself.
       </p>
       <ol className="setup-stops">
         {numberedZones(config.zones).map(({ zone, number }) => {
@@ -37,14 +37,14 @@ export default function SetupStops({
                 <Input
                   value={zone.name}
                   maxLength={23}
-                  aria-label={`Name of stop ${number}`}
+                  aria-label={`Name of place ${number}`}
                   aria-invalid={errors[`${path}.name`] ? true : undefined}
                   onChange={(event) =>
                     update(number - 1, { ...zone, name: event.target.value })
                   }
                 />
                 <Switch
-                  label="Stops here"
+                  label="Station"
                   checked={zone.station}
                   onCheckedChange={(station) =>
                     update(number - 1, { ...zone, station })
@@ -56,6 +56,7 @@ export default function SetupStops({
           )
         })}
       </ol>
+      {errors.zones && <p className="zone-row-error">{errors.zones}</p>}
       <details className="setup-advanced">
         <summary>Advanced: track spot numbers</summary>
         <ol className="setup-spot-numbers">

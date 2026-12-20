@@ -10,9 +10,8 @@
   padding: 10px 10px 10px 18px;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-xl);
-  background: color-mix(in oklab, var(--ui-card) 94%, transparent);
+  background: var(--ui-card);
   box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(8px);
 }
 
 .unsaved-bar p {

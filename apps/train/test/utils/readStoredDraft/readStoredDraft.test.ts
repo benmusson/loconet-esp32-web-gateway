@@ -4,7 +4,7 @@ import readStoredDraft from '../../../src/utils/readStoredDraft'
 
 describe('readStoredDraft', () => {
   it('reads a stored draft back', () => {
-    const config = trainConfig({ cruise_speed: 33 })
+    const config = trainConfig({ speed_limit: 33 })
     expect(readStoredDraft(JSON.stringify(config))).toEqual(config)
   })
   it('ignores nothing, broken text and other values', () => {

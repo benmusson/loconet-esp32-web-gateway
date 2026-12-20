@@ -16,7 +16,8 @@ export interface TrackEditorProps {
 const ZONE_LIMIT = 8
 
 /**
- * The zones of the loop in the order the train passes them, one compact row each.
+ * The zones of the loop in the order the train passes them going forward, one compact row each,
+ * with the stations marked.
  */
 export default function TrackEditor({
   config,
@@ -25,7 +26,7 @@ export default function TrackEditor({
 }: TrackEditorProps) {
   const setZones = (zones: TrainZone[]) => onChange({ ...config, zones })
   return (
-    <Card description="The stops in the order the train passes them. Each has a track spot where the layout sees the train.">
+    <Card description="The zones in the order the train passes them going forward. Each has a track spot where the layout sees the train. Mark the stations: the train slows down in the zone before a station by itself, whichever way it is going.">
       <ol className="zone-list">
         {numberedZones(config.zones).map(({ zone, number }) => (
           <ZoneRow
@@ -50,7 +51,7 @@ export default function TrackEditor({
             icon="plus"
             onClick={() => setZones([...config.zones, newZone(config.zones)])}
           >
-            Add a stop
+            Add a zone
           </Button>
         )}
         {config.zones.length > 1 && (
@@ -59,7 +60,7 @@ export default function TrackEditor({
             icon="trash"
             onClick={() => setZones(config.zones.slice(0, -1))}
           >
-            Remove stop {config.zones.length}
+            Remove zone {config.zones.length}
           </Button>
         )}
       </div>

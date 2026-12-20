@@ -6,7 +6,7 @@ import isSameConfig from '../../../src/utils/isSameConfig'
 describe('isSameConfig', () => {
   it('is true for equal settings and false after a change', () => {
     expect(isSameConfig(trainConfig(), trainConfig())).toBe(true)
-    expect(isSameConfig(trainConfig(), trainConfig({ cruise_speed: 41 }))).toBe(
+    expect(isSameConfig(trainConfig(), trainConfig({ speed_limit: 41 }))).toBe(
       false
     )
   })

@@ -5,7 +5,7 @@ import zoneName from '../../../src/utils/zoneName'
 
 describe('zoneName', () => {
   it('names zones counted from 1', () => {
-    expect(zoneName(trainConfig(), 1)).toBe('Station')
+    expect(zoneName(trainConfig(), 1)).toBe('Church')
     expect(zoneName(trainConfig(), 8)).toBe('Farm')
   })
   it('falls back to the number for unknown zones', () => {

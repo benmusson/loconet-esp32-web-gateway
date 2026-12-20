@@ -23,7 +23,7 @@ static void apply(const LocoNetMessageRaw *const message, const int64_t now_ms) 
 static void build_layout(void) {
     TrainConfig train;
     train_default_config(&train);
-    gateway_state_init(&state, 0x1234, &train, false);
+    gateway_state_init(&state, 0x1234, &train, false, 7);
     LocoNetMessageRaw message;
     loconet_message_power_on_encode(&message);
     apply(&message, 5);
@@ -144,22 +144,97 @@ static cJSON *events(const Status *const status) {
     return array;
 }
 
+#define FIXTURE_MINUTE (17 * 60 + 5)
+#define FIXTURE_CROSSING_MS 8000
+#define FIXTURE_STEP_LIMIT 64
+
+static const TrainLink fixture_held = {.held = true};
+
+static Train fixture_train(const uint8_t reverse_percent, const int64_t now_ms) {
+    TrainConfig config = state.train.config;
+    config.timetable.reverse_percent = reverse_percent;
+    config.hours.enabled = true;
+    Train train;
+    train_init(&train, &config, 7);
+    train_tick(&train, now_ms, FIXTURE_MINUTE, fixture_held);
+    return train;
+}
+
+static void start_at(Train *const train, const uint8_t zone, const int64_t now_ms) {
+    train_sensor(train, train->config.zones[zone - 1].sensor, true, now_ms);
+    train_start(train);
+    train_tick(train, now_ms, FIXTURE_MINUTE, fixture_held);
+    train_tick(train, now_ms, FIXTURE_MINUTE, fixture_held);
+}
+
+static bool waiting(const Train *const train) {
+    const bool stopping = train->state == TRAIN_ARRIVING && train->zone == train->plan[0].to;
+    return stopping || train->state == TRAIN_BOARDING;
+}
+
+static int64_t step(Train *const train, const int64_t now_ms) {
+    if (waiting(train)) {
+        const int64_t deadline_ms = train->deadline_ms > now_ms ? train->deadline_ms : now_ms;
+        train_tick(train, deadline_ms, FIXTURE_MINUTE, fixture_held);
+        return deadline_ms;
+    }
+    const int64_t entered_ms = now_ms + FIXTURE_CROSSING_MS;
+    const uint8_t next = train_next_zone(train, train->zone);
+    train_sensor(train, train->config.zones[next - 1].sensor, true, entered_ms);
+    return entered_ms;
+}
+
+static int64_t run_until(Train *const train, const TrainState goal, int64_t now_ms) {
+    for (int i = 0; i < FIXTURE_STEP_LIMIT && train->state != goal; i++) now_ms = step(train, now_ms);
+    return now_ms;
+}
+
+static int64_t run_steps(Train *const train, const int steps, int64_t now_ms) {
+    for (int i = 0; i < steps; i++) now_ms = step(train, now_ms);
+    return now_ms;
+}
+
 static cJSON *train_statuses(void) {
     cJSON *const array = cJSON_CreateArray();
-    Train train = state.train;
-    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
-    const TrainLink held = {.held = true};
-    train_sensor(&train, train.config.zones[3].sensor, true, 1000);
-    train_start(&train);
-    train_tick(&train, 1000, 17 * 60 + 5, held);
-    train_tick(&train, 1000, 17 * 60 + 5, held);
-    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
-    train_sensor(&train, train.config.zones[4].sensor, true, 2000);
-    train.state = TRAIN_DWELLING;
-    train.deadline_ms = 45000;
-    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
-    train_tick(&train, 46000 + 31000, 17 * 60 + 6, held);
-    cJSON_AddItemToArray(array, json_train_status(&train, 80000));
+    cJSON_AddItemToArray(array, json_train_status(&state.train, 40000));
+    Train forward = fixture_train(0, 1000);
+    start_at(&forward, 4, 1000);
+    int64_t now_ms = run_steps(&forward, 12, 1000);
+    cJSON_AddItemToArray(array, json_train_status(&forward, now_ms + 2000));
+    now_ms = run_until(&forward, TRAIN_ARRIVING, now_ms);
+    cJSON_AddItemToArray(array, json_train_status(&forward, now_ms + 1000));
+    now_ms = run_until(&forward, TRAIN_BOARDING, now_ms);
+    cJSON_AddItemToArray(array, json_train_status(&forward, forward.deadline_ms - 9000));
+    Train reverse = fixture_train(100, 1000);
+    start_at(&reverse, 2, 1000);
+    now_ms = run_steps(&reverse, 2, 1000);
+    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 500));
+    train_finish(&reverse, true, now_ms + 500);
+    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 500));
+    train_tick(&reverse, now_ms + 600000, FIXTURE_MINUTE, fixture_held);
+    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 600000));
+    return array;
+}
+
+static cJSON *train_settings(void) {
+    cJSON *const array = cJSON_CreateArray();
+    cJSON_AddItemToArray(array, json_train_settings(false, &state.train.config));
+    TrainConfig config = state.train.config;
+    config.timetable = (TrainTimetable){
+        .regular_speed = 35,
+        .leisurely_speed = 20,
+        .express_speed = 70,
+        .dwell_min_s = 0,
+        .dwell_max_s = 3600,
+        .reverse_percent = 100,
+        .extra_laps_percent = 0,
+        .extra_laps_max = 3,
+        .pace_percent = 100,
+    };
+    config.hours = (TrainHours){.enabled = true, .open_minute = 22 * 60, .close_minute = 90, .time_zone = "CST6CDT"};
+    config.lights_function = TRAIN_NO_FUNCTION;
+    config.zone_count = 4;
+    cJSON_AddItemToArray(array, json_train_settings(true, &config));
     return array;
 }
 
@@ -176,7 +251,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Packet", json_packets(&state.packets));
     cJSON_AddItemToObject(fixtures, "Status", one(json_status(&status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
-    cJSON_AddItemToObject(fixtures, "TrainSettings", one(json_train_settings(true, &state.train.config)));
+    cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "Snapshot", one(json_snapshot(&state, &status, 70)));
     cJSON_AddItemToObject(fixtures, "Event", events(&status));
     char *const text = cJSON_Print(fixtures);

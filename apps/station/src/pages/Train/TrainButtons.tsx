@@ -12,9 +12,9 @@ export interface TrainButtonsProps {
 }
 
 /**
- * The train buttons that fit its state: Start when stopped or stalled, Park and Stop while attract
- * mode runs, Stop alone while it parks or is driven by hand. After a power cut the problem notice
- * offers Restart next to Turn on instead.
+ * The train buttons that fit its state: Start when stopped or stalled, Finish and Stop while the
+ * timetable runs, Stop alone while it finishes or is driven by hand. After a power cut the problem
+ * notice offers Restart next to Turn on instead.
  */
 export default function TrainButtons({
   train,
@@ -37,13 +37,13 @@ export default function TrainButtons({
             ? 'Restart'
             : compact
               ? 'Start'
-              : 'Start attract mode'}
+              : 'Start the timetable'}
         </Button>
       )}
-      {actions.park && (
+      {actions.finish && (
         <Button size={size} disabled={driver.busy} onClick={driver.finish}>
           <StationIcon name="flag" size={compact ? 14 : 16} />
-          {compact ? 'Park' : 'Park at next station'}
+          {compact ? 'Finish' : 'Finish at next station'}
         </Button>
       )}
       {actions.stop && (

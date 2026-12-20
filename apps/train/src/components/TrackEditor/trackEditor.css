@@ -61,7 +61,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--ui-radius-md);
   color: var(--ui-muted-foreground);
@@ -70,8 +70,10 @@
   cursor: pointer;
 }
 
-.zone-row-timing > summary:hover {
-  background: var(--ui-muted);
+@media (hover: hover) {
+  .zone-row-timing > summary:hover {
+    background: var(--ui-muted);
+  }
 }
 
 .zone-row-timing[open] > summary {

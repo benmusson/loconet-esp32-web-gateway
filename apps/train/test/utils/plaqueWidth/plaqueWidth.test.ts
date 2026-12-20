@@ -10,3 +10,9 @@ describe('plaqueWidth', () => {
     expect(plaqueWidth('St Bartholomew Church').text).toBe('St Bartholome…')
   })
 })
+
+describe('plaqueWidth for stations', () => {
+  it('draws a wider plate for larger lettering', () => {
+    expect(plaqueWidth('Bakery', 1.2).width).toBe(69)
+  })
+})

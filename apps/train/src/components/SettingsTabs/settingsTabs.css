@@ -22,8 +22,10 @@
   cursor: pointer;
 }
 
-.settings-tab:hover {
-  color: var(--ui-foreground);
+@media (hover: hover) {
+  .settings-tab:hover {
+    color: var(--ui-foreground);
+  }
 }
 
 .settings-tab:focus-visible {

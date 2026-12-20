@@ -6,7 +6,7 @@ import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import type { TrainDriver } from '../../hooks/useTrainDriver'
-import useTrainTimings from '../../hooks/useTrainTimings'
+import useZoneVisits from '../../hooks/useZoneVisits'
 import { monitorQueryStore } from '../../store'
 import problemLook from '../../utils/problemLook'
 import './problemNotice.css'
@@ -29,7 +29,7 @@ export default function ProblemNotice({
   address,
   driver,
 }: ProblemNoticeProps) {
-  const { visits } = useTrainTimings(zones)
+  const visits = useZoneVisits(zones)
   const now = useGatewayNow()
   const power = useAsyncAction()
   const powerOn = useGateway((state) => state.power.state === 'on')

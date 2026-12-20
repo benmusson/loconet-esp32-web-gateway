@@ -60,7 +60,7 @@ export default function problemLook(
       return {
         title: 'The train was not found',
         detail:
-          'It ran at cruise speed but no zone reported it. Check that it is on the track and the zone sensors report.',
+          'It ran forward at leisurely speed but no zone reported it. Check that it is on the track and the zone sensors report.',
         checkSensor: false,
         turnOn: false,
         restart: false,

@@ -49,7 +49,7 @@ export default function BackupRestore() {
         >
           {config.zones.length} zones (
           {config.zones.map((zone) => zone.name).join(', ')}),{' '}
-          {config.zones.filter((zone) => zone.station).length} stations, loco{' '}
+          {config.zones.filter((zone) => zone.station).length} stations, train{' '}
           {config.address}. Restoring replaces the settings in use now.
         </Alert>
       )}

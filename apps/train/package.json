@@ -2,7 +2,7 @@
   "name": "@loconet-gateway/train",
   "private": true,
   "version": "1.0.0",
-  "description": "The Christmas Train app: start the show, watch the train go round the village, and set it up. Served at /.",
+  "description": "The Christmas Train app: a station timetable between two stations, the train going round the village, and setting it up. Served at /.",
   "type": "module",
   "scripts": {
     "dev": "vite",

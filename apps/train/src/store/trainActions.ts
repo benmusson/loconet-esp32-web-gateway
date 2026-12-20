@@ -13,17 +13,17 @@ function receive(train: TrainStatus) {
 }
 
 /**
- * Start the show: attract mode from station to station. Also restarts a stalled train.
+ * Start the timetable: trips between the stations. Also restarts a stalled train.
  */
-export async function startShow() {
+export async function startTimetable() {
   const train = await gateway.startTrain()
   receive(train)
 }
 
 /**
- * Finish the show gracefully: the train runs on to the next station and parks there.
+ * Finish the timetable gracefully: the train runs on to the next station and stops there.
  */
-export async function finishShow() {
+export async function finishTimetable() {
   receive(await gateway.finishTrain())
 }
 
@@ -36,8 +36,8 @@ export async function stopTrain() {
 }
 
 /**
- * Drive the train by hand, which ends the show until it is started again.
- * @param drive The speed and functions to set.
+ * Drive the train by hand. A speed or direction ends the timetable until it is started again.
+ * @param drive The speed, direction and functions to set.
  */
 export async function driveTrain(drive: TrainDrive) {
   const train = await gateway.driveTrain(drive)

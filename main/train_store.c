@@ -38,7 +38,7 @@ bool train_store_load(TrainConfig *const out) {
     const bool parsed = json_parse_train_config(json, &saved);
     cJSON_Delete(json);
     if (!parsed) {
-        ESP_LOGW(TAG, "Saved train settings are invalid; using the defaults");
+        ESP_LOGW(TAG, "Saved train settings are invalid or from an older version; using the defaults");
         return false;
     }
     *out = saved;

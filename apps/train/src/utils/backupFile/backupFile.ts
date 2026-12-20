@@ -19,7 +19,7 @@ export default function backupFile(
 ): BackupFile {
   const day = date.toISOString().slice(0, 10)
   const text = JSON.stringify(
-    { kind: BACKUP_KIND, version: 1, saved: day, config },
+    { kind: BACKUP_KIND, version: 2, saved: day, config },
     null,
     2
   )

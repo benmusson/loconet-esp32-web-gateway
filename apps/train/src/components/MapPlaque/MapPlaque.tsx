@@ -7,10 +7,12 @@ export interface MapPlaqueProps {
   hanging: boolean
   current: boolean
   next: boolean
+  station: boolean
 }
 
 /**
- * A zone's nameplate: a small painted board with the name, hung from its building.
+ * A zone's nameplate: a small painted board with the name, hung from its building. Stations get
+ * a larger navy board with gold lettering.
  */
 export default function MapPlaque({
   name,
@@ -19,13 +21,15 @@ export default function MapPlaque({
   hanging,
   current,
   next,
+  station,
 }: MapPlaqueProps) {
-  const { text, width } = plaqueWidth(name)
+  const { text, width } = plaqueWidth(name, station ? 1.15 : 1)
   return (
     <g
       className="map-plaque"
       data-current={current || undefined}
       data-next={next || undefined}
+      data-station={station || undefined}
       transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
     >
       {hanging && (

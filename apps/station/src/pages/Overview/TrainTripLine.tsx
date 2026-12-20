@@ -1,0 +1,27 @@
+import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
+
+import useNow from '../../hooks/useNow'
+import useReceivedAt from '../../hooks/useReceivedAt'
+import tripText from '../../utils/tripText'
+import zoneName from '../../utils/zoneName'
+
+export interface TrainTripLineProps {
+  train: TrainStatus
+  zones: TrainZone[]
+}
+
+/**
+ * The trip under way or next to leave in a line, or nothing outside the timetable.
+ */
+export default function TrainTripLine({ train, zones }: TrainTripLineProps) {
+  const receivedAt = useReceivedAt(train.timetable)
+  const now = useNow(1_000)
+  const trip = train.timetable[0]
+  if (!trip) return null
+  return (
+    <p className="mini-train-trip">
+      <strong>To {zoneName(zones, trip.to)}</strong>
+      <span className="muted">{tripText(trip, receivedAt, now)}</span>
+    </p>
+  )
+}

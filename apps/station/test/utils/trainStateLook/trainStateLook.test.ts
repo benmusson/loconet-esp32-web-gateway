@@ -11,6 +11,13 @@ describe('trainStateLook', () => {
   it('marks a moving train as fine', () => {
     expect(trainStateLook('running').tone).toBe('success')
   })
+  it('names the timetable states', () => {
+    expect(trainStateLook('arriving').label).toBe('Arriving')
+    expect(trainStateLook('boarding')).toEqual({
+      label: 'Boarding',
+      tone: 'warning',
+    })
+  })
   it('says Power off while track power is off', () => {
     expect(trainStateLook('running', 'off')).toEqual({
       label: 'Power off',

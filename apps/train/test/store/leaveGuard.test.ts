@@ -26,7 +26,7 @@ describe('leaveGuard', () => {
   })
 
   it('keeps unsaved changes until they are cleared', () => {
-    const config = trainConfig({ cruise_speed: 40 })
+    const config = trainConfig({ speed_limit: 70 })
     expect(hasUnsaved()).toBe(false)
     storeDraft(config)
     expect(hasUnsaved()).toBe(true)

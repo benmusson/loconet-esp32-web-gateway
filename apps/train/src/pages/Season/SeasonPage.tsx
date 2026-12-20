@@ -4,9 +4,9 @@ import GuestLock from '../../components/GuestLock'
 import TestLap from '../../components/TestLap'
 import useSettings from '../../hooks/useSettings'
 import BackupRestore from './BackupRestore'
+import HoursSwitch from './HoursSwitch'
 import PackingUp from './PackingUp'
 import SeasonCard from './SeasonCard'
-import ShowSwitch from './ShowSwitch'
 import './season.css'
 
 /**
@@ -32,7 +32,7 @@ export default function SeasonPage() {
         description="Set the train on the track, switch everything on, then run a test lap to check every track spot."
       >
         <TestLap config={config} />
-        <ShowSwitch config={config} />
+        <HoursSwitch config={config} />
         <details className="season-restore-box">
           <summary>Bring back last year's settings from a backup</summary>
           <BackupRestore />

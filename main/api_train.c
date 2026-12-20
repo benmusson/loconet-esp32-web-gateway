@@ -27,7 +27,7 @@ esp_err_t api_drive_train(httpd_req_t *const req) {
     TrainDriveRequest request;
     const bool parsed = json_parse_train_drive(body, &request);
     cJSON_Delete(body);
-    if (!parsed) return api_reply_bad_request(req, "Expected speed 0 to 126 or functions");
+    if (!parsed) return api_reply_bad_request(req, "Expected speed 0 to 126, forward or reverse, or functions");
     Train train;
     const ControlResult result = control_drive_train(&request, &train);
     if (result != CONTROL_OK) return api_reply_control_error(req, result);

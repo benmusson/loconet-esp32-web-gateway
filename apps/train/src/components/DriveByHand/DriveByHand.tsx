@@ -1,9 +1,10 @@
-import { Button, Slider } from '@esp32-web/ui'
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import { Button, Slider, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
+import type { Direction, TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useRef, useState } from 'react'
 
 import useManualSpeed from '../../hooks/useManualSpeed'
+import { driveTrain } from '../../store'
 import speedWords from '../../utils/speedWords'
 import './driveByHand.css'
 
@@ -14,51 +15,53 @@ export interface DriveByHandProps {
 
 const STEP = 5
 
-function showRunning(train: TrainStatus): boolean {
+const DIRECTIONS: { value: Direction; label: string }[] = [
+  { value: 'forward', label: 'Forward' },
+  { value: 'reverse', label: 'Backward' },
+]
+
+function timetableRunning(train: TrainStatus): boolean {
   return (
-    train.mode === 'attract' &&
+    train.mode === 'timetable' &&
     train.state !== 'stopped' &&
     train.state !== 'stalled'
   )
 }
 
 /**
- * Driving by hand: a big throttle with Slower, Stop and Faster, folded away until opened. During
- * the show the controls wait for "Take over", so nobody stops the show by accident. It opens by
- * itself while someone drives and closes on Escape or a tap outside.
+ * Driving by hand: a big throttle with Slower, Stop and Faster and a choice of direction, folded
+ * away until opened. While the timetable runs the controls wait for "Take over", so nobody stops
+ * it by accident. It opens by
+ * itself while someone drives and closes on a tap outside.
  */
 export default function DriveByHand({ train, config }: DriveByHandProps) {
   const manual = useManualSpeed(config.speed_limit)
   const [open, setOpen] = useState(false)
   const [takenOver, setTakenOver] = useState(false)
   const [interrupted, setInterrupted] = useState(false)
-  const wasRunning = useRef(showRunning(train))
+  const wasRunning = useRef(timetableRunning(train))
   const panel = useRef<HTMLDetailsElement>(null)
   const driving = train.mode === 'manual' && train.speed > 0
-  const locked = showRunning(train) && !takenOver
+  const locked = timetableRunning(train) && !takenOver
   const speed = manual.speed ?? train.speed
   const limit = Math.max(1, config.speed_limit)
   const words = speedWords(speed, limit)
+  const turn = useAsyncAction()
 
   useEffect(() => {
-    if (!showRunning(train)) setTakenOver(false)
-    if (train.mode === 'attract') setInterrupted(false)
+    if (!timetableRunning(train)) setTakenOver(false)
+    if (train.mode === 'timetable') setInterrupted(false)
     else if (wasRunning.current && train.speed > 0) setInterrupted(true)
-    wasRunning.current = showRunning(train)
+    wasRunning.current = timetableRunning(train)
   }, [train])
 
   useEffect(() => {
     if (!open) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
     const closeOutside = (event: PointerEvent) => {
       if (!panel.current?.contains(event.target as Node)) setOpen(false)
     }
-    window.addEventListener('keydown', closeOnEscape)
     window.addEventListener('pointerdown', closeOutside)
     return () => {
-      window.removeEventListener('keydown', closeOnEscape)
       window.removeEventListener('pointerdown', closeOutside)
     }
   }, [open])
@@ -73,16 +76,16 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
       <summary>
         <span>Drive by hand</span>
         {interrupted && train.mode === 'manual' && (
-          <span className="drive-badge">Show paused</span>
+          <span className="drive-badge">Timetable paused</span>
         )}
       </summary>
       <div className="drive-body" data-locked={locked || undefined}>
         <p className="drive-note">
           {locked
-            ? 'The show is running. Take over to drive the train yourself.'
+            ? 'The timetable is running. Take over to drive the train yourself.'
             : interrupted
-              ? 'The show is paused while you drive. Start the show to carry on.'
-              : 'Driving by hand pauses the show.'}
+              ? 'The timetable is paused while you drive. Start the trains to carry on.'
+              : 'Driving by hand pauses the timetable.'}
         </p>
         {locked ? (
           <Button size="lg" block onClick={() => setTakenOver(true)}>
@@ -136,7 +139,19 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
             Faster
           </Button>
         </div>
-        <ErrorText error={manual.error} />
+        <ToggleGroup
+          aria-label="Direction"
+          value={train.direction}
+          items={DIRECTIONS}
+          disabled={locked || turn.busy || speed > 0}
+          onValueChange={(direction) =>
+            turn.run(() => driveTrain({ direction }))
+          }
+        />
+        {speed > 0 && !locked && (
+          <p className="drive-note">Stop the train to change direction.</p>
+        )}
+        <ErrorText error={manual.error ?? turn.error} />
       </div>
     </details>
   )

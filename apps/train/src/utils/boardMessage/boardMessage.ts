@@ -1,0 +1,28 @@
+import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+
+import { opensText } from '../hoursText'
+import zoneName from '../zoneName'
+
+/**
+ * The top line of the departure board when no trip is under way: boarding, getting ready, when
+ * the station opens, or that no trains are running.
+ * @param train The train status.
+ * @param config The train configuration, for names and the opening hours.
+ * @param locale A BCP 47 locale for times; the browser's when left out.
+ */
+export default function boardMessage(
+  train: TrainStatus,
+  config: TrainConfig,
+  locale?: string
+): string {
+  if (train.state === 'boarding' && train.zone !== null) {
+    return `Now boarding at ${zoneName(config, train.zone)}`
+  }
+  if (train.state === 'starting' || train.state === 'locating') {
+    return 'The first train is getting ready'
+  }
+  if (train.hours.scheduled && !train.hours.open) {
+    return opensText(config.hours, train.time, locale)
+  }
+  return 'No trains running'
+}

@@ -3,7 +3,7 @@ export const WIZARD_STEPS = [
   'track',
   'lap',
   'stops',
-  'times',
+  'hours',
   'done',
 ] as const
 export type WizardStep = (typeof WIZARD_STEPS)[number]

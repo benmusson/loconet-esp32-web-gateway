@@ -14,7 +14,6 @@ export default function newZone(zones: readonly TrainZone[]): TrainZone {
     station: false,
     approach_speed: last?.approach_speed ?? 15,
     stop_delay_s: last?.stop_delay_s ?? 2,
-    dwell_s: last?.dwell_s ?? 20,
     timeout_s: last?.timeout_s ?? 30,
   }
 }

@@ -4,11 +4,11 @@ const MOVING: TrainStatus['state'][] = [
   'starting',
   'locating',
   'running',
-  'approaching',
+  'arriving',
 ]
 
 /**
- * Whether the train is driving, as opposed to stopped, stalled or waiting at a station.
+ * Whether the train is driving, as opposed to stopped, stalled or boarding at a station.
  * @param train The train status.
  */
 export default function isMoving(train: TrainStatus): boolean {

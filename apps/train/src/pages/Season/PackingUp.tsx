@@ -4,7 +4,7 @@ import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
 
 import useTrain from '../../hooks/useTrain'
-import { finishShow, saveSettings } from '../../store'
+import { finishTimetable, saveSettings } from '../../store'
 import backupFile from '../../utils/backupFile'
 import isParked from '../../utils/isParked'
 import packedUp from '../../utils/packedUp'
@@ -22,7 +22,7 @@ function download(config: TrainConfig) {
 }
 
 /**
- * The three steps of packing up: park the train at a station, turn the daily show off, and keep
+ * The three steps of packing up: park the train at a station, turn the opening hours off, and keep
  * a backup of the settings for next year. Each shows a tick once done.
  */
 export default function PackingUp({ config }: { config: TrainConfig }) {
@@ -38,25 +38,25 @@ export default function PackingUp({ config }: { config: TrainConfig }) {
         ? 'On its way to the station now.'
         : parked
           ? 'Parked and resting.'
-          : 'It finishes the lap at the next station and stops.',
+          : 'It runs on to the next station and stops there.',
       action: (
         <Button
           icon="flag"
           disabled={busy || parked || train?.finishing}
-          onClick={() => run(finishShow)}
+          onClick={() => run(finishTimetable)}
         >
           Finish at a station
         </Button>
       ),
     },
     {
-      done: !config.schedule.enabled,
-      title: 'Turn off the daily show',
+      done: !config.hours.enabled,
+      title: 'Turn off the opening hours',
       detail: 'So the train stays still until next year.',
       action: (
         <Button
           icon="calendar"
-          disabled={busy || !config.schedule.enabled}
+          disabled={busy || !config.hours.enabled}
           onClick={() => run(() => saveSettings(packedUp(config)))}
         >
           Turn it off
@@ -66,7 +66,7 @@ export default function PackingUp({ config }: { config: TrainConfig }) {
     {
       done: backedUp,
       title: 'Keep a backup for next year',
-      detail: 'A small file with the stops, buttons and show times.',
+      detail: 'A small file with the zones, stations, timetable and hours.',
       action: (
         <Button
           icon="download"

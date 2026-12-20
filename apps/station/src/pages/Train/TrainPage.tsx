@@ -3,9 +3,9 @@ import type { TrainZone } from '@loconet-gateway/api'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
-import useTrainTimings from '../../hooks/useTrainTimings'
+import useZoneVisits from '../../hooks/useZoneVisits'
 import { trainSettingsResource } from '../../store'
-import LapTimes from './LapTimes'
+import Timetable from './Timetable'
 import TrainDriveCard from './TrainDriveCard'
 import TrainOverview from './TrainOverview'
 import ZoneTimeline from './ZoneTimeline'
@@ -15,14 +15,15 @@ import './train.css'
 const NO_ZONES: TrainZone[] = []
 
 /**
- * The Christmas Train for power users: live state, its zones with timings and sensor hits, laps,
- * and its raw controls.
+ * The Christmas Train for power users: live state, the timetable, its zones with crossing times
+ * and sensor hits, and its raw controls.
  */
 export default function TrainPage() {
   const train = useGateway((state) => state.train)
   const settings = useResource(trainSettingsResource)
   const config = settings.data?.config ?? null
-  const timings = useTrainTimings(config?.zones ?? NO_ZONES)
+  const zones = config?.zones ?? NO_ZONES
+  const visits = useZoneVisits(zones)
 
   if (!train) {
     return (
@@ -34,7 +35,7 @@ export default function TrainPage() {
 
   return (
     <div className="page train-page">
-      <TrainOverview train={train} config={config} laps={timings.laps} />
+      <TrainOverview train={train} config={config} />
       {settings.error && !config && (
         <Alert
           tone="danger"
@@ -49,27 +50,14 @@ export default function TrainPage() {
             </Button>
           }
         >
-          Zone names and timings need them. {settings.error}
+          Zone names need them. {settings.error}
         </Alert>
       )}
-      {config && (
-        <ZoneTrack
-          train={train}
-          zones={config.zones}
-          stats={timings.stats}
-          fromGateway={timings.fromGateway}
-        />
-      )}
+      <Timetable train={train} zones={zones} />
+      {config && <ZoneTrack train={train} zones={zones} />}
       <div className="train-columns">
-        <ZoneTimeline
-          visits={timings.visits}
-          stats={timings.stats}
-          zones={config?.zones ?? NO_ZONES}
-        />
-        <div className="train-side">
-          <TrainDriveCard train={train} config={config} />
-          <LapTimes laps={timings.laps} train={train} />
-        </div>
+        <ZoneTimeline visits={visits} zones={zones} />
+        <TrainDriveCard train={train} config={config} />
       </div>
     </div>
   )

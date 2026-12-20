@@ -4,15 +4,15 @@ import { ErrorText } from '@loconet-gateway/common'
 import NumberField from '../../components/NumberField'
 import useTrain from '../../hooks/useTrain'
 import { turnPowerOn } from '../../store'
-import runningPace, {
-  paceSpeed,
-  type RunningPace,
-} from '../../utils/runningPace'
+import speedLevel, {
+  type SpeedLevel,
+  timetableSpeeds,
+} from '../../utils/timetableSpeeds'
 import type { SetupStepProps } from './setupStep'
 import TrackPicture from './TrackPicture'
 import TrainSpotted from './TrainSpotted'
 
-const PACES: { value: RunningPace; label: string }[] = [
+const LEVELS: { value: SpeedLevel; label: string }[] = [
   { value: 'slow', label: 'Slow' },
   { value: 'medium', label: 'Medium' },
   { value: 'fast', label: 'Fast' },
@@ -20,7 +20,7 @@ const PACES: { value: RunningPace; label: string }[] = [
 
 /**
  * Setup step 2: put the train on the track and switch the track power on. A picture shows how,
- * and the step says where it can see the train. The train number and speed are under Advanced.
+ * and the step says where it can see the train. The train number and speeds are under Advanced.
  */
 export default function SetupTrack({
   config,
@@ -33,7 +33,7 @@ export default function SetupTrack({
     <>
       <p className="setup-intro">
         Set the train on the rails anywhere on the loop, with its lights facing
-        the way it should go.
+        the way it goes forward.
       </p>
       <TrackPicture />
       <Card>
@@ -65,15 +65,25 @@ export default function SetupTrack({
               error={errors.address}
               onValueChange={(address) => onChange({ ...config, address })}
             />
-            <Field label="Running speed" error={errors.cruise_speed}>
+            <Field
+              label="Speeds"
+              hint="Leisurely, regular and express trips all go up or down together."
+              error={errors['timetable.regular_speed']}
+            >
               <ToggleGroup
-                aria-label="Running speed"
-                value={runningPace(config.cruise_speed, config.speed_limit)}
-                items={PACES}
-                onValueChange={(pace) =>
+                aria-label="Speeds"
+                value={speedLevel(
+                  config.timetable.regular_speed,
+                  config.speed_limit
+                )}
+                items={LEVELS}
+                onValueChange={(level) =>
                   onChange({
                     ...config,
-                    cruise_speed: paceSpeed(pace, config.speed_limit),
+                    timetable: {
+                      ...config.timetable,
+                      ...timetableSpeeds(level, config.speed_limit),
+                    },
                   })
                 }
               />

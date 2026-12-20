@@ -36,7 +36,8 @@ describe('paletteCommands', () => {
   })
   it('matches pages and actions by words', () => {
     expect(labels('mon')).toEqual(['Go to Monitor'])
-    expect(labels('train park')).toEqual(['Park the train at the next station'])
+    expect(labels('train finish')).toEqual(['Finish at the next station'])
+    expect(labels('reverse')).toEqual(['Reverse the Christmas Train'])
   })
 })
 
@@ -58,10 +59,11 @@ describe('paletteCommands for locos', () => {
     expect(shown).toContain('Track power on')
     const commands = paletteCommands('', pages, {
       power: 'on',
-      train: { start: false, park: true, stop: true },
+      train: { start: false, finish: true, stop: true },
     }).map((command) => command.label)
     expect(commands).not.toContain('Track power on')
     expect(commands).not.toContain('Start the Christmas Train')
+    expect(commands).toContain('Reverse the Christmas Train')
     expect(commands).toContain('Track power off')
   })
   it('switches a function and releases a loco', () => {

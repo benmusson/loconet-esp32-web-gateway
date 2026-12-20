@@ -12,7 +12,7 @@ export default function GuestLock({ config }: { config: TrainConfig }) {
   return (
     <Card
       title="Settings are locked"
-      description="Guest mode is on, so visitors can run the show but not change it. Turn it off here to change the settings, and turn it back on in Settings, Guests."
+      description="Guest mode is on, so visitors can start and stop the trains but not change the settings. Turn it off here to change the settings, and turn it back on in Settings, Guests."
     >
       <div>
         <Button

@@ -10,7 +10,7 @@ export default function SetupWelcome() {
       <p className="setup-intro">
         Let's get the Christmas train ready. It takes about five minutes: put
         the train on the track, let it drive one lap to learn the way round,
-        name the stops, and pick when the show runs.
+        name the places and pick the two stations, and set the opening hours.
       </p>
     </div>
   )

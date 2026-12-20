@@ -1,10 +1,10 @@
 import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
+import DepartureBoard from '../../components/DepartureBoard'
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
 import MainAction from '../../components/MainAction'
 import QuickButtons from '../../components/QuickButtons'
 import StatusCard from '../../components/StatusCard'
-import TonightCard from '../../components/TonightCard'
 import TrainFacts from '../../components/TrainFacts'
 import VillageMap from '../../components/VillageMap'
 import useInView from '../../hooks/useInView'
@@ -18,10 +18,11 @@ export interface HomePageProps {
 }
 
 /**
- * The show. On wide screens the village fills the window like a diorama, with the ticket and
- * tonight's timetable beside it and the controls docked below; on phones the ticket, the village
- * and the controls stack, with the main action, the lights and the bell kept in a bar along the
- * bottom until the full row of buttons comes into view. Guest mode leaves out driving by hand.
+ * The railway station. On wide screens the village fills the window like a diorama, with the
+ * ticket and the departure board beside it and the controls docked below; on phones the ticket,
+ * the village, the departure board and the controls stack, with the main action, the lights and
+ * the bell kept in a bar along the bottom until the full row of buttons comes into view. Guest
+ * mode leaves out driving by hand.
  */
 export default function HomePage({ setupSkipped }: HomePageProps) {
   const train = useTrain((state) => state.train)
@@ -77,7 +78,9 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
         </div>
         <div className="home-ticket">
           <StatusCard train={train} config={config} />
-          <TonightCard train={train} config={config} />
+        </div>
+        <div className="home-board">
+          <DepartureBoard train={train} config={config} />
         </div>
         <div className="home-dock">
           <div

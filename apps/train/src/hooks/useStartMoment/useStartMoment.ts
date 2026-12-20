@@ -3,20 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 
 const MOMENT_MS = 3_500
 
-function inShow(train: TrainStatus): boolean {
+function timetableRunning(train: TrainStatus): boolean {
   return (
-    train.mode === 'attract' &&
+    train.mode === 'timetable' &&
     train.state !== 'stopped' &&
     train.state !== 'stalled'
   )
 }
 
 /**
- * True for a few seconds after the show starts, for a little celebration on the map.
+ * True for a few seconds after the trains start, for a little celebration on the map.
  * @param train The train status.
  */
 export default function useStartMoment(train: TrainStatus): boolean {
-  const running = inShow(train)
+  const running = timetableRunning(train)
   const before = useRef(running)
   const [moment, setMoment] = useState(false)
 

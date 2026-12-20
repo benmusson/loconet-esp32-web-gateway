@@ -99,3 +99,22 @@ describe('trainReducer', () => {
     expect(state.zoneEntries).toEqual([])
   })
 })
+
+describe('trainReducer departures', () => {
+  it('notes when the train leaves a platform, until it moves on', () => {
+    let state = receive(
+      initialTrainState,
+      snapshot({ train: train({ state: 'boarding', zone: 2 }) }),
+      0
+    )
+    expect(state.departure).toBeNull()
+    state = receive(
+      state,
+      { type: 'train', train: train({ state: 'running', zone: 2 }) },
+      4_000
+    )
+    expect(state.departure).toEqual({ zone: 2, at: 4_000 })
+    state = enter(state, 3, 9_000)
+    expect(state.departure).toBeNull()
+  })
+})

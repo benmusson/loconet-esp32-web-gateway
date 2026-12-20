@@ -1,15 +1,20 @@
 import { type Static, Type } from '@sinclair/typebox'
 
-import { Milliseconds } from './common'
+import { Direction, Milliseconds } from './common'
 import { LocoAddress, ThrottleSpeed } from './throttle'
 
 export const TRAIN_ZONE_LIMIT = 8
 export const TRAIN_FUNCTION_LIMIT = 8
+export const TRAIN_TIMETABLE_LENGTH = 4
+export const TRAIN_EXTRA_LAPS_LIMIT = 3
 
 const ClockTime = Type.String({
   pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$',
   description: 'Local time as HH:MM.',
 })
+
+const percent = (description: string) =>
+  Type.Integer({ minimum: 0, maximum: 100, description })
 
 export const TrainZone = Type.Object(
   {
@@ -20,25 +25,21 @@ export const TrainZone = Type.Object(
       description: 'The OPC_INPUT_REP address of the zone’s block detector.',
     }),
     station: Type.Boolean({
-      description: 'In attract mode the train slows, stops and waits here.',
+      description:
+        'Timetable trips run between stations. The train slows in the zone before a station, whichever way it is heading, and stops in it.',
     }),
     approach_speed: ThrottleSpeed,
     stop_delay_s: Type.Integer({
       minimum: 0,
       maximum: 600,
       description:
-        'Seconds at approach speed between entering the zone and stopping.',
-    }),
-    dwell_s: Type.Integer({
-      minimum: 0,
-      maximum: 3600,
-      description: 'Seconds stopped at the station.',
+        'Seconds at approach speed between entering the station and stopping.',
     }),
     timeout_s: Type.Integer({
       minimum: 5,
       maximum: 600,
       description:
-        'Seconds the train may take to reach the next zone before it counts as stalled.',
+        'Seconds the train may take to cross the zone at regular speed before it counts as stalled. Scaled up for slower speeds.',
     }),
   },
   { $id: 'TrainZone' }
@@ -57,39 +58,80 @@ export const TrainFunction = Type.Object(
 )
 export type TrainFunction = Static<typeof TrainFunction>
 
-export const TrainSchedule = Type.Object(
+const TimetableSpeed = Type.Integer({ minimum: 1, maximum: 126 })
+
+export const TrainTimetable = Type.Object(
+  {
+    regular_speed: TimetableSpeed,
+    leisurely_speed: TimetableSpeed,
+    express_speed: TimetableSpeed,
+    dwell_min_s: Type.Integer({
+      minimum: 0,
+      maximum: 3600,
+      description: 'The shortest wait at a station.',
+    }),
+    dwell_max_s: Type.Integer({
+      minimum: 0,
+      maximum: 3600,
+      description: 'The longest wait at a station. At least dwell_min_s.',
+    }),
+    reverse_percent: percent(
+      'Chance the train changes direction at a station.'
+    ),
+    extra_laps_percent: percent(
+      'Chance the train runs extra laps, passing its destination, before it arrives.'
+    ),
+    extra_laps_max: Type.Integer({
+      minimum: 1,
+      maximum: TRAIN_EXTRA_LAPS_LIMIT,
+    }),
+    pace_percent: percent(
+      'Chance a trip runs at leisurely or express speed instead of regular.'
+    ),
+  },
+  { $id: 'TrainTimetable' }
+)
+export type TrainTimetable = Static<typeof TrainTimetable>
+
+export const TrainHours = Type.Object(
   {
     enabled: Type.Boolean(),
-    start: ClockTime,
-    end: ClockTime,
+    open: ClockTime,
+    close: ClockTime,
     time_zone: Type.String({
       minLength: 1,
       maxLength: 47,
       description: 'A POSIX TZ string, such as CST6CDT,M3.2.0,M11.1.0.',
     }),
   },
-  { $id: 'TrainSchedule' }
+  {
+    $id: 'TrainHours',
+    description:
+      'The timetable starts at opening time and finishes at the next station at closing time. Closing may be after midnight.',
+  }
 )
-export type TrainSchedule = Static<typeof TrainSchedule>
+export type TrainHours = Static<typeof TrainHours>
 
 export const TrainConfig = Type.Object(
   {
     address: LocoAddress,
-    cruise_speed: ThrottleSpeed,
     speed_limit: ThrottleSpeed,
     lights_function: Type.Union(
       [Type.Integer({ minimum: 0, maximum: 28 }), Type.Null()],
       {
-        description: 'Turned on when the show starts and off when it ends.',
+        description:
+          'Turned on when the timetable starts and off when it finishes.',
       }
     ),
     zones: Type.Array(TrainZone, {
       minItems: 1,
       maxItems: TRAIN_ZONE_LIMIT,
-      description: 'In the order the train passes them.',
+      description:
+        'In the order the train passes them running forward. Running in reverse passes them the other way.',
     }),
     functions: Type.Array(TrainFunction, { maxItems: TRAIN_FUNCTION_LIMIT }),
-    schedule: TrainSchedule,
+    timetable: TrainTimetable,
+    hours: TrainHours,
     guest_mode: Type.Boolean({
       description: 'The Christmas Train app hides its settings.',
     }),
@@ -110,18 +152,57 @@ export const TrainSettings = Type.Object(
 )
 export type TrainSettings = Static<typeof TrainSettings>
 
-export const TrainState = Type.Union([
-  Type.Literal('stopped'),
-  Type.Literal('starting'),
-  Type.Literal('locating'),
-  Type.Literal('running'),
-  Type.Literal('approaching'),
-  Type.Literal('dwelling'),
-  Type.Literal('stalled'),
-])
+export const TrainState = Type.Union(
+  [
+    Type.Literal('stopped'),
+    Type.Literal('starting'),
+    Type.Literal('locating'),
+    Type.Literal('running'),
+    Type.Literal('arriving'),
+    Type.Literal('boarding'),
+    Type.Literal('stalled'),
+  ],
+  {
+    description:
+      'arriving: slowing in the zone before a station or stopping in it. boarding: stopped at a station until the next departure.',
+  }
+)
 export type TrainState = Static<typeof TrainState>
 
+export const TrainPace = Type.Union(
+  [Type.Literal('leisurely'), Type.Literal('regular'), Type.Literal('express')],
+  { $id: 'TrainPace' }
+)
+export type TrainPace = Static<typeof TrainPace>
+
 const ZoneNumber = Type.Integer({ minimum: 1, maximum: TRAIN_ZONE_LIMIT })
+
+export const TrainTrip = Type.Object(
+  {
+    from: Type.Union([ZoneNumber, Type.Null()], {
+      description:
+        'The station the trip leaves from. Null for a first trip that starts between stations.',
+    }),
+    to: ZoneNumber,
+    direction: Direction,
+    pace: TrainPace,
+    laps: Type.Integer({
+      minimum: 0,
+      maximum: TRAIN_EXTRA_LAPS_LIMIT,
+      description:
+        'Extra laps before arriving. Counts down as the train passes its destination.',
+    }),
+    departs_in_ms: Type.Union([Milliseconds, Type.Null()], {
+      description: 'Null once the train has left.',
+    }),
+    arrives_in_ms: Type.Union([Milliseconds, Type.Null()], {
+      description:
+        'An estimate from the zone times. Null until the gateway has timed the zones on the way.',
+    }),
+  },
+  { $id: 'TrainTrip' }
+)
+export type TrainTrip = Static<typeof TrainTrip>
 
 export const TrainProblem = Type.Union(
   [
@@ -145,12 +226,12 @@ export const TrainZoneStats = Type.Object(
     entered_ms: Type.Union([Milliseconds, Type.Null()], {
       description: 'When the train last entered this zone.',
     }),
-    last_trip_ms: Type.Union([Milliseconds, Type.Null()], {
+    last_ms: Type.Union([Milliseconds, Type.Null()], {
       description:
-        'How long the train took to get here from the zone before, the last time it ran without stopping.',
+        'The last time the train crossed this zone without stopping, scaled to regular speed.',
     }),
-    average_trip_ms: Type.Union([Milliseconds, Type.Null()], {
-      description: 'A running average of trips to this zone.',
+    average_ms: Type.Union([Milliseconds, Type.Null()], {
+      description: 'A running average of crossings, scaled to regular speed.',
     }),
   },
   { $id: 'TrainZoneStats' }
@@ -160,38 +241,36 @@ export type TrainZoneStats = Static<typeof TrainZoneStats>
 export const TrainStatus = Type.Object(
   {
     state: TrainState,
-    mode: Type.Union([Type.Literal('attract'), Type.Literal('manual')], {
+    mode: Type.Union([Type.Literal('timetable'), Type.Literal('manual')], {
       description:
-        'Attract mode drives the train from station to station; manual mode follows PATCH requests.',
+        'The timetable runs trips between stations; manual mode follows PATCH requests.',
     }),
     finishing: Type.Boolean({
       description:
-        'Heading to the next station to park there and end attract mode.',
+        'Heading to the next station to stop there and end the timetable.',
     }),
+    direction: Direction,
     zone: Type.Union([ZoneNumber, Type.Null()], {
       description: 'The last zone the train entered.',
     }),
-    next_zone: Type.Union([ZoneNumber, Type.Null()]),
-    speed: ThrottleSpeed,
-    departs_in_ms: Type.Union([Milliseconds, Type.Null()], {
-      description:
-        'While waiting at a station: milliseconds until the train leaves.',
+    next_zone: Type.Union([ZoneNumber, Type.Null()], {
+      description: 'The zone the train reaches next in its direction.',
     }),
+    speed: ThrottleSpeed,
     functions: Type.Array(Type.Boolean(), {
       minItems: 29,
       maxItems: 29,
       description: 'F0 to F28.',
     }),
-    laps: Type.Integer({
-      minimum: 0,
-      description: 'Times the train has entered the first zone since start-up.',
-    }),
-    last_lap_ms: Type.Union([Milliseconds, Type.Null()], {
+    timetable: Type.Array(TrainTrip, {
+      maxItems: TRAIN_TIMETABLE_LENGTH,
       description:
-        'The last full lap, from entering the first zone to entering it again. Null until a lap completes without a stop.',
+        'The trip under way or next to leave, then the ones after it. Empty outside timetable mode.',
     }),
-    best_lap_ms: Type.Union([Milliseconds, Type.Null()]),
-    average_lap_ms: Type.Union([Milliseconds, Type.Null()]),
+    trips: Type.Integer({
+      minimum: 0,
+      description: 'Timetable trips completed since start-up.',
+    }),
     problem: TrainProblem,
     zones: Type.Array(TrainZoneStats, {
       maxItems: TRAIN_ZONE_LIMIT,
@@ -202,12 +281,12 @@ export const TrainStatus = Type.Object(
     message: Type.Union([Type.String(), Type.Null()], {
       description: 'Why the train stopped or what it is doing, in plain words.',
     }),
-    show: Type.Object({
+    hours: Type.Object({
       scheduled: Type.Boolean({
-        description: 'The schedule is enabled and the gateway knows the time.',
+        description: 'Hours are enabled and the gateway knows the time.',
       }),
-      active: Type.Boolean({
-        description: 'The current time is inside the show window.',
+      open: Type.Boolean({
+        description: 'The current time is between opening and closing.',
       }),
     }),
     time: Type.Union([ClockTime, Type.Null()], {
@@ -221,6 +300,7 @@ export type TrainStatus = Static<typeof TrainStatus>
 export const TrainDrive = Type.Object(
   {
     speed: Type.Optional(ThrottleSpeed),
+    direction: Type.Optional(Direction),
     functions: Type.Optional(
       Type.Record(
         Type.String({ pattern: '^([0-9]|1[0-9]|2[0-8])$' }),

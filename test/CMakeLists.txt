@@ -19,6 +19,13 @@ add_library(gateway_core
     ${GATEWAY_MAIN}/dcc.c
     ${GATEWAY_MAIN}/throttle.c
     ${GATEWAY_MAIN}/train.c
+    ${GATEWAY_MAIN}/train_config.c
+    ${GATEWAY_MAIN}/train_route.c
+    ${GATEWAY_MAIN}/train_plan.c
+    ${GATEWAY_MAIN}/train_motion.c
+    ${GATEWAY_MAIN}/train_sensor.c
+    ${GATEWAY_MAIN}/train_tick.c
+    ${GATEWAY_MAIN}/train_estimate.c
     ${GATEWAY_MAIN}/json_layout.c
     ${GATEWAY_MAIN}/json_throttle.c
     ${GATEWAY_MAIN}/json_packet.c
@@ -26,6 +33,8 @@ add_library(gateway_core
     ${GATEWAY_MAIN}/json_event.c
     ${GATEWAY_MAIN}/json_request.c
     ${GATEWAY_MAIN}/json_train.c
+    ${GATEWAY_MAIN}/json_train_config.c
+    ${GATEWAY_MAIN}/json_train_parse.c
 )
 target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN})
 target_link_libraries(gateway_core PUBLIC loconet cjson)
@@ -52,7 +61,10 @@ add_executable(gateway_tests
     unit/test_dcc.c
     unit/test_throttle.c
     unit/test_json_request.c
+    unit/train_harness.c
     unit/test_train.c
+    unit/test_train_service.c
+    unit/test_train_plan.c
     unit/test_json_train.c
 )
 target_link_libraries(gateway_tests PRIVATE gateway_core)

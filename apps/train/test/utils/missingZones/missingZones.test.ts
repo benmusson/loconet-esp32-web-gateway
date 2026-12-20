@@ -6,7 +6,7 @@ describe('missingZones', () => {
   it('lists the zones that have not answered', () => {
     const zones = trainConfig().zones.slice(0, 3)
     expect(missingZones(zones, [true, false, true])).toEqual([
-      { number: 2, name: 'Church', sensor: 2 },
+      { number: 2, name: 'Eastgate', sensor: 2 },
     ])
   })
   it('is empty when every zone answered', () => {

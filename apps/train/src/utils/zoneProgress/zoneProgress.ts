@@ -1,13 +1,13 @@
-import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
-
 export const HOLD = 0.94
 export const PLATFORM = 0.5
 
 export interface ZoneProgressInput {
-  train: Pick<TrainStatus, 'state' | 'mode'>
-  zone: TrainZone
   travelMs: number
   elapsedMs: number
+  stopping: boolean
+  standing: boolean
+  stopDelayMs: number
+  departedMs: number | null
 }
 
 function glide(fraction: number): number {
@@ -22,24 +22,28 @@ function easeOut(fraction: number): number {
 }
 
 /**
- * How far through its current zone the train probably is, from 0 (just entered) to 1. It glides
- * forward at the estimated pace and slows to a hold just before the end until the next sensor
- * reports. In attract mode it stops half way into a station, waits there, then moves on.
- * @param input The train, its zone, the estimated travel time and the time since it entered.
+ * How far through its current zone the train probably is, from 0 (just entered) to 1, in the
+ * way it is heading. It glides on at the estimated pace and slows to a hold just before the end
+ * until the next sensor reports. At a station where it stops it eases to the platform half way
+ * along, stands there, and once it leaves glides on from the platform.
+ * @param input The estimated time to cross the zone, the time since the train entered it,
+ * whether it is stopping or standing at a platform here, how long it takes to stop, and how
+ * long ago it left the platform, or null when it has not stood here.
  */
 export default function zoneProgress({
-  train,
-  zone,
   travelMs,
   elapsedMs,
+  stopping,
+  standing,
+  stopDelayMs,
+  departedMs,
 }: ZoneProgressInput): number {
-  const stops = zone.station && train.mode === 'attract'
-  if (!stops) return HOLD * glide(elapsedMs / travelMs)
-  if (train.state === 'dwelling') return PLATFORM
-  const arrivalMs = Math.max(1_000, zone.stop_delay_s * 1_000)
-  if (train.state === 'approaching' || elapsedMs < arrivalMs) {
-    return PLATFORM * easeOut(elapsedMs / arrivalMs)
+  if (standing) return PLATFORM
+  if (departedMs !== null) {
+    return PLATFORM + (HOLD - PLATFORM) * glide(departedMs / (travelMs / 2))
   }
-  const leftMs = elapsedMs - arrivalMs - zone.dwell_s * 1_000
-  return PLATFORM + (HOLD - PLATFORM) * glide(leftMs / (travelMs / 2))
+  if (stopping) {
+    return PLATFORM * easeOut(elapsedMs / Math.max(1_000, stopDelayMs))
+  }
+  return HOLD * glide(elapsedMs / travelMs)
 }

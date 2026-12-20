@@ -5,19 +5,20 @@ import { type ComponentType, useState } from 'react'
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
-import { saveSettings, startShow } from '../../store'
+import { saveSettings, startTimetable } from '../../store'
 import learnedLapComplete from '../../utils/learnedLapComplete'
 import type { LearnedSpot } from '../../utils/learnSpots'
 import nextStep, { WIZARD_STEPS, type WizardStep } from '../../utils/nextStep'
 import previousStep from '../../utils/previousStep'
 import startAtLowest from '../../utils/startAtLowest'
 import stepErrors from '../../utils/stepErrors'
+import suggestStations from '../../utils/suggestStations'
 import timeZoneForIana from '../../utils/timeZoneForIana'
 import zonesFromSpots from '../../utils/zonesFromSpots'
 import SetupDone from './SetupDone'
+import SetupHours from './SetupHours'
 import SetupLap from './SetupLap'
 import SetupStops from './SetupStops'
-import SetupTimes from './SetupTimes'
 import SetupTrack from './SetupTrack'
 import SetupWelcome from './SetupWelcome'
 import type { SetupStepProps } from './setupStep'
@@ -30,8 +31,8 @@ const steps: Record<
   welcome: { title: 'Welcome', View: SetupWelcome },
   track: { title: 'Put the train on the track', View: SetupTrack },
   lap: { title: 'Learn the way round', View: SetupLap },
-  stops: { title: 'Name the stops', View: SetupStops },
-  times: { title: 'Show times', View: SetupTimes },
+  stops: { title: 'Name the places', View: SetupStops },
+  hours: { title: 'Opening hours', View: SetupHours },
   done: { title: 'All set', View: SetupDone },
 }
 
@@ -42,7 +43,8 @@ export interface SetupPageProps {
 
 /**
  * The first-time setup, one friendly step at a time: welcome, put the train on the track, learn
- * the way round on one lap, name the stops, pick the show times, and start the show.
+ * the way round on one lap, name the places and pick the stations, set the opening hours, and
+ * start the trains.
  */
 export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
   const settings = useSettings()
@@ -73,9 +75,11 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
       if (lapDone) {
         setDraft({
           ...draft,
-          zones: zonesFromSpots(
-            startAtLowest(learned.map((spot) => spot.address)),
-            draft.zones
+          zones: suggestStations(
+            zonesFromSpots(
+              startAtLowest(learned.map((spot) => spot.address)),
+              draft.zones
+            )
           ),
         })
       }
@@ -84,13 +88,13 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
       const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
       setDraft({
         ...draft,
-        schedule: {
-          ...draft.schedule,
+        hours: {
+          ...draft.hours,
           time_zone: timeZoneForIana(browserZone),
         },
       })
     }
-    if (step === 'times') {
+    if (step === 'hours') {
       finish.run(async () => {
         await saveSettings({ ...draft })
         go('done')
@@ -100,9 +104,9 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
     if (following) go(following)
   }
 
-  const startTheShow = () =>
+  const startTheTrains = () =>
     finish.run(async () => {
-      await startShow()
+      await startTimetable()
       onDone()
     })
 
@@ -135,13 +139,13 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
             variant="primary"
             block
             disabled={finish.busy}
-            onClick={startTheShow}
+            onClick={startTheTrains}
           >
             <Icon name="sparkles" size={24} />
-            Start the show
+            Start the trains
           </Button>
           <Button variant="ghost" onClick={onDone}>
-            Not now, go to the show
+            Not now, go to the station
           </Button>
         </div>
       ) : (
@@ -164,7 +168,7 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
           >
             {step === 'welcome'
               ? "Let's start"
-              : step === 'times'
+              : step === 'hours'
                 ? 'Save'
                 : step === 'lap' && !lapDone
                   ? 'Skip the lap'

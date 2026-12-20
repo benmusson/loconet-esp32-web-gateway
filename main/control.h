@@ -37,7 +37,7 @@ ControlResult control_drive_throttle(uint16_t address, const ThrottleDrive *driv
 
 ControlResult control_release_throttle(uint16_t address);
 
-/** @brief Start attract mode. @p out receives the train's status. */
+/** @brief Start the timetable. @p out receives the train's status. */
 ControlResult control_start_train(Train *out);
 
 ControlResult control_stop_train(Train *out);

@@ -4,6 +4,7 @@ import { gateway, type PowerCommand } from '@loconet-gateway/common'
 import { acquire, gatewayStore, release } from '../../store'
 import functionChange from '../../utils/functionChange'
 import type { PaletteAction } from '../../utils/paletteCommands'
+import runTrainCommand from './runTrainCommand'
 
 export interface PaletteResult {
   message: string
@@ -14,12 +15,6 @@ const powerWords: Record<PowerCommand, string> = {
   on: 'Track power on',
   off: 'Track power off',
   emergency_stop: 'Stopped all locos',
-}
-
-const trainWords = {
-  start: 'Started the Christmas Train',
-  finish: 'The train parks at the next station',
-  stop: 'Stopped the Christmas Train',
 }
 
 /**
@@ -76,14 +71,7 @@ export default async function runPaletteAction(
             : undefined,
       }
     }
-    case 'train': {
-      const request = {
-        start: gateway.startTrain,
-        finish: gateway.finishTrain,
-        stop: gateway.stopTrain,
-      }[action.command]
-      gatewayStore.dispatch({ type: 'trainResponse', train: await request() })
-      return { message: trainWords[action.command] }
-    }
+    case 'train':
+      return runTrainCommand(action.command)
   }
 }

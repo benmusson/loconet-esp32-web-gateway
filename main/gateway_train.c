@@ -47,6 +47,8 @@ static void gateway_train_drive(GatewayState *const state, const TrainOutput *co
     const ThrottleDrive drive = {
         .set_speed = true,
         .speed = output->speed,
+        .set_direction = true,
+        .direction = output->direction,
         .function_mask = GATEWAY_TRAIN_ALL_FUNCTIONS,
         .functions = output->functions,
     };

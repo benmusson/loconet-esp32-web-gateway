@@ -11,6 +11,11 @@ export interface ZoneEntry {
   at: number
 }
 
+export interface Departure {
+  zone: number
+  at: number
+}
+
 export interface SpotReport {
   address: number
   at: number
@@ -19,6 +24,7 @@ export interface SpotReport {
 export interface TrainAppState extends GatewayState {
   trainAt: number | null
   zoneEntries: ZoneEntry[]
+  departure: Departure | null
   spotsSeen: SpotReport[]
 }
 
@@ -30,6 +36,7 @@ export const initialTrainState: TrainAppState = {
   ...initialGatewayState,
   trainAt: null,
   zoneEntries: [],
+  departure: null,
   spotsSeen: [],
 }
 
@@ -55,10 +62,30 @@ function withEntry(
   return next.length > ZONE_HISTORY ? next.slice(-ZONE_HISTORY) : next
 }
 
+const STANDING: TrainStatus['state'][] = ['boarding', 'stopped', 'stalled']
+
+function withDeparture(
+  departure: Departure | null,
+  previous: TrainStatus | null,
+  train: TrainStatus,
+  at: number
+): Departure | null {
+  if (train.zone === null) return null
+  const stood = previous !== null && STANDING.includes(previous.state)
+  if (
+    stood &&
+    !STANDING.includes(train.state) &&
+    previous.zone === train.zone
+  ) {
+    return { zone: train.zone, at }
+  }
+  return departure?.zone === train.zone ? departure : null
+}
+
 /**
  * The Christmas Train app's state after an action: the gateway state from `gatewayReducer`, plus
  * when the train status last arrived (for local countdowns), when the train entered each zone
- * recently (for estimating how long a zone takes) and the recent track spots that saw a train
+ * recently, when it last left a platform (for drawing it on the map) and the recent track spots that saw a train
  * arrive (for learning the loop). A snapshot starts the zone history again.
  * @param state The current state.
  * @param action What happened.
@@ -84,14 +111,16 @@ export default function trainReducer(
   if (!update) return next
   const fresh = action.type === 'message' && action.message.type === 'snapshot'
   const entries = fresh ? [] : state.zoneEntries
+  const previous = fresh ? null : state.train
   return {
     ...next,
     trainAt: update.at,
-    zoneEntries: withEntry(
-      entries,
-      fresh ? null : state.train,
+    departure: withDeparture(
+      fresh ? null : state.departure,
+      previous,
       update.train,
       update.at
     ),
+    zoneEntries: withEntry(entries, previous, update.train, update.at),
   }
 }

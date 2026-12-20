@@ -5,20 +5,20 @@ import { useState } from 'react'
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
-import useTrainTimings from '../../hooks/useTrainTimings'
 import { trainSettingsResource } from '../../store'
-import formatElapsed from '../../utils/formatElapsed'
-import formatSpan from '../../utils/formatSpan'
-import lastLapMs from '../../utils/lastLapMs'
+import directionLabel from '../../utils/directionLabel'
+import modeLabel from '../../utils/modeLabel'
 import trainStateLook from '../../utils/trainStateLook'
+import zoneName from '../../utils/zoneName'
 import ProblemNotice from '../Train/ProblemNotice'
 import TrainButtons from '../Train/TrainButtons'
+import TrainTripLine from './TrainTripLine'
 
 const NO_ZONES: TrainZone[] = []
 
-function zoneName(zones: TrainZone[], zone: number | null) {
-  if (zone === null) return 'Unknown'
-  return zones[zone - 1]?.name ?? `Zone ${zone}`
+function hoursText(hours: TrainStatus['hours']) {
+  if (!hours.scheduled) return 'Not set'
+  return hours.open ? 'Open' : 'Closed'
 }
 
 function TrainSummary({
@@ -31,10 +31,8 @@ function TrainSummary({
   address: number | null
 }) {
   const driver = useTrainDriver(train)
-  const { laps } = useTrainTimings(zones)
   const power = useGateway((state) => state.power.state)
   const look = trainStateLook(train.state, power)
-  const lastLap = lastLapMs(train, laps)
   const [picked, setPicked] = useState<number | null>(null)
   const pickedZone = picked === null ? null : zones[picked]
 
@@ -44,12 +42,8 @@ function TrainSummary({
         <Badge tone={look.tone} dot>
           {look.label}
         </Badge>
-        <Badge tone="outline">
-          {train.mode === 'attract'
-            ? 'Show (attract mode)'
-            : 'Drive by hand (manual)'}
-        </Badge>
-        {train.finishing && <Badge tone="warning">Parking</Badge>}
+        <Badge tone="outline">{modeLabel(train.mode)}</Badge>
+        {train.finishing && <Badge tone="warning">Finishing</Badge>}
       </div>
       <div className="mini-train-where">
         <span>{zoneName(zones, train.zone)}</span>
@@ -58,6 +52,7 @@ function TrainSummary({
           {train.next_zone === null ? 'None' : zoneName(zones, train.next_zone)}
         </span>
       </div>
+      <TrainTripLine train={train} zones={zones} />
       {train.problem || train.state === 'stalled' ? (
         <ProblemNotice
           train={train}
@@ -101,16 +96,18 @@ function TrainSummary({
           <dd>{train.speed}</dd>
         </div>
         <div>
-          <dt>Laps</dt>
-          <dd>{train.laps}</dd>
+          <dt>Direction</dt>
+          <dd>{directionLabel(train.direction)}</dd>
         </div>
         <div>
-          <dt>Last lap</dt>
-          <dd>{lastLap === null ? '–' : formatSpan(lastLap)}</dd>
+          <dt>Trips</dt>
+          <dd>{train.trips}</dd>
         </div>
         <div>
-          <dt>Running</dt>
-          <dd>{formatElapsed(train.running_ms)}</dd>
+          <dt>Hours</dt>
+          <dd data-tone={train.hours.open ? 'success' : undefined}>
+            {hoursText(train.hours)}
+          </dd>
         </div>
       </dl>
       <div className="mini-actions">
@@ -121,8 +118,8 @@ function TrainSummary({
 }
 
 /**
- * The Christmas Train in brief: where it is and goes next, its zones, its figures, and start,
- * park and stop.
+ * The Christmas Train in brief: where it is and goes next, its trip, its zones, its figures, and
+ * start, finish and stop.
  */
 export default function TrainPanel() {
   const train = useGateway((state) => state.train)

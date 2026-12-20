@@ -191,7 +191,7 @@ ControlResult control_start_train(Train *const out) {
 
 static TrainOutput control_train_finish(Train *const train, const void *const argument) {
     (void)argument;
-    return train_finish(train, true);
+    return train_finish(train, true, gateway_now_ms());
 }
 
 ControlResult control_finish_train(Train *const out) {
@@ -209,7 +209,7 @@ ControlResult control_drive_train(const TrainDriveRequest *const request, Train 
 ControlResult control_configure_train(const TrainConfig *const config) {
     if (!train_config_valid(config)) return CONTROL_BAD_REQUEST;
     if (train_store_save(config) != ESP_OK) return CONTROL_INTERNAL;
-    network_time_set_zone(config->schedule.time_zone);
+    network_time_set_zone(config->hours.time_zone);
     GatewayState *const state = gateway_lock();
     gateway_train_apply(state, train_configure(&state->train, config));
     state->train_saved = true;

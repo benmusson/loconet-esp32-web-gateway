@@ -44,8 +44,8 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
 }
 
 /**
- * The village at night, the star of the show: each zone's building beside its own stretch of
- * track with its name on a hanging board, stations with people waiting, gas lamps along the
+ * The village at night: each zone's building beside its own stretch of track with its name on a
+ * hanging board, the stations with gold nameboards and people waiting, gas lamps along the
  * line, the village square in the middle, and the train gliding round. Tall on phones, wide
  * elsewhere.
  */
@@ -59,8 +59,8 @@ export default function VillageMap({ train, config }: VillageMapProps) {
     config.lights_function !== null &&
     (train.functions[config.lights_function] ?? false)
   const lost = train.zone === null || train.zone > zoneCount
-  const showOn =
-    train.mode === 'attract' &&
+  const running =
+    train.mode === 'timetable' &&
     train.state !== 'stopped' &&
     train.state !== 'stalled'
   const zones = numberedZones(config.zones).map(({ zone, number }) => ({
@@ -80,7 +80,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
     <figure
       className="village-map"
       data-shape={geometry.vertical ? 'tall' : 'wide'}
-      data-show={showOn ? 'on' : 'off'}
+      data-running={running ? 'on' : 'off'}
       data-power={isPowered(power) ? undefined : 'off'}
     >
       <svg
@@ -118,8 +118,8 @@ export default function VillageMap({ train, config }: VillageMapProps) {
               <MapStation
                 key={number}
                 {...scenery.platform}
-                nextStop={stop === number && train.state !== 'dwelling'}
-                trainHere={train.zone === number && train.state === 'dwelling'}
+                nextStop={stop === number && train.state !== 'boarding'}
+                trainHere={train.zone === number && train.state === 'boarding'}
               />
             ))}
           {zones.map(({ number, kind, scenery, current }) => (
@@ -140,6 +140,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
                 : scenery.plaque)}
               current={current}
               next={next}
+              station={zone.station}
             />
           ))}
           {zones
@@ -151,7 +152,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
                 y={scenery.arrival.y}
                 active={
                   train.zone === number &&
-                  (train.state === 'dwelling' || celebrating)
+                  (train.state === 'boarding' || celebrating)
                 }
               />
             ))}
@@ -186,7 +187,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
               <text x={geometry.centerX} y={geometry.centerY - 52}>
                 {train.state === 'locating'
                   ? 'Finding the train…'
-                  : 'Start the show to find it'}
+                  : 'Start the trains to find it'}
               </text>
             </g>
           )}

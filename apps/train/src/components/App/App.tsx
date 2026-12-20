@@ -35,7 +35,7 @@ const routes = ['home', 'settings', 'season', 'setup'] as const
 type Route = (typeof routes)[number]
 
 /**
- * The Christmas Train app: the show on the home screen, settings and the season's jobs behind
+ * The Christmas Train app: the railway station on the home screen, settings and the season's jobs behind
  * guest mode, and a first-time setup while the train has never been set up.
  */
 export default function App() {
@@ -178,7 +178,7 @@ export default function App() {
             }}
           >
             <Icon name="chevronLeft" size={18} />
-            Back to the show
+            Back to the station
           </a>
         )}
         {route === 'home' && <HomePage setupSkipped={skipped} />}

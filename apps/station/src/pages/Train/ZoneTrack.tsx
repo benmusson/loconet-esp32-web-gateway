@@ -8,45 +8,49 @@ import useGatewayNow from '../../hooks/useGatewayNow'
 import useHistorySince from '../../hooks/useHistorySince'
 import formatSpan from '../../utils/formatSpan'
 import hitsByAddress from '../../utils/hitsByAddress'
-import type { ZoneStat } from '../../utils/zoneStats'
 
 const HITS_SHOWN = 3
 
 export interface ZoneTrackProps {
   train: TrainStatus
   zones: TrainZone[]
-  stats: ZoneStat[]
-  fromGateway: boolean
+}
+
+function flagText(here: boolean, next: boolean, destination: boolean) {
+  if (here) return 'Train here'
+  if (next) return 'Next'
+  return destination ? 'Destination' : ''
+}
+
+function span(milliseconds: number | null | undefined) {
+  return milliseconds == null ? '–' : formatSpan(milliseconds)
 }
 
 /**
- * The zones in the order the train passes them, marking where it is and where it goes next, each
- * with its sensor, recent hits and the time it takes to get there.
+ * The zones in the order the train passes them running forward, marking where it is, where it goes
+ * next and the trip's destination, each with its sensor, recent hits and crossing times.
  */
-export default function ZoneTrack({
-  train,
-  zones,
-  stats,
-  fromGateway,
-}: ZoneTrackProps) {
+export default function ZoneTrack({ train, zones }: ZoneTrackProps) {
   const hits = useGateway((state) => state.sensorHits)
   const sensors = useGateway((state) => state.sensors)
   const now = useGatewayNow()
   const since = useHistorySince()
   const recent = useMemo(() => hitsByAddress(hits, HITS_SHOWN), [hits])
+  const destination = train.timetable[0]?.to ?? null
 
   return (
     <Section
       title="Zones"
-      description={`In the order the train passes them. Took is the time from the zone before${!fromGateway && since ? `; figures since ${since}` : ''}.`}
+      description="In the order the train passes them running forward. Crossing times are scaled to regular speed."
     >
       <ol
         className="zone-track"
+        data-direction={train.direction}
         style={{ '--zones': zones.length } as CSSProperties}
       >
         {zones.map((zone, index) => {
           const number = index + 1
-          const stat = stats[index]
+          const crossing = train.zones[index]
           const here = train.zone === number
           const next = train.next_zone === number
           const sensorOn = sensors[zone.sensor]?.state === 'on'
@@ -57,6 +61,7 @@ export default function ZoneTrack({
               className="zone-node"
               data-here={here || undefined}
               data-next={next || undefined}
+              data-destination={destination === number || undefined}
             >
               <div className="zone-rail" aria-hidden>
                 <span className="zone-dot">
@@ -77,22 +82,16 @@ export default function ZoneTrack({
                   Sensor {zone.sensor}
                 </div>
                 <strong className="zone-flag">
-                  {here ? 'Train here' : next ? 'Next' : ''}
+                  {flagText(here, next, destination === number)}
                 </strong>
                 <dl className="zone-figures">
                   <div>
-                    <dt>Took</dt>
-                    <dd>
-                      {stat?.lastGap == null ? '–' : formatSpan(stat.lastGap)}
-                    </dd>
+                    <dt>Crossing</dt>
+                    <dd>{span(crossing?.last_ms)}</dd>
                   </div>
                   <div>
                     <dt>Average</dt>
-                    <dd>
-                      {stat?.averageGap == null
-                        ? '–'
-                        : formatSpan(stat.averageGap)}
-                    </dd>
+                    <dd>{span(crossing?.average_ms)}</dd>
                   </div>
                 </dl>
                 <div className="zone-hits">

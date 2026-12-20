@@ -21,7 +21,7 @@ const groups: TagGroup[] = [
     description: null,
     operations: [
       operation('get', '/api/train', 'The train'),
-      operation('post', '/api/train/start', 'Start attract mode'),
+      operation('post', '/api/train/start', 'Start the timetable'),
     ],
   },
   {
@@ -36,7 +36,7 @@ describe('filterOperations', () => {
     expect(filterOperations(groups, ' ')).toEqual(groups)
   })
   it('keeps matching operations and drops empty groups', () => {
-    const shown = filterOperations(groups, 'ATTRACT')
+    const shown = filterOperations(groups, 'TIMETABLE')
     expect(shown).toHaveLength(1)
     expect(shown[0].operations.map((item) => item.path)).toEqual([
       '/api/train/start',

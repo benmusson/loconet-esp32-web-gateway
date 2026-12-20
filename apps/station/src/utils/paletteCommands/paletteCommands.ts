@@ -10,7 +10,9 @@ export type PaletteAction =
   | { kind: 'function'; address: number; number: number }
   | { kind: 'switch'; address: number; direction: SwitchDirection }
   | { kind: 'power'; command: PowerCommand }
-  | { kind: 'train'; command: 'start' | 'finish' | 'stop' }
+  | { kind: 'train'; command: TrainCommand }
+
+export type TrainCommand = 'start' | 'finish' | 'stop' | 'reverse'
 
 export interface PaletteCommand {
   id: string
@@ -61,8 +63,8 @@ function isUseful(command: PaletteCommand, context: PaletteContext): boolean {
   const { action } = command
   if (action.kind === 'power') return context.power !== action.command
   if (action.kind !== 'train' || !context.train) return true
-  const fits = { start: 'start', finish: 'park', stop: 'stop' } as const
-  return context.train[fits[action.command]]
+  if (action.command === 'reverse') return true
+  return context.train[action.command]
 }
 
 const fixed: PaletteCommand[] = [
@@ -92,8 +94,8 @@ const fixed: PaletteCommand[] = [
   },
   {
     id: 'train-finish',
-    label: 'Park the train at the next station',
-    hint: 'train park',
+    label: 'Finish at the next station',
+    hint: 'train finish',
     action: { kind: 'train', command: 'finish' },
   },
   {
@@ -101,6 +103,12 @@ const fixed: PaletteCommand[] = [
     label: 'Stop the Christmas Train',
     hint: 'train stop',
     action: { kind: 'train', command: 'stop' },
+  },
+  {
+    id: 'train-reverse',
+    label: 'Reverse the Christmas Train',
+    hint: 'train reverse direction manual',
+    action: { kind: 'train', command: 'reverse' },
   },
 ]
 

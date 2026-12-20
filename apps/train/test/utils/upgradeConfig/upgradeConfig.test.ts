@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+
+import { trainConfig } from '../../../../common/test/fixtures'
+import upgradeConfig from '../../../src/utils/upgradeConfig'
+
+describe('upgradeConfig', () => {
+  it('keeps a configuration that is up to date', () => {
+    const config = trainConfig()
+    expect(upgradeConfig(config)).toBe(config)
+  })
+  it('makes a timetable and hours from an earlier configuration', () => {
+    const { timetable: _, hours: __, zones, ...rest } = trainConfig()
+    const upgraded = upgradeConfig({
+      ...rest,
+      cruise_speed: 40,
+      zones: zones.map((zone) => ({ ...zone, dwell_s: 20 })),
+      schedule: {
+        enabled: false,
+        start: '16:30',
+        end: '20:00',
+        time_zone: 'GMT0BST,M3.5.0/1,M10.5.0',
+      },
+    })
+    expect(upgraded?.zones).toEqual(zones)
+    expect(upgraded?.hours).toEqual({
+      enabled: false,
+      open: '16:30',
+      close: '20:00',
+      time_zone: 'GMT0BST,M3.5.0/1,M10.5.0',
+    })
+    expect(upgraded?.timetable).toMatchObject({
+      regular_speed: 40,
+      leisurely_speed: 26,
+      express_speed: 56,
+      dwell_min_s: 15,
+      dwell_max_s: 30,
+    })
+  })
+  it('is null for anything else', () => {
+    expect(upgradeConfig({ zones: [] })).toBeNull()
+    expect(upgradeConfig(null)).toBeNull()
+  })
+})

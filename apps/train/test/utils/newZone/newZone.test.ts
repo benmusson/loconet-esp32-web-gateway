@@ -11,7 +11,6 @@ describe('newZone', () => {
       station: false,
       approach_speed: 15,
       stop_delay_s: 2,
-      dwell_s: 20,
       timeout_s: 30,
     })
   })

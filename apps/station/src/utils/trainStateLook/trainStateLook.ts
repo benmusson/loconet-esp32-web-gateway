@@ -6,8 +6,8 @@ const looks: Record<TrainState, { label: string; tone: Tone }> = {
   starting: { label: 'Starting', tone: 'info' },
   locating: { label: 'Finding the train', tone: 'info' },
   running: { label: 'Running', tone: 'success' },
-  approaching: { label: 'Approaching', tone: 'success' },
-  dwelling: { label: 'At station', tone: 'warning' },
+  arriving: { label: 'Arriving', tone: 'success' },
+  boarding: { label: 'Boarding', tone: 'warning' },
   stalled: { label: 'Stalled', tone: 'danger' },
 }
 

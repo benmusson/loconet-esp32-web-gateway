@@ -6,41 +6,20 @@ import useGateway from '../../hooks/useGateway'
 import formatClock from '../../utils/formatClock'
 import formatSpan from '../../utils/formatSpan'
 import formatTimeOfDay from '../../utils/formatTimeOfDay'
-import tripVerdict from '../../utils/tripVerdict'
-import type { ZoneStat } from '../../utils/zoneStats'
 import type { ZoneVisit } from '../../utils/zoneVisits'
 
 const VISITS_SHOWN = 40
 
 export interface ZoneTimelineProps {
   visits: ZoneVisit[]
-  stats: ZoneStat[]
   zones: TrainZone[]
 }
 
-function Difference({ gap, average }: { gap: number; average: number | null }) {
-  if (average === null) return null
-  const verdict = tripVerdict(gap, average)
-  if (verdict.kind === 'steady') {
-    return <span className="timing-steady">on average</span>
-  }
-  const amount = formatSpan(Math.abs(verdict.difference))
-  return verdict.kind === 'slow' ? (
-    <span className="timing-slow">slow, +{amount}</span>
-  ) : (
-    <span className="timing-fast">fast, −{amount}</span>
-  )
-}
-
 /**
- * Every zone the train entered, newest first, with the time from the zone before and whether that
- * was slow or fast against the zone's average.
+ * Every zone the train entered, newest first, with the time since it entered the zone before.
+ * Stations are marked.
  */
-export default function ZoneTimeline({
-  visits,
-  stats,
-  zones,
-}: ZoneTimelineProps) {
+export default function ZoneTimeline({ visits, zones }: ZoneTimelineProps) {
   const clockOffset = useGateway((state) => state.clockOffset) ?? 0
   const shown = visits.slice(-VISITS_SHOWN).reverse()
   const oldest = shown.at(-1)
@@ -48,7 +27,7 @@ export default function ZoneTimeline({
 
   return (
     <Section
-      title="Recent trips"
+      title="Zone entries"
       description={
         since
           ? `Zones entered since ${since}, newest first.`
@@ -69,15 +48,15 @@ export default function ZoneTimeline({
               <>
                 <th>Time</th>
                 <th>Zone</th>
-                <th data-align="end">Took</th>
-                <th data-align="end" className="timeline-versus">
-                  Versus average
-                </th>
+                <th data-align="end">Since the zone before</th>
               </>
             }
           >
             {shown.map((visit) => (
-              <tr key={visit.at} data-lap={visit.zone === 1 || undefined}>
+              <tr
+                key={visit.at}
+                data-station={zones[visit.zone - 1]?.station || undefined}
+              >
                 <td className="mono muted">
                   {formatClock(visit.at + clockOffset).slice(0, 8)}
                   <span className="timeline-ms">
@@ -92,14 +71,6 @@ export default function ZoneTimeline({
                 </td>
                 <td data-align="end" className="mono">
                   {visit.gap === null ? '–' : formatSpan(visit.gap)}
-                </td>
-                <td data-align="end" className="mono timeline-versus">
-                  {visit.gap !== null && (
-                    <Difference
-                      gap={visit.gap}
-                      average={stats[visit.zone - 1]?.averageGap ?? null}
-                    />
-                  )}
                 </td>
               </tr>
             ))}
