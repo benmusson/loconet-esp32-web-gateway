@@ -6,6 +6,7 @@
 #include "esp_timer.h"
 
 #include "board.h"
+#include "layout_state.h"
 #include "loconet_bridge.h"
 #include "status_led.h"
 #include "wifi.h"
@@ -55,10 +56,11 @@ static bool led2_pattern(wifi_led_state_t state, int64_t t) {
     }
 }
 
-static bool led3_pattern(bool bus_active, int track_power, int64_t t) {
+static bool led3_pattern(bool bus_active, layout_power_t power, int64_t t) {
     bool base;
     if (!bus_active) base = false;
-    else if (track_power == 0) base = phase(t, 1000) < 500;
+    else if (power == LAYOUT_POWER_OFF) base = phase(t, 1000) < 500;     /* 1 Hz */
+    else if (power == LAYOUT_POWER_ESTOP) base = phase(t, 250) < 125;    /* 4 Hz */
     else base = true;
 
     /* Activity flicker: briefly invert the base state. */
@@ -69,7 +71,7 @@ static bool led3_pattern(bool bus_active, int track_power, int64_t t) {
 static void led_task(void *arg) {
     wifi_led_state_t wifi_state = WIFI_LED_CONNECTING;
     bool bus_active = false;
-    int track_power = -1;
+    layout_power_t power = LAYOUT_POWER_UNKNOWN;
 
     for (int tick = 0;; tick++) {
         const int64_t t = now_ms();
@@ -84,12 +86,12 @@ static void led_task(void *arg) {
             loconet_bridge_stats_t ls;
             loconet_bridge_get_stats(&ls);
             bus_active = ls.last_rx_ms >= 0 && (t - ls.last_rx_ms) < LOCONET_IDLE_MS;
-            track_power = ls.track_power;
+            power = layout_state_power();
         }
 
         gpio_set_level(BOARD_LED1_PIN, led1_pattern(t));
         gpio_set_level(BOARD_LED2_PIN, led2_pattern(wifi_state, t));
-        gpio_set_level(BOARD_LED3_PIN, led3_pattern(bus_active, track_power, t));
+        gpio_set_level(BOARD_LED3_PIN, led3_pattern(bus_active, power, t));
 
         vTaskDelay(pdMS_TO_TICKS(TICK_MS));
     }

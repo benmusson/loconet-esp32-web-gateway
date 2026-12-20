@@ -10,6 +10,7 @@
 #include "esp_timer.h"
 
 #include "http_server.h"
+#include "layout_state.h"
 #include "loconet_bridge.h"
 #include "wifi.h"
 
@@ -19,6 +20,10 @@ static const char *TAG = "http";
 
 extern const char index_html_start[] asm("_binary_index_html_start");
 extern const char index_html_end[] asm("_binary_index_html_end");
+extern const char openapi_json_start[] asm("_binary_openapi_json_start");
+extern const char openapi_json_end[] asm("_binary_openapi_json_end");
+extern const char docs_html_start[] asm("_binary_docs_html_start");
+extern const char docs_html_end[] asm("_binary_docs_html_end");
 
 static httpd_handle_t s_server;
 
@@ -117,8 +122,7 @@ static esp_err_t status_get(httpd_req_t *req) {
     cJSON_AddNumberToObject(ln, "rx_dropped", ls.rx_dropped);
     if (ls.last_rx_ms >= 0) cJSON_AddNumberToObject(ln, "last_rx_ms", (double)ls.last_rx_ms);
     else cJSON_AddNullToObject(ln, "last_rx_ms");
-    if (ls.track_power >= 0) cJSON_AddBoolToObject(ln, "track_power", ls.track_power);
-    else cJSON_AddNullToObject(ln, "track_power");
+    cJSON_AddStringToObject(ln, "track_power", layout_power_name(layout_state_power()));
 
     cJSON_AddNumberToObject(root, "websocket_clients", http_server_ws_client_count());
     return send_json(req, root);
@@ -159,6 +163,94 @@ static esp_err_t wifi_config_put(httpd_req_t *req) {
     cJSON_AddBoolToObject(root, "saved", true);
     cJSON_AddBoolToObject(root, "restarting", true);
     return send_json(req, root);
+}
+
+/* ---------- layout state (read-only) ---------- */
+
+/* Parse the number after `prefix` in the request URI (query string ignored).
+ * Returns -1 if missing or malformed. */
+static int path_number(httpd_req_t *req, const char *prefix) {
+    const char *p = req->uri + strlen(prefix);
+    if (*p < '0' || *p > '9') return -1;
+    long v = 0;
+    while (*p >= '0' && *p <= '9') {
+        v = v * 10 + (*p++ - '0');
+        if (v > 100000) return -1;
+    }
+    return (*p == '\0' || *p == '?') ? (int)v : -1;
+}
+
+static esp_err_t send_found(httpd_req_t *req, cJSON *obj, const char *what) {
+    if (!obj) return send_error(req, "404 Not Found", what);
+    return send_json(req, obj);
+}
+
+static esp_err_t power_get(httpd_req_t *req) {
+    return send_json(req, layout_state_power_json());
+}
+
+static esp_err_t slots_get(httpd_req_t *req) {
+    layout_slot_filter_t filter = LAYOUT_SLOT_FILTER_ALL;
+    char query[64], value[16];
+    if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK &&
+        httpd_query_key_value(query, "state", value, sizeof(value)) == ESP_OK) {
+        if (strcmp(value, "active") == 0) filter = LAYOUT_SLOT_FILTER_ACTIVE;
+        else if (strcmp(value, "all") != 0) return send_error(req, "400 Bad Request", "state must be 'all' or 'active'");
+    }
+    return send_json(req, layout_state_slots_json(filter));
+}
+
+static esp_err_t slot_get(httpd_req_t *req) {
+    int n = path_number(req, "/api/slots/");
+    if (n < 0) return send_error(req, "400 Bad Request", "Slot must be a number");
+    return send_found(req, layout_state_slot_json(n), "Slot not seen on the bus yet");
+}
+
+static esp_err_t switches_get(httpd_req_t *req) {
+    return send_json(req, layout_state_switches_json());
+}
+
+static esp_err_t switch_get(httpd_req_t *req) {
+    int n = path_number(req, "/api/switches/");
+    if (n < 0) return send_error(req, "400 Bad Request", "Switch address must be a number");
+    return send_found(req, layout_state_switch_json(n), "Switch not seen on the bus yet");
+}
+
+static esp_err_t sensors_get(httpd_req_t *req) {
+    return send_json(req, layout_state_sensors_json());
+}
+
+static esp_err_t sensor_get(httpd_req_t *req) {
+    int n = path_number(req, "/api/sensors/");
+    if (n < 0) return send_error(req, "400 Bad Request", "Sensor address must be a number");
+    return send_found(req, layout_state_sensor_json(n), "Sensor not seen on the bus yet");
+}
+
+/* ---------- API description ---------- */
+
+static esp_err_t openapi_get(httpd_req_t *req) {
+    set_cors(req);
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_send(req, openapi_json_start, openapi_json_end - openapi_json_start - 1);
+}
+
+static esp_err_t docs_get(httpd_req_t *req) {
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    return httpd_resp_send(req, docs_html_start, docs_html_end - docs_html_start - 1);
+}
+
+static esp_err_t api_not_found(httpd_req_t *req) {
+    return send_error(req, "404 Not Found", "No such endpoint");
+}
+
+static esp_err_t not_found(httpd_req_t *req, httpd_err_code_t err) {
+    if (strncmp(req->uri, "/api/", 5) == 0) return api_not_found(req);
+    return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Not found");
+}
+
+static esp_err_t method_not_allowed(httpd_req_t *req, httpd_err_code_t err) {
+    if (strncmp(req->uri, "/api/", 5) == 0) return send_error(req, "405 Method Not Allowed", "Method not allowed");
+    return httpd_resp_send_err(req, HTTPD_405_METHOD_NOT_ALLOWED, "Method not allowed");
 }
 
 /* ---------- WebSocket /api/events ---------- */
@@ -235,7 +327,7 @@ static esp_err_t events_ws(httpd_req_t *req) {
 esp_err_t http_server_start(void) {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
-    config.max_uri_handlers = 16;
+    config.max_uri_handlers = 24;
     config.lru_purge_enable = true;
     config.stack_size = 8192;
 
@@ -250,12 +342,27 @@ esp_err_t http_server_start(void) {
         { .uri = "/api/status", .method = HTTP_GET, .handler = status_get },
         { .uri = "/api/config/wifi", .method = HTTP_GET, .handler = wifi_config_get },
         { .uri = "/api/config/wifi", .method = HTTP_PUT, .handler = wifi_config_put },
+        { .uri = "/api/power", .method = HTTP_GET, .handler = power_get },
+        { .uri = "/api/slots", .method = HTTP_GET, .handler = slots_get },
+        { .uri = "/api/slots/*", .method = HTTP_GET, .handler = slot_get },
+        { .uri = "/api/switches", .method = HTTP_GET, .handler = switches_get },
+        { .uri = "/api/switches/*", .method = HTTP_GET, .handler = switch_get },
+        { .uri = "/api/sensors", .method = HTTP_GET, .handler = sensors_get },
+        { .uri = "/api/sensors/*", .method = HTTP_GET, .handler = sensor_get },
         { .uri = "/api/*", .method = HTTP_OPTIONS, .handler = options_any },
+        { .uri = "/openapi.json", .method = HTTP_GET, .handler = openapi_get },
+        { .uri = "/docs", .method = HTTP_GET, .handler = docs_get },
         { .uri = "/", .method = HTTP_GET, .handler = index_get },
+        /* last: unknown GET /api/... paths get a JSON 404 (the OPTIONS wildcard
+         * above would otherwise turn them into a 405) */
+        { .uri = "/api/*", .method = HTTP_GET, .handler = api_not_found },
     };
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
         ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &routes[i]));
     }
+
+    httpd_register_err_handler(s_server, HTTPD_404_NOT_FOUND, not_found);
+    httpd_register_err_handler(s_server, HTTPD_405_METHOD_NOT_ALLOWED, method_not_allowed);
 
     ESP_LOGI(TAG, "HTTP server listening on port %d", config.server_port);
     return ESP_OK;

@@ -7,6 +7,7 @@
  *   LED2  Wi-Fi      solid = connected, 2 Hz blink = connecting,
  *                    double blink = setup access point active
  *   LED3  LocoNet    solid = bus active + track power on, 1 Hz blink = track power off,
+ *                    4 Hz blink = emergency stop,
  *                    off = no traffic for 30 s; each packet flickers it briefly
  */
 

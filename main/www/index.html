@@ -27,7 +27,7 @@
 </style>
 </head>
 <body>
-<h1>LocoNet Web Gateway</h1>
+<h1>LocoNet Web Gateway <small class="muted" style="font-weight:normal;font-size:13px"><a href="/docs">API docs</a> · <a href="/openapi.json">openapi.json</a></small></h1>
 
 <div class="grid">
   <section>
@@ -85,6 +85,7 @@ async function refreshStatus() {
       ['Hostname', `${s.wifi.hostname}.local`],
       ['Wi-Fi', sta.connected ? `${sta.ssid} (${sta.rssi} dBm) ${sta.ip}` : (sta.configured ? `connecting to ${sta.ssid}â€¦` : 'not configured')],
       ['Setup AP', ap.active ? `${ap.ssid} ${ap.ip}` : 'off'],
+      ['Track power', s.loconet.track_power],
       ['LocoNet rx', `${s.loconet.rx_packets} packets, ${s.loconet.rx_dropped} dropped`],
       ['WS clients', s.websocket_clients],
     ];

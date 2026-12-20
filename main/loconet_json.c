@@ -1,14 +1,9 @@
-#include <stdarg.h>
-#include <stdbool.h>
 #include <stdio.h>
 
 #include "loconet_json.h"
 
-/* Decoding follows the LocoNet Personal Edition 1.0 specification. */
-
-#define SLOT_FAST_CLOCK  0x7B
-#define SLOT_PROGRAMMER  0x7C
-#define SLOT_DATA_LEN    0x0E
+/* Decoding follows the LocoNet Personal Edition 1.0 specification;
+ * field extraction uses the loconet-esp32 deserializers. */
 
 const char *loconet_opcode_name(uint8_t opcode) {
     switch ((LocoNetOPCode)opcode) {
@@ -43,176 +38,192 @@ const char *loconet_opcode_name(uint8_t opcode) {
     case LOCONET_OPC_IMM_PACKET: return "OPC_IMM_PACKET";
     case LOCONET_OPC_EXP_WR_SL_DATA: return "OPC_EXP_WR_SL_DATA";
     case LOCONET_OPC_WR_SL_DATA: return "OPC_WR_SL_DATA";
-    default:   return NULL;
+    default: return NULL;
     }
 }
 
-typedef struct {
-    char *buf;
-    size_t len;
-    size_t pos;
-    bool overflow;
-} writer_t;
-
-static void put(writer_t *w, const char *fmt, ...) {
-    if (w->overflow) return;
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(w->buf + w->pos, w->len - w->pos, fmt, ap);
-    va_end(ap);
-    if (n < 0 || (size_t)n >= w->len - w->pos) {
-        w->overflow = true;
-    } else {
-        w->pos += n;
-    }
-}
-
-static const char *slot_state_name(uint8_t stat1) {
-    switch ((stat1 >> 4) & 0x03) {
-    case 0:  return "free";
-    case 1:  return "common";
-    case 2:  return "idle";
+const char *loconet_slot_state_name(LocoNetSlotState state) {
+    switch (state) {
+    case LOCONET_SLOT_STATE_FREE: return "free";
+    case LOCONET_SLOT_STATE_COMMON: return "common";
+    case LOCONET_SLOT_STATE_IDLE: return "idle";
     default: return "in_use";
     }
 }
 
-static int speed_steps(uint8_t stat1) {
-    switch (stat1 & 0x07) {
-    case 2:  return 14;
-    case 3:
-    case 7:  return 128;
-    default: return 28;
+static const char *direction_name(uint8_t dirf) {
+    return (dirf & LOCONET_MASK_DIRF_DIRECTION) ? "reverse" : "forward";
+}
+
+/* functions: [F0..F4] from dirf, then F5..F8 if sound >= 0, then F9..F12 if f9_12 >= 0 */
+static void add_function_array(cJSON *obj, uint8_t dirf, int sound, int f9_12) {
+    cJSON *fn = cJSON_AddArrayToObject(obj, "functions");
+    cJSON_AddItemToArray(fn, cJSON_CreateBool(dirf & LOCONET_MASK_DIRF_F0));
+    cJSON_AddItemToArray(fn, cJSON_CreateBool(dirf & LOCONET_MASK_DIRF_F1));
+    cJSON_AddItemToArray(fn, cJSON_CreateBool(dirf & LOCONET_MASK_DIRF_F2));
+    cJSON_AddItemToArray(fn, cJSON_CreateBool(dirf & LOCONET_MASK_DIRF_F3));
+    cJSON_AddItemToArray(fn, cJSON_CreateBool(dirf & LOCONET_MASK_DIRF_F4));
+    if (sound >= 0) {
+        for (int i = 0; i < 4; i++) cJSON_AddItemToArray(fn, cJSON_CreateBool(sound & (1 << i)));
+        if (f9_12 >= 0) {
+            for (int i = 0; i < 4; i++) cJSON_AddItemToArray(fn, cJSON_CreateBool(f9_12 & (1 << i)));
+        }
     }
 }
 
-static const char *bool_str(bool b) { return b ? "true" : "false"; }
+void loconet_slot_add_fields(cJSON *obj, const LocoNetMessageSlotData *s, int f9_12) {
+    cJSON_AddNumberToObject(obj, "slot", s->slot);
+    if (s->slot == LOCONET_SLOT_FAST_CLOCK) { cJSON_AddStringToObject(obj, "kind", "fast_clock"); return; }
+    if (s->slot == LOCONET_SLOT_PROGRAMMER) { cJSON_AddStringToObject(obj, "kind", "programmer"); return; }
 
-static void put_slot_data(writer_t *w, const uint8_t *d) {
-    /* E7/EF 0E SLOT STAT1 ADR SPD DIRF TRK SS2 ADR2 SND ID1 ID2 CHK */
-    const uint8_t slot = d[2], stat = d[3], adr = d[4], spd = d[5], dirf = d[6];
-    const uint8_t trk = d[7], ss2 = d[8], adr2 = d[9], snd = d[10], id1 = d[11], id2 = d[12];
+    cJSON_AddStringToObject(obj, "state", loconet_slot_state_name(loconet_slot_state(s->status)));
+    cJSON_AddNumberToObject(obj, "address", s->address);
+    cJSON_AddNumberToObject(obj, "speed", s->speed);
+    cJSON_AddNumberToObject(obj, "speed_steps", loconet_slot_speed_steps(s->status));
+    cJSON_AddStringToObject(obj, "direction", direction_name(s->dirf));
+    add_function_array(obj, s->dirf, s->sound, f9_12);
+    cJSON_AddNumberToObject(obj, "throttle_id", s->throttle_id);
 
-    put(w, "\"slot\":%u", slot);
-    if (slot == SLOT_FAST_CLOCK) { put(w, ",\"kind\":\"fast_clock\""); return; }
-    if (slot == SLOT_PROGRAMMER) { put(w, ",\"kind\":\"programmer\""); return; }
-
-    put(w, ",\"state\":\"%s\",\"speed_steps\":%d", slot_state_name(stat), speed_steps(stat));
-    put(w, ",\"address\":%u,\"speed\":%u", (adr2 << 7) | adr, spd);
-    put(w, ",\"direction\":\"%s\"", (dirf & 0x20) ? "reverse" : "forward");
-    put(w, ",\"functions\":[%s,%s,%s,%s,%s,%s,%s,%s,%s]",
-        bool_str(dirf & 0x10), bool_str(dirf & 0x01), bool_str(dirf & 0x02),
-        bool_str(dirf & 0x04), bool_str(dirf & 0x08), bool_str(snd & 0x01),
-        bool_str(snd & 0x02), bool_str(snd & 0x04), bool_str(snd & 0x08));
-    put(w, ",\"track\":{\"power\":%s,\"running\":%s,\"loconet_1_1\":%s,\"programming_busy\":%s}",
-        bool_str(trk & 0x01), bool_str(trk & 0x02), bool_str(trk & 0x04), bool_str(trk & 0x08));
-    put(w, ",\"ss2\":%u,\"throttle_id\":%u", ss2, (id2 << 7) | id1);
+    cJSON *trk = cJSON_AddObjectToObject(obj, "track");
+    cJSON_AddBoolToObject(trk, "power", s->track & LOCONET_MASK_TRK_POWER);
+    cJSON_AddBoolToObject(trk, "running", s->track & LOCONET_MASK_TRK_RUNNING);
+    cJSON_AddBoolToObject(trk, "loconet_1_1", s->track & LOCONET_MASK_TRK_LOCONET_1_1);
+    cJSON_AddBoolToObject(trk, "programming_busy", s->track & LOCONET_MASK_TRK_PROG_BUSY);
 }
 
-static void put_decoded(writer_t *w, const LocoNetMessageRaw *m) {
-    const uint8_t *d = m->data;
-    const uint8_t n = m->size;
+static void add_function_flags(cJSON *d, uint8_t bits, int first) {
+    char key[4];
+    for (int i = 0; i < 4; i++) {
+        snprintf(key, sizeof(key), "f%d", first + i);
+        cJSON_AddBoolToObject(d, key, bits & (1 << i));
+    }
+}
+
+static void add_decoded(cJSON *d, const LocoNetMessageRaw *m) {
+    if (m->size < 4) return;
 
     switch ((LocoNetOPCode)m->opcode) {
-    case LOCONET_OPC_LOCO_SPD:
-        if (n >= 4) put(w, "\"slot\":%u,\"speed\":%u", d[1], d[2]);
+    case LOCONET_OPC_LOCO_SPD: {
+        LocoNetMessageLocoSpeed x = loconet_message_loco_speed_deserialize(m);
+        cJSON_AddNumberToObject(d, "slot", x.slot);
+        cJSON_AddNumberToObject(d, "speed", x.speed);
+        break;
+    }
+    case LOCONET_OPC_LOCO_DIRF: {
+        LocoNetMessageLocoDirf x = loconet_message_loco_dirf_deserialize(m);
+        cJSON_AddNumberToObject(d, "slot", x.slot);
+        cJSON_AddStringToObject(d, "direction", direction_name(x.dirf));
+        add_function_array(d, x.dirf, -1, -1);
+        break;
+    }
+    case LOCONET_OPC_LOCO_SND: {
+        LocoNetMessageLocoSound x = loconet_message_loco_sound_deserialize(m);
+        cJSON_AddNumberToObject(d, "slot", x.slot);
+        add_function_flags(d, x.sound, 5);
+        break;
+    }
+    case LOCONET_OPC_LOCO_F912:
+        cJSON_AddNumberToObject(d, "slot", m->data[1]);
+        add_function_flags(d, m->data[2], 9);
         break;
 
-    case LOCONET_OPC_LOCO_DIRF:
-        if (n >= 4) {
-            put(w, "\"slot\":%u,\"direction\":\"%s\"", d[1], (d[2] & 0x20) ? "reverse" : "forward");
-            put(w, ",\"f0\":%s,\"f1\":%s,\"f2\":%s,\"f3\":%s,\"f4\":%s",
-                bool_str(d[2] & 0x10), bool_str(d[2] & 0x01), bool_str(d[2] & 0x02),
-                bool_str(d[2] & 0x04), bool_str(d[2] & 0x08));
+    case LOCONET_OPC_SW_REQ:
+    case LOCONET_OPC_SW_ACK: {
+        LocoNetMessageSwitchRequest x = loconet_message_switch_request_deserialize(m);
+        cJSON_AddNumberToObject(d, "address", x.address);
+        cJSON_AddStringToObject(d, "position", x.direction == LOCONET_SWITCH_DIRECTION_CLOSED ? "closed" : "thrown");
+        cJSON_AddBoolToObject(d, "output", x.output == LOCONET_SWITCH_OUTPUT_ON);
+        break;
+    }
+    case LOCONET_OPC_SW_REP: {
+        LocoNetMessageSwitchReport x = loconet_message_switch_report_deserialize(m);
+        cJSON_AddNumberToObject(d, "address", x.address);
+        if (x.type == LOCONET_SWITCH_REPORT_INPUT) {
+            cJSON_AddStringToObject(d, "report", "input");
+            cJSON_AddStringToObject(d, "source", x.source == LOCONET_INPUT_SOURCE_SWITCH ? "switch" : "aux");
+            cJSON_AddBoolToObject(d, "level", x.state == LOCONET_INPUT_STATE_ON);
+        } else {
+            cJSON_AddStringToObject(d, "report", "output");
+            cJSON_AddBoolToObject(d, "closed_output_on", x.closed_output_on);
+            cJSON_AddBoolToObject(d, "thrown_output_on", x.thrown_output_on);
         }
         break;
-
-    case LOCONET_OPC_LOCO_SND:
-        if (n >= 4) {
-            put(w, "\"slot\":%u,\"f5\":%s,\"f6\":%s,\"f7\":%s,\"f8\":%s", d[1],
-                bool_str(d[2] & 0x01), bool_str(d[2] & 0x02), bool_str(d[2] & 0x04), bool_str(d[2] & 0x08));
-        }
+    }
+    case LOCONET_OPC_SW_STATE: {
+        LocoNetMessageSwitchStateRequest x = loconet_message_switch_state_request_deserialize(m);
+        cJSON_AddNumberToObject(d, "address", x.address);
         break;
-
-    case LOCONET_OPC_SW_REQ: /* switch request */
-    case LOCONET_OPC_SW_ACK: /* switch request with ack */
-        if (n >= 4) {
-            const unsigned address = (d[1] | ((d[2] & 0x0F) << 7)) + 1;
-            put(w, "\"address\":%u,\"position\":\"%s\",\"output\":%s",
-                address, (d[2] & 0x20) ? "closed" : "thrown", bool_str(d[2] & 0x10));
-        }
+    }
+    case LOCONET_OPC_INPUT_REP: {
+        LocoNetMessageInputReport x = loconet_message_input_report_deserialize(m);
+        cJSON_AddNumberToObject(d, "address", x.address);
+        cJSON_AddStringToObject(d, "state", x.state == LOCONET_INPUT_STATE_ON ? "occupied" : "free");
         break;
-
-    case LOCONET_OPC_SW_REP: /* switch report */
-        if (n >= 4) {
-            const unsigned address = (d[1] | ((d[2] & 0x0F) << 7)) + 1;
-            if (d[2] & 0x40) {
-                put(w, "\"address\":%u,\"report\":\"input\",\"input\":\"%s\",\"level\":%s",
-                    address, (d[2] & 0x20) ? "closed" : "thrown", bool_str(d[2] & 0x10));
-            } else {
-                put(w, "\"address\":%u,\"report\":\"output\",\"closed_on\":%s,\"thrown_on\":%s",
-                    address, bool_str(d[2] & 0x20), bool_str(d[2] & 0x10));
-            }
-        }
+    }
+    case LOCONET_OPC_LONG_ACK: {
+        LocoNetMessageLongAck x = loconet_message_long_ack_deserialize(m);
+        char op[5];
+        snprintf(op, sizeof(op), "0x%02X", x.opcode);
+        cJSON_AddStringToObject(d, "for_opcode", op);
+        cJSON_AddNumberToObject(d, "ack", x.response);
         break;
-
-    case LOCONET_OPC_SW_STATE: /* switch state request */
-        if (n >= 4) put(w, "\"address\":%u", (d[1] | ((d[2] & 0x0F) << 7)) + 1);
+    }
+    case LOCONET_OPC_SLOT_STAT1: {
+        LocoNetMessageSlotStatus x = loconet_message_slot_status_deserialize(m);
+        cJSON_AddNumberToObject(d, "slot", x.slot);
+        cJSON_AddStringToObject(d, "state", loconet_slot_state_name(loconet_slot_state(x.status)));
         break;
-
-    case LOCONET_OPC_INPUT_REP: /* sensor report */
-        if (n >= 4) {
-            const unsigned address = ((((d[2] & 0x0F) << 7) | d[1]) << 1 | ((d[2] >> 5) & 1)) + 1;
-            put(w, "\"address\":%u,\"state\":\"%s\"", address, (d[2] & 0x10) ? "occupied" : "free");
-        }
+    }
+    case LOCONET_OPC_MOVE_SLOTS: {
+        LocoNetMessageMoveSlots x = loconet_message_move_slots_deserialize(m);
+        cJSON_AddNumberToObject(d, "source", x.source);
+        cJSON_AddNumberToObject(d, "destination", x.destination);
         break;
-
-    case LOCONET_OPC_LONG_ACK:
-        if (n >= 4) put(w, "\"for_opcode\":\"0x%02X\",\"ack\":%u", d[1] | LOCONET_MASK_ANY_OPCODE, d[2]);
+    }
+    case LOCONET_OPC_RQ_SL_DATA: {
+        LocoNetMessageRequestSlotData x = loconet_message_request_slot_data_deserialize(m);
+        cJSON_AddNumberToObject(d, "slot", x.slot);
         break;
-
-    case LOCONET_OPC_SLOT_STAT1:
-        if (n >= 4) put(w, "\"slot\":%u,\"state\":\"%s\"", d[1], slot_state_name(d[2]));
+    }
+    case LOCONET_OPC_LOCO_ADR: {
+        LocoNetMessageLocoAddress x = loconet_message_loco_address_deserialize(m);
+        cJSON_AddNumberToObject(d, "address", x.address);
         break;
-
-    case LOCONET_OPC_MOVE_SLOTS:
-        if (n >= 4) put(w, "\"source\":%u,\"destination\":%u", d[1], d[2]);
-        break;
-
-    case LOCONET_OPC_RQ_SL_DATA:
-        if (n >= 4) put(w, "\"slot\":%u", d[1]);
-        break;
-
-    case LOCONET_OPC_LOCO_ADR:
-        if (n >= 4) put(w, "\"address\":%u", (d[1] << 7) | d[2]);
-        break;
-
+    }
     case LOCONET_OPC_SL_RD_DATA:
     case LOCONET_OPC_WR_SL_DATA:
-        if (n >= 14 && d[1] == SLOT_DATA_LEN) put_slot_data(w, d);
+        if (m->size >= LOCONET_SLOT_DATA_SIZE && m->data[1] == LOCONET_SLOT_DATA_SIZE) {
+            LocoNetMessageSlotData x = loconet_message_slot_data_deserialize(m);
+            loconet_slot_add_fields(d, &x, -1);
+        }
         break;
-
     default:
         break;
     }
 }
 
-size_t loconet_packet_to_json(const LocoNetMessageRaw *msg, const char *dir, int64_t ts_ms,
-                              char *out, size_t out_len) {
-    writer_t w = { .buf = out, .len = out_len, .pos = 0, .overflow = false };
+cJSON *loconet_packet_to_cjson(const LocoNetMessageRaw *msg, const char *dir, int64_t ts_ms) {
+    cJSON *ev = cJSON_CreateObject();
+    if (!ev) return NULL;
+
+    char op[5];
+    snprintf(op, sizeof(op), "0x%02X", msg->opcode);
     const char *name = loconet_opcode_name(msg->opcode);
 
-    put(&w, "{\"type\":\"loconet\",\"dir\":\"%s\",\"ts\":%lld,\"opcode\":\"0x%02X\"",
-        dir, (long long)ts_ms, msg->opcode);
-    if (name) put(&w, ",\"name\":\"%s\"", name);
-    else put(&w, ",\"name\":null");
+    cJSON_AddStringToObject(ev, "type", "loconet");
+    cJSON_AddStringToObject(ev, "dir", dir);
+    cJSON_AddNumberToObject(ev, "ts", (double)ts_ms);
+    cJSON_AddStringToObject(ev, "opcode", op);
+    if (name) cJSON_AddStringToObject(ev, "name", name);
+    else cJSON_AddNullToObject(ev, "name");
 
-    put(&w, ",\"raw\":\"");
+    char raw[3 * LOCONET_IO_BUFFER_SIZE + 1] = "";
+    size_t pos = 0;
     for (uint8_t i = 0; i < msg->size && i < LOCONET_IO_BUFFER_SIZE; i++) {
-        put(&w, i ? " %02X" : "%02X", msg->data[i]);
+        pos += snprintf(raw + pos, sizeof(raw) - pos, i ? " %02X" : "%02X", msg->data[i]);
     }
-    put(&w, "\",\"data\":{");
-    put_decoded(&w, msg);
-    put(&w, "}}");
+    cJSON_AddStringToObject(ev, "raw", raw);
 
-    return w.overflow ? 0 : w.pos;
+    add_decoded(cJSON_AddObjectToObject(ev, "data"), msg);
+    return ev;
 }
