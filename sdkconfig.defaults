@@ -16,3 +16,13 @@ CONFIG_HTTPD_MAX_URI_LEN=512
 
 # Logging
 CONFIG_LOG_COLORS=y
+
+# Remote maintenance (no serial access)
+# New OTA images must confirm themselves or the bootloader rolls back.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Save crash dumps to flash for GET /api/system/coredump.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+# A hung task reboots the board (and, on a new image, triggers rollback).
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y

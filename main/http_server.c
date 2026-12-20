@@ -5,6 +5,8 @@
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
 #include "esp_http_server.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -12,6 +14,8 @@
 #include "http_server.h"
 #include "layout_state.h"
 #include "loconet_bridge.h"
+#include "system_api.h"
+#include "throttles.h"
 #include "wifi.h"
 
 static const char *TAG = "http";
@@ -103,6 +107,7 @@ static esp_err_t status_get(httpd_req_t *req) {
     cJSON_AddNumberToObject(sys, "uptime_ms", (double)(esp_timer_get_time() / 1000));
     cJSON_AddNumberToObject(sys, "free_heap", esp_get_free_heap_size());
     cJSON_AddNumberToObject(sys, "min_free_heap", esp_get_minimum_free_heap_size());
+    system_add_status(sys);
 
     cJSON *net = cJSON_AddObjectToObject(root, "wifi");
     cJSON_AddStringToObject(net, "hostname", ws.hostname);
@@ -120,6 +125,11 @@ static esp_err_t status_get(httpd_req_t *req) {
     cJSON *ln = cJSON_AddObjectToObject(root, "loconet");
     cJSON_AddNumberToObject(ln, "rx_packets", ls.rx_packets);
     cJSON_AddNumberToObject(ln, "rx_dropped", ls.rx_dropped);
+    cJSON_AddNumberToObject(ln, "rx_bad_checksum", ls.rx_bad_checksum);
+    cJSON_AddNumberToObject(ln, "tx_packets", ls.tx_packets);
+    cJSON_AddNumberToObject(ln, "tx_failed", ls.tx_failed);
+    cJSON_AddNumberToObject(ln, "collisions", ls.collisions);
+    cJSON_AddNumberToObject(ln, "throttle_id", throttles_id());
     if (ls.last_rx_ms >= 0) cJSON_AddNumberToObject(ln, "last_rx_ms", (double)ls.last_rx_ms);
     else cJSON_AddNullToObject(ln, "last_rx_ms");
     cJSON_AddStringToObject(ln, "track_power", layout_power_name(layout_state_power()));
@@ -167,6 +177,8 @@ static esp_err_t wifi_config_put(httpd_req_t *req) {
 
 /* ---------- layout state (read-only) ---------- */
 
+static esp_err_t send_failed(httpd_req_t *req, LocoNetSendStatus st);
+
 /* Parse the number after `prefix` in the request URI (query string ignored).
  * Returns -1 if missing or malformed. */
 static int path_number(httpd_req_t *req, const char *prefix) {
@@ -200,6 +212,26 @@ static esp_err_t slots_get(httpd_req_t *req) {
     return send_json(req, layout_state_slots_json(filter));
 }
 
+/* Ask the command station for every loco slot's data (read-only queries); replies fill
+ * the layout state and arrive as slot events. */
+static esp_err_t slots_refresh_post(httpd_req_t *req) {
+    int sent = 0;
+    LocoNetSendStatus st = LOCONET_SEND_OK;
+    for (int slot = 1; slot <= LOCONET_SLOT_MAX; slot++) {
+        const LocoNetMessageRequestSlotData rq = { .slot = slot };
+        LocoNetMessageRaw raw = loconet_message_request_slot_data_serialize(&rq);
+        st = loconet_bridge_send(&raw);
+        if (st != LOCONET_SEND_OK) break;
+        sent++;
+        vTaskDelay(pdMS_TO_TICKS(5));   /* leave room on the bus for the replies */
+    }
+    if (st != LOCONET_SEND_OK && sent == 0) return send_failed(req, st);
+
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddNumberToObject(root, "requested", sent);
+    return send_json(req, root);
+}
+
 static esp_err_t slot_get(httpd_req_t *req) {
     int n = path_number(req, "/api/slots/");
     if (n < 0) return send_error(req, "400 Bad Request", "Slot must be a number");
@@ -224,6 +256,209 @@ static esp_err_t sensor_get(httpd_req_t *req) {
     int n = path_number(req, "/api/sensors/");
     if (n < 0) return send_error(req, "400 Bad Request", "Sensor address must be a number");
     return send_found(req, layout_state_sensor_json(n), "Sensor not seen on the bus yet");
+}
+
+/* ---------- control: power, switches ---------- */
+
+static esp_err_t send_failed(httpd_req_t *req, LocoNetSendStatus st) {
+    char msg[64];
+    snprintf(msg, sizeof(msg), "LocoNet send failed: %s", loconet_send_status_to_string(st));
+    return send_error(req, "502 Bad Gateway", msg);
+}
+
+static esp_err_t power_put(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    const cJSON *state = body ? cJSON_GetObjectItem(body, "state") : NULL;
+    LocoNetOPCode op = 0;
+    const char *name = NULL;
+    if (cJSON_IsString(state)) {
+        if (strcmp(state->valuestring, "on") == 0) { op = LOCONET_OPC_GPON; name = "on"; }
+        else if (strcmp(state->valuestring, "off") == 0) { op = LOCONET_OPC_GPOFF; name = "off"; }
+        else if (strcmp(state->valuestring, "estop") == 0) { op = LOCONET_OPC_IDLE; name = "estop"; }
+    }
+    cJSON_Delete(body);
+    if (!name) return send_error(req, "400 Bad Request", "state must be 'on', 'off' or 'estop'");
+
+    LocoNetMessageRaw raw = loconet_message_opcode_only_serialize(op);
+    LocoNetSendStatus st = loconet_bridge_send(&raw);
+    if (st != LOCONET_SEND_OK) return send_failed(req, st);
+
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddStringToObject(root, "state", name);
+    return send_json(req, root);
+}
+
+#define SWITCH_PULSE_MS 200
+
+static esp_err_t switch_post(httpd_req_t *req) {
+    int address = path_number(req, "/api/switches/");
+    if (address < 1 || address > 2048) return send_error(req, "400 Bad Request", "Switch address must be 1..2048");
+
+    cJSON *body = read_json_body(req);
+    const cJSON *pos = body ? cJSON_GetObjectItem(body, "position") : NULL;
+    int closed = -1;
+    if (cJSON_IsString(pos)) {
+        if (strcmp(pos->valuestring, "closed") == 0) closed = 1;
+        else if (strcmp(pos->valuestring, "thrown") == 0) closed = 0;
+    }
+    cJSON_Delete(body);
+    if (closed < 0) return send_error(req, "400 Bad Request", "position must be 'closed' or 'thrown'");
+
+    /* Output on, then off after a pulse, as hand throttles and JMRI do. */
+    LocoNetMessageSwitchRequest m = {
+        .address = address,
+        .direction = closed ? LOCONET_SWITCH_DIRECTION_CLOSED : LOCONET_SWITCH_DIRECTION_THROWN,
+        .output = LOCONET_SWITCH_OUTPUT_ON,
+    };
+    LocoNetMessageRaw raw = loconet_message_switch_request_serialize(&m);
+    LocoNetSendStatus st = loconet_bridge_send(&raw);
+    if (st != LOCONET_SEND_OK) return send_failed(req, st);
+
+    vTaskDelay(pdMS_TO_TICKS(SWITCH_PULSE_MS));
+    m.output = LOCONET_SWITCH_OUTPUT_OFF;
+    raw = loconet_message_switch_request_serialize(&m);
+    st = loconet_bridge_send(&raw);
+    if (st != LOCONET_SEND_OK) return send_failed(req, st);
+
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddNumberToObject(root, "address", address);
+    cJSON_AddStringToObject(root, "position", closed ? "closed" : "thrown");
+    return send_json(req, root);
+}
+
+/* ---------- control: throttles ---------- */
+
+static esp_err_t throttle_error(httpd_req_t *req, const char *status, const char *message, cJSON *throttle) {
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddStringToObject(root, "error", message);
+    if (throttle) cJSON_AddItemToObject(root, "throttle", throttle);
+    httpd_resp_set_status(req, status);
+    return send_json(req, root);
+}
+
+static esp_err_t throttles_get(httpd_req_t *req) {
+    return send_json(req, throttles_list_json());
+}
+
+static esp_err_t throttles_post(httpd_req_t *req) {
+    cJSON *body = read_json_body(req);
+    const cJSON *addr = body ? cJSON_GetObjectItem(body, "address") : NULL;
+    const cJSON *steal = body ? cJSON_GetObjectItem(body, "steal") : NULL;
+    const int address = cJSON_IsNumber(addr) ? addr->valueint : -1;
+    const bool do_steal = cJSON_IsTrue(steal);
+    cJSON_Delete(body);
+    if (address < 1 || address > THROTTLES_ADDRESS_MAX) {
+        return send_error(req, "400 Bad Request", "address must be 1..9999");
+    }
+
+    cJSON *t = NULL;
+    LocoNetThrottleState state;
+    LocoNetThrottleError error;
+    throttles_result_t r = throttles_acquire(address, do_steal, &t, &state, &error);
+
+    if (r == THROTTLES_FULL) return throttle_error(req, "503 Service Unavailable", "All throttles are in use; release one first", NULL);
+    if (r != THROTTLES_OK) return throttle_error(req, "500 Internal Server Error", "Acquire failed", t);
+    if (state == LOCONET_THROTTLE_IN_USE) return send_json(req, t);
+
+    switch (error) {
+    case LOCONET_THROTTLE_ERROR_IN_USE:
+        return throttle_error(req, "409 Conflict", "Loco is in use by another throttle; retry with \"steal\": true to take it", t);
+    case LOCONET_THROTTLE_ERROR_REFUSED:
+        return throttle_error(req, "409 Conflict", "Command station refused the slot", t);
+    case LOCONET_THROTTLE_ERROR_NO_FREE_SLOT:
+        return throttle_error(req, "503 Service Unavailable", "Command station has no free slot", t);
+    case LOCONET_THROTTLE_ERROR_SEND:
+        return throttle_error(req, "502 Bad Gateway", "LocoNet send failed", t);
+    default:
+        return throttle_error(req, "504 Gateway Timeout", "No answer from the command station", t);
+    }
+}
+
+static esp_err_t throttle_get(httpd_req_t *req) {
+    int address = path_number(req, "/api/throttles/");
+    if (address < 1) return send_error(req, "400 Bad Request", "Address must be a number");
+    return send_found(req, throttles_get_json(address), "No throttle for that address");
+}
+
+/* functions: [true, false, ...] (index = function number) or {"0": true, "12": false} */
+static bool parse_functions(const cJSON *fns, throttle_update_t *u) {
+    if (cJSON_IsArray(fns)) {
+        int f = 0;
+        const cJSON *item;
+        cJSON_ArrayForEach(item, fns) {
+            if (f > LOCONET_THROTTLE_MAX_FUNCTION || !cJSON_IsBool(item)) return false;
+            u->functions_mask |= 1UL << f;
+            if (cJSON_IsTrue(item)) u->functions_on |= 1UL << f;
+            f++;
+        }
+        return true;
+    }
+    if (cJSON_IsObject(fns)) {
+        const cJSON *item;
+        cJSON_ArrayForEach(item, fns) {
+            char *end;
+            long f = strtol(item->string, &end, 10);
+            if (*end || f < 0 || f > LOCONET_THROTTLE_MAX_FUNCTION || !cJSON_IsBool(item)) return false;
+            u->functions_mask |= 1UL << f;
+            if (cJSON_IsTrue(item)) u->functions_on |= 1UL << f;
+        }
+        return true;
+    }
+    return false;
+}
+
+static esp_err_t throttle_patch(httpd_req_t *req) {
+    int address = path_number(req, "/api/throttles/");
+    if (address < 1) return send_error(req, "400 Bad Request", "Address must be a number");
+
+    cJSON *body = read_json_body(req);
+    if (!body) return send_error(req, "400 Bad Request", "Expected a JSON body");
+
+    throttle_update_t u = { 0 };
+    const char *bad = NULL;
+    const cJSON *speed = cJSON_GetObjectItem(body, "speed");
+    const cJSON *dir = cJSON_GetObjectItem(body, "direction");
+    const cJSON *estop = cJSON_GetObjectItem(body, "emergency_stop");
+    const cJSON *fns = cJSON_GetObjectItem(body, "functions");
+
+    if (speed) {
+        if (!cJSON_IsNumber(speed) || speed->valueint < 0 || speed->valueint > THROTTLES_SPEED_MAX) bad = "speed must be 0..126";
+        else { u.has_speed = true; u.speed = speed->valueint; }
+    }
+    if (dir) {
+        if (cJSON_IsString(dir) && strcmp(dir->valuestring, "forward") == 0) { u.has_direction = true; u.reverse = false; }
+        else if (cJSON_IsString(dir) && strcmp(dir->valuestring, "reverse") == 0) { u.has_direction = true; u.reverse = true; }
+        else bad = "direction must be 'forward' or 'reverse'";
+    }
+    if (estop) u.emergency_stop = cJSON_IsTrue(estop);
+    if (fns && !parse_functions(fns, &u)) bad = "functions must be an array of booleans or an object of \"0\".. \"28\" to booleans";
+    cJSON_Delete(body);
+    if (bad) return send_error(req, "400 Bad Request", bad);
+
+    cJSON *t = NULL;
+    switch (throttles_update(address, &u, &t)) {
+    case THROTTLES_OK: return send_json(req, t);
+    case THROTTLES_NOT_FOUND: return send_error(req, "404 Not Found", "No throttle for that address; POST /api/throttles first");
+    case THROTTLES_NOT_IN_USE: return throttle_error(req, "409 Conflict", "Throttle is not controlling the loco (lost or failed); acquire it again", t);
+    case THROTTLES_INVALID: return send_error(req, "400 Bad Request", "Invalid update");
+    default: return throttle_error(req, "502 Bad Gateway", "LocoNet send failed", t);
+    }
+}
+
+static esp_err_t throttle_delete(httpd_req_t *req) {
+    int address = path_number(req, "/api/throttles/");
+    if (address < 1) return send_error(req, "400 Bad Request", "Address must be a number");
+
+    switch (throttles_release(address)) {
+    case THROTTLES_NOT_FOUND:
+        return send_error(req, "404 Not Found", "No throttle for that address");
+    case THROTTLES_SEND_FAILED:
+        return send_error(req, "502 Bad Gateway", "Released locally, but the LocoNet release message failed");
+    default:
+        set_cors(req);
+        httpd_resp_set_status(req, "204 No Content");
+        return httpd_resp_send(req, NULL, 0);
+    }
 }
 
 /* ---------- API description ---------- */
@@ -327,7 +562,7 @@ static esp_err_t events_ws(httpd_req_t *req) {
 esp_err_t http_server_start(void) {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
-    config.max_uri_handlers = 24;
+    config.max_uri_handlers = 40;
     config.lru_purge_enable = true;
     config.stack_size = 8192;
 
@@ -343,10 +578,18 @@ esp_err_t http_server_start(void) {
         { .uri = "/api/config/wifi", .method = HTTP_GET, .handler = wifi_config_get },
         { .uri = "/api/config/wifi", .method = HTTP_PUT, .handler = wifi_config_put },
         { .uri = "/api/power", .method = HTTP_GET, .handler = power_get },
+        { .uri = "/api/power", .method = HTTP_PUT, .handler = power_put },
+        { .uri = "/api/throttles", .method = HTTP_GET, .handler = throttles_get },
+        { .uri = "/api/throttles", .method = HTTP_POST, .handler = throttles_post },
+        { .uri = "/api/throttles/*", .method = HTTP_GET, .handler = throttle_get },
+        { .uri = "/api/throttles/*", .method = HTTP_PATCH, .handler = throttle_patch },
+        { .uri = "/api/throttles/*", .method = HTTP_DELETE, .handler = throttle_delete },
         { .uri = "/api/slots", .method = HTTP_GET, .handler = slots_get },
+        { .uri = "/api/slots/refresh", .method = HTTP_POST, .handler = slots_refresh_post },
         { .uri = "/api/slots/*", .method = HTTP_GET, .handler = slot_get },
         { .uri = "/api/switches", .method = HTTP_GET, .handler = switches_get },
         { .uri = "/api/switches/*", .method = HTTP_GET, .handler = switch_get },
+        { .uri = "/api/switches/*", .method = HTTP_POST, .handler = switch_post },
         { .uri = "/api/sensors", .method = HTTP_GET, .handler = sensors_get },
         { .uri = "/api/sensors/*", .method = HTTP_GET, .handler = sensor_get },
         { .uri = "/api/*", .method = HTTP_OPTIONS, .handler = options_any },
@@ -357,6 +600,8 @@ esp_err_t http_server_start(void) {
          * above would otherwise turn them into a 405) */
         { .uri = "/api/*", .method = HTTP_GET, .handler = api_not_found },
     };
+    // System routes first: the GET /api/... catch-all at the end of routes must come last.
+    ESP_ERROR_CHECK(system_api_register(s_server));
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
         ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &routes[i]));
     }

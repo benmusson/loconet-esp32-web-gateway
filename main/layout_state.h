@@ -31,6 +31,8 @@ void layout_state_init(layout_change_cb_t on_change);
 /* Feed one received (or sent) packet. */
 void layout_state_handle(const LocoNetMessageRaw *msg, int64_t now_ms);
 
+bool layout_state_slot_known(int slot);
+
 layout_power_t layout_state_power(void);
 const char *layout_power_name(layout_power_t power);
 
