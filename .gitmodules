@@ -1,0 +1,3 @@
+[submodule "components/loconet-esp32"]
+	path = components/loconet-esp32
+	url = https://github.com/benmusson/loconet-esp32.git

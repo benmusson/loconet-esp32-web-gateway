@@ -1,0 +1,66 @@
+# LocoNet ESP32 Web Gateway
+
+ESP-IDF firmware for the ESP32 LocoNet/RS485 board that bridges a LocoNet bus to Wi-Fi:
+a REST + WebSocket API, an OpenAPI description, and a web UI for throttles, switches and sensors.
+
+Built on [`loconet-esp32`](https://github.com/benmusson/loconet-esp32) (git submodule in `components/`).
+
+## Status
+
+Milestone 1 (current): Wi-Fi with setup access point, mDNS, status LEDs, and a live LocoNet
+packet stream over WebSocket with a built-in monitor page.
+
+Planned: layout state cache + OpenAPI, throttle control, React UI, OTA updates.
+
+## Build and flash
+
+Requires ESP-IDF v5.5.
+
+```powershell
+git clone --recurse-submodules https://github.com/benmusson/loconet-esp32-web-gateway.git
+cd loconet-esp32-web-gateway
+idf.py set-target esp32
+idf.py build
+idf.py -p COM4 -b 460800 flash monitor
+```
+
+Use 460800 baud: the board's CP2102 corrupts data at 921600.
+DIP switch 8 (GPIO2, a strapping pin) must be ON to flash.
+
+## First-time setup
+
+1. With no network saved, the gateway opens an open access point `LocoNet-GW-XXXX`.
+2. Join it and browse to `http://192.168.4.1/`.
+3. Enter your network name and password under **Wi-Fi network** and save. The gateway restarts and joins it.
+4. Browse to `http://loconet-gw.local/` (or the IP shown on the serial log).
+
+If the saved network can't be reached after 5 attempts, the setup access point comes back
+while the gateway keeps retrying.
+
+## API (milestone 1)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/status` | Firmware, uptime, Wi-Fi, LocoNet counters, track power |
+| GET | `/api/config/wifi` | Saved SSID and hostname |
+| PUT | `/api/config/wifi` | `{"ssid", "password"?, "hostname"?}`: save and restart |
+| WS | `/api/events` | Every LocoNet packet as JSON |
+
+Example event:
+
+```json
+{"type":"loconet","dir":"rx","ts":251431,"opcode":"0xA0","name":"OPC_LOCO_SPD",
+ "raw":"A0 0D 26 74","data":{"slot":13,"speed":38}}
+```
+
+## Status LEDs
+
+| LED | Meaning |
+|---|---|
+| LED1 | Heartbeat blink every 2 s = running; fast blink = startup error |
+| LED2 | Solid = Wi-Fi connected; 2 Hz blink = connecting; double blink = setup access point active |
+| LED3 | Solid = LocoNet active and track power on; 1 Hz blink = track power off; off = no traffic for 30 s; flickers per packet |
+
+## Flash layout (16 MB)
+
+`nvs` 16 KB, `otadata`, `phy_init`, two 4 MB OTA app slots, and about 8 MB of LittleFS (`www`) for the web UI.
