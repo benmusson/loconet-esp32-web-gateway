@@ -1,0 +1,96 @@
+import { defineApi } from '@esp32-web/api-tools'
+
+import { eventRoutes } from './routes/events'
+import { layoutRoutes } from './routes/layout'
+import { statusRoutes } from './routes/status'
+import { systemRoutes } from './routes/system'
+import { throttleRoutes } from './routes/throttles'
+import {
+  ApiError,
+  Direction,
+  Event,
+  Message,
+  NetworkSettings,
+  Packet,
+  PacketEvent,
+  Power,
+  PowerEvent,
+  Sensor,
+  SensorEvent,
+  Slot,
+  SlotEvent,
+  Snapshot,
+  SpeedSteps,
+  Status,
+  StatusEvent,
+  Switch,
+  SwitchDirection,
+  SwitchEvent,
+  Throttle,
+  ThrottleEvent,
+  TransmitEvent,
+} from './schemas'
+
+export * from './schemas'
+
+/** The LocoNet web gateway's API: the single source for its OpenAPI document, C route table and UI types. */
+export const api = defineApi({
+  title: 'LocoNet Web Gateway',
+  version: '1.0.0',
+  summary: 'Watch and operate a LocoNet bus over HTTP and a WebSocket.',
+  description:
+    'Every write returns at once: the gateway queues the LocoNet messages and reports their outcome as events on `/api/events`. Layout state is built from bus traffic, so an item appears only after the gateway has seen a message about it. Field names and values follow the LocoNet Personal Use Edition 1.0 specification. Times are milliseconds since the gateway started.',
+  license: 'GPL-3.0-or-later',
+  tags: [
+    { name: 'status', description: 'Gateway health and counters.' },
+    {
+      name: 'layout',
+      description:
+        'Track power, command station slots, switches and sensors, as seen on the bus.',
+    },
+    {
+      name: 'throttles',
+      description: 'Locos the gateway drives on behalf of API clients.',
+    },
+    {
+      name: 'events',
+      description: 'Live state and bus traffic over a WebSocket.',
+    },
+    {
+      name: 'system',
+      description: 'Network settings, firmware updates and diagnostics.',
+    },
+  ],
+  schemas: [
+    ApiError,
+    Direction,
+    SwitchDirection,
+    SpeedSteps,
+    Power,
+    Slot,
+    Switch,
+    Sensor,
+    Throttle,
+    Packet,
+    Status,
+    NetworkSettings,
+    Snapshot,
+    PacketEvent,
+    TransmitEvent,
+    PowerEvent,
+    SlotEvent,
+    SwitchEvent,
+    SensorEvent,
+    ThrottleEvent,
+    StatusEvent,
+    Event,
+    Message,
+  ],
+  routes: [
+    ...statusRoutes,
+    ...layoutRoutes,
+    ...throttleRoutes,
+    ...eventRoutes,
+    ...systemRoutes,
+  ],
+})

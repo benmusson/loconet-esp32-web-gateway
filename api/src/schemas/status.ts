@@ -1,0 +1,77 @@
+import { type Static, Type } from '@sinclair/typebox'
+
+import { Milliseconds } from './common'
+
+export const Status = Type.Object(
+  {
+    firmware: Type.Object({
+      version: Type.String(),
+      idf: Type.String(),
+      built: Type.String(),
+    }),
+    system: Type.Object({
+      uptime_ms: Milliseconds,
+      free_heap: Type.Integer(),
+      min_free_heap: Type.Integer(),
+      reset_reason: Type.String(),
+      partition: Type.String(),
+      ota_state: Type.Union([
+        Type.Literal('new'),
+        Type.Literal('pending_verify'),
+        Type.Literal('valid'),
+        Type.Literal('invalid'),
+        Type.Literal('aborted'),
+        Type.Literal('undefined'),
+      ]),
+      crash_dump: Type.Boolean(),
+    }),
+    network: Type.Object({
+      hostname: Type.String(),
+      station: Type.Object({
+        configured: Type.Boolean(),
+        connected: Type.Boolean(),
+        ssid: Type.String(),
+        ip: Type.String(),
+        rssi: Type.Integer(),
+      }),
+      access_point: Type.Object({
+        active: Type.Boolean(),
+        ssid: Type.String(),
+        ip: Type.String(),
+      }),
+    }),
+    loconet: Type.Object({
+      received: Type.Integer(),
+      sent: Type.Integer(),
+      bad_checksums: Type.Integer(),
+      dropped_packets: Type.Integer(),
+      busy_messages: Type.Integer(),
+      collisions: Type.Integer(),
+      throttle_id: Type.Integer(),
+      last_packet_ms: Type.Union([Milliseconds, Type.Null()]),
+    }),
+    clients: Type.Integer({ description: 'Connected WebSocket clients.' }),
+  },
+  { $id: 'Status' }
+)
+export type Status = Static<typeof Status>
+
+export const NetworkSettings = Type.Object(
+  { ssid: Type.String(), hostname: Type.String() },
+  { $id: 'NetworkSettings' }
+)
+export type NetworkSettings = Static<typeof NetworkSettings>
+
+export const NetworkUpdate = Type.Object({
+  ssid: Type.String({ minLength: 1, maxLength: 32 }),
+  password: Type.Optional(
+    Type.String({
+      maxLength: 64,
+      description: 'Leave out to keep the saved password.',
+    })
+  ),
+  hostname: Type.Optional(
+    Type.String({ pattern: '^[a-z0-9][a-z0-9-]{0,31}$' })
+  ),
+})
+export type NetworkUpdate = Static<typeof NetworkUpdate>

@@ -9,3 +9,4 @@ web/dist/
 build*.log
 cmake-build-*/
 .idea/
+node_modules/
