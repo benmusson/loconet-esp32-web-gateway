@@ -1,0 +1,104 @@
+/*
+ * Design tokens (shadcn-style). Light by default; <html data-theme="dark"> switches to dark.
+ * The theme is chosen in src/ui/theme.ts (saved choice, else the system preference).
+ */
+:root {
+  color-scheme: light;
+  --sc-radius: 0.625rem;
+  --sc-radius-sm: calc(var(--sc-radius) * 0.6);
+  --sc-radius-md: calc(var(--sc-radius) * 0.8);
+  --sc-radius-lg: var(--sc-radius);
+  --sc-radius-xl: calc(var(--sc-radius) * 1.4);
+  --sc-radius-4xl: calc(var(--sc-radius) * 2.6);
+  --sc-background: oklch(1 0 0);
+  --sc-foreground: oklch(0.145 0 0);
+  --sc-card: oklch(1 0 0);
+  --sc-card-foreground: oklch(0.145 0 0);
+  --sc-primary: oklch(0.205 0 0);
+  --sc-primary-foreground: oklch(0.985 0 0);
+  --sc-secondary: oklch(0.97 0 0);
+  --sc-secondary-foreground: oklch(0.205 0 0);
+  --sc-muted: oklch(0.97 0 0);
+  --sc-muted-foreground: oklch(0.556 0 0);
+  --sc-accent: oklch(0.97 0 0);
+  --sc-accent-foreground: oklch(0.205 0 0);
+  --sc-destructive: oklch(0.577 0.245 27.325);
+  --sc-success: #16a34a;
+  --sc-warning: #b45309;
+  --sc-warning-bg: #f59e0b;
+  --sc-info: oklch(0.546 0.245 262.881);
+  --sc-border: oklch(0.922 0 0);
+  --sc-input: oklch(0.922 0 0);
+  --sc-ring: oklch(0.708 0 0);
+  --sc-surface: oklch(0.98 0 0);
+  --sc-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --sc-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sc-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --sc-shadow: var(--sc-shadow-xs);
+  --sc-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --sc-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sc-background: oklch(0.145 0 0);
+  --sc-foreground: oklch(0.985 0 0);
+  --sc-card: oklch(0.205 0 0);
+  --sc-card-foreground: oklch(0.985 0 0);
+  --sc-primary: oklch(0.922 0 0);
+  --sc-primary-foreground: oklch(0.205 0 0);
+  --sc-secondary: oklch(0.269 0 0);
+  --sc-secondary-foreground: oklch(0.985 0 0);
+  --sc-muted: oklch(0.269 0 0);
+  --sc-muted-foreground: oklch(0.708 0 0);
+  --sc-accent: oklch(0.371 0 0);
+  --sc-accent-foreground: oklch(0.985 0 0);
+  --sc-destructive: oklch(0.704 0.191 22.216);
+  --sc-success: #4ade80;
+  --sc-warning: #fbbf24;
+  --sc-info: oklch(0.707 0.165 254.624);
+  --sc-border: oklch(1 0 0 / 10%);
+  --sc-input: oklch(1 0 0 / 15%);
+  --sc-ring: oklch(0.556 0 0);
+  --sc-surface: oklch(0.2 0 0);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--sc-background);
+  color: var(--sc-foreground);
+  font-family: var(--sc-font);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:is(button, input, textarea, select, a, [tabindex]) {
+  outline: 0 solid transparent;
+  transition-property: color, background-color, border-color, box-shadow, outline-color, opacity, translate;
+  transition-duration: 0.15s;
+  transition-timing-function: var(--sc-ease);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--sc-ring) 50%, transparent);
+  outline-offset: 0;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--sc-font-mono);
+}

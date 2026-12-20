@@ -13,6 +13,9 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_HTTPD_WS_SUPPORT=y
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
 CONFIG_HTTPD_MAX_URI_LEN=512
+# Browsers open several connections plus the WebSocket; the default 10 sockets
+# (7 for HTTP) made the server evict the live WebSocket.
+CONFIG_LWIP_MAX_SOCKETS=16
 
 # Logging
 CONFIG_LOG_COLORS=y

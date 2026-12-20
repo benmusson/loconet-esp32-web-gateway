@@ -1,0 +1,114 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border: 0 solid transparent;
+  border-radius: var(--sc-radius-md);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle:hover {
+  background-color: var(--sc-muted);
+  color: var(--sc-foreground);
+}
+
+.toggle[aria-pressed='true'],
+.toggle[aria-checked='true'] {
+  background-color: color-mix(in oklab, var(--sc-accent), var(--sc-foreground) 7%);
+  color: var(--sc-foreground);
+}
+
+.toggle:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.toggle svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.outline {
+  border: 1px solid var(--sc-input);
+  box-shadow: var(--sc-shadow-xs);
+}
+
+.outline[aria-pressed='true'],
+.outline[aria-checked='true'] {
+  position: relative;
+  z-index: 1;
+  border-color: color-mix(in oklab, var(--sc-foreground) 45%, var(--sc-input));
+}
+
+/* Strong "on" state, for loco functions (lights, sound): readable at arm's length. */
+.solid[aria-pressed='true'] {
+  background-color: var(--sc-primary);
+  border-color: var(--sc-primary);
+  color: var(--sc-primary-foreground);
+}
+
+.sm {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+}
+
+.lg {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: var(--sc-radius-md);
+  box-shadow: var(--sc-shadow-xs);
+}
+
+.group .toggle {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.group .toggle:first-child {
+  border-top-left-radius: var(--sc-radius-md);
+  border-bottom-left-radius: var(--sc-radius-md);
+}
+
+.group .toggle:last-child {
+  border-top-right-radius: var(--sc-radius-md);
+  border-bottom-right-radius: var(--sc-radius-md);
+}
+
+.group .outline:not(:first-child) {
+  border-left-width: 0;
+}
+
+.group .outline[aria-checked='true']:not(:first-child) {
+  margin-left: -1px;
+  border-left-width: 1px;
+}
+
+.group[data-block] {
+  display: flex;
+  width: 100%;
+}
+
+.group[data-block] .toggle {
+  flex: 1;
+}

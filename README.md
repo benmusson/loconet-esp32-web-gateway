@@ -11,17 +11,17 @@ Built on [`loconet-esp32`](https://github.com/benmusson/loconet-esp32) (git subm
   over WebSocket, built-in monitor page.
 - Milestone 2: layout state cache (track power, slots, switches, sensors) built from
   bus traffic, read-only REST endpoints, state-change events, OpenAPI spec and `/docs` page.
-- Milestone 3 (current): LocoNet transmit with collision detection, throttles (acquire, steal,
+- Milestone 3: LocoNet transmit with collision detection, throttles (acquire, steal,
   drive, F0-F28, release), switch and track power control, OTA updates with automatic
   rollback, HTTP log and crash-dump access.
-
-Planned: React UI (embedded in the app image, so OTA updates it too).
+- Milestone 4 (current): React web UI (throttles, layout, monitor, system pages) embedded in
+  the app image, so one OTA updates firmware and UI together.
 
 Everything is served from the device; nothing loads from a CDN, so all pages work in setup mode.
 
 ## Build and flash
 
-Requires ESP-IDF v5.5.
+Requires ESP-IDF v5.5 and Node.js (the web UI in `web/` is built and embedded by `idf.py build`).
 
 ```powershell
 git clone --recurse-submodules https://github.com/benmusson/loconet-esp32-web-gateway.git
@@ -44,6 +44,34 @@ DIP switch 8 (GPIO2, a strapping pin) must be ON to flash.
 
 If the saved network can't be reached after 5 attempts, the setup access point comes back
 while the gateway keeps retrying.
+
+## Web UI
+
+Open `http://loconet-gw.local/`. Pages:
+
+- **Throttles**: acquire locos by address (or take over one driven elsewhere), speed slider,
+  direction, stop/E-stop, F0-F28, release. Lists other locos on the layout.
+- **Layout**: switches (throw/close), sensor occupancy, command station slots.
+- **Monitor**: live LocoNet packets, decoded, with filtering.
+- **System**: status, Wi-Fi settings, firmware upload (OTA), restart, log, crash dump.
+
+The UI lives in `web/` (React + Vite + TypeScript). Components are in `web/src/ui/`: plain CSS
+modules with shadcn-style design tokens (`web/src/ui/core/tokens.css`), no CSS framework, no
+runtime CDN. Light and dark themes follow the system, with a toggle.
+
+Develop against a real gateway without flashing:
+
+```powershell
+cd web
+$env:GATEWAY = "http://loconet-gw.local"   # or the board's IP
+npm run dev
+```
+
+The dev server proxies `/api`, the WebSocket and `/docs` to the gateway. `npm run format` runs
+Prettier.
+
+Plain HTTP responses close their connection (`Connection: close`) so the gateway's few sockets
+stay free for WebSocket clients.
 
 ## API
 

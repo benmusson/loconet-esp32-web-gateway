@@ -1,0 +1,78 @@
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  height: 20px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--sc-radius-4xl);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge > svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+
+.dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.default {
+  background: var(--sc-primary);
+  color: var(--sc-primary-foreground);
+}
+
+.secondary {
+  background: var(--sc-secondary);
+  color: var(--sc-secondary-foreground);
+}
+
+.outline {
+  border-color: var(--sc-border);
+  color: var(--sc-foreground);
+}
+
+.destructive {
+  background: color-mix(in oklab, var(--sc-destructive) 10%, transparent);
+  color: var(--sc-destructive);
+}
+
+:global(:root[data-theme='dark']) .destructive {
+  background: color-mix(in oklab, var(--sc-destructive) 20%, transparent);
+}
+
+.warning {
+  background: color-mix(in oklab, var(--sc-warning-bg) 16%, transparent);
+  color: var(--sc-warning);
+}
+
+:global(:root[data-theme='dark']) .warning {
+  background: color-mix(in oklab, var(--sc-warning-bg) 22%, transparent);
+}
+
+.success {
+  background: color-mix(in oklab, var(--sc-success) 14%, transparent);
+  color: var(--sc-success);
+}
+
+:global(:root[data-theme='dark']) .success {
+  background: color-mix(in oklab, var(--sc-success) 20%, transparent);
+}
+
+.info {
+  background: color-mix(in oklab, var(--sc-info) 12%, transparent);
+  color: var(--sc-info);
+}

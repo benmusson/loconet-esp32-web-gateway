@@ -15,6 +15,7 @@
 #include "layout_state.h"
 #include "loconet_bridge.h"
 #include "system_api.h"
+#include "web_server.h"
 #include "throttles.h"
 #include "wifi.h"
 
@@ -22,8 +23,6 @@ static const char *TAG = "http";
 
 #define MAX_BODY_LEN 512
 
-extern const char index_html_start[] asm("_binary_index_html_start");
-extern const char index_html_end[] asm("_binary_index_html_end");
 extern const char openapi_json_start[] asm("_binary_openapi_json_start");
 extern const char openapi_json_end[] asm("_binary_openapi_json_end");
 extern const char docs_html_start[] asm("_binary_docs_html_start");
@@ -32,6 +31,23 @@ extern const char docs_html_end[] asm("_binary_docs_html_end");
 static httpd_handle_t s_server;
 
 /* ---------- helpers ---------- */
+
+/* Runs the real handler (in user_ctx), then closes the connection. */
+static esp_err_t closing_handler(httpd_req_t *req) {
+    esp_err_t (*handler)(httpd_req_t *) = req->user_ctx;
+    httpd_resp_set_hdr(req, "Connection", "close");
+    esp_err_t err = handler(req);
+    httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
+    return err;
+}
+
+esp_err_t http_server_register_route(httpd_handle_t server, const httpd_uri_t *route) {
+    if (route->is_websocket) return httpd_register_uri_handler(server, route);
+    httpd_uri_t wrapped = *route;
+    wrapped.user_ctx = (void *)route->handler;
+    wrapped.handler = closing_handler;
+    return httpd_register_uri_handler(server, &wrapped);
+}
 
 static void set_cors(httpd_req_t *req) {
     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
@@ -71,13 +87,6 @@ static cJSON *read_json_body(httpd_req_t *req) {
     }
     buf[got] = '\0';
     return cJSON_Parse(buf);
-}
-
-/* ---------- static UI ---------- */
-
-static esp_err_t index_get(httpd_req_t *req) {
-    httpd_resp_set_type(req, "text/html; charset=utf-8");
-    return httpd_resp_send(req, index_html_start, index_html_end - index_html_start - 1);
 }
 
 /* ---------- REST ---------- */
@@ -475,7 +484,10 @@ static esp_err_t docs_get(httpd_req_t *req) {
 }
 
 static esp_err_t api_not_found(httpd_req_t *req) {
-    return send_error(req, "404 Not Found", "No such endpoint");
+    httpd_resp_set_hdr(req, "Connection", "close");
+    esp_err_t err = send_error(req, "404 Not Found", "No such endpoint");
+    httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
+    return err;
 }
 
 static esp_err_t not_found(httpd_req_t *req, httpd_err_code_t err) {
@@ -484,6 +496,8 @@ static esp_err_t not_found(httpd_req_t *req, httpd_err_code_t err) {
 }
 
 static esp_err_t method_not_allowed(httpd_req_t *req, httpd_err_code_t err) {
+    httpd_resp_set_hdr(req, "Connection", "close");
+    httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
     if (strncmp(req->uri, "/api/", 5) == 0) return send_error(req, "405 Method Not Allowed", "Method not allowed");
     return httpd_resp_send_err(req, HTTPD_405_METHOD_NOT_ALLOWED, "Method not allowed");
 }
@@ -510,6 +524,9 @@ static void ws_broadcast_work(void *arg) {
         for (size_t i = 0; i < count; i++) {
             if (httpd_ws_get_fd_info(s_server, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) {
                 httpd_ws_send_frame_async(s_server, fds[i], &frame);
+                /* Count the push as activity, so eviction picks idle HTTP keep-alive
+                 * connections rather than a live event stream. */
+                httpd_sess_update_lru_counter(s_server, fds[i]);
             }
         }
     }
@@ -564,6 +581,10 @@ esp_err_t http_server_start(void) {
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.max_uri_handlers = 40;
     config.lru_purge_enable = true;
+    /* Stay well below lwIP's socket count (the server's listen/control sockets and mDNS
+     * use some): when sessions run out, httpd evicts the least recently used one, which
+     * only works while lwIP can still accept the new connection. */
+    config.max_open_sockets = CONFIG_LWIP_MAX_SOCKETS - 7;
     config.stack_size = 8192;
 
     esp_err_t err = httpd_start(&s_server, &config);
@@ -595,7 +616,6 @@ esp_err_t http_server_start(void) {
         { .uri = "/api/*", .method = HTTP_OPTIONS, .handler = options_any },
         { .uri = "/openapi.json", .method = HTTP_GET, .handler = openapi_get },
         { .uri = "/docs", .method = HTTP_GET, .handler = docs_get },
-        { .uri = "/", .method = HTTP_GET, .handler = index_get },
         /* last: unknown GET /api/... paths get a JSON 404 (the OPTIONS wildcard
          * above would otherwise turn them into a 405) */
         { .uri = "/api/*", .method = HTTP_GET, .handler = api_not_found },
@@ -603,8 +623,11 @@ esp_err_t http_server_start(void) {
     // System routes first: the GET /api/... catch-all at the end of routes must come last.
     ESP_ERROR_CHECK(system_api_register(s_server));
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
-        ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &routes[i]));
+        ESP_ERROR_CHECK(http_server_register_route(s_server, &routes[i]));
     }
+
+    // The web UI (GET /...) must be the last route registered.
+    ESP_ERROR_CHECK(web_server_register(s_server));
 
     httpd_register_err_handler(s_server, HTTPD_404_NOT_FOUND, not_found);
     httpd_register_err_handler(s_server, HTTPD_405_METHOD_NOT_ALLOWED, method_not_allowed);
