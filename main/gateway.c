@@ -68,9 +68,7 @@ LocoNetSendResult gateway_send_outbox(const ThrottleOutbox *const outbox) {
     LocoNetSendResult first_failure = LOCONET_SEND_QUEUED;
     for (uint8_t i = 0; i < outbox->count; i++) {
         const LocoNetSendResult result = gateway_send(&outbox->messages[i]);
-        if (first_failure == LOCONET_SEND_QUEUED) {
-            first_failure = result;
-        }
+        if (first_failure == LOCONET_SEND_QUEUED) first_failure = result;
     }
     return first_failure;
 }
@@ -94,9 +92,7 @@ LocoNetStats gateway_loconet_stats(void) {
 static void gateway_receive(void *const context, const LocoNetMessageRaw *const message) {
     (void)context;
     const GatewayInbound inbound = {.kind = GATEWAY_INBOUND_MESSAGE, .message = *message, .ts_ms = gateway_now_ms()};
-    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) {
-        ESP_LOGW(TAG, "Inbox full, message dropped");
-    }
+    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, message dropped");
 }
 
 static void gateway_transmitted(
@@ -111,9 +107,7 @@ static void gateway_transmitted(
         .result = result,
         .ts_ms = gateway_now_ms(),
     };
-    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) {
-        ESP_LOGW(TAG, "Inbox full, transmit result dropped");
-    }
+    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, transmit result dropped");
 }
 
 static cJSON *gateway_layout_event(const LayoutChange *const change) {
@@ -134,17 +128,13 @@ static cJSON *gateway_layout_event(const LayoutChange *const change) {
 static void gateway_emit_layout(const LayoutChanges *const changes) {
     for (uint8_t i = 0; i < changes->count; i++) {
         cJSON *const event = gateway_layout_event(&changes->items[i]);
-        if (event) {
-            gateway_emit(event);
-        }
+        if (event) gateway_emit(event);
     }
 }
 
 static void gateway_emit_throttles(const ThrottleChanges changes) {
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
-        if (changes & (1u << i)) {
-            gateway_emit_throttle(&gateway.state.throttles.throttles[i]);
-        }
+        if (changes & (1u << i)) gateway_emit_throttle(&gateway.state.throttles.throttles[i]);
     }
 }
 
@@ -195,16 +185,12 @@ static void gateway_tick_pulses(GatewayState *const state, const int64_t now_ms)
 
 static void gateway_tick_scan(GatewayState *const state, const int64_t now_ms) {
     SlotScan *const scan = &state->scan;
-    if (scan->next == 0 || now_ms < scan->due_ms) {
-        return;
-    }
+    if (scan->next == 0 || now_ms < scan->due_ms) return;
     const LocoNetMessageSlotDataRequest request = {.slot = scan->next};
     LocoNetMessageRaw message;
     loconet_message_slot_data_request_encode(&request, &message);
     scan->due_ms = now_ms + GATEWAY_SCAN_INTERVAL_MS;
-    if (gateway_send(&message) != LOCONET_SEND_QUEUED) {
-        return;
-    }
+    if (gateway_send(&message) != LOCONET_SEND_QUEUED) return;
     scan->next = scan->next == LAYOUT_SLOT_LAST ? 0 : (uint8_t)(scan->next + 1);
 }
 
@@ -232,9 +218,7 @@ static void gateway_task(void *const argument) {
         GatewayInbound inbound;
         const bool received = xQueueReceive(gateway.inbox, &inbound, pdMS_TO_TICKS(GATEWAY_TICK_MS)) == pdTRUE;
         gateway_lock();
-        if (received) {
-            gateway_handle(&inbound);
-        }
+        if (received) gateway_handle(&inbound);
         gateway_tick(gateway_now_ms());
         gateway_unlock();
     }
@@ -263,14 +247,10 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     gateway.sink = sink;
     gateway.lock = xSemaphoreCreateMutex();
     gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
-    if (!gateway.lock || !gateway.inbox) {
-        return ESP_ERR_NO_MEM;
-    }
+    if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
     gateway_state_init(&gateway.state, gateway_throttle_id());
     const esp_err_t attached = gateway_attach_port();
-    if (attached != ESP_OK) {
-        return attached;
-    }
+    if (attached != ESP_OK) return attached;
     const BaseType_t created =
         xTaskCreate(gateway_task, "gateway", GATEWAY_TASK_STACK_SIZE, NULL, GATEWAY_TASK_PRIORITY, NULL);
     ESP_LOGI(TAG, "LocoNet started, throttle ID %u", gateway.state.throttles.throttle_id);

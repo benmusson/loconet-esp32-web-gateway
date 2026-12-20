@@ -26,9 +26,7 @@ uint32_t events_clients(void) {
 void events_publish(cJSON *const event) {
     if (events_server && web_server_websocket_count(events_server) > 0) {
         char *const text = cJSON_PrintUnformatted(event);
-        if (text) {
-            web_server_websocket_broadcast(events_server, text);
-        }
+        if (text) web_server_websocket_broadcast(events_server, text);
         free(text);
     }
     cJSON_Delete(event);
@@ -36,9 +34,7 @@ void events_publish(cJSON *const event) {
 
 static void events_publish_status(void *const argument) {
     (void)argument;
-    if (events_clients() == 0) {
-        return;
-    }
+    if (events_clients() == 0) return;
     Status status;
     status_read(&status, events_clients());
     events_publish(json_event("status", "status", json_status(&status)));
@@ -60,9 +56,7 @@ static esp_err_t events_send_snapshot(httpd_req_t *const req) {
     gateway_unlock();
     char *const text = cJSON_PrintUnformatted(snapshot);
     cJSON_Delete(snapshot);
-    if (!text) {
-        return ESP_ERR_NO_MEM;
-    }
+    if (!text) return ESP_ERR_NO_MEM;
     const esp_err_t result = web_server_websocket_send(req, text);
     free(text);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());
@@ -70,8 +64,6 @@ static esp_err_t events_send_snapshot(httpd_req_t *const req) {
 }
 
 esp_err_t api_events(httpd_req_t *const req) {
-    if (req->method == HTTP_GET) {
-        return events_send_snapshot(req);
-    }
+    if (req->method == HTTP_GET) return events_send_snapshot(req);
     return web_server_websocket_discard(req);
 }

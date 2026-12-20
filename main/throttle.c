@@ -32,43 +32,33 @@ void throttle_table_init(ThrottleTable *const table, const uint16_t throttle_id)
 Throttle *throttle_find(ThrottleTable *const table, const uint16_t address) {
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
         Throttle *const throttle = &table->throttles[i];
-        if (throttle->active && throttle->address == address) {
-            return throttle;
-        }
+        if (throttle->active && throttle->address == address) return throttle;
     }
     return NULL;
 }
 
 static Throttle *throttle_free_entry(ThrottleTable *const table) {
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
-        if (!table->throttles[i].active) {
-            return &table->throttles[i];
-        }
+        if (!table->throttles[i].active) return &table->throttles[i];
     }
     return NULL;
 }
 
 static LocoNetMessageRaw *throttle_outbox_next(ThrottleOutbox *const outbox) {
-    if (outbox->count == THROTTLE_OUTBOX_SIZE) {
-        return NULL;
-    }
+    if (outbox->count == THROTTLE_OUTBOX_SIZE) return NULL;
     return &outbox->messages[outbox->count++];
 }
 
 static void throttle_send_loco_address(const uint16_t address, ThrottleOutbox *const outbox) {
     const LocoNetMessageLocoAddress request = {.address = address};
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_loco_address_encode(&request, message);
-    }
+    if (message) loconet_message_loco_address_encode(&request, message);
 }
 
 static void throttle_send_speed(const Throttle *const throttle, const uint8_t speed, ThrottleOutbox *const outbox) {
     const LocoNetMessageLocoSpeed request = {.slot = throttle->slot.slot, .speed = speed};
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_loco_speed_encode(&request, message);
-    }
+    if (message) loconet_message_loco_speed_encode(&request, message);
 }
 
 static void throttle_send_dirf(const Throttle *const throttle, ThrottleOutbox *const outbox) {
@@ -78,9 +68,7 @@ static void throttle_send_dirf(const Throttle *const throttle, ThrottleOutbox *c
         .functions = throttle->functions & THROTTLE_F0_F4,
     };
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_loco_dirf_encode(&request, message);
-    }
+    if (message) loconet_message_loco_dirf_encode(&request, message);
 }
 
 static void throttle_send_sound(const Throttle *const throttle, ThrottleOutbox *const outbox) {
@@ -89,9 +77,7 @@ static void throttle_send_sound(const Throttle *const throttle, ThrottleOutbox *
         .functions = throttle->functions & THROTTLE_F5_F8,
     };
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_loco_sound_encode(&request, message);
-    }
+    if (message) loconet_message_loco_sound_encode(&request, message);
 }
 
 static void throttle_send_function_group(
@@ -100,21 +86,15 @@ static void throttle_send_function_group(
     ThrottleOutbox *const outbox
 ) {
     LocoNetMessageImmediatePacket packet;
-    if (!dcc_function_packet(throttle->address, group, throttle->functions, &packet)) {
-        return;
-    }
+    if (!dcc_function_packet(throttle->address, group, throttle->functions, &packet)) return;
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_immediate_packet_encode(&packet, message);
-    }
+    if (message) loconet_message_immediate_packet_encode(&packet, message);
 }
 
 static void throttle_send_null_move(const Throttle *const throttle, ThrottleOutbox *const outbox) {
     const LocoNetMessageMoveSlots request = {.source = throttle->slot.slot, .destination = throttle->slot.slot};
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_move_slots_encode(&request, message);
-    }
+    if (message) loconet_message_move_slots_encode(&request, message);
 }
 
 static LocoNetSlotStatus throttle_status_with_activity(
@@ -148,9 +128,7 @@ static void throttle_send_write_id(
         .throttle_id = table->throttle_id,
     };
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_slot_data_write_encode(&data, message);
-    }
+    if (message) loconet_message_slot_data_write_encode(&data, message);
 }
 
 static void throttle_send_common(const Throttle *const throttle, ThrottleOutbox *const outbox) {
@@ -159,15 +137,11 @@ static void throttle_send_common(const Throttle *const throttle, ThrottleOutbox 
         .status = throttle_status_with_activity(&throttle->slot.status, LOCONET_SLOT_ACTIVITY_COMMON),
     };
     LocoNetMessageRaw *const message = throttle_outbox_next(outbox);
-    if (message) {
-        loconet_message_slot_status_encode(&request, message);
-    }
+    if (message) loconet_message_slot_status_encode(&request, message);
 }
 
 static uint8_t throttle_loconet_speed(const Throttle *const throttle) {
-    if (throttle->emergency_stop) {
-        return LOCONET_SPEED_EMERGENCY_STOP;
-    }
+    if (throttle->emergency_stop) return LOCONET_SPEED_EMERGENCY_STOP;
     return throttle->speed == 0 ? LOCONET_SPEED_STOP : (uint8_t)(throttle->speed + 1);
 }
 
@@ -235,9 +209,7 @@ ThrottleAcquireResult throttle_acquire(
         return THROTTLE_ACQUIRE_HELD;
     }
     Throttle *const throttle = existing ? existing : throttle_free_entry(table);
-    if (!throttle) {
-        return THROTTLE_ACQUIRE_FULL;
-    }
+    if (!throttle) return THROTTLE_ACQUIRE_FULL;
     throttle_start(throttle, address, steal, now_ms, outbox);
     *out = throttle;
     return THROTTLE_ACQUIRE_STARTED;
@@ -252,13 +224,9 @@ static void throttle_send_changed_groups(
     const uint32_t changed,
     ThrottleOutbox *const outbox
 ) {
-    if (changed & THROTTLE_F5_F8) {
-        throttle_send_sound(throttle, outbox);
-    }
+    if (changed & THROTTLE_F5_F8) throttle_send_sound(throttle, outbox);
     for (DccFunctionGroup group = DCC_FUNCTIONS_F9_F12; group <= DCC_FUNCTIONS_F21_F28; group++) {
-        if (changed & dcc_function_group_mask(group)) {
-            throttle_send_function_group(throttle, group, outbox);
-        }
+        if (changed & dcc_function_group_mask(group)) throttle_send_function_group(throttle, group, outbox);
     }
 }
 
@@ -267,23 +235,15 @@ ThrottleDriveResult throttle_drive(
     const ThrottleDrive *const drive,
     ThrottleOutbox *const outbox
 ) {
-    if (throttle->state != THROTTLE_IN_USE) {
-        return THROTTLE_DRIVE_NOT_IN_USE;
-    }
-    if (throttle->address == 0 && throttle_needs_dcc(drive)) {
-        return THROTTLE_DRIVE_NO_DCC_ADDRESS;
-    }
+    if (throttle->state != THROTTLE_IN_USE) return THROTTLE_DRIVE_NOT_IN_USE;
+    if (throttle->address == 0 && throttle_needs_dcc(drive)) return THROTTLE_DRIVE_NO_DCC_ADDRESS;
     const uint32_t functions =
         (throttle->functions & ~drive->function_mask) | (drive->functions & drive->function_mask);
     const uint32_t changed = functions ^ throttle->functions;
     const bool direction_changed = drive->set_direction && drive->direction != throttle->direction;
     throttle->functions = functions;
-    if (drive->set_direction) {
-        throttle->direction = drive->direction;
-    }
-    if (direction_changed || (changed & THROTTLE_F0_F4)) {
-        throttle_send_dirf(throttle, outbox);
-    }
+    if (drive->set_direction) throttle->direction = drive->direction;
+    if (direction_changed || (changed & THROTTLE_F0_F4)) throttle_send_dirf(throttle, outbox);
     if (drive->emergency_stop) {
         throttle->emergency_stop = true;
         throttle->speed = 0;
@@ -327,9 +287,7 @@ static bool throttle_found_slot(
     throttle->slot = *data;
     const bool in_use = data->status.activity == LOCONET_SLOT_ACTIVITY_IN_USE;
     const bool ours = data->throttle_id == table->throttle_id;
-    if (in_use && !ours && !throttle->steal) {
-        return throttle_fail(throttle, THROTTLE_ERROR_IN_USE);
-    }
+    if (in_use && !ours && !throttle->steal) return throttle_fail(throttle, THROTTLE_ERROR_IN_USE);
     throttle->state = THROTTLE_CLAIMING;
     throttle->deadline_ms = now_ms + THROTTLE_STEP_TIMEOUT_MS;
     if (in_use) {
@@ -349,9 +307,7 @@ static bool throttle_marked_in_use(
     const int64_t now_ms,
     ThrottleOutbox *const outbox
 ) {
-    if (data->status.activity != LOCONET_SLOT_ACTIVITY_IN_USE) {
-        return false;
-    }
+    if (data->status.activity != LOCONET_SLOT_ACTIVITY_IN_USE) return false;
     throttle->slot = *data;
     throttle->step = THROTTLE_STEP_WRITE_ID;
     throttle->deadline_ms = now_ms + THROTTLE_STEP_TIMEOUT_MS;
@@ -377,24 +333,16 @@ static bool throttle_slot_read(
     ThrottleOutbox *const outbox
 ) {
     LocoNetMessageSlotData data;
-    if (!loconet_message_slot_data_read_decode(message, &data)) {
-        return false;
-    }
+    if (!loconet_message_slot_data_read_decode(message, &data)) return false;
     if (throttle->step == THROTTLE_STEP_FIND_SLOT && data.address == throttle->address) {
         return throttle_found_slot(table, throttle, &data, now_ms, outbox);
     }
-    if (!throttle_has_slot(throttle, data.slot)) {
-        return false;
-    }
+    if (!throttle_has_slot(throttle, data.slot)) return false;
     if (throttle->step == THROTTLE_STEP_MARK_IN_USE) {
         return throttle_marked_in_use(table, throttle, &data, now_ms, outbox);
     }
-    if (throttle->state != THROTTLE_IN_USE) {
-        return false;
-    }
-    if (!throttle_slot_still_ours(table, throttle, &data)) {
-        return throttle_lose(throttle);
-    }
+    if (throttle->state != THROTTLE_IN_USE) return false;
+    if (!throttle_slot_still_ours(table, throttle, &data)) return throttle_lose(throttle);
     throttle_adopt_slot(throttle, &data);
     return true;
 }
@@ -410,9 +358,7 @@ static bool throttle_long_ack(
     (void)now_ms;
     (void)outbox;
     LocoNetMessageLongAck ack;
-    if (!loconet_message_long_ack_decode(message, &ack) || ack.response != THROTTLE_LACK_REJECTED) {
-        return false;
-    }
+    if (!loconet_message_long_ack_decode(message, &ack) || ack.response != THROTTLE_LACK_REJECTED) return false;
     if (ack.opcode == LOCONET_OPC_LOCO_ADR && throttle->step == THROTTLE_STEP_FIND_SLOT) {
         return throttle_fail(throttle, THROTTLE_ERROR_NO_FREE_SLOT);
     }
@@ -437,9 +383,7 @@ static bool throttle_loco_speed(
     (void)now_ms;
     (void)outbox;
     LocoNetMessageLocoSpeed speed;
-    if (!loconet_message_loco_speed_decode(message, &speed) || !throttle_in_use_on(throttle, speed.slot)) {
-        return false;
-    }
+    if (!loconet_message_loco_speed_decode(message, &speed) || !throttle_in_use_on(throttle, speed.slot)) return false;
     throttle_adopt_speed(throttle, speed.speed);
     return true;
 }
@@ -455,9 +399,7 @@ static bool throttle_loco_dirf(
     (void)now_ms;
     (void)outbox;
     LocoNetMessageLocoDirf dirf;
-    if (!loconet_message_loco_dirf_decode(message, &dirf) || !throttle_in_use_on(throttle, dirf.slot)) {
-        return false;
-    }
+    if (!loconet_message_loco_dirf_decode(message, &dirf) || !throttle_in_use_on(throttle, dirf.slot)) return false;
     throttle->direction = dirf.direction;
     throttle->functions = (throttle->functions & ~THROTTLE_F0_F4) | (dirf.functions & THROTTLE_F0_F4);
     return true;
@@ -474,9 +416,7 @@ static bool throttle_loco_sound(
     (void)now_ms;
     (void)outbox;
     LocoNetMessageLocoSound sound;
-    if (!loconet_message_loco_sound_decode(message, &sound) || !throttle_in_use_on(throttle, sound.slot)) {
-        return false;
-    }
+    if (!loconet_message_loco_sound_decode(message, &sound) || !throttle_in_use_on(throttle, sound.slot)) return false;
     throttle->functions = (throttle->functions & ~THROTTLE_F5_F8) | (sound.functions & THROTTLE_F5_F8);
     return true;
 }
@@ -495,9 +435,7 @@ static bool throttle_slot_status(
     if (!loconet_message_slot_status_decode(message, &status) || !throttle_in_use_on(throttle, status.slot)) {
         return false;
     }
-    if (status.status.activity == LOCONET_SLOT_ACTIVITY_IN_USE) {
-        return false;
-    }
+    if (status.status.activity == LOCONET_SLOT_ACTIVITY_IN_USE) return false;
     return throttle_lose(throttle);
 }
 
@@ -512,9 +450,7 @@ static const ThrottleRoute throttle_routes[] = {
 
 static ThrottleMessageHandler throttle_handler(const uint8_t opcode) {
     for (size_t i = 0; i < sizeof(throttle_routes) / sizeof(throttle_routes[0]); i++) {
-        if (throttle_routes[i].opcode == opcode) {
-            return throttle_routes[i].handler;
-        }
+        if (throttle_routes[i].opcode == opcode) return throttle_routes[i].handler;
     }
     return NULL;
 }
@@ -527,9 +463,7 @@ ThrottleChanges throttle_table_message(
 ) {
     const ThrottleMessageHandler handler = throttle_handler(loconet_message_raw_opcode(message));
     ThrottleChanges changes = 0;
-    if (!handler) {
-        return changes;
-    }
+    if (!handler) return changes;
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
         Throttle *const throttle = &table->throttles[i];
         if (throttle->active && handler(table, throttle, message, now_ms, outbox)) {
@@ -545,12 +479,8 @@ static bool throttle_sent_loco_address(
     const LocoNetTransmitResult result
 ) {
     LocoNetMessageLocoAddress request;
-    if (!loconet_message_loco_address_decode(message, &request)) {
-        return false;
-    }
-    if (throttle->step != THROTTLE_STEP_FIND_SLOT || request.address != throttle->address) {
-        return false;
-    }
+    if (!loconet_message_loco_address_decode(message, &request)) return false;
+    if (throttle->step != THROTTLE_STEP_FIND_SLOT || request.address != throttle->address) return false;
     return result != LOCONET_TRANSMIT_OK && throttle_fail(throttle, THROTTLE_ERROR_SEND_FAILED);
 }
 
@@ -560,12 +490,8 @@ static bool throttle_sent_move(
     const LocoNetTransmitResult result
 ) {
     LocoNetMessageMoveSlots move;
-    if (!loconet_message_move_slots_decode(message, &move)) {
-        return false;
-    }
-    if (throttle->step != THROTTLE_STEP_MARK_IN_USE || !throttle_has_slot(throttle, move.source)) {
-        return false;
-    }
+    if (!loconet_message_move_slots_decode(message, &move)) return false;
+    if (throttle->step != THROTTLE_STEP_MARK_IN_USE || !throttle_has_slot(throttle, move.source)) return false;
     return result != LOCONET_TRANSMIT_OK && throttle_fail(throttle, THROTTLE_ERROR_SEND_FAILED);
 }
 
@@ -576,15 +502,9 @@ static bool throttle_sent_write(
     const int64_t now_ms
 ) {
     LocoNetMessageSlotData data;
-    if (!loconet_message_slot_data_write_decode(message, &data)) {
-        return false;
-    }
-    if (throttle->step != THROTTLE_STEP_WRITE_ID || !throttle_has_slot(throttle, data.slot)) {
-        return false;
-    }
-    if (result != LOCONET_TRANSMIT_OK) {
-        return throttle_fail(throttle, THROTTLE_ERROR_SEND_FAILED);
-    }
+    if (!loconet_message_slot_data_write_decode(message, &data)) return false;
+    if (throttle->step != THROTTLE_STEP_WRITE_ID || !throttle_has_slot(throttle, data.slot)) return false;
+    if (result != LOCONET_TRANSMIT_OK) return throttle_fail(throttle, THROTTLE_ERROR_SEND_FAILED);
     throttle_adopt_slot(throttle, &data);
     throttle->state = THROTTLE_IN_USE;
     throttle->step = THROTTLE_STEP_NONE;
@@ -601,29 +521,19 @@ ThrottleChanges throttle_table_transmitted(
     ThrottleChanges changes = 0;
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
         Throttle *const throttle = &table->throttles[i];
-        if (!throttle->active) {
-            continue;
-        }
+        if (!throttle->active) continue;
         const bool changed = throttle_sent_loco_address(throttle, message, result)
                           || throttle_sent_move(throttle, message, result)
                           || throttle_sent_write(throttle, message, result, now_ms);
-        if (changed) {
-            changes |= (ThrottleChanges)(1u << i);
-        }
+        if (changed) changes |= (ThrottleChanges)(1u << i);
     }
     return changes;
 }
 
 static bool throttle_tick(Throttle *const throttle, const int64_t now_ms, ThrottleOutbox *const outbox) {
-    if (now_ms < throttle->deadline_ms) {
-        return false;
-    }
-    if (throttle_acquiring(throttle)) {
-        return throttle_fail(throttle, THROTTLE_ERROR_TIMEOUT);
-    }
-    if (throttle->state != THROTTLE_IN_USE) {
-        return false;
-    }
+    if (now_ms < throttle->deadline_ms) return false;
+    if (throttle_acquiring(throttle)) return throttle_fail(throttle, THROTTLE_ERROR_TIMEOUT);
+    if (throttle->state != THROTTLE_IN_USE) return false;
     throttle_send_speed(throttle, throttle_loconet_speed(throttle), outbox);
     throttle->deadline_ms = now_ms + THROTTLE_KEEPALIVE_MS;
     return false;
@@ -633,9 +543,7 @@ ThrottleChanges throttle_table_tick(ThrottleTable *const table, const int64_t no
     ThrottleChanges changes = 0;
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
         Throttle *const throttle = &table->throttles[i];
-        if (throttle->active && throttle_tick(throttle, now_ms, outbox)) {
-            changes |= (ThrottleChanges)(1u << i);
-        }
+        if (throttle->active && throttle_tick(throttle, now_ms, outbox)) changes |= (ThrottleChanges)(1u << i);
     }
     return changes;
 }

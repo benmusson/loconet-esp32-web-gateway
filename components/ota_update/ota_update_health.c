@@ -45,9 +45,7 @@ static esp_ota_img_states_t ota_update_running_state(void) {
 const char *ota_update_state(void) {
     const esp_ota_img_states_t state = ota_update_running_state();
     for (size_t i = 0; i < sizeof(ota_update_state_names) / sizeof(ota_update_state_names[0]); i++) {
-        if (ota_update_state_names[i].state == state) {
-            return ota_update_state_names[i].name;
-        }
+        if (ota_update_state_names[i].state == state) return ota_update_state_names[i].name;
     }
     return "undefined";
 }
@@ -89,9 +87,7 @@ void ota_update_confirm_when_healthy(
     const uint32_t healthy_for_ms,
     const uint32_t deadline_ms
 ) {
-    if (ota_update_running_state() != ESP_OTA_IMG_PENDING_VERIFY) {
-        return;
-    }
+    if (ota_update_running_state() != ESP_OTA_IMG_PENDING_VERIFY) return;
     ota_update_health =
         (OtaUpdateHealth){.healthy = healthy, .healthy_for_ms = healthy_for_ms, .deadline_ms = deadline_ms};
     ESP_LOGW(TAG, "Running new firmware from %s; it rolls back unless healthy", ota_update_partition());

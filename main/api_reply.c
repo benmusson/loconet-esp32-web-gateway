@@ -34,9 +34,7 @@ esp_err_t api_reply_control_error(httpd_req_t *const req, const ControlResult re
 
 bool api_path_integer(const httpd_req_t *const req, const long minimum, const long maximum, long *const out) {
     long value;
-    if (!web_server_path_integer(req, &value) || value < minimum || value > maximum) {
-        return false;
-    }
+    if (!web_server_path_integer(req, &value) || value < minimum || value > maximum) return false;
     *out = value;
     return true;
 }

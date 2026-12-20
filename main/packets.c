@@ -18,8 +18,6 @@ const Packet *packets_add(Packets *const packets, const LocoNetMessageRaw *const
 }
 
 const Packet *packets_at(const Packets *const packets, const uint8_t index) {
-    if (index >= packets->count) {
-        return NULL;
-    }
+    if (index >= packets->count) return NULL;
     return &packets->entries[(packets->head + index) % PACKETS_CAPACITY];
 }

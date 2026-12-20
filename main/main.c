@@ -26,9 +26,7 @@ static const WifiManagerConfig main_wifi_config = {
 
 static esp_err_t main_init_nvs(void) {
     const esp_err_t result = nvs_flash_init();
-    if (result != ESP_ERR_NVS_NO_FREE_PAGES && result != ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        return result;
-    }
+    if (result != ESP_ERR_NVS_NO_FREE_PAGES && result != ESP_ERR_NVS_NEW_VERSION_FOUND) return result;
     ESP_LOGW(TAG, "NVS layout changed, erasing it");
     const esp_err_t erased = nvs_flash_erase();
     return erased == ESP_OK ? nvs_flash_init() : erased;
@@ -37,15 +35,9 @@ static esp_err_t main_init_nvs(void) {
 static esp_err_t main_start_web(void) {
     httpd_handle_t server;
     esp_err_t result = web_server_start(&server);
-    if (result == ESP_OK) {
-        result = web_server_register(server, api_routes, api_routes_count);
-    }
-    if (result == ESP_OK) {
-        result = web_server_register_assets(server, web_server_assets, web_server_asset_count);
-    }
-    if (result == ESP_OK) {
-        result = events_start(server);
-    }
+    if (result == ESP_OK) result = web_server_register(server, api_routes, api_routes_count);
+    if (result == ESP_OK) result = web_server_register_assets(server, web_server_assets, web_server_asset_count);
+    if (result == ESP_OK) result = events_start(server);
     return result;
 }
 
@@ -64,12 +56,8 @@ void app_main(void) {
     ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
     const esp_err_t gateway = gateway_start(events_publish);
     const esp_err_t web = main_start_web();
-    if (gateway != ESP_OK) {
-        ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
-    }
-    if (web != ESP_OK) {
-        ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
-    }
+    if (gateway != ESP_OK) ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
+    if (web != ESP_OK) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
     ESP_ERROR_CHECK(leds_start(gateway != ESP_OK || web != ESP_OK));
     ota_update_confirm_when_healthy(main_network_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
 }

@@ -53,9 +53,7 @@ static LayoutChange layout_idle(Layout *const layout, const LocoNetMessageRaw *c
 
 static size_t layout_switch_position(const Layout *const layout, const uint16_t address) {
     size_t position = 0;
-    while (position < layout->switch_count && layout->switches[position].address < address) {
-        position++;
-    }
+    while (position < layout->switch_count && layout->switches[position].address < address) position++;
     return position;
 }
 
@@ -69,9 +67,7 @@ static LayoutChange layout_switch_set(
     LayoutSwitch *const existing = &layout->switches[position];
     const bool found = position < layout->switch_count && existing->address == address;
     if (!found) {
-        if (layout->switch_count == LAYOUT_SWITCH_CAPACITY) {
-            return layout_unchanged;
-        }
+        if (layout->switch_count == LAYOUT_SWITCH_CAPACITY) return layout_unchanged;
         memmove(existing + 1, existing, (layout->switch_count - position) * sizeof(*existing));
         layout->switch_count++;
     }
@@ -85,9 +81,7 @@ static LayoutChange layout_switch_request(
     const int64_t now_ms
 ) {
     LocoNetMessageSwitchRequest request;
-    if (!loconet_message_switch_request_decode(message, &request)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_switch_request_decode(message, &request)) return layout_unchanged;
     return layout_switch_set(layout, request.address, request.direction, now_ms);
 }
 
@@ -97,9 +91,7 @@ static LayoutChange layout_switch_ack(
     const int64_t now_ms
 ) {
     LocoNetMessageSwitchRequest request;
-    if (!loconet_message_switch_ack_decode(message, &request)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_switch_ack_decode(message, &request)) return layout_unchanged;
     return layout_switch_set(layout, request.address, request.direction, now_ms);
 }
 
@@ -109,12 +101,8 @@ static LayoutChange layout_switch_report(
     const int64_t now_ms
 ) {
     LocoNetMessageSwitchOutputReport report;
-    if (!loconet_message_switch_output_report_decode(message, &report)) {
-        return layout_unchanged;
-    }
-    if (report.closed == report.thrown) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_switch_output_report_decode(message, &report)) return layout_unchanged;
+    if (report.closed == report.thrown) return layout_unchanged;
     const LocoNetSwitchDirection direction =
         report.closed == LOCONET_SWITCH_OUTPUT_ON ? LOCONET_SWITCH_DIRECTION_CLOSED : LOCONET_SWITCH_DIRECTION_THROWN;
     return layout_switch_set(layout, report.address, direction, now_ms);
@@ -134,9 +122,7 @@ static LayoutChange layout_input_report(
     const int64_t now_ms
 ) {
     LocoNetMessageInputReport report;
-    if (!loconet_message_input_report_decode(message, &report)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_input_report_decode(message, &report)) return layout_unchanged;
     size_t position = 0;
     while (position < layout->sensor_count
            && layout_sensor_before(&layout->sensors[position], report.address, report.source)) {
@@ -146,9 +132,7 @@ static LayoutChange layout_input_report(
     const bool found =
         position < layout->sensor_count && existing->address == report.address && existing->source == report.source;
     if (!found) {
-        if (layout->sensor_count == LAYOUT_SENSOR_CAPACITY) {
-            return layout_unchanged;
-        }
+        if (layout->sensor_count == LAYOUT_SENSOR_CAPACITY) return layout_unchanged;
         memmove(existing + 1, existing, (layout->sensor_count - position) * sizeof(*existing));
         layout->sensor_count++;
     }
@@ -171,16 +155,12 @@ static LayoutChange layout_slot_changed(LayoutSlot *const slot, const int64_t no
 }
 
 static LayoutSlot *layout_known_slot(Layout *const layout, const uint8_t slot) {
-    if (!layout_loco_slot(slot) || !layout->slots[slot].seen) {
-        return NULL;
-    }
+    if (!layout_loco_slot(slot) || !layout->slots[slot].seen) return NULL;
     return &layout->slots[slot];
 }
 
 static LayoutPowerState layout_track_power(const LocoNetTrackStatus *const track) {
-    if (!track->power) {
-        return LAYOUT_POWER_OFF;
-    }
+    if (!track->power) return LAYOUT_POWER_OFF;
     return track->running ? LAYOUT_POWER_ON : LAYOUT_POWER_EMERGENCY_STOP;
 }
 
@@ -189,9 +169,7 @@ static LayoutChange layout_slot_data_store(
     const LocoNetMessageSlotData *const data,
     const int64_t now_ms
 ) {
-    if (!layout_loco_slot(data->slot)) {
-        return layout_unchanged;
-    }
+    if (!layout_loco_slot(data->slot)) return layout_unchanged;
     LayoutSlot *const slot = &layout->slots[data->slot];
     const uint32_t f9_f12 = slot->data.functions & LAYOUT_F9_F12;
     slot->data = *data;
@@ -206,13 +184,9 @@ static LayoutChange layout_slot_read(
     const int64_t now_ms
 ) {
     LocoNetMessageSlotData data;
-    if (!loconet_message_slot_data_read_decode(message, &data)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_slot_data_read_decode(message, &data)) return layout_unchanged;
     const LayoutPowerState power = layout_track_power(&data.track);
-    if (power != layout->power.state) {
-        layout->power = (LayoutPower){.state = power, .updated_ms = now_ms};
-    }
+    if (power != layout->power.state) layout->power = (LayoutPower){.state = power, .updated_ms = now_ms};
     return layout_slot_data_store(layout, &data, now_ms);
 }
 
@@ -222,9 +196,7 @@ static LayoutChange layout_slot_write(
     const int64_t now_ms
 ) {
     LocoNetMessageSlotData data;
-    if (!loconet_message_slot_data_write_decode(message, &data)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_slot_data_write_decode(message, &data)) return layout_unchanged;
     return layout_slot_data_store(layout, &data, now_ms);
 }
 
@@ -234,13 +206,9 @@ static LayoutChange layout_loco_speed(
     const int64_t now_ms
 ) {
     LocoNetMessageLocoSpeed speed;
-    if (!loconet_message_loco_speed_decode(message, &speed)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_loco_speed_decode(message, &speed)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, speed.slot);
-    if (!slot) {
-        return layout_unchanged;
-    }
+    if (!slot) return layout_unchanged;
     slot->data.speed = speed.speed;
     return layout_slot_changed(slot, now_ms);
 }
@@ -255,13 +223,9 @@ static LayoutChange layout_loco_dirf(
     const int64_t now_ms
 ) {
     LocoNetMessageLocoDirf dirf;
-    if (!loconet_message_loco_dirf_decode(message, &dirf)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_loco_dirf_decode(message, &dirf)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, dirf.slot);
-    if (!slot) {
-        return layout_unchanged;
-    }
+    if (!slot) return layout_unchanged;
     slot->data.direction = dirf.direction;
     slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F0_F4, dirf.functions);
     return layout_slot_changed(slot, now_ms);
@@ -273,13 +237,9 @@ static LayoutChange layout_loco_sound(
     const int64_t now_ms
 ) {
     LocoNetMessageLocoSound sound;
-    if (!loconet_message_loco_sound_decode(message, &sound)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_loco_sound_decode(message, &sound)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, sound.slot);
-    if (!slot) {
-        return layout_unchanged;
-    }
+    if (!slot) return layout_unchanged;
     slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F5_F8, sound.functions);
     return layout_slot_changed(slot, now_ms);
 }
@@ -290,13 +250,9 @@ static LayoutChange layout_loco_f912(
     const int64_t now_ms
 ) {
     LocoNetMessageLocoF912 f912;
-    if (!loconet_message_loco_f912_decode(message, &f912)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_loco_f912_decode(message, &f912)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, f912.slot);
-    if (!slot) {
-        return layout_unchanged;
-    }
+    if (!slot) return layout_unchanged;
     slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F9_F12, f912.functions);
     slot->f9_f12_seen = true;
     return layout_slot_changed(slot, now_ms);
@@ -308,13 +264,9 @@ static LayoutChange layout_slot_status(
     const int64_t now_ms
 ) {
     LocoNetMessageSlotStatus status;
-    if (!loconet_message_slot_status_decode(message, &status)) {
-        return layout_unchanged;
-    }
+    if (!loconet_message_slot_status_decode(message, &status)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, status.slot);
-    if (!slot) {
-        return layout_unchanged;
-    }
+    if (!slot) return layout_unchanged;
     slot->data.status = status.status;
     return layout_slot_changed(slot, now_ms);
 }
@@ -338,25 +290,19 @@ static const LayoutRoute layout_routes[] = {
 
 static LayoutHandler layout_handler(const uint8_t opcode) {
     for (size_t i = 0; i < sizeof(layout_routes) / sizeof(layout_routes[0]); i++) {
-        if (layout_routes[i].opcode == opcode) {
-            return layout_routes[i].handler;
-        }
+        if (layout_routes[i].opcode == opcode) return layout_routes[i].handler;
     }
     return NULL;
 }
 
 static void layout_changes_add(LayoutChanges *const changes, const LayoutChange change) {
-    if (change.kind != LAYOUT_CHANGE_NONE) {
-        changes->items[changes->count++] = change;
-    }
+    if (change.kind != LAYOUT_CHANGE_NONE) changes->items[changes->count++] = change;
 }
 
 LayoutChanges layout_apply(Layout *const layout, const LocoNetMessageRaw *const message, const int64_t now_ms) {
     LayoutChanges changes = {.count = 0};
     const LayoutHandler handler = layout_handler(loconet_message_raw_opcode(message));
-    if (!handler) {
-        return changes;
-    }
+    if (!handler) return changes;
     const LayoutPowerState power_before = layout->power.state;
     const LayoutChange change = handler(layout, message, now_ms);
     layout_changes_add(&changes, change);
@@ -368,16 +314,12 @@ LayoutChanges layout_apply(Layout *const layout, const LocoNetMessageRaw *const 
 }
 
 const LayoutSlot *layout_slot(const Layout *const layout, const uint8_t slot) {
-    if (!layout_loco_slot(slot) || !layout->slots[slot].seen) {
-        return NULL;
-    }
+    if (!layout_loco_slot(slot) || !layout->slots[slot].seen) return NULL;
     return &layout->slots[slot];
 }
 
 const LayoutSwitch *layout_switch(const Layout *const layout, const uint16_t address) {
     const size_t position = layout_switch_position(layout, address);
-    if (position == layout->switch_count || layout->switches[position].address != address) {
-        return NULL;
-    }
+    if (position == layout->switch_count || layout->switches[position].address != address) return NULL;
     return &layout->switches[position];
 }

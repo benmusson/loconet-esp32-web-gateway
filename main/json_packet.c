@@ -41,9 +41,7 @@ static void json_bytes(const uint8_t *const bytes, const size_t size, char *cons
 static cJSON *json_function_list(const uint32_t functions) {
     cJSON *const array = cJSON_CreateArray();
     for (int function = 0; function <= JSON_LOCO_FUNCTION_MAX; function++) {
-        if (functions & LOCONET_FUNCTION(function)) {
-            cJSON_AddItemToArray(array, cJSON_CreateNumber(function));
-        }
+        if (functions & LOCONET_FUNCTION(function)) cJSON_AddItemToArray(array, cJSON_CreateNumber(function));
     }
     return array;
 }
@@ -56,16 +54,12 @@ static void json_fields_switch(const LocoNetMessageSwitchRequest *const request,
 
 static void json_fields_switch_request(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSwitchRequest request;
-    if (loconet_message_switch_request_decode(message, &request)) {
-        json_fields_switch(&request, fields);
-    }
+    if (loconet_message_switch_request_decode(message, &request)) json_fields_switch(&request, fields);
 }
 
 static void json_fields_switch_ack(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSwitchRequest request;
-    if (loconet_message_switch_ack_decode(message, &request)) {
-        json_fields_switch(&request, fields);
-    }
+    if (loconet_message_switch_ack_decode(message, &request)) json_fields_switch(&request, fields);
 }
 
 static void json_fields_input(
@@ -87,9 +81,7 @@ static void json_fields_switch_report(const LocoNetMessageRaw *const message, cJ
         return;
     }
     LocoNetMessageSwitchOutputReport output;
-    if (!loconet_message_switch_output_report_decode(message, &output)) {
-        return;
-    }
+    if (!loconet_message_switch_output_report_decode(message, &output)) return;
     cJSON_AddStringToObject(fields, "report", "output");
     cJSON_AddNumberToObject(fields, "address", output.address);
     cJSON_AddBoolToObject(fields, "closed", output.closed == LOCONET_SWITCH_OUTPUT_ON);
@@ -105,9 +97,7 @@ static void json_fields_input_report(const LocoNetMessageRaw *const message, cJS
 
 static void json_fields_long_ack(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageLongAck ack;
-    if (!loconet_message_long_ack_decode(message, &ack)) {
-        return;
-    }
+    if (!loconet_message_long_ack_decode(message, &ack)) return;
     cJSON_AddStringToObject(fields, "opcode", loconet_opcode_to_string(ack.opcode));
     cJSON_AddNumberToObject(fields, "response", ack.response);
 }
@@ -128,27 +118,21 @@ static void json_fields_slot_request(const LocoNetMessageRaw *const message, cJS
 
 static void json_fields_move_slots(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageMoveSlots move;
-    if (!loconet_message_move_slots_decode(message, &move)) {
-        return;
-    }
+    if (!loconet_message_move_slots_decode(message, &move)) return;
     cJSON_AddNumberToObject(fields, "source", move.source);
     cJSON_AddNumberToObject(fields, "destination", move.destination);
 }
 
 static void json_fields_loco_speed(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageLocoSpeed speed;
-    if (!loconet_message_loco_speed_decode(message, &speed)) {
-        return;
-    }
+    if (!loconet_message_loco_speed_decode(message, &speed)) return;
     cJSON_AddNumberToObject(fields, "slot", speed.slot);
     cJSON_AddNumberToObject(fields, "speed", speed.speed);
 }
 
 static void json_fields_loco_dirf(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageLocoDirf dirf;
-    if (!loconet_message_loco_dirf_decode(message, &dirf)) {
-        return;
-    }
+    if (!loconet_message_loco_dirf_decode(message, &dirf)) return;
     cJSON_AddNumberToObject(fields, "slot", dirf.slot);
     cJSON_AddStringToObject(fields, "direction", json_direction_name(dirf.direction));
     cJSON_AddItemToObject(fields, "functions_on", json_function_list(dirf.functions));
@@ -156,27 +140,21 @@ static void json_fields_loco_dirf(const LocoNetMessageRaw *const message, cJSON 
 
 static void json_fields_loco_sound(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageLocoSound sound;
-    if (!loconet_message_loco_sound_decode(message, &sound)) {
-        return;
-    }
+    if (!loconet_message_loco_sound_decode(message, &sound)) return;
     cJSON_AddNumberToObject(fields, "slot", sound.slot);
     cJSON_AddItemToObject(fields, "functions_on", json_function_list(sound.functions));
 }
 
 static void json_fields_loco_f912(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageLocoF912 f912;
-    if (!loconet_message_loco_f912_decode(message, &f912)) {
-        return;
-    }
+    if (!loconet_message_loco_f912_decode(message, &f912)) return;
     cJSON_AddNumberToObject(fields, "slot", f912.slot);
     cJSON_AddItemToObject(fields, "functions_on", json_function_list(f912.functions));
 }
 
 static void json_fields_slot_status(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSlotStatus status;
-    if (!loconet_message_slot_status_decode(message, &status)) {
-        return;
-    }
+    if (!loconet_message_slot_status_decode(message, &status)) return;
     cJSON_AddNumberToObject(fields, "slot", status.slot);
     cJSON_AddStringToObject(fields, "activity", json_slot_activity_name(status.status.activity));
 }
@@ -192,23 +170,17 @@ static void json_fields_slot_data(const LocoNetMessageSlotData *const data, cJSO
 
 static void json_fields_slot_read(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSlotData data;
-    if (loconet_message_slot_data_read_decode(message, &data)) {
-        json_fields_slot_data(&data, fields);
-    }
+    if (loconet_message_slot_data_read_decode(message, &data)) json_fields_slot_data(&data, fields);
 }
 
 static void json_fields_slot_write(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSlotData data;
-    if (loconet_message_slot_data_write_decode(message, &data)) {
-        json_fields_slot_data(&data, fields);
-    }
+    if (loconet_message_slot_data_write_decode(message, &data)) json_fields_slot_data(&data, fields);
 }
 
 static void json_fields_immediate_packet(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageImmediatePacket packet;
-    if (!loconet_message_immediate_packet_decode(message, &packet)) {
-        return;
-    }
+    if (!loconet_message_immediate_packet_decode(message, &packet)) return;
     char dcc[LOCONET_IMM_PACKET_MAX_BYTES * JSON_HEX_BYTE_SIZE];
     json_bytes(packet.packet, packet.size, dcc);
     cJSON_AddStringToObject(fields, "dcc", dcc);
@@ -238,9 +210,7 @@ static cJSON *json_packet_fields(const LocoNetMessageRaw *const message) {
     cJSON *const fields = cJSON_CreateObject();
     const uint8_t opcode = loconet_message_raw_opcode(message);
     for (size_t i = 0; i < sizeof(json_field_routes) / sizeof(json_field_routes[0]); i++) {
-        if (json_field_routes[i].opcode == opcode) {
-            json_field_routes[i].decoder(message, fields);
-        }
+        if (json_field_routes[i].opcode == opcode) json_field_routes[i].decoder(message, fields);
     }
     return fields;
 }
@@ -260,9 +230,7 @@ cJSON *json_packet(const Packet *const packet) {
 
 cJSON *json_packets(const Packets *const packets) {
     cJSON *const array = cJSON_CreateArray();
-    for (uint8_t i = 0; i < packets->count; i++) {
-        cJSON_AddItemToArray(array, json_packet(packets_at(packets, i)));
-    }
+    for (uint8_t i = 0; i < packets->count; i++) cJSON_AddItemToArray(array, json_packet(packets_at(packets, i)));
     return array;
 }
 

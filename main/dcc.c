@@ -54,9 +54,7 @@ bool dcc_function_packet(
     const uint32_t functions,
     LocoNetMessageImmediatePacket *const out
 ) {
-    if (address == 0 || address > DCC_LONG_ADDRESS_MAX) {
-        return false;
-    }
+    if (address == 0 || address > DCC_LONG_ADDRESS_MAX) return false;
     *out = (LocoNetMessageImmediatePacket){.repeat = DCC_FUNCTION_REPEAT};
     out->size = dcc_append_address(address, out->packet);
     out->size += dcc_append_instruction(group, dcc_function_bits(group, functions), &out->packet[out->size]);

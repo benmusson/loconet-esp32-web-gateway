@@ -24,12 +24,8 @@ static esp_err_t crash_dump_stream(
     for (size_t offset = 0; offset < size; offset += CRASH_DUMP_CHUNK_SIZE) {
         const size_t length = size - offset < CRASH_DUMP_CHUNK_SIZE ? size - offset : CRASH_DUMP_CHUNK_SIZE;
         esp_err_t result = esp_flash_read(NULL, chunk, address + offset, length);
-        if (result == ESP_OK) {
-            result = httpd_resp_send_chunk(req, (const char *)chunk, (ssize_t)length);
-        }
-        if (result != ESP_OK) {
-            return result;
-        }
+        if (result == ESP_OK) result = httpd_resp_send_chunk(req, (const char *)chunk, (ssize_t)length);
+        if (result != ESP_OK) return result;
     }
     return httpd_resp_send_chunk(req, NULL, 0);
 }
@@ -37,13 +33,9 @@ static esp_err_t crash_dump_stream(
 esp_err_t crash_dump_send(httpd_req_t *const req) {
     size_t address;
     size_t size;
-    if (esp_core_dump_image_get(&address, &size) != ESP_OK) {
-        return ESP_ERR_NOT_FOUND;
-    }
+    if (esp_core_dump_image_get(&address, &size) != ESP_OK) return ESP_ERR_NOT_FOUND;
     uint8_t *const chunk = malloc(CRASH_DUMP_CHUNK_SIZE);
-    if (!chunk) {
-        return ESP_ERR_NO_MEM;
-    }
+    if (!chunk) return ESP_ERR_NO_MEM;
     httpd_resp_set_type(req, "application/octet-stream");
     httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=\"crash-dump.elf\"");
     const esp_err_t result = crash_dump_stream(req, address, size, chunk);

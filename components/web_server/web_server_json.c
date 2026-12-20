@@ -8,9 +8,7 @@
 esp_err_t web_server_send_json(httpd_req_t *const req, const char *const status, cJSON *const body) {
     char *const text = cJSON_PrintUnformatted(body);
     cJSON_Delete(body);
-    if (!text) {
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
-    }
+    if (!text) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, "application/json");
     const esp_err_t result = httpd_resp_sendstr(req, text);
@@ -41,12 +39,8 @@ static bool web_server_receive_all(httpd_req_t *const req, char *const buffer, c
     size_t received = 0;
     while (received < size) {
         const int result = httpd_req_recv(req, buffer + received, size - received);
-        if (result == HTTPD_SOCK_ERR_TIMEOUT) {
-            continue;
-        }
-        if (result <= 0) {
-            return false;
-        }
+        if (result == HTTPD_SOCK_ERR_TIMEOUT) continue;
+        if (result <= 0) return false;
         received += (size_t)result;
     }
     return true;
@@ -54,13 +48,9 @@ static bool web_server_receive_all(httpd_req_t *const req, char *const buffer, c
 
 cJSON *web_server_read_json(httpd_req_t *const req, const size_t max_size) {
     const size_t size = req->content_len;
-    if (size == 0 || size > max_size) {
-        return NULL;
-    }
+    if (size == 0 || size > max_size) return NULL;
     char *const buffer = malloc(size + 1);
-    if (!buffer) {
-        return NULL;
-    }
+    if (!buffer) return NULL;
     cJSON *body = NULL;
     if (web_server_receive_all(req, buffer, size)) {
         buffer[size] = '\0';
@@ -73,17 +63,11 @@ cJSON *web_server_read_json(httpd_req_t *const req, const size_t max_size) {
 bool web_server_path_integer(const httpd_req_t *const req, long *const out) {
     const size_t path_length = strcspn(req->uri, "?#");
     const char *segment = req->uri + path_length;
-    while (segment > req->uri && segment[-1] != '/') {
-        segment--;
-    }
-    if (segment == req->uri + path_length) {
-        return false;
-    }
+    while (segment > req->uri && segment[-1] != '/') segment--;
+    if (segment == req->uri + path_length) return false;
     long value = 0;
     for (const char *digit = segment; digit < req->uri + path_length; digit++) {
-        if (*digit < '0' || *digit > '9' || value > 100000) {
-            return false;
-        }
+        if (*digit < '0' || *digit > '9' || value > 100000) return false;
         value = value * 10 + (*digit - '0');
     }
     *out = value;

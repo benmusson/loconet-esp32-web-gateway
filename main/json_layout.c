@@ -137,25 +137,19 @@ cJSON *json_sensor(const LayoutSensor *const sensor) {
 cJSON *json_slots(const Layout *const layout) {
     cJSON *const array = cJSON_CreateArray();
     for (uint8_t slot = LAYOUT_SLOT_FIRST; slot <= LAYOUT_SLOT_LAST; slot++) {
-        if (layout->slots[slot].seen) {
-            cJSON_AddItemToArray(array, json_slot(&layout->slots[slot]));
-        }
+        if (layout->slots[slot].seen) cJSON_AddItemToArray(array, json_slot(&layout->slots[slot]));
     }
     return array;
 }
 
 cJSON *json_switches(const Layout *const layout) {
     cJSON *const array = cJSON_CreateArray();
-    for (uint16_t i = 0; i < layout->switch_count; i++) {
-        cJSON_AddItemToArray(array, json_switch(&layout->switches[i]));
-    }
+    for (uint16_t i = 0; i < layout->switch_count; i++) cJSON_AddItemToArray(array, json_switch(&layout->switches[i]));
     return array;
 }
 
 cJSON *json_sensors(const Layout *const layout) {
     cJSON *const array = cJSON_CreateArray();
-    for (uint16_t i = 0; i < layout->sensor_count; i++) {
-        cJSON_AddItemToArray(array, json_sensor(&layout->sensors[i]));
-    }
+    for (uint16_t i = 0; i < layout->sensor_count; i++) cJSON_AddItemToArray(array, json_sensor(&layout->sensors[i]));
     return array;
 }

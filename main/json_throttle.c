@@ -56,9 +56,7 @@ cJSON *json_throttle(const Throttle *const throttle) {
 cJSON *json_throttles(const ThrottleTable *const table) {
     cJSON *const array = cJSON_CreateArray();
     for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
-        if (table->throttles[i].active) {
-            cJSON_AddItemToArray(array, json_throttle(&table->throttles[i]));
-        }
+        if (table->throttles[i].active) cJSON_AddItemToArray(array, json_throttle(&table->throttles[i]));
     }
     return array;
 }

@@ -30,9 +30,7 @@ static bool control_encode_power(const LayoutPowerState state, LocoNetMessageRaw
 
 ControlResult control_set_power(const LayoutPowerState state, LayoutPower *const out) {
     LocoNetMessageRaw message;
-    if (!control_encode_power(state, &message)) {
-        return CONTROL_BAD_REQUEST;
-    }
+    if (!control_encode_power(state, &message)) return CONTROL_BAD_REQUEST;
     const ControlResult result = control_from_send(gateway_send(&message));
     *out = gateway_lock()->layout.power;
     gateway_unlock();
@@ -44,22 +42,16 @@ static ControlResult control_switch_on(
     const uint16_t address,
     const LocoNetSwitchDirection direction
 ) {
-    if (state->pulse_count == GATEWAY_PULSE_CAPACITY) {
-        return CONTROL_QUEUE_FULL;
-    }
+    if (state->pulse_count == GATEWAY_PULSE_CAPACITY) return CONTROL_QUEUE_FULL;
     const LocoNetMessageSwitchRequest request = {
         .address = address,
         .direction = direction,
         .output = LOCONET_SWITCH_OUTPUT_ON,
     };
     LocoNetMessageRaw message;
-    if (!loconet_message_switch_request_encode(&request, &message)) {
-        return CONTROL_BAD_REQUEST;
-    }
+    if (!loconet_message_switch_request_encode(&request, &message)) return CONTROL_BAD_REQUEST;
     const ControlResult result = control_from_send(gateway_send(&message));
-    if (result != CONTROL_OK) {
-        return result;
-    }
+    if (result != CONTROL_OK) return result;
     state->pulses[state->pulse_count++] = (SwitchPulse){
         .address = address,
         .direction = direction,
@@ -78,9 +70,7 @@ ControlResult control_set_switch(const uint16_t address, const LocoNetSwitchDire
 ControlResult control_scan_slots(uint8_t *const count) {
     GatewayState *const state = gateway_lock();
     const bool running = state->scan.next != 0;
-    if (!running) {
-        state->scan = (SlotScan){.next = LAYOUT_SLOT_FIRST, .due_ms = gateway_now_ms()};
-    }
+    if (!running) state->scan = (SlotScan){.next = LAYOUT_SLOT_FIRST, .due_ms = gateway_now_ms()};
     gateway_unlock();
     *count = LAYOUT_SLOT_LAST - LAYOUT_SLOT_FIRST + 1;
     return running ? CONTROL_CONFLICT : CONTROL_OK;
@@ -96,13 +86,9 @@ static ControlResult control_acquire_locked(
     Throttle *throttle;
     const ThrottleAcquireResult acquired =
         throttle_acquire(&state->throttles, address, steal, gateway_now_ms(), &outbox, &throttle);
-    if (acquired == THROTTLE_ACQUIRE_FULL) {
-        return CONTROL_THROTTLES_FULL;
-    }
+    if (acquired == THROTTLE_ACQUIRE_FULL) return CONTROL_THROTTLES_FULL;
     *out = *throttle;
-    if (acquired == THROTTLE_ACQUIRE_HELD) {
-        return CONTROL_UNCHANGED;
-    }
+    if (acquired == THROTTLE_ACQUIRE_HELD) return CONTROL_UNCHANGED;
     const ControlResult sent = control_from_send(gateway_send_outbox(&outbox));
     if (sent != CONTROL_OK) {
         throttle_release(throttle, &outbox);
@@ -113,9 +99,7 @@ static ControlResult control_acquire_locked(
 }
 
 ControlResult control_acquire_throttle(const uint16_t address, const bool steal, Throttle *const out) {
-    if (address > THROTTLE_ADDRESS_MAX) {
-        return CONTROL_BAD_REQUEST;
-    }
+    if (address > THROTTLE_ADDRESS_MAX) return CONTROL_BAD_REQUEST;
     GatewayState *const state = gateway_lock();
     const ControlResult result = control_acquire_locked(state, address, steal, out);
     gateway_unlock();
@@ -140,14 +124,10 @@ static ControlResult control_drive_locked(
     Throttle *const out
 ) {
     Throttle *const throttle = throttle_find(&state->throttles, address);
-    if (!throttle) {
-        return CONTROL_NOT_FOUND;
-    }
+    if (!throttle) return CONTROL_NOT_FOUND;
     ThrottleOutbox outbox = {.count = 0};
     const ControlResult driven = control_from_drive(throttle_drive(throttle, drive, &outbox));
-    if (driven != CONTROL_OK) {
-        return driven;
-    }
+    if (driven != CONTROL_OK) return driven;
     const ControlResult sent = control_from_send(gateway_send_outbox(&outbox));
     *out = *throttle;
     gateway_emit_throttle(throttle);
@@ -163,9 +143,7 @@ ControlResult control_drive_throttle(const uint16_t address, const ThrottleDrive
 
 static ControlResult control_release_locked(GatewayState *const state, const uint16_t address) {
     Throttle *const throttle = throttle_find(&state->throttles, address);
-    if (!throttle) {
-        return CONTROL_NOT_FOUND;
-    }
+    if (!throttle) return CONTROL_NOT_FOUND;
     ThrottleOutbox outbox = {.count = 0};
     throttle_release(throttle, &outbox);
     gateway_send_outbox(&outbox);

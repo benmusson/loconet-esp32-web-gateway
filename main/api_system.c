@@ -24,12 +24,8 @@ esp_err_t api_get_network(httpd_req_t *const req) {
 
 static const char *api_optional_text(const cJSON *const body, const char *const name, bool *const valid) {
     const cJSON *const item = cJSON_GetObjectItemCaseSensitive(body, name);
-    if (!item) {
-        return NULL;
-    }
-    if (!cJSON_IsString(item)) {
-        *valid = false;
-    }
+    if (!item) return NULL;
+    if (!cJSON_IsString(item)) *valid = false;
     return cJSON_IsString(item) ? item->valuestring : NULL;
 }
 
@@ -54,9 +50,7 @@ esp_err_t api_set_network(httpd_req_t *const req) {
 esp_err_t api_install_firmware(httpd_req_t *const req) {
     OtaUpdateWritten written;
     const OtaUpdateResult result = ota_update_receive(req, &written);
-    if (result != OTA_UPDATE_OK) {
-        return api_reply_bad_request(req, ota_update_result_message(result));
-    }
+    if (result != OTA_UPDATE_OK) return api_reply_bad_request(req, ota_update_result_message(result));
     device_restart_after(API_RESTART_DELAY_MS);
     cJSON *const body = cJSON_CreateObject();
     cJSON_AddNumberToObject(body, "bytes", (double)written.bytes);
@@ -72,9 +66,7 @@ esp_err_t api_restart(httpd_req_t *const req) {
 
 esp_err_t api_get_log(httpd_req_t *const req) {
     char *const text = malloc(LOG_RING_SIZE);
-    if (!text) {
-        return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
-    }
+    if (!text) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
     const size_t size = log_ring_read(text);
     httpd_resp_set_type(req, "text/plain; charset=utf-8");
     const esp_err_t result = httpd_resp_send(req, text, (ssize_t)size);
@@ -84,9 +76,7 @@ esp_err_t api_get_log(httpd_req_t *const req) {
 
 esp_err_t api_get_crash_dump(httpd_req_t *const req) {
     const esp_err_t result = crash_dump_send(req);
-    if (result == ESP_ERR_NOT_FOUND) {
-        return api_reply_not_found(req, "No crash dump is stored");
-    }
+    if (result == ESP_ERR_NOT_FOUND) return api_reply_not_found(req, "No crash dump is stored");
     return result;
 }
 

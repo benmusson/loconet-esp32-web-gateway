@@ -56,9 +56,7 @@ static void wifi_manager_restart_soon(void) {
 }
 
 static void wifi_manager_open_access_point(void) {
-    if (wifi_manager.status.access_point_active) {
-        return;
-    }
+    if (wifi_manager.status.access_point_active) return;
     uint8_t mac[6];
     esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
     WifiManagerStatus *const status = &wifi_manager.status;
@@ -88,9 +86,7 @@ static void wifi_manager_open_access_point(void) {
 }
 
 static void wifi_manager_close_access_point(void) {
-    if (!wifi_manager.status.access_point_active) {
-        return;
-    }
+    if (!wifi_manager.status.access_point_active) return;
     esp_wifi_set_mode(WIFI_MODE_STA);
     wifi_manager.status.access_point_active = false;
     wifi_manager.status.access_point_ip[0] = '\0';
@@ -118,9 +114,7 @@ static void wifi_manager_disconnected(const wifi_event_sta_disconnected_t *const
     wifi_manager.failures++;
     const bool given_up = wifi_manager.failures >= WIFI_MANAGER_ATTEMPTS;
     const bool undo = given_up && wifi_manager.settings.trial;
-    if (given_up && !undo) {
-        wifi_manager_open_access_point();
-    }
+    if (given_up && !undo) wifi_manager_open_access_point();
     xSemaphoreGive(wifi_manager.lock);
     if (undo) {
         wifi_manager_undo_trial();
@@ -140,18 +134,12 @@ static void wifi_manager_on_wifi_event(
 ) {
     (void)argument;
     (void)base;
-    if (id == WIFI_EVENT_STA_START) {
-        esp_wifi_connect();
-    }
-    if (id == WIFI_EVENT_STA_DISCONNECTED) {
-        wifi_manager_disconnected(data);
-    }
+    if (id == WIFI_EVENT_STA_START) esp_wifi_connect();
+    if (id == WIFI_EVENT_STA_DISCONNECTED) wifi_manager_disconnected(data);
 }
 
 static void wifi_manager_confirm_trial(void) {
-    if (!wifi_manager.settings.trial) {
-        return;
-    }
+    if (!wifi_manager.settings.trial) return;
     wifi_manager.settings.trial = false;
     wifi_manager_settings_store(&wifi_manager.settings);
     ESP_LOGI(TAG, "New network settings confirmed");
@@ -206,9 +194,7 @@ static esp_err_t wifi_manager_join(void) {
 
 static esp_err_t wifi_manager_start_mdns(void) {
     const esp_err_t result = mdns_init();
-    if (result != ESP_OK) {
-        return result;
-    }
+    if (result != ESP_OK) return result;
     mdns_hostname_set(wifi_manager.status.hostname);
     mdns_instance_name_set(wifi_manager.config.instance_name);
     return mdns_service_add(NULL, "_http", "_tcp", WIFI_MANAGER_HTTP_PORT, NULL, 0);
@@ -227,9 +213,7 @@ static esp_err_t wifi_manager_init_driver(void) {
     esp_netif_set_hostname(wifi_manager.station, wifi_manager.status.hostname);
     const wifi_init_config_t config = WIFI_INIT_CONFIG_DEFAULT();
     esp_err_t result = esp_wifi_init(&config);
-    if (result == ESP_OK) {
-        result = esp_wifi_set_storage(WIFI_STORAGE_RAM);
-    }
+    if (result == ESP_OK) result = esp_wifi_set_storage(WIFI_STORAGE_RAM);
     if (result == ESP_OK) {
         result = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_manager_on_wifi_event, NULL);
     }
@@ -242,27 +226,19 @@ static esp_err_t wifi_manager_init_driver(void) {
 esp_err_t wifi_manager_start(const WifiManagerConfig *const config) {
     wifi_manager.config = *config;
     wifi_manager.lock = xSemaphoreCreateMutex();
-    if (!wifi_manager.lock) {
-        return ESP_ERR_NO_MEM;
-    }
+    if (!wifi_manager.lock) return ESP_ERR_NO_MEM;
     wifi_manager_settings_load(&wifi_manager.settings, config->default_hostname);
     wifi_manager_init_status();
     esp_err_t result = wifi_manager_create_timers();
-    if (result == ESP_OK) {
-        result = wifi_manager_init_driver();
-    }
-    if (result != ESP_OK) {
-        return result;
-    }
+    if (result == ESP_OK) result = wifi_manager_init_driver();
+    if (result != ESP_OK) return result;
     if (wifi_manager.status.station_configured) {
         result = wifi_manager_join();
     } else {
         ESP_LOGW(TAG, "No network saved");
         wifi_manager_open_access_point();
     }
-    if (result == ESP_OK) {
-        result = esp_wifi_start();
-    }
+    if (result == ESP_OK) result = esp_wifi_start();
     return result == ESP_OK ? wifi_manager_start_mdns() : result;
 }
 
@@ -277,34 +253,24 @@ void wifi_manager_status(WifiManagerStatus *const out) {
 
 bool wifi_manager_hostname_valid(const char *const hostname) {
     const size_t length = strlen(hostname);
-    if (length == 0 || length >= WIFI_MANAGER_HOSTNAME_SIZE || hostname[0] == '-') {
-        return false;
-    }
+    if (length == 0 || length >= WIFI_MANAGER_HOSTNAME_SIZE || hostname[0] == '-') return false;
     for (size_t i = 0; i < length; i++) {
         const char c = hostname[i];
         const bool allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
-        if (!allowed) {
-            return false;
-        }
+        if (!allowed) return false;
     }
     return true;
 }
 
 static bool wifi_manager_save_valid(const char *const ssid, const char *const password, const char *const hostname) {
     const size_t ssid_length = strlen(ssid);
-    if (ssid_length == 0 || ssid_length >= WIFI_MANAGER_SSID_SIZE) {
-        return false;
-    }
-    if (password && strlen(password) >= WIFI_MANAGER_PASSWORD_SIZE) {
-        return false;
-    }
+    if (ssid_length == 0 || ssid_length >= WIFI_MANAGER_SSID_SIZE) return false;
+    if (password && strlen(password) >= WIFI_MANAGER_PASSWORD_SIZE) return false;
     return !hostname || wifi_manager_hostname_valid(hostname);
 }
 
 esp_err_t wifi_manager_save(const char *const ssid, const char *const password, const char *const hostname) {
-    if (!wifi_manager_save_valid(ssid, password, hostname)) {
-        return ESP_ERR_INVALID_ARG;
-    }
+    if (!wifi_manager_save_valid(ssid, password, hostname)) return ESP_ERR_INVALID_ARG;
     WifiManagerSettings settings = wifi_manager.settings;
     const bool network_changes = strcmp(ssid, settings.network.ssid) != 0 || password != NULL;
     if (settings.network.ssid[0] != '\0' && network_changes) {
@@ -312,16 +278,10 @@ esp_err_t wifi_manager_save(const char *const ssid, const char *const password, 
         settings.trial = true;
     }
     strlcpy(settings.network.ssid, ssid, sizeof(settings.network.ssid));
-    if (password) {
-        strlcpy(settings.network.password, password, sizeof(settings.network.password));
-    }
-    if (hostname) {
-        strlcpy(settings.hostname, hostname, sizeof(settings.hostname));
-    }
+    if (password) strlcpy(settings.network.password, password, sizeof(settings.network.password));
+    if (hostname) strlcpy(settings.hostname, hostname, sizeof(settings.hostname));
     const esp_err_t result = wifi_manager_settings_store(&settings);
-    if (result != ESP_OK) {
-        return result;
-    }
+    if (result != ESP_OK) return result;
     wifi_manager.settings = settings;
     ESP_LOGW(TAG, "Network settings saved, restarting");
     wifi_manager_restart_soon();

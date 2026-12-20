@@ -38,9 +38,7 @@ static size_t log_ring_strip_colours(const char *const line, const size_t size, 
     size_t kept = 0;
     for (size_t i = 0; i < size; i++) {
         if (line[i] == LOG_RING_ESCAPE) {
-            while (i < size && line[i] != 'm') {
-                i++;
-            }
+            while (i < size && line[i] != 'm') i++;
             continue;
         }
         out[kept++] = line[i];

@@ -33,9 +33,7 @@ void device_restart_after(const uint32_t delay_ms) {
     static esp_timer_handle_t timer;
     if (!timer) {
         const esp_timer_create_args_t args = {.callback = device_restart, .name = "device_restart"};
-        if (esp_timer_create(&args, &timer) != ESP_OK) {
-            esp_restart();
-        }
+        if (esp_timer_create(&args, &timer) != ESP_OK) esp_restart();
     }
     esp_timer_stop(timer);
     esp_timer_start_once(timer, (uint64_t)delay_ms * 1000);
@@ -44,9 +42,7 @@ void device_restart_after(const uint32_t delay_ms) {
 const char *device_reset_reason(void) {
     const esp_reset_reason_t reason = esp_reset_reason();
     for (size_t i = 0; i < sizeof(device_reset_reasons) / sizeof(device_reset_reasons[0]); i++) {
-        if (device_reset_reasons[i].reason == reason) {
-            return device_reset_reasons[i].name;
-        }
+        if (device_reset_reasons[i].reason == reason) return device_reset_reasons[i].name;
     }
     return "unknown";
 }

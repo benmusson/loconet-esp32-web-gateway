@@ -38,17 +38,13 @@ esp_err_t web_server_start(httpd_handle_t *const out) {
     config.max_uri_handlers = WEB_SERVER_MAX_ROUTES;
     config.stack_size = WEB_SERVER_STACK_SIZE;
     const esp_err_t started = httpd_start(out, &config);
-    if (started != ESP_OK) {
-        return started;
-    }
+    if (started != ESP_OK) return started;
     const httpd_uri_t preflight = {.uri = "/*", .method = HTTP_OPTIONS, .handler = web_server_preflight};
     return httpd_register_uri_handler(*out, &preflight);
 }
 
 static esp_err_t web_server_register_one(const httpd_handle_t server, const httpd_uri_t *const route) {
-    if (route->is_websocket) {
-        return httpd_register_uri_handler(server, route);
-    }
+    if (route->is_websocket) return httpd_register_uri_handler(server, route);
     const httpd_uri_t closing = {
         .uri = route->uri,
         .method = route->method,
@@ -61,9 +57,7 @@ static esp_err_t web_server_register_one(const httpd_handle_t server, const http
 esp_err_t web_server_register(const httpd_handle_t server, const httpd_uri_t *const routes, const size_t count) {
     for (size_t i = 0; i < count; i++) {
         const esp_err_t result = web_server_register_one(server, &routes[i]);
-        if (result != ESP_OK) {
-            return result;
-        }
+        if (result != ESP_OK) return result;
     }
     return ESP_OK;
 }

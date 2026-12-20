@@ -22,5 +22,4 @@ InsertNewlineAtEOF: true
 ContinuationIndentWidth: 4
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowAllArgumentsOnNextLine: false
-InsertBraces: true
 PenaltyReturnTypeOnItsOwnLine: 10000

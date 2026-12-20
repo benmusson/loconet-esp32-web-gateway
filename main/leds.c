@@ -72,15 +72,9 @@ static bool leds_network(const LedsNetwork network, const int64_t now_ms) {
 static bool leds_loconet_base(const LedsInputs *const inputs, const int64_t now_ms) {
     const bool active =
         inputs->last_packet_ms != LAYOUT_NEVER && now_ms - inputs->last_packet_ms < LEDS_LOCONET_IDLE_MS;
-    if (!active) {
-        return false;
-    }
-    if (inputs->power == LAYOUT_POWER_OFF) {
-        return leds_blink(&leds_power_off_blink, now_ms);
-    }
-    if (inputs->power == LAYOUT_POWER_EMERGENCY_STOP) {
-        return leds_blink(&leds_emergency_stop_blink, now_ms);
-    }
+    if (!active) return false;
+    if (inputs->power == LAYOUT_POWER_OFF) return leds_blink(&leds_power_off_blink, now_ms);
+    if (inputs->power == LAYOUT_POWER_EMERGENCY_STOP) return leds_blink(&leds_emergency_stop_blink, now_ms);
     return true;
 }
 
@@ -92,9 +86,7 @@ static bool leds_loconet(const LedsInputs *const inputs, const int64_t now_ms) {
 static LedsNetwork leds_read_network(void) {
     WifiManagerStatus status;
     wifi_manager_status(&status);
-    if (status.access_point_active) {
-        return LEDS_NETWORK_SETUP;
-    }
+    if (status.access_point_active) return LEDS_NETWORK_SETUP;
     return status.station_connected ? LEDS_NETWORK_JOINED : LEDS_NETWORK_JOINING;
 }
 
@@ -110,9 +102,7 @@ static void leds_task(void *const argument) {
     LedsInputs inputs =
         {.network = LEDS_NETWORK_JOINING, .power = LAYOUT_POWER_UNKNOWN, .last_packet_ms = LAYOUT_NEVER};
     for (uint32_t tick = 0;; tick++) {
-        if (tick % LEDS_REFRESH_TICKS == 0) {
-            inputs.network = leds_read_network();
-        }
+        if (tick % LEDS_REFRESH_TICKS == 0) inputs.network = leds_read_network();
         leds_read_loconet(&inputs);
         const int64_t now_ms = gateway_now_ms();
         gpio_set_level(BOARD_LED_HEARTBEAT_PIN, leds_heartbeat(now_ms));
@@ -130,9 +120,7 @@ esp_err_t leds_start(const bool fault) {
         .mode = GPIO_MODE_OUTPUT,
     };
     const esp_err_t configured = gpio_config(&config);
-    if (configured != ESP_OK) {
-        return configured;
-    }
+    if (configured != ESP_OK) return configured;
     const BaseType_t created = xTaskCreate(leds_task, "leds", LEDS_TASK_STACK_SIZE, NULL, LEDS_TASK_PRIORITY, NULL);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
