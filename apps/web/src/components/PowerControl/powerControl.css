@@ -1,0 +1,11 @@
+.power-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .power-control .ui-badge {
+    display: none;
+  }
+}

@@ -1,0 +1,9 @@
+import type { Throttle } from '@loconet-gateway/api'
+
+/**
+ * Whether the throttle is still being acquired.
+ * @param state The throttle's state.
+ */
+export default function isAcquiring(state: Throttle['state']): boolean {
+  return state === 'requesting' || state === 'claiming'
+}

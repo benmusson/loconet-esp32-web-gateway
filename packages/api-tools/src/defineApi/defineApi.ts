@@ -1,54 +1,6 @@
-import type { TSchema } from '@sinclair/typebox'
-
-export type HttpMethod = 'get' | 'put' | 'post' | 'patch' | 'delete'
-
-export interface ApiResponse {
-  description: string
-  schema?: TSchema
-  contentType?: string
-}
-
-export interface ApiRoute {
-  method: HttpMethod
-  path: string
-  operationId: string
-  tag: string
-  summary: string
-  description?: string
-  params?: Record<string, TSchema>
-  body?: TSchema
-  bodyContentType?: string
-  responses: Record<number, ApiResponse>
-  websocket?: boolean
-}
-
-export interface ApiTag {
-  name: string
-  description: string
-}
-
-export interface ApiDefinition {
-  title: string
-  version: string
-  summary: string
-  description: string
-  license: string
-  tags: ApiTag[]
-  schemas: TSchema[]
-  routes: ApiRoute[]
-}
-
-/**
- * The names of the `{parameters}` in a route path.
- * @param path A path such as `/api/slots/{slot}`.
- */
-export function pathParameters(path: string): string[] {
-  return [...path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1])
-}
-
-function duplicates(values: string[]): string[] {
-  return values.filter((value, index) => values.indexOf(value) !== index)
-}
+import type { ApiDefinition, ApiRoute } from '../types'
+import duplicates from '../utils/duplicates'
+import pathParameters from '../utils/pathParameters'
 
 function routeName(route: ApiRoute): string {
   return `${route.method.toUpperCase()} ${route.path}`

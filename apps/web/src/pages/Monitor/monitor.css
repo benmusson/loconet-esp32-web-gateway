@@ -1,0 +1,39 @@
+.monitor-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.monitor-search {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+.monitor-card {
+  padding: 4px 8px;
+}
+
+.monitor-time,
+.monitor-mono {
+  font-family: var(--ui-font-mono);
+  font-size: 12px;
+}
+
+.monitor-time {
+  color: var(--ui-muted-foreground);
+}
+
+.monitor-mono[data-wrap] {
+  min-width: 200px;
+}
+
+.monitor-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.monitor-card tr[data-failed] {
+  background: color-mix(in oklab, var(--ui-danger) 8%, transparent);
+}

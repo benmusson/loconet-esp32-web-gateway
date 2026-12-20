@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest'
+
+import resolveTheme from '../../../src/utils/resolveTheme'
+
+describe('resolveTheme', () => {
+  it('follows the system when no theme is picked', () => {
+    expect(resolveTheme('system', true)).toBe('dark')
+    expect(resolveTheme('system', false)).toBe('light')
+  })
+  it('keeps a picked theme whatever the system prefers', () => {
+    expect(resolveTheme('light', true)).toBe('light')
+    expect(resolveTheme('dark', false)).toBe('dark')
+  })
+})

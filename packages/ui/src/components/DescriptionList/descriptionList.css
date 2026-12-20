@@ -1,0 +1,21 @@
+.ui-description-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.ui-description-list > div {
+  display: contents;
+}
+
+.ui-description-list dt {
+  color: var(--ui-muted-foreground);
+}
+
+.ui-description-list dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

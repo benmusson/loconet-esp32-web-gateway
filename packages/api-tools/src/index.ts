@@ -1,11 +1,8 @@
-export type {
-  ApiDefinition,
-  ApiResponse,
-  ApiRoute,
-  ApiTag,
-  HttpMethod,
-} from './defineApi'
-export { default as defineApi, pathParameters } from './defineApi'
-export type { CRoutesOptions } from './toCRoutes'
-export { default as toCRoutes, handlerName } from './toCRoutes'
+export { default as defineApi } from './defineApi'
+export type { CRoutes, CRoutesOptions } from './toCRoutes'
+export { default as toCRoutes } from './toCRoutes'
 export { default as toOpenApi } from './toOpenApi'
+export * from './types'
+export { default as componentSchemas } from './utils/componentSchemas'
+export { default as handlerName } from './utils/handlerName'
+export { default as pathParameters } from './utils/pathParameters'

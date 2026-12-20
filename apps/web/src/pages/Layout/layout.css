@@ -1,0 +1,82 @@
+.add-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.add-switch .error-text {
+  flex-basis: 100%;
+}
+
+.add-switch-address {
+  width: 140px;
+}
+
+.switch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.switch-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-card);
+}
+
+.tile-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tile-address {
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-age {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.sensor-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-card);
+  transition:
+    background-color 0.3s var(--ui-ease),
+    border-color 0.3s var(--ui-ease);
+}
+
+.sensor-tile[data-on] {
+  border-color: color-mix(in oklab, var(--ui-warning) 50%, transparent);
+  background: var(--ui-warning-surface);
+}
+
+.sensor-state {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+
+.sensor-tile[data-on] .sensor-state {
+  color: var(--ui-warning);
+  font-weight: 600;
+}

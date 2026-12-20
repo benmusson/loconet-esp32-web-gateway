@@ -1,6 +1,6 @@
 import { Type } from '@sinclair/typebox'
 
-import type { ApiDefinition } from '../src/defineApi'
+import type { ApiDefinition } from '../src/types'
 
 export const Item = Type.Object(
   { id: Type.Integer(), name: Type.String() },

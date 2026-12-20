@@ -1,0 +1,8 @@
+.ui-empty {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  color: var(--ui-muted-foreground);
+  text-align: center;
+}

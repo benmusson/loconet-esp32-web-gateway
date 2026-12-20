@@ -4,8 +4,7 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "api",
-    "web"
+    "apps/*"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

@@ -1,0 +1,37 @@
+.ui-tab-links {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-muted);
+  scrollbar-width: none;
+}
+
+.ui-tab-links a {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ui-tab-links a:hover {
+  color: var(--ui-foreground);
+}
+
+.ui-tab-links a:focus-visible {
+  outline-offset: -2px;
+}
+
+.ui-tab-links a[aria-current="page"] {
+  background: var(--ui-card);
+  color: var(--ui-foreground);
+  box-shadow: var(--ui-shadow-md);
+}

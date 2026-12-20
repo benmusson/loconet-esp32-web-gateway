@@ -1,0 +1,278 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+#include "gateway.h"
+
+#include "board.h"
+#include "esp_log.h"
+#include "esp_mac.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "json_event.h"
+#include "json_layout.h"
+#include "json_packet.h"
+#include "json_throttle.h"
+#include "loconet_esp32.h"
+
+#define GATEWAY_INBOX_SIZE 32
+#define GATEWAY_TICK_MS 20
+#define GATEWAY_TASK_STACK_SIZE 6144
+#define GATEWAY_TASK_PRIORITY 5
+#define GATEWAY_THROTTLE_ID_MASK 0x3FFF
+
+static const char *TAG = "gateway";
+
+typedef enum GatewayInboundKind {
+    GATEWAY_INBOUND_MESSAGE = 0,
+    GATEWAY_INBOUND_TRANSMITTED,
+} GatewayInboundKind;
+
+typedef struct GatewayInbound {
+    GatewayInboundKind kind;
+    LocoNetMessageRaw message;
+    LocoNetTransmitResult result;
+    int64_t ts_ms;
+} GatewayInbound;
+
+typedef struct Gateway {
+    LocoNet loconet;
+    LocoNetEsp32 *port;
+    GatewayState state;
+    SemaphoreHandle_t lock;
+    QueueHandle_t inbox;
+    GatewayEventSink sink;
+} Gateway;
+
+static Gateway gateway;
+
+int64_t gateway_now_ms(void) {
+    return esp_timer_get_time() / 1000;
+}
+
+GatewayState *gateway_lock(void) {
+    xSemaphoreTake(gateway.lock, portMAX_DELAY);
+    return &gateway.state;
+}
+
+void gateway_unlock(void) {
+    xSemaphoreGive(gateway.lock);
+}
+
+LocoNetSendResult gateway_send(const LocoNetMessageRaw *const message) {
+    return loconet_send(&gateway.loconet, message);
+}
+
+LocoNetSendResult gateway_send_outbox(const ThrottleOutbox *const outbox) {
+    LocoNetSendResult first_failure = LOCONET_SEND_QUEUED;
+    for (uint8_t i = 0; i < outbox->count; i++) {
+        const LocoNetSendResult result = gateway_send(&outbox->messages[i]);
+        if (first_failure == LOCONET_SEND_QUEUED) {
+            first_failure = result;
+        }
+    }
+    return first_failure;
+}
+
+void gateway_emit(cJSON *const event) {
+    if (gateway.sink) {
+        gateway.sink(event);
+    } else {
+        cJSON_Delete(event);
+    }
+}
+
+void gateway_emit_throttle(const Throttle *const throttle) {
+    gateway_emit(json_event("throttle", "throttle", json_throttle(throttle)));
+}
+
+LocoNetStats gateway_loconet_stats(void) {
+    return loconet_stats(&gateway.loconet);
+}
+
+static void gateway_receive(void *const context, const LocoNetMessageRaw *const message) {
+    (void)context;
+    const GatewayInbound inbound = {.kind = GATEWAY_INBOUND_MESSAGE, .message = *message, .ts_ms = gateway_now_ms()};
+    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "Inbox full, message dropped");
+    }
+}
+
+static void gateway_transmitted(
+    void *const context,
+    const LocoNetMessageRaw *const message,
+    const LocoNetTransmitResult result
+) {
+    (void)context;
+    const GatewayInbound inbound = {
+        .kind = GATEWAY_INBOUND_TRANSMITTED,
+        .message = *message,
+        .result = result,
+        .ts_ms = gateway_now_ms(),
+    };
+    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "Inbox full, transmit result dropped");
+    }
+}
+
+static cJSON *gateway_layout_event(const LayoutChange *const change) {
+    switch (change->kind) {
+    case LAYOUT_CHANGE_POWER:
+        return json_event("power", "power", json_power(change->power));
+    case LAYOUT_CHANGE_SLOT:
+        return json_event("slot", "slot", json_slot(change->slot));
+    case LAYOUT_CHANGE_SWITCH:
+        return json_event("switch", "switch", json_switch(change->switch_));
+    case LAYOUT_CHANGE_SENSOR:
+        return json_event("sensor", "sensor", json_sensor(change->sensor));
+    default:
+        return NULL;
+    }
+}
+
+static void gateway_emit_layout(const LayoutChanges *const changes) {
+    for (uint8_t i = 0; i < changes->count; i++) {
+        cJSON *const event = gateway_layout_event(&changes->items[i]);
+        if (event) {
+            gateway_emit(event);
+        }
+    }
+}
+
+static void gateway_emit_throttles(const ThrottleChanges changes) {
+    for (size_t i = 0; i < THROTTLE_CAPACITY; i++) {
+        if (changes & (1u << i)) {
+            gateway_emit_throttle(&gateway.state.throttles.throttles[i]);
+        }
+    }
+}
+
+static void gateway_handle_message(const GatewayInbound *const inbound) {
+    GatewayState *const state = &gateway.state;
+    const Packet *const packet = packets_add(&state->packets, &inbound->message, inbound->ts_ms);
+    state->last_packet_ms = inbound->ts_ms;
+    gateway_emit(json_event("packet", "packet", json_packet(packet)));
+    const LayoutChanges layout = layout_apply(&state->layout, &inbound->message, inbound->ts_ms);
+    gateway_emit_layout(&layout);
+    ThrottleOutbox outbox = {.count = 0};
+    const ThrottleChanges throttles =
+        throttle_table_message(&state->throttles, &inbound->message, inbound->ts_ms, &outbox);
+    gateway_send_outbox(&outbox);
+    gateway_emit_throttles(throttles);
+}
+
+static void gateway_handle_transmitted(const GatewayInbound *const inbound) {
+    gateway_emit(json_transmit(&inbound->message, inbound->result, inbound->ts_ms));
+    const ThrottleChanges throttles =
+        throttle_table_transmitted(&gateway.state.throttles, &inbound->message, inbound->result, inbound->ts_ms);
+    gateway_emit_throttles(throttles);
+}
+
+static void gateway_pulse_off(const SwitchPulse *const pulse) {
+    const LocoNetMessageSwitchRequest request = {
+        .address = pulse->address,
+        .direction = pulse->direction,
+        .output = LOCONET_SWITCH_OUTPUT_OFF,
+    };
+    LocoNetMessageRaw message;
+    loconet_message_switch_request_encode(&request, &message);
+    gateway_send(&message);
+}
+
+static void gateway_tick_pulses(GatewayState *const state, const int64_t now_ms) {
+    uint8_t kept = 0;
+    for (uint8_t i = 0; i < state->pulse_count; i++) {
+        const SwitchPulse pulse = state->pulses[i];
+        if (now_ms >= pulse.due_ms) {
+            gateway_pulse_off(&pulse);
+        } else {
+            state->pulses[kept++] = pulse;
+        }
+    }
+    state->pulse_count = kept;
+}
+
+static void gateway_tick_scan(GatewayState *const state, const int64_t now_ms) {
+    SlotScan *const scan = &state->scan;
+    if (scan->next == 0 || now_ms < scan->due_ms) {
+        return;
+    }
+    const LocoNetMessageSlotDataRequest request = {.slot = scan->next};
+    LocoNetMessageRaw message;
+    loconet_message_slot_data_request_encode(&request, &message);
+    scan->due_ms = now_ms + GATEWAY_SCAN_INTERVAL_MS;
+    if (gateway_send(&message) != LOCONET_SEND_QUEUED) {
+        return;
+    }
+    scan->next = scan->next == LAYOUT_SLOT_LAST ? 0 : (uint8_t)(scan->next + 1);
+}
+
+static void gateway_tick(const int64_t now_ms) {
+    GatewayState *const state = &gateway.state;
+    gateway_tick_pulses(state, now_ms);
+    gateway_tick_scan(state, now_ms);
+    ThrottleOutbox outbox = {.count = 0};
+    const ThrottleChanges throttles = throttle_table_tick(&state->throttles, now_ms, &outbox);
+    gateway_send_outbox(&outbox);
+    gateway_emit_throttles(throttles);
+}
+
+static void gateway_handle(const GatewayInbound *const inbound) {
+    if (inbound->kind == GATEWAY_INBOUND_MESSAGE) {
+        gateway_handle_message(inbound);
+    } else {
+        gateway_handle_transmitted(inbound);
+    }
+}
+
+static void gateway_task(void *const argument) {
+    (void)argument;
+    for (;;) {
+        GatewayInbound inbound;
+        const bool received = xQueueReceive(gateway.inbox, &inbound, pdMS_TO_TICKS(GATEWAY_TICK_MS)) == pdTRUE;
+        gateway_lock();
+        if (received) {
+            gateway_handle(&inbound);
+        }
+        gateway_tick(gateway_now_ms());
+        gateway_unlock();
+    }
+}
+
+static uint16_t gateway_throttle_id(void) {
+    uint8_t mac[6];
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    return (uint16_t)(((mac[4] << 8) | mac[5]) & GATEWAY_THROTTLE_ID_MASK);
+}
+
+static esp_err_t gateway_attach_port(void) {
+    const LocoNetConfig config = {.on_message = gateway_receive, .on_transmitted = gateway_transmitted};
+    loconet_init(&gateway.loconet, &config);
+    const LocoNetEsp32Config port = {
+        .uart_port = BOARD_LOCONET_UART,
+        .tx_pin = BOARD_LOCONET_TX_PIN,
+        .rx_pin = BOARD_LOCONET_RX_PIN,
+        .tx_invert = BOARD_LOCONET_TX_INVERT,
+        .rx_invert = BOARD_LOCONET_RX_INVERT,
+    };
+    return loconet_esp32_attach(&gateway.loconet, &port, &gateway.port);
+}
+
+esp_err_t gateway_start(const GatewayEventSink sink) {
+    gateway.sink = sink;
+    gateway.lock = xSemaphoreCreateMutex();
+    gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
+    if (!gateway.lock || !gateway.inbox) {
+        return ESP_ERR_NO_MEM;
+    }
+    gateway_state_init(&gateway.state, gateway_throttle_id());
+    const esp_err_t attached = gateway_attach_port();
+    if (attached != ESP_OK) {
+        return attached;
+    }
+    const BaseType_t created =
+        xTaskCreate(gateway_task, "gateway", GATEWAY_TASK_STACK_SIZE, NULL, GATEWAY_TASK_PRIORITY, NULL);
+    ESP_LOGI(TAG, "LocoNet started, throttle ID %u", gateway.state.throttles.throttle_id);
+    return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+}

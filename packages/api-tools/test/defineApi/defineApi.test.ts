@@ -1,6 +1,6 @@
 import { Type } from '@sinclair/typebox'
 import { describe, expect, it } from 'vitest'
-import defineApi, { pathParameters } from '../../src/defineApi'
+import defineApi from '../../src/defineApi'
 import { testApi } from '../testApi'
 
 describe('defineApi', () => {
@@ -34,11 +34,5 @@ describe('defineApi', () => {
     expect(() => defineApi(testApi({ schemas: [Type.String()] }))).toThrow(
       'a named schema has no $id'
     )
-  })
-})
-
-describe('pathParameters', () => {
-  it('lists the parameters in order', () => {
-    expect(pathParameters('/api/{a}/x/{b}')).toEqual(['a', 'b'])
   })
 })

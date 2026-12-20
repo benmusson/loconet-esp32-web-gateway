@@ -1,31 +1,17 @@
 import type { TSchema } from '@sinclair/typebox'
 
-import type { ApiDefinition, ApiResponse, ApiRoute } from '../defineApi'
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
-type JsonObject = { [key: string]: Json }
-
-function referenceTo(id: string): JsonObject {
-  return { $ref: `#/components/schemas/${id}` }
-}
-
-function toJson(value: unknown, named: Set<string>, root: boolean): Json {
-  if (Array.isArray(value))
-    return value.map((item) => toJson(item, named, false))
-  if (value === null || typeof value !== 'object') return value as Json
-  const object = value as Record<string, unknown>
-  if (!root && typeof object.$id === 'string' && named.has(object.$id)) {
-    return referenceTo(object.$id)
-  }
-  return Object.fromEntries(
-    Object.entries(object)
-      .filter(([key]) => key !== '$id')
-      .map(([key, item]) => [key, toJson(item, named, false)])
-  )
-}
+import type {
+  ApiDefinition,
+  ApiResponse,
+  ApiRoute,
+  Json,
+  JsonObject,
+} from '../types'
+import componentSchemas from '../utils/componentSchemas'
+import referenceSchemas from '../utils/referenceSchemas'
 
 function content(schema: TSchema, contentType: string, named: Set<string>) {
-  return { [contentType]: { schema: toJson(schema, named, false) } }
+  return { [contentType]: { schema: referenceSchemas(schema, named) } }
 }
 
 function response(entry: ApiResponse, named: Set<string>): JsonObject {
@@ -45,7 +31,7 @@ function parameters(route: ApiRoute, named: Set<string>): Json[] {
     name,
     in: 'path',
     required: true,
-    schema: toJson(schema, named, false),
+    schema: referenceSchemas(schema, named),
   }))
 }
 
@@ -97,12 +83,6 @@ function paths(api: ApiDefinition, named: Set<string>): JsonObject {
  */
 export default function toOpenApi(api: ApiDefinition): JsonObject {
   const named = new Set(api.schemas.map((schema) => schema.$id as string))
-  const schemas = Object.fromEntries(
-    api.schemas.map((schema) => [
-      schema.$id as string,
-      toJson(schema, named, true),
-    ])
-  )
   return {
     openapi: '3.1.0',
     info: {
@@ -114,6 +94,6 @@ export default function toOpenApi(api: ApiDefinition): JsonObject {
     },
     tags: api.tags.map((tag) => ({ ...tag })),
     paths: paths(api, named),
-    components: { schemas },
+    components: { schemas: componentSchemas(api) },
   }
 }

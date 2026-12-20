@@ -1,0 +1,120 @@
+.ui-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition-property: background-color, border-color, color, translate;
+  transition-duration: 0.15s;
+  transition-timing-function: var(--ui-ease);
+}
+
+.ui-button:disabled,
+.ui-button[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ui-button:active {
+  translate: 0 1px;
+}
+
+.ui-button svg {
+  flex: none;
+}
+
+.ui-button[data-variant="primary"] {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}
+
+.ui-button[data-variant="primary"]:hover {
+  background: color-mix(in oklab, var(--ui-primary) 85%, transparent);
+}
+
+.ui-button[data-variant="secondary"] {
+  background: var(--ui-secondary);
+  color: var(--ui-secondary-foreground);
+}
+
+.ui-button[data-variant="secondary"]:hover {
+  background: color-mix(in oklab, var(--ui-secondary), var(--ui-foreground) 6%);
+}
+
+.ui-button[data-variant="outline"] {
+  border-color: var(--ui-input);
+  background: var(--ui-card);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.ui-button[data-variant="outline"]:hover,
+.ui-button[data-variant="ghost"]:hover {
+  background: var(--ui-muted);
+}
+
+.ui-button[data-variant="danger"] {
+  background: var(--ui-danger);
+  color: var(--ui-danger-foreground);
+}
+
+.ui-button[data-variant="danger"]:hover {
+  background: color-mix(in oklab, var(--ui-danger) 85%, black);
+}
+
+.ui-button[data-variant="link"] {
+  height: auto;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.ui-button[data-size="xs"] {
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--ui-radius-sm);
+  font-size: 12px;
+}
+
+.ui-button[data-size="sm"] {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.ui-button[data-size="lg"] {
+  height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.ui-button[data-icon-only] {
+  width: 36px;
+  padding: 0;
+}
+
+.ui-button[data-icon-only][data-size="xs"] {
+  width: 26px;
+}
+
+.ui-button[data-icon-only][data-size="sm"] {
+  width: 32px;
+}
+
+.ui-button[data-icon-only][data-size="lg"] {
+  width: 48px;
+}
+
+.ui-button[data-block] {
+  width: 100%;
+}

@@ -1,52 +1,75 @@
-#include <stdbool.h>
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
+#include "api_routes.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
+#include "events.h"
+#include "gateway.h"
+#include "leds.h"
+#include "log_ring.h"
 #include "nvs_flash.h"
+#include "ota_update.h"
+#include "web_server.h"
+#include "wifi_manager.h"
 
-#include "http_server.h"
-#include "loconet_bridge.h"
-#include "status_led.h"
-#include "system_api.h"
-#include "wifi.h"
+#define MAIN_HEALTHY_FOR_MS 15000
+#define MAIN_ROLLBACK_DEADLINE_MS 120000
 
 static const char *TAG = "main";
 
-static void init_nvs(void) {
-    esp_err_t err = nvs_flash_init();
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_LOGW(TAG, "NVS partition layout changed, erasing");
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        err = nvs_flash_init();
+static const WifiManagerConfig main_wifi_config = {
+    .access_point_prefix = "LocoNet-GW-",
+    .default_hostname = "loconet-gw",
+    .instance_name = "LocoNet Web Gateway",
+};
+
+static esp_err_t main_init_nvs(void) {
+    const esp_err_t result = nvs_flash_init();
+    if (result != ESP_ERR_NVS_NO_FREE_PAGES && result != ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        return result;
     }
-    ESP_ERROR_CHECK(err);
+    ESP_LOGW(TAG, "NVS layout changed, erasing it");
+    const esp_err_t erased = nvs_flash_erase();
+    return erased == ESP_OK ? nvs_flash_init() : erased;
+}
+
+static esp_err_t main_start_web(void) {
+    httpd_handle_t server;
+    esp_err_t result = web_server_start(&server);
+    if (result == ESP_OK) {
+        result = web_server_register(server, api_routes, api_routes_count);
+    }
+    if (result == ESP_OK) {
+        result = web_server_register_assets(server, web_server_assets, web_server_asset_count);
+    }
+    if (result == ESP_OK) {
+        result = events_start(server);
+    }
+    return result;
+}
+
+static bool main_network_healthy(void) {
+    WifiManagerStatus status;
+    wifi_manager_status(&status);
+    return status.station_connected || (!status.station_configured && status.access_point_active);
 }
 
 void app_main(void) {
-    system_log_capture_start();     /* first, so /api/system/log has the boot messages */
+    log_ring_start();
     ESP_LOGI(TAG, "LocoNet Web Gateway starting");
-
-    init_nvs();
+    ESP_ERROR_CHECK(main_init_nvs());
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
-
-    wifi_start();
-
-    const bool http_ok = http_server_start() == ESP_OK;
-    loconet_bridge_start();     /* also initialises the layout state the LEDs read */
-
-    status_led_start();
-    system_health_start();          /* confirm or roll back a freshly installed image */
-
-#ifdef GATEWAY_TEST_CRASH_ON_BOOT
-    /* Test build only (idf.py -DGATEWAY_TEST_CRASH_ON_BOOT=1): crash before the image is
-     * confirmed, to exercise rollback and core dumps. Never set in normal builds. */
-    ESP_LOGE(TAG, "GATEWAY_TEST_CRASH_ON_BOOT: crashing in 3 s");
-    vTaskDelay(pdMS_TO_TICKS(3000));
-    abort();
-#endif
-    if (!http_ok) status_led_set_fault();
+    ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
+    const esp_err_t gateway = gateway_start(events_publish);
+    const esp_err_t web = main_start_web();
+    if (gateway != ESP_OK) {
+        ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
+    }
+    if (web != ESP_OK) {
+        ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
+    }
+    ESP_ERROR_CHECK(leds_start(gateway != ESP_OK || web != ESP_OK));
+    ota_update_confirm_when_healthy(main_network_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
 }

@@ -1,0 +1,51 @@
+.ui-alert {
+  --tone: var(--ui-info);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklab, var(--tone) 35%, var(--ui-border));
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in oklab, var(--tone) 7%, var(--ui-card));
+}
+
+.ui-alert[data-tone="success"] {
+  --tone: var(--ui-success);
+}
+
+.ui-alert[data-tone="warning"] {
+  --tone: var(--ui-warning);
+}
+
+.ui-alert[data-tone="danger"] {
+  --tone: var(--ui-danger);
+}
+
+.ui-alert-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+.ui-alert-body {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.ui-alert-title {
+  font-weight: 600;
+}
+
+.ui-alert-text {
+  margin-top: 2px;
+  color: var(--ui-muted-foreground);
+  text-wrap: pretty;
+}
+
+.ui-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
