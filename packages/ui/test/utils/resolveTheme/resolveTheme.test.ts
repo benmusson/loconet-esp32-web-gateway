@@ -12,3 +12,9 @@ describe('resolveTheme', () => {
     expect(resolveTheme('dark', false)).toBe('dark')
   })
 })
+
+describe('resolveTheme with extra themes', () => {
+  it('keeps an app theme whatever the system prefers', () => {
+    expect(resolveTheme<'festive'>('festive', false)).toBe('festive')
+  })
+})

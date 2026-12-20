@@ -6,14 +6,22 @@ import MonitorPage from '../../pages/Monitor'
 import SystemPage from '../../pages/System'
 import ThrottlesPage from '../../pages/Throttles'
 
-export const pages = {
-  throttles: { label: 'Throttles', Page: ThrottlesPage },
-  layout: { label: 'Layout', Page: LayoutPage },
-  monitor: { label: 'Monitor', Page: MonitorPage },
-  system: { label: 'System', Page: SystemPage },
-  api: { label: 'API', Page: ApiPage },
-} satisfies Record<string, { label: string; Page: ComponentType }>
+export const pageLabels = {
+  throttles: 'Throttles',
+  layout: 'Layout',
+  monitor: 'Monitor',
+  system: 'System',
+  api: 'API',
+}
 
-export type PageId = keyof typeof pages
+export type PageId = keyof typeof pageLabels
 
-export const pageIds = Object.keys(pages) as PageId[]
+export const pageIds = Object.keys(pageLabels) as PageId[]
+
+export const pageViews = {
+  throttles: ThrottlesPage,
+  layout: LayoutPage,
+  monitor: MonitorPage,
+  system: SystemPage,
+  api: ApiPage,
+} satisfies Record<PageId, ComponentType>

@@ -1,16 +1,24 @@
-import { Alert, Button, Card, LinkButton, useAsyncAction } from '@esp32-web/ui'
+import {
+  Alert,
+  Button,
+  Card,
+  LinkButton,
+  useAsyncAction,
+  useResource,
+} from '@esp32-web/ui'
 import { useState } from 'react'
 
 import { crashDumpUrl, gateway } from '../../api'
 import ErrorText from '../../components/ErrorText'
 import useGateway from '../../hooks/useGateway'
+import { logResource } from '../../store'
 
 /**
  * Restart, the recent log and the crash dump.
  */
 export default function Diagnostics() {
   const crashDump = useGateway((state) => state.status?.system.crash_dump)
-  const [log, setLog] = useState<string | null>(null)
+  const log = useResource(logResource, true)
   const [dumpDeleted, setDumpDeleted] = useState(false)
   const [restarting, setRestarting] = useState(false)
   const { busy, error, run } = useAsyncAction()
@@ -76,16 +84,16 @@ export default function Diagnostics() {
         <Button
           size="sm"
           icon="refresh"
-          disabled={busy}
-          onClick={() => run(async () => setLog(await gateway.getLog()))}
+          disabled={log.loading}
+          onClick={() => logResource.reload()}
         >
-          {log === null ? 'Show log' : 'Reload log'}
+          {log.data === undefined ? 'Show log' : 'Reload log'}
         </Button>
       </div>
-      {log !== null && (
-        <pre className="system-log">{log || 'The log is empty.'}</pre>
+      {log.data !== undefined && (
+        <pre className="system-log">{log.data || 'The log is empty.'}</pre>
       )}
-      <ErrorText error={error} />
+      <ErrorText error={error ?? log.error} />
     </Card>
   )
 }

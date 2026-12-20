@@ -4,24 +4,29 @@ import applyTheme from '../../utils/applyTheme'
 import darkSchemeQuery from '../../utils/darkSchemeQuery'
 import parsePreference from '../../utils/parsePreference'
 import resolveTheme, {
-  type Theme,
+  type BaseTheme,
   type ThemePreference,
 } from '../../utils/resolveTheme'
 
-export interface ThemeControl {
-  theme: Theme
-  preference: ThemePreference
-  setPreference: (preference: ThemePreference) => void
+export interface ThemeControl<Name extends string = BaseTheme> {
+  theme: Name
+  preference: ThemePreference<Name>
+  setPreference: (preference: ThemePreference<Name>) => void
   toggle: () => void
 }
 
 /**
  * The current theme. It follows the operating system until the user picks one, which is remembered.
+ * An app can add its own themes by name; each needs a `:root[data-theme="name"]` block of tokens.
  * @param storageKey The localStorage key holding the user's choice.
+ * @param extraThemes Theme names the app adds to `light` and `dark`. Pass a constant array.
  */
-export default function useTheme(storageKey: string): ThemeControl {
+export default function useTheme<Extra extends string = never>(
+  storageKey: string,
+  extraThemes: readonly Extra[] = []
+): ThemeControl<BaseTheme | Extra> {
   const [preference, setStoredPreference] = useState(() =>
-    parsePreference(localStorage.getItem(storageKey))
+    parsePreference(localStorage.getItem(storageKey), extraThemes)
   )
   const [prefersDark, setPrefersDark] = useState(
     () => darkSchemeQuery().matches
@@ -38,7 +43,7 @@ export default function useTheme(storageKey: string): ThemeControl {
   }, [])
 
   const setPreference = useCallback(
-    (next: ThemePreference) => {
+    (next: ThemePreference<BaseTheme | Extra>) => {
       if (next === 'system') localStorage.removeItem(storageKey)
       else localStorage.setItem(storageKey, next)
       setStoredPreference(next)

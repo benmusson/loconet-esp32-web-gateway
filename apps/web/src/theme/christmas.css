@@ -1,0 +1,181 @@
+:root[data-theme="christmas"] {
+  color-scheme: dark;
+  --xmas-red: oklch(0.53 0.19 27);
+  --xmas-gold: oklch(0.84 0.14 85);
+  --xmas-green: oklch(0.62 0.15 150);
+  --xmas-snow: oklch(0.97 0.008 95);
+  --ui-background: oklch(0.21 0.045 155);
+  --ui-foreground: var(--xmas-snow);
+  --ui-card: oklch(0.255 0.05 155);
+  --ui-primary: var(--xmas-red);
+  --ui-primary-foreground: var(--xmas-snow);
+  --ui-secondary: oklch(0.31 0.05 155);
+  --ui-secondary-foreground: var(--xmas-snow);
+  --ui-muted: oklch(0.31 0.045 155);
+  --ui-muted-foreground: oklch(0.83 0.035 120);
+  --ui-border: oklch(0.84 0.14 85 / 22%);
+  --ui-input: oklch(0.84 0.14 85 / 38%);
+  --ui-ring: var(--xmas-gold);
+  --ui-danger: oklch(0.7 0.19 25);
+  --ui-danger-foreground: oklch(0.18 0.03 155);
+  --ui-warning: oklch(0.87 0.15 88);
+  --ui-warning-surface: oklch(0.34 0.07 85);
+  --ui-success: oklch(0.8 0.17 150);
+  --ui-info: oklch(0.83 0.08 230);
+  --ui-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --ui-shadow-md: 0 2px 6px 0 rgb(0 0 0 / 0.4);
+}
+
+:root[data-theme="christmas"] .app-nav,
+:root[data-theme="christmas"] .app-main,
+:root[data-theme="christmas"] .app-footer {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme="christmas"] .app-header {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--xmas-red) 45%, var(--ui-background)),
+    color-mix(in oklab, var(--ui-background) 88%, transparent) 60%
+  );
+  border-bottom-color: var(--xmas-gold);
+}
+
+:root[data-theme="christmas"] .app-header::before,
+:root[data-theme="christmas"] .app-header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -9px;
+  left: 0;
+  height: 14px;
+  background-size: 112px 14px;
+  pointer-events: none;
+}
+
+:root[data-theme="christmas"] .app-header::before {
+  background-image:
+    radial-gradient(
+      ellipse 4px 6px at 14px 8px,
+      oklch(0.66 0.24 27) 90%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 4px 6px at 70px 8px,
+      oklch(0.78 0.2 145) 90%,
+      transparent
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='14'%3E%3Cpath d='M0 1q28 6 56 0t56 0' fill='none' stroke='%23142b1e' stroke-width='1.5'/%3E%3C/svg%3E");
+  animation: christmas-twinkle 1.6s steps(1) infinite;
+}
+
+:root[data-theme="christmas"] .app-header::after {
+  background-image:
+    radial-gradient(
+      ellipse 4px 6px at 42px 9px,
+      oklch(0.9 0.16 90) 90%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 4px 6px at 98px 9px,
+      oklch(0.78 0.13 240) 90%,
+      transparent
+    );
+  animation: christmas-twinkle 1.6s steps(1) infinite 0.8s;
+}
+
+@keyframes christmas-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+:root[data-theme="christmas"] .app-mark {
+  border: 1px solid var(--xmas-gold);
+  background: var(--xmas-red);
+  color: var(--xmas-snow);
+}
+
+:root[data-theme="christmas"] .ui-card {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--xmas-red) 0 8px,
+      var(--xmas-snow) 8px 16px
+    )
+    top / 100% 4px no-repeat,
+    var(--ui-card);
+}
+
+:root[data-theme="christmas"] .ui-empty {
+  background: color-mix(in oklab, var(--ui-background) 85%, transparent);
+}
+
+:root[data-theme="christmas"] .ui-tab-links a[aria-current="page"] {
+  box-shadow:
+    inset 0 -2px 0 var(--xmas-gold),
+    var(--ui-shadow-md);
+}
+
+:root[data-theme="christmas"] .ui-button[data-variant="primary"],
+:root[data-theme="christmas"] .ui-toggle[aria-pressed="true"] {
+  border-color: var(--xmas-gold);
+}
+
+:root[data-theme="christmas"] .ui-button[data-variant="outline"]:hover {
+  border-color: var(--xmas-gold);
+}
+
+:root[data-theme="christmas"] .ui-badge[data-dot]::before {
+  box-shadow: 0 0 6px 1px var(--tone);
+}
+
+:root[data-theme="christmas"] .ui-slider::-webkit-slider-runnable-track {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--xmas-red) 0 6px,
+      var(--xmas-snow) 6px 12px
+    )
+    left / var(--fill) 100% no-repeat,
+    var(--ui-muted);
+}
+
+:root[data-theme="christmas"] .ui-slider::-moz-range-progress {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--xmas-red) 0 6px,
+    var(--xmas-snow) 6px 12px
+  );
+}
+
+:root[data-theme="christmas"] .ui-slider::-webkit-slider-thumb {
+  border-color: var(--xmas-gold);
+  background: radial-gradient(
+    circle at 35% 35%,
+    oklch(0.75 0.17 27),
+    var(--xmas-red) 60%
+  );
+}
+
+:root[data-theme="christmas"] .ui-slider::-moz-range-thumb {
+  border-color: var(--xmas-gold);
+  background: radial-gradient(
+    circle at 35% 35%,
+    oklch(0.75 0.17 27),
+    var(--xmas-red) 60%
+  );
+}
+
+:root[data-theme="christmas"] .throttle-address,
+:root[data-theme="christmas"] .ui-section-title {
+  color: var(--xmas-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="christmas"] .app-header::before,
+  :root[data-theme="christmas"] .app-header::after {
+    animation: none;
+  }
+}

@@ -1,9 +1,14 @@
-import { Alert, Button, Section, useAsyncAction } from '@esp32-web/ui'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  Alert,
+  Button,
+  Section,
+  useDelayedFlag,
+  useResource,
+} from '@esp32-web/ui'
+import { useMemo } from 'react'
 
-import { gateway } from '../../api'
 import RichText from '../../components/RichText'
-import type { OpenApiDocument } from '../../types/openApi'
+import { openApiResource } from '../../store'
 import operationsByTag from '../../utils/operationsByTag'
 import OperationView from './OperationView'
 import './api.css'
@@ -12,18 +17,14 @@ import './api.css'
  * The gateway's OpenAPI document, by tag, with every schema resolved.
  */
 export default function ApiPage() {
-  const [document, setDocument] = useState<OpenApiDocument | null>(null)
-  const { busy, error, run } = useAsyncAction()
+  const { data: document, error, loading } = useResource(openApiResource)
+  const slow = useDelayedFlag(loading && !document)
   const groups = useMemo(
     () => (document ? operationsByTag(document) : []),
     [document]
   )
 
-  useEffect(() => {
-    run(async () => setDocument(await gateway.getOpenApi()))
-  }, [run])
-
-  if (error) {
+  if (!document && error) {
     return (
       <Alert
         tone="danger"
@@ -31,10 +32,8 @@ export default function ApiPage() {
         actions={
           <Button
             size="sm"
-            disabled={busy}
-            onClick={() =>
-              run(async () => setDocument(await gateway.getOpenApi()))
-            }
+            disabled={loading}
+            onClick={() => openApiResource.reload()}
           >
             Try again
           </Button>
@@ -44,7 +43,9 @@ export default function ApiPage() {
       </Alert>
     )
   }
-  if (!document) return <p className="muted">Loading the API description.</p>
+  if (!document) {
+    return slow ? <p className="muted">Loading the API description.</p> : null
+  }
 
   const { info } = document
   return (

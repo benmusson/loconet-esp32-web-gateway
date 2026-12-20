@@ -1,53 +1,56 @@
 import {
-  Button,
   hashFor,
   Icon,
   TabLinks,
   useHashRoute,
+  useScrollRestoration,
   useTheme,
+  ViewStack,
 } from '@esp32-web/ui'
 
 import useGateway from '../../hooks/useGateway'
+import usePrefetch from '../../hooks/usePrefetch'
+import { EXTRA_THEMES, THEME_KEY } from '../../theme'
 import ConnectionBadge from '../ConnectionBadge'
 import GatewayConnection from '../GatewayConnection'
 import OfflineNotice from '../OfflineNotice'
 import PowerControl from '../PowerControl'
+import Snowfall from '../Snowfall'
+import ThemePicker from '../ThemePicker'
 import TransmitFailures from '../TransmitFailures'
-import { pageIds, pages } from './pages'
+import { pageIds, pageLabels, pageViews } from './pages'
 import './app.css'
 
-export const THEME_KEY = 'loconet-gateway-theme'
-
 /**
- * The gateway UI: header with connection and track power, page tabs, and the current page.
+ * The gateway UI: header with connection, track power and theme, page tabs, and the pages. Pages
+ * stay mounted once visited, so switching between them is instant and keeps their state.
  */
 export default function App() {
   const route = useHashRoute(pageIds, 'throttles')
-  const { theme, toggle } = useTheme(THEME_KEY)
+  const { theme, setPreference } = useTheme(THEME_KEY, EXTRA_THEMES)
   const firmware = useGateway((state) => state.status?.firmware.version)
   const hostname = useGateway((state) => state.status?.network.hostname)
-  const { Page } = pages[route]
+  useScrollRestoration(route)
+  usePrefetch()
 
   return (
     <div className="app">
       <GatewayConnection />
+      {theme === 'christmas' && <Snowfall />}
       <header className="app-header">
         <div className="app-brand">
           <span className="app-mark">
-            <Icon name="train" size={18} />
+            <Icon
+              name={theme === 'christmas' ? 'treePine' : 'train'}
+              size={18}
+            />
           </span>
           <span className="app-name">LocoNet Gateway</span>
           <ConnectionBadge />
         </div>
         <div className="app-tools">
           <PowerControl />
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={theme === 'dark' ? 'sun' : 'moon'}
-            aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
-            onClick={toggle}
-          />
+          <ThemePicker theme={theme} onThemeChange={setPreference} />
         </div>
       </header>
       <div className="app-nav">
@@ -56,7 +59,7 @@ export default function App() {
           current={route}
           items={pageIds.map((id) => ({
             id,
-            label: pages[id].label,
+            label: pageLabels[id],
             href: hashFor(id),
           }))}
         />
@@ -66,7 +69,7 @@ export default function App() {
           <OfflineNotice />
           <TransmitFailures />
         </div>
-        <Page />
+        <ViewStack views={pageViews} current={route} />
       </main>
       <footer className="app-footer">
         {hostname && firmware

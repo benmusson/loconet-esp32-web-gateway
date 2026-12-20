@@ -12,3 +12,12 @@ describe('parsePreference', () => {
     expect(parsePreference('blue')).toBe('system')
   })
 })
+
+describe('parsePreference with extra themes', () => {
+  it('reads themes the app added', () => {
+    expect(parsePreference('festive', ['festive'])).toBe('festive')
+  })
+  it('treats themes the app did not add as system', () => {
+    expect(parsePreference('festive')).toBe('system')
+  })
+})

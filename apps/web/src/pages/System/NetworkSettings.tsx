@@ -5,11 +5,13 @@ import {
   Field,
   Input,
   useAsyncAction,
+  useResource,
 } from '@esp32-web/ui'
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 
 import { gateway } from '../../api'
 import ErrorText from '../../components/ErrorText'
+import { networkResource } from '../../store'
 
 const HOSTNAME_PATTERN = '[a-z0-9][a-z0-9\\-]{0,31}'
 
@@ -21,16 +23,15 @@ export default function NetworkSettings() {
   const [password, setPassword] = useState('')
   const [hostname, setHostname] = useState('')
   const [saved, setSaved] = useState(false)
-  const load = useAsyncAction()
+  const [filled, setFilled] = useState(false)
+  const settings = useResource(networkResource)
   const save = useAsyncAction()
 
-  useEffect(() => {
-    load.run(async () => {
-      const settings = await gateway.getNetwork()
-      setSsid(settings.ssid)
-      setHostname(settings.hostname)
-    })
-  }, [load.run])
+  if (settings.data && !filled) {
+    setFilled(true)
+    setSsid(settings.data.ssid)
+    setHostname(settings.data.hostname)
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -92,7 +93,7 @@ export default function NetworkSettings() {
             address.
           </Alert>
         )}
-        <ErrorText error={load.error ?? save.error} />
+        <ErrorText error={settings.error ?? save.error} />
       </form>
     </Card>
   )
