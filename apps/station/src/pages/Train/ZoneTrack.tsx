@@ -5,6 +5,7 @@ import { type CSSProperties, useMemo } from 'react'
 
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import useHistorySince from '../../hooks/useHistorySince'
 import formatSpan from '../../utils/formatSpan'
 import hitsByAddress from '../../utils/hitsByAddress'
 import type { ZoneStat } from '../../utils/zoneStats'
@@ -25,12 +26,13 @@ export default function ZoneTrack({ train, zones, stats }: ZoneTrackProps) {
   const hits = useGateway((state) => state.sensorHits)
   const sensors = useGateway((state) => state.sensors)
   const now = useGatewayNow()
+  const since = useHistorySince()
   const recent = useMemo(() => hitsByAddress(hits, HITS_SHOWN), [hits])
 
   return (
     <Section
       title="Zones"
-      description="In the order the train passes them. Times are from the zone before."
+      description={`In the order the train passes them. Took is the time from the zone before${since ? `; figures since ${since}` : ''}.`}
     >
       <ol
         className="zone-track"
@@ -87,8 +89,11 @@ export default function ZoneTrack({ train, zones, stats }: ZoneTrackProps) {
                   </div>
                 </dl>
                 <div className="zone-hits">
+                  <span className="zone-hits-label">Sensor hits</span>
                   {times.length === 0 ? (
-                    <span className="muted">No hits yet</span>
+                    <span className="muted">
+                      {since ? `none since ${since}` : 'none yet'}
+                    </span>
                   ) : (
                     times.map((at) => (
                       <span key={at} className="zone-hit">

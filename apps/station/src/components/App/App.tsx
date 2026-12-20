@@ -25,9 +25,11 @@ import { gatewayStore } from '../../store'
 import CommandPalette from '../CommandPalette'
 import MoreSheet from '../MoreSheet'
 import PhoneNav from '../PhoneNav'
+import PowerBanner from '../PowerBanner'
 import PowerControl from '../PowerControl'
 import SideNav from '../SideNav'
 import StationIcon from '../StationIcon'
+import Toaster from '../Toaster'
 import TransmitFailures from '../TransmitFailures'
 import { pageIds, pageViews } from './pages'
 import './app.css'
@@ -39,8 +41,8 @@ const RAIL_QUERY = '(max-width: 1099px)'
 
 /**
  * The Command Station. On a computer a sidebar holds the pages, track power and the command
- * palette (Ctrl or Cmd and K); it narrows to icons on a tablet. On a phone a header sits at the
- * top and a dock with track power and the main pages at the bottom. Pages stay mounted once
+ * palette (Ctrl or Cmd and K); it narrows to icons on a tablet. On a phone a header holds track
+ * power, and a bar at the bottom the main pages with a Stop all button in its middle. Pages stay mounted once
  * visited, so switching between them is instant and keeps their state.
  */
 export default function App() {
@@ -92,6 +94,7 @@ export default function App() {
           {mark}
           <span className="app-name">Command Station</span>
           <ConnectionBadge connection={connection} />
+          <PowerControl variant="header" />
           {paletteButton}
           {christmas && <ChristmasLights />}
         </header>
@@ -131,6 +134,7 @@ export default function App() {
             <ChristmasLights />
           </div>
         )}
+        <PowerBanner />
         <div className="app-notices">
           <OfflineNotice connection={connection} synced={synced} />
           <TransmitFailures />
@@ -149,7 +153,6 @@ export default function App() {
       </footer>
       {phone && (
         <div className="app-dock">
-          <PowerControl variant="dock" />
           <PhoneNav current={route} onMore={() => setMore(true)} />
         </div>
       )}
@@ -162,6 +165,7 @@ export default function App() {
         />
       )}
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      <Toaster />
     </div>
   )
 }

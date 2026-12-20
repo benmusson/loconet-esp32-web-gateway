@@ -1,3 +1,4 @@
+import PageHeader from '../../components/PageHeader'
 import LayoutSummary from './LayoutSummary'
 import Sensors from './Sensors'
 import Slots from './Slots'
@@ -10,6 +11,10 @@ import './layout.css'
 export default function LayoutPage() {
   return (
     <div className="page">
+      <PageHeader
+        title="Layout"
+        description="Switches, sensors and command station slots as seen on the bus."
+      />
       <LayoutSummary />
       <div className="layout-columns">
         <Switches />

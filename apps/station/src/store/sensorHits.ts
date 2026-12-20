@@ -5,7 +5,19 @@ export interface SensorHit {
   at: number
 }
 
-export const SENSOR_HIT_LIMIT = 240
+export const SENSOR_HIT_LIMIT = 400
+
+/**
+ * Whether the gateway restarted since the hits were recorded: a hit is later than the snapshot.
+ * @param hits The hits so far.
+ * @param snapshot The new snapshot.
+ */
+export function restartedSince(
+  hits: readonly SensorHit[],
+  snapshot: Snapshot
+): boolean {
+  return hits.some((hit) => hit.at > snapshot.ts)
+}
 
 function isNewHit(hits: readonly SensorHit[], sensor: Sensor): boolean {
   if (sensor.state !== 'on') return false
@@ -28,8 +40,7 @@ export function hitsAfterSnapshot(
   hits: readonly SensorHit[],
   snapshot: Snapshot
 ): SensorHit[] {
-  const restarted = hits.some((hit) => hit.at > snapshot.ts)
-  const kept = restarted ? [] : [...hits]
+  const kept = restartedSince(hits, snapshot) ? [] : [...hits]
   const fresh = snapshot.sensors
     .filter((sensor) => isNewHit(kept, sensor))
     .map((sensor) => ({ address: sensor.address, at: sensor.updated_ms }))

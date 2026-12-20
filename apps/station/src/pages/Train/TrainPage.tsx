@@ -5,7 +5,9 @@ import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
 import useTrainTimings from '../../hooks/useTrainTimings'
 import { trainSettingsResource } from '../../store'
+import lastLapMs from '../../utils/lastLapMs'
 import LapTimes from './LapTimes'
+import StallNotice from './StallNotice'
 import TrainDriveCard from './TrainDriveCard'
 import TrainOverview from './TrainOverview'
 import ZoneTimeline from './ZoneTimeline'
@@ -35,6 +37,7 @@ export default function TrainPage() {
   return (
     <div className="page train-page">
       <TrainOverview train={train} config={config} laps={timings.laps} />
+      <StallNotice train={train} zones={config?.zones ?? NO_ZONES} />
       {settings.error && !config && (
         <Alert
           tone="danger"
@@ -63,7 +66,7 @@ export default function TrainPage() {
         />
         <div className="train-side">
           <TrainDriveCard train={train} config={config} />
-          <LapTimes laps={timings.laps} />
+          <LapTimes laps={timings.laps} last={lastLapMs(train, timings.laps)} />
         </div>
       </div>
     </div>

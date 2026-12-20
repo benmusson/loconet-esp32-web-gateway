@@ -25,7 +25,7 @@ export default function TrackEditor({
 }: TrackEditorProps) {
   const setZones = (zones: TrainZone[]) => onChange({ ...config, zones })
   return (
-    <Card description="Zones in the order the train passes them. Each has a detector with a sensor address.">
+    <Card description="The stops in the order the train passes them. Each has a track spot where the layout sees the train.">
       <ol className="zone-list">
         {numberedZones(config.zones).map(({ zone, number }) => (
           <ZoneRow
@@ -50,7 +50,7 @@ export default function TrackEditor({
             icon="plus"
             onClick={() => setZones([...config.zones, newZone(config.zones)])}
           >
-            Add zone
+            Add a stop
           </Button>
         )}
         {config.zones.length > 1 && (
@@ -59,7 +59,7 @@ export default function TrackEditor({
             icon="trash"
             onClick={() => setZones(config.zones.slice(0, -1))}
           >
-            Remove zone {config.zones.length}
+            Remove stop {config.zones.length}
           </Button>
         )}
       </div>

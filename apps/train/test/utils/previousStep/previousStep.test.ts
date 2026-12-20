@@ -4,7 +4,7 @@ import previousStep from '../../../src/utils/previousStep'
 
 describe('previousStep', () => {
   it('goes back one step and stops at the first', () => {
-    expect(previousStep('test')).toBe('stations')
-    expect(previousStep('zones')).toBeNull()
+    expect(previousStep('lap')).toBe('track')
+    expect(previousStep('welcome')).toBeNull()
   })
 })

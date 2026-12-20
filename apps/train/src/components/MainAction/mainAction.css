@@ -29,6 +29,7 @@
 }
 
 .main-action[data-mode="start"] .main-action-button,
+.main-action[data-mode="power"] .main-action-button,
 .main-action[data-mode="retry"] .main-action-button {
   background: linear-gradient(
     180deg,

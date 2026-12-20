@@ -11,4 +11,10 @@ describe('trainStateLook', () => {
   it('marks a moving train as fine', () => {
     expect(trainStateLook('running').tone).toBe('success')
   })
+  it('says Power off while track power is off', () => {
+    expect(trainStateLook('running', 'off')).toEqual({
+      label: 'Power off',
+      tone: 'danger',
+    })
+  })
 })

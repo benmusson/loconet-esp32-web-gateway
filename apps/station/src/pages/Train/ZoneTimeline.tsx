@@ -3,13 +3,14 @@ import type { TrainZone } from '@loconet-gateway/api'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
+import useHistorySince from '../../hooks/useHistorySince'
 import formatClock from '../../utils/formatClock'
 import formatSpan from '../../utils/formatSpan'
+import tripVerdict from '../../utils/tripVerdict'
 import type { ZoneStat } from '../../utils/zoneStats'
 import type { ZoneVisit } from '../../utils/zoneVisits'
 
 const VISITS_SHOWN = 40
-const STEADY_MS = 500
 
 export interface ZoneTimelineProps {
   visits: ZoneVisit[]
@@ -19,21 +20,21 @@ export interface ZoneTimelineProps {
 
 function Difference({ gap, average }: { gap: number; average: number | null }) {
   if (average === null) return null
-  const difference = gap - average
-  if (Math.abs(difference) < STEADY_MS) {
+  const verdict = tripVerdict(gap, average)
+  if (verdict.kind === 'steady') {
     return <span className="timing-steady">on average</span>
   }
-  return (
-    <span className={difference > 0 ? 'timing-slow' : 'timing-fast'}>
-      {difference > 0 ? '+' : '−'}
-      {formatSpan(Math.abs(difference))}
-    </span>
+  const amount = formatSpan(Math.abs(verdict.difference))
+  return verdict.kind === 'slow' ? (
+    <span className="timing-slow">slow, +{amount}</span>
+  ) : (
+    <span className="timing-fast">fast, −{amount}</span>
   )
 }
 
 /**
- * Every zone the train entered, newest first, with the time from the zone before and how that
- * compares with the zone's average.
+ * Every zone the train entered, newest first, with the time from the zone before and whether that
+ * was slow or fast against the zone's average.
  */
 export default function ZoneTimeline({
   visits,
@@ -41,12 +42,13 @@ export default function ZoneTimeline({
   zones,
 }: ZoneTimelineProps) {
   const clockOffset = useGateway((state) => state.clockOffset) ?? 0
+  const since = useHistorySince()
   const shown = visits.slice(-VISITS_SHOWN).reverse()
 
   return (
     <Section
       title="Timeline"
-      description="Zones entered since this page opened, newest first."
+      description={`Zones entered${since ? ` since ${since}` : ''}, newest first.`}
     >
       {shown.length === 0 ? (
         <EmptyPanel icon="clock" title="No zone entries yet">

@@ -70,7 +70,7 @@
 }
 
 .drive-speed {
-  font-size: 48px;
+  font-size: 36px;
   font-weight: 750;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -94,4 +94,8 @@
 
 .drive-buttons .ui-button {
   padding: 0 8px;
+}
+
+.drive-body[data-locked] :is(.drive-readout, .drive-lever, .drive-buttons) {
+  opacity: 0.45;
 }

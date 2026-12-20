@@ -13,7 +13,7 @@ describe('validateConfig', () => {
     config.zones[2] = { ...config.zones[2], sensor: 5000 }
     expect(validateConfig(config)).toEqual({
       'zones.1.name': 'Enter a name.',
-      'zones.1.sensor': 'Another zone uses this sensor.',
+      'zones.1.sensor': 'Another stop uses this track spot.',
       'zones.2.sensor': 'Enter a whole number from 1 to 2048.',
     })
   })
@@ -27,14 +27,14 @@ describe('validateConfig', () => {
   })
   it('needs between 1 and 8 zones', () => {
     expect(validateConfig(trainConfig({ zones: [] })).zones).toBe(
-      'Add at least one zone.'
+      'Add at least one stop.'
     )
   })
   it('keeps cruise speed within the speed limit', () => {
     expect(
       validateConfig(trainConfig({ cruise_speed: 90, speed_limit: 60 }))
     ).toEqual({
-      cruise_speed: 'Keep cruise speed at or below the speed limit.',
+      cruise_speed: 'Keep the running speed at or below the top speed.',
     })
   })
   it('rejects empty number fields', () => {
@@ -51,7 +51,7 @@ describe('validateConfig', () => {
     })
     expect(validateConfig(config)).toEqual({
       'functions.1.label': 'Use 15 characters or fewer.',
-      'functions.1.number': 'Another button uses this function.',
+      'functions.1.number': 'Another button uses this button on the train.',
     })
   })
   it('checks the schedule', () => {

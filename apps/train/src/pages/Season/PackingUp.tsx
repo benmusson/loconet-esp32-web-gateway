@@ -1,4 +1,4 @@
-import { Button, Icon, useAsyncAction } from '@esp32-web/ui'
+import { Alert, Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
@@ -64,7 +64,7 @@ export default function PackingUp({ config }: { config: TrainConfig }) {
     {
       done: backedUp,
       title: 'Keep a backup for next year',
-      detail: 'A small file with the zones, buttons and show times.',
+      detail: 'A small file with the stops, buttons and show times.',
       action: (
         <Button
           icon="download"
@@ -99,6 +99,11 @@ export default function PackingUp({ config }: { config: TrainConfig }) {
           </li>
         ))}
       </ol>
+      {steps.every((step) => step.done) && (
+        <Alert tone="success" title="See you next Christmas">
+          Everything is packed away. Keep the backup file somewhere safe.
+        </Alert>
+      )}
       <ErrorText error={error} />
     </>
   )

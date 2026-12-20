@@ -1,5 +1,5 @@
 import type { Tone } from '@esp32-web/ui'
-import type { TrainState } from '@loconet-gateway/api'
+import type { Power, TrainState } from '@loconet-gateway/api'
 
 const looks: Record<TrainState, { label: string; tone: Tone }> = {
   stopped: { label: 'Stopped', tone: 'neutral' },
@@ -12,9 +12,16 @@ const looks: Record<TrainState, { label: string; tone: Tone }> = {
 }
 
 /**
- * The badge label and tone for a train state.
+ * The badge label and tone for a train state, or `Power off` while track power is off.
  * @param state The train's state.
+ * @param power The track power state.
  */
-export default function trainStateLook(state: TrainState) {
+export default function trainStateLook(
+  state: TrainState,
+  power: Power['state'] = 'on'
+): { label: string; tone: Tone } {
+  if (power === 'off' || power === 'emergency_stop') {
+    return { label: 'Power off', tone: 'danger' }
+  }
   return looks[state]
 }

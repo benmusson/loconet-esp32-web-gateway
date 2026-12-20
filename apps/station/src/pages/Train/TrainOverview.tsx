@@ -3,7 +3,9 @@ import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText, formatDuration, SPEED_MAX } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
+import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
+import useZoneLabel from '../../hooks/useZoneLabel'
 import formatSpan from '../../utils/formatSpan'
 import type { Lap } from '../../utils/lapTimes'
 import lastLapMs from '../../utils/lastLapMs'
@@ -26,8 +28,8 @@ function showText(config: TrainConfig | null) {
   return `${config.schedule.start} to ${config.schedule.end}`
 }
 
-function showDetail(train: TrainStatus) {
-  const now = train.time ? `Now ${train.time}` : 'Time not set'
+function showDetail(train: TrainStatus, zone: string) {
+  const now = train.time ? `Now ${train.time} ${zone}`.trim() : 'Time not set'
   if (!train.show.scheduled) return now
   return `${now} · ${train.show.active ? 'show on' : 'outside the show'}`
 }
@@ -41,9 +43,11 @@ export default function TrainOverview({
   laps,
 }: TrainOverviewProps) {
   const driver = useTrainDriver(train)
-  const look = trainStateLook(train.state)
+  const power = useGateway((state) => state.power.state)
+  const look = trainStateLook(train.state, power)
   const moving = train.state !== 'stopped'
   const lastLap = lastLapMs(train, laps)
+  const zone = useZoneLabel()
 
   return (
     <section className="train-hero" data-state={train.state}>
@@ -64,7 +68,9 @@ export default function TrainOverview({
             )}
             {config && <Badge tone="outline">Loco {config.address}</Badge>}
           </div>
-          {train.message && <p className="train-message">{train.message}</p>}
+          {train.message && train.state !== 'stalled' && (
+            <p className="train-message">{train.message}</p>
+          )}
         </div>
         <div className="train-hero-actions">
           <TrainButtons train={train} driver={driver} />
@@ -129,7 +135,7 @@ export default function TrainOverview({
           label="Show"
           icon="treePine"
           value={showText(config)}
-          detail={showDetail(train)}
+          detail={showDetail(train, zone)}
           tone={train.show.active ? 'success' : undefined}
         />
       </div>

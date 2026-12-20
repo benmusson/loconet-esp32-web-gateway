@@ -1,4 +1,11 @@
-export const WIZARD_STEPS = ['zones', 'stations', 'test', 'finish'] as const
+export const WIZARD_STEPS = [
+  'welcome',
+  'track',
+  'lap',
+  'stops',
+  'times',
+  'done',
+] as const
 export type WizardStep = (typeof WIZARD_STEPS)[number]
 
 /**

@@ -4,6 +4,7 @@ import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
 
 import FunctionGrid from '../../components/FunctionGrid'
 import useThrottleDriver from '../../hooks/useThrottleDriver'
+import useTrainFunctionNames from '../../hooks/useTrainFunctionNames'
 import functionChange from '../../utils/functionChange'
 import SpeedGauge from './SpeedGauge'
 
@@ -13,6 +14,7 @@ import SpeedGauge from './SpeedGauge'
 export default function DriveControls({ throttle }: { throttle: Throttle }) {
   const driver = useThrottleDriver(throttle)
   const stopped = throttle.emergency_stop && driver.speed === 0
+  const names = useTrainFunctionNames(throttle.address)
 
   return (
     <div className="drive-layout">
@@ -59,7 +61,12 @@ export default function DriveControls({ throttle }: { throttle: Throttle }) {
           ]}
         />
         <div className="drive-buttons">
-          <Button size="lg" icon="square" onClick={() => driver.setSpeed(0)}>
+          <Button
+            size="lg"
+            icon="square"
+            className="button-stop"
+            onClick={() => driver.setSpeed(0)}
+          >
             Stop
           </Button>
           <Button
@@ -75,6 +82,7 @@ export default function DriveControls({ throttle }: { throttle: Throttle }) {
       <FunctionGrid
         functions={throttle.functions}
         label={`Functions of loco ${throttle.address}`}
+        names={names}
         onToggle={(number, on) => driver.drive(functionChange(number, on))}
       />
       <ErrorText error={driver.error} />

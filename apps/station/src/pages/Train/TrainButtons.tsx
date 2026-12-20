@@ -48,7 +48,7 @@ export default function TrainButtons({
       {actions.stop && (
         <Button
           size={size}
-          variant={actions.start ? 'outline' : 'primary'}
+          variant="danger"
           icon="square"
           disabled={driver.busy}
           onClick={driver.stop}

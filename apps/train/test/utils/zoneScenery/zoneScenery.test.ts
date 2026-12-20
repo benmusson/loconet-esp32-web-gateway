@@ -24,13 +24,16 @@ describe('zoneScenery', () => {
     expect(plaque.y).toBeGreaterThan(building.y)
     expect(plaque.hanging).toBe(true)
   })
-  it('hangs the arrival sign just above the building, inside the drawing', () => {
+  it('hangs the arrival sign beside the building, away from its nameplate', () => {
     for (const geometry of [LANDSCAPE, PORTRAIT]) {
       for (let zone = 1; zone <= 8; zone++) {
-        const { building, arrival } = zoneScenery(zone, 8, geometry)
+        const { building, plaque, arrival } = zoneScenery(zone, 8, geometry)
         expect(arrival.x).toBeCloseTo(building.x)
-        expect(arrival.y).toBeLessThan(building.y)
+        expect(Math.sign(arrival.y - building.y)).not.toBe(
+          Math.sign(plaque.y - building.y)
+        )
         expect(arrival.y).toBeGreaterThanOrEqual(14)
+        expect(arrival.y).toBeLessThanOrEqual(geometry.height - 14)
       }
     }
   })

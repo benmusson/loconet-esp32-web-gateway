@@ -6,12 +6,13 @@ import powerLook from '../../utils/powerLook'
 import './powerControl.css'
 
 export interface PowerControlProps {
-  variant: 'side' | 'rail' | 'dock'
+  variant: 'side' | 'rail' | 'header'
 }
 
 /**
- * Track power state with a button to switch it and one to stop every loco. In the phone dock the
- * buttons are large enough to hit with a thumb; in the narrow sidebar rail they are icons.
+ * Track power state with a button to switch it and one to stop every loco. In the narrow sidebar
+ * rail they are icons; in the phone header only the power switch shows, since Stop all floats at
+ * the bottom of the screen.
  */
 export default function PowerControl({ variant }: PowerControlProps) {
   const power = useGateway((state) => state.power.state)
@@ -45,18 +46,20 @@ export default function PowerControl({ variant }: PowerControlProps) {
           </span>
         )}
       </button>
-      <Button
-        size="lg"
-        variant="danger"
-        icon="octagonX"
-        disabled={busy}
-        className="power-stop"
-        title="Stop all"
-        aria-label={rail ? 'Stop all' : undefined}
-        onClick={() => send('emergency_stop')}
-      >
-        {rail ? undefined : 'Stop all'}
-      </Button>
+      {variant !== 'header' && (
+        <Button
+          size="lg"
+          variant="danger"
+          icon="octagonX"
+          disabled={busy}
+          className="power-stop"
+          title="Stop all"
+          aria-label={rail ? 'Stop all' : undefined}
+          onClick={() => send('emergency_stop')}
+        >
+          {rail ? undefined : 'Stop all'}
+        </Button>
+      )}
     </div>
   )
 }

@@ -45,8 +45,32 @@
   transition: 0.12s var(--ui-ease);
 }
 
-.function-key:first-child {
+.function-key:first-child,
+.function-key[data-named] {
   grid-column: span 2;
+}
+
+.function-key[data-named] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 14px;
+}
+
+.function-name {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 4px;
+  color: var(--ui-muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.function-key[aria-pressed="true"] .function-name {
+  color: var(--ui-foreground);
 }
 
 .function-key::after {

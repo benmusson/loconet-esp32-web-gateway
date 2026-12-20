@@ -116,3 +116,14 @@ div.season-step {
     grid-column: auto;
   }
 }
+
+.season-restore-box > summary {
+  width: fit-content;
+  padding: 6px 2px;
+  color: var(--ui-muted-foreground);
+  cursor: pointer;
+}
+
+.season-restore-box[open] > summary {
+  margin-bottom: 10px;
+}

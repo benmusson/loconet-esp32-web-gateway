@@ -184,8 +184,17 @@
   display: none;
 }
 
+.theme-picker .ui-toggle {
+  min-width: 44px;
+  height: 44px;
+}
+
 @media (min-width: 900px) {
   .app-wide-only {
     display: inline-flex;
+  }
+
+  .app-narrow-only {
+    display: none;
   }
 }

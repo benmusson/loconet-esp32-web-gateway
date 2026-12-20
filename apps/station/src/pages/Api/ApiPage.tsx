@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Input,
   Section,
@@ -9,6 +8,7 @@ import {
 import { type MouseEvent, useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
+import PageHeader from '../../components/PageHeader'
 import RichText from '../../components/RichText'
 import StationIcon from '../../components/StationIcon'
 import { openApiResource } from '../../store'
@@ -44,21 +44,26 @@ export default function ApiPage() {
 
   if (!document && error) {
     return (
-      <Alert
-        tone="danger"
-        title="The API description could not be loaded"
-        actions={
-          <Button
-            size="sm"
-            disabled={loading}
-            onClick={() => openApiResource.reload()}
-          >
-            Try again
-          </Button>
-        }
-      >
-        {error}
-      </Alert>
+      <div className="page">
+        <PageHeader title="API" />
+        <EmptyPanel
+          icon="code"
+          title="The API description isn't available from this gateway"
+          actions={
+            <Button
+              size="sm"
+              icon="refresh"
+              disabled={loading}
+              onClick={() => openApiResource.reload()}
+            >
+              Try again
+            </Button>
+          }
+        >
+          The page reads it from <code>/openapi.json</code>, which this gateway
+          did not serve ({error}). Firmware builds include it.
+        </EmptyPanel>
+      </div>
     )
   }
   if (!document) {
@@ -71,9 +76,10 @@ export default function ApiPage() {
   return (
     <div className="page api-page">
       <header className="api-intro">
-        <h1>
+        <PageHeader title="API" />
+        <h2>
           {info.title} <span className="api-version">{info.version}</span>
-        </h1>
+        </h2>
         {info.summary && <p className="api-summary">{info.summary}</p>}
         {info.description && (
           <p className="muted">

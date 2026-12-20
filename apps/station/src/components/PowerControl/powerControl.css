@@ -9,7 +9,7 @@
   --lamp: var(--ui-success);
 }
 
-.power-control[data-state="emergency_stop"] {
+.power-control:is([data-state="off"], [data-state="emergency_stop"]) {
   --lamp: var(--ui-danger);
 }
 
@@ -74,7 +74,7 @@
   font-size: 12px;
 }
 
-.power-control:is([data-variant="dock"], [data-variant="side"]) {
+.power-control[data-variant="side"] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -88,7 +88,7 @@
   flex-direction: column;
 }
 
-.power-control:not([data-variant="rail"]) .power-toggle {
+.power-control[data-variant="side"] .power-toggle {
   height: 48px;
   padding: 0 14px;
   border-radius: var(--ui-radius-lg);
@@ -102,14 +102,14 @@
   border-radius: var(--ui-radius-lg);
 }
 
-.power-control:not([data-variant="rail"]) .power-text {
+.power-control[data-variant="side"] .power-text {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
   line-height: 18px;
 }
 
-.power-control:not([data-variant="rail"]) .power-stop {
+.power-control[data-variant="side"] .power-stop {
   width: 100%;
   border-radius: var(--ui-radius-lg);
   font-weight: 650;
@@ -117,4 +117,27 @@
 
 .power-control[data-variant="rail"] .power-stop {
   border-radius: var(--ui-radius-lg);
+}
+
+.power-control:is([data-state="off"], [data-state="emergency_stop"])
+  .power-toggle {
+  border-color: var(--ui-danger);
+  background: color-mix(in oklab, var(--ui-danger) 14%, var(--ui-card));
+}
+
+.power-control[data-state="on"] .power-action {
+  color: var(--ui-danger);
+}
+
+.power-control[data-variant="header"] .power-toggle {
+  height: 36px;
+  padding: 0 10px;
+}
+
+.power-control[data-variant="header"] .power-text {
+  gap: 0;
+}
+
+.power-control[data-variant="header"] .power-action {
+  display: none;
 }

@@ -3,7 +3,7 @@ import { ErrorText } from '@loconet-gateway/common'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
 import useGateway from '../../hooks/useGateway'
-import { recentLocosStore } from '../../store'
+import { recentLocosStore, showToast } from '../../store'
 import paletteCommands, {
   type PaletteCommand,
 } from '../../utils/paletteCommands'
@@ -21,7 +21,8 @@ export interface CommandPaletteProps {
 
 /**
  * A search box of commands: type an address to drive a loco or set a switch, or words to jump to a
- * page, switch track power or run the train. Arrow keys pick, Enter runs, Escape closes.
+ * page, switch track power or run the train. Arrow keys pick, Enter runs the best match for what
+ * was typed, Escape or a tap outside closes. A toast reports the result.
  */
 export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -30,11 +31,8 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [error, setError] = useState<string | null>(null)
   const recent = useStore(recentLocosStore, (state) => state)
   const throttles = useGateway((state) => state.throttles)
-  const commands = paletteCommands(
-    query,
-    pages,
-    recent.filter((address) => !throttles[address])
-  )
+  const offered = recent.filter((address) => !throttles[address])
+  const commands = paletteCommands(query, pages, offered)
 
   useEffect(() => {
     const element = dialog.current
@@ -51,14 +49,15 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const run = async (command: PaletteCommand | undefined) => {
     if (!command) return
     try {
-      await runPaletteAction(command.action)
+      const result = await runPaletteAction(command.action)
       onClose()
+      showToast({ ...result, tone: 'info' })
     } catch (thrown) {
       setError(errorMessage(thrown))
     }
   }
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       const step = event.key === 'ArrowDown' ? 1 : -1
@@ -68,7 +67,12 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
     if (event.key === 'Enter') {
       event.preventDefault()
-      run(commands[active])
+      const typed = event.currentTarget.value
+      run(
+        typed === query
+          ? commands[active]
+          : paletteCommands(typed, pages, offered)[0]
+      )
     }
   }
 

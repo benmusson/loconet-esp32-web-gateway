@@ -1,15 +1,18 @@
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
 import useMapGeometry from '../../hooks/useMapGeometry'
+import useStartMoment from '../../hooks/useStartMoment'
+import useTrain from '../../hooks/useTrain'
 import buildingFor from '../../utils/buildingFor'
+import describeStatus from '../../utils/describeStatus'
 import isMoving from '../../utils/isMoving'
-import nextStation from '../../utils/nextStation'
 import numberedZones from '../../utils/numberedZones'
 import trainSound from '../../utils/trainSound'
 import zoneName from '../../utils/zoneName'
 import zoneScenery from '../../utils/zoneScenery'
 import zoneSpan from '../../utils/zoneSpan'
 import MapArrival from '../MapArrival'
+import MapBanner from '../MapBanner'
 import MapBuilding from '../MapBuilding'
 import MapDecor from '../MapDecor'
 import MapLamps from '../MapLamps'
@@ -21,7 +24,6 @@ import MapSquare from '../MapSquare'
 import MapStation from '../MapStation'
 import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
-import MapZoneGlow from '../MapZoneGlow'
 import './villageMap.css'
 
 export interface VillageMapProps {
@@ -47,7 +49,9 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
 export default function VillageMap({ train, config }: VillageMapProps) {
   const geometry = useMapGeometry()
   const zoneCount = config.zones.length
-  const stop = train.mode === 'attract' ? nextStation(config, train.zone) : null
+  const power = useTrain((state) => state.power.state)
+  const celebrating = useStartMoment(train)
+  const stop = describeStatus(train, config, power).nextStopZone
   const lightsOn =
     config.lights_function !== null &&
     (train.functions[config.lights_function] ?? false)
@@ -63,7 +67,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
     center: zoneSpan(number, zoneCount).center,
     scenery: zoneScenery(number, zoneCount, geometry),
     current: train.zone === number,
-    next: train.next_zone === number,
+    next: stop === number && train.zone !== number,
   }))
 
   return (
@@ -91,16 +95,6 @@ export default function VillageMap({ train, config }: VillageMapProps) {
             <MapRiver key={number} fraction={center} geometry={geometry} />
           ))}
         <MapSquare geometry={geometry} />
-        {zones.map(({ number, current, next }) => (
-          <MapZoneGlow
-            key={number}
-            number={number}
-            zoneCount={zoneCount}
-            geometry={geometry}
-            current={current}
-            next={next}
-          />
-        ))}
         <MapLamps zoneCount={zoneCount} geometry={geometry} />
         <MapTrack geometry={geometry} />
         {zones
@@ -148,8 +142,10 @@ export default function VillageMap({ train, config }: VillageMapProps) {
           geometry={geometry}
           lightsOn={lightsOn}
           moving={isMoving(train)}
-          sound={trainSound(train, config)}
+          stalled={train.state === 'stalled'}
+          sound={trainSound(train, config) ?? (celebrating ? 'whistle' : null)}
         />
+        <MapBanner geometry={geometry} shown={celebrating} />
         {lost && (
           <g className="map-lost">
             <rect

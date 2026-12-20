@@ -13,16 +13,24 @@
   background: color-mix(in oklab, var(--ui-card) 94%, transparent);
   box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55);
   backdrop-filter: blur(8px);
-  animation: unsaved-in 0.2s var(--ui-ease);
-}
-
-.unsaved-bar[data-problem] {
-  border-color: color-mix(in oklab, var(--ui-danger) 60%, var(--ui-border));
 }
 
 .unsaved-bar p {
   margin: 0;
   font-weight: 600;
+}
+
+.unsaved-bar:not([data-dirty]) p {
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
+}
+
+.unsaved-bar[data-dirty] {
+  border-color: color-mix(in oklab, var(--ui-warning) 60%, var(--ui-border));
+}
+
+.unsaved-bar[data-problem] {
+  border-color: color-mix(in oklab, var(--ui-danger) 60%, var(--ui-border));
 }
 
 .unsaved-bar[data-problem] p {
@@ -33,17 +41,4 @@
   display: flex;
   gap: 8px;
   margin-left: auto;
-}
-
-@keyframes unsaved-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .unsaved-bar {
-    animation: none;
-  }
 }

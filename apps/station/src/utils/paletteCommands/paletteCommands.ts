@@ -168,10 +168,14 @@ export default function paletteCommands(
     hint: `alt ${index + 1}`,
     action: { kind: 'page', page: page.id },
   }))
-  const all = [...pageCommands, ...fixed]
-  if (!needle) return [...recentCommands(recent), ...all]
-  const matching = all.filter((command) =>
-    `${command.label} ${command.hint}`.toLowerCase().includes(needle)
-  )
+  if (!needle) return [...recentCommands(recent), ...pageCommands, ...fixed]
+  const matching = [
+    ...pageCommands.filter((command) =>
+      command.label.toLowerCase().includes(needle)
+    ),
+    ...fixed.filter((command) =>
+      `${command.label} ${command.hint}`.toLowerCase().includes(needle)
+    ),
+  ]
   return [...addressCommands(words), ...matching]
 }

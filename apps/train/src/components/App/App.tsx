@@ -1,10 +1,4 @@
-import {
-  hashFor,
-  Icon,
-  useHashRoute,
-  useScrollRestoration,
-  useTheme,
-} from '@esp32-web/ui'
+import { hashFor, Icon, useHashRoute, useTheme } from '@esp32-web/ui'
 import {
   ChristmasLights,
   EXTRA_THEMES,
@@ -13,7 +7,7 @@ import {
   Snowfall,
   ThemePicker,
 } from '@loconet-gateway/common'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
@@ -21,7 +15,12 @@ import HomePage from '../../pages/Home'
 import SeasonPage from '../../pages/Season'
 import SettingsPage from '../../pages/Settings'
 import SetupPage from '../../pages/Setup'
-import { settingsResource, trainStore } from '../../store'
+import {
+  confirmLeave,
+  hasUnsaved,
+  settingsResource,
+  trainStore,
+} from '../../store'
 import './app.css'
 
 export const THEME_KEY = 'loconet-train-theme'
@@ -50,7 +49,25 @@ export default function App() {
   const needsSetup = settings.data?.saved === false && !skipped
   const guest = settings.data?.config.guest_mode ?? false
   const christmas = theme === 'christmas'
-  useScrollRestoration(route)
+  const previous = useRef(route)
+
+  useEffect(() => {
+    if (previous.current === route) return
+    if (previous.current === 'settings' && hasUnsaved() && !confirmLeave()) {
+      location.hash = hashFor('settings')
+      return
+    }
+    previous.current = route
+    window.scrollTo(0, 0)
+  }, [route])
+
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (hasUnsaved()) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [])
 
   useEffect(() => {
     if (snapshots > 0) settingsResource.load()
@@ -69,7 +86,7 @@ export default function App() {
   return (
     <div className="app train-app">
       <GatewayConnection store={trainStore} />
-      {christmas && <Snowfall />}
+      {christmas && route === 'home' && <Snowfall />}
       <header className="app-header christmas-header">
         <a className="app-brand" href={hashFor('home')}>
           <span className="app-mark christmas-mark">
@@ -82,9 +99,10 @@ export default function App() {
             <a
               className="app-link"
               href={hashFor('settings')}
-              aria-label="Settings (locked)"
+              title="Settings are locked for visitors. Tap to unlock."
             >
               <Icon name="lock" size={18} />
+              <span>Locked</span>
             </a>
           )}
           {!guest && (
@@ -111,7 +129,7 @@ export default function App() {
             <Icon name="gauge" size={18} />
             <span>Command Station</span>
           </a>
-          <span className="app-wide-only">
+          <span className="app-wide-only theme-picker">
             <ThemePicker theme={theme} onThemeChange={setPreference} />
           </span>
         </nav>
@@ -138,7 +156,9 @@ export default function App() {
         )}
       </main>
       <footer className="app-footer christmas-above-snow">
-        <ThemePicker theme={theme} onThemeChange={setPreference} />
+        <span className="app-narrow-only theme-picker">
+          <ThemePicker theme={theme} onThemeChange={setPreference} />
+        </span>
         <a href="/station/">
           <Icon name="gauge" size={16} />
           Command Station

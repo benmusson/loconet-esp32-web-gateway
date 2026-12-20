@@ -1,6 +1,7 @@
 import { Badge, useResource } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { formatDuration } from '@loconet-gateway/common'
+import { useState } from 'react'
 
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
@@ -10,6 +11,7 @@ import { trainSettingsResource } from '../../store'
 import formatSpan from '../../utils/formatSpan'
 import lastLapMs from '../../utils/lastLapMs'
 import trainStateLook from '../../utils/trainStateLook'
+import StallNotice from '../Train/StallNotice'
 import TrainButtons from '../Train/TrainButtons'
 
 const NO_ZONES: TrainZone[] = []
@@ -28,8 +30,11 @@ function TrainSummary({
 }) {
   const driver = useTrainDriver(train)
   const { laps } = useTrainTimings(zones)
-  const look = trainStateLook(train.state)
+  const power = useGateway((state) => state.power.state)
+  const look = trainStateLook(train.state, power)
   const lastLap = lastLapMs(train, laps)
+  const [picked, setPicked] = useState<number | null>(null)
+  const pickedZone = picked === null ? null : zones[picked]
 
   return (
     <>
@@ -49,7 +54,11 @@ function TrainSummary({
           {train.next_zone === null ? 'None' : zoneName(zones, train.next_zone)}
         </span>
       </div>
-      {train.message && <p className="mini-train-message">{train.message}</p>}
+      {train.state === 'stalled' ? (
+        <StallNotice train={train} zones={zones} />
+      ) : (
+        train.message && <p className="mini-train-message">{train.message}</p>
+      )}
       <ol className="mini-zones">
         {zones.map((zone, index) => (
           <li
@@ -57,13 +66,26 @@ function TrainSummary({
             data-here={train.zone === index + 1 || undefined}
             data-next={train.next_zone === index + 1 || undefined}
             data-station={zone.station || undefined}
-            title={zone.name}
           >
-            <span>{index + 1}</span>
-            <small>{zone.name}</small>
+            <button
+              type="button"
+              title={zone.name}
+              aria-pressed={picked === index}
+              onClick={() => setPicked(picked === index ? null : index)}
+            >
+              <span>{index + 1}</span>
+              <small>{zone.name}</small>
+            </button>
           </li>
         ))}
       </ol>
+      {pickedZone && (
+        <p className="mini-zone-picked">
+          Zone {(picked ?? 0) + 1}: {pickedZone.name}, sensor{' '}
+          {pickedZone.sensor}
+          {pickedZone.station ? ', a station' : ''}
+        </p>
+      )}
       <dl className="mini-facts" data-row>
         <div>
           <dt>Speed</dt>

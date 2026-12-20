@@ -110,7 +110,7 @@
 .map-plaque-text {
   fill: #f6efd6;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: middle;
@@ -125,21 +125,6 @@
   stroke: var(--map-next);
   stroke-width: 2;
   animation: map-breathe 1.2s ease-in-out infinite alternate;
-}
-
-.map-zone-glow {
-  fill: none;
-  stroke-width: 30;
-  stroke-linecap: round;
-}
-
-.map-zone-glow[data-current] {
-  stroke: color-mix(in oklab, var(--map-current) 35%, transparent);
-}
-
-.map-zone-glow[data-next] {
-  stroke: color-mix(in oklab, var(--map-next) 35%, transparent);
-  animation: map-breathe 1.6s ease-in-out infinite alternate;
 }
 
 .map-drift {
@@ -633,6 +618,10 @@
   fill: #e9e4d8;
 }
 
+.map-carriage-window {
+  fill: #ffd98a;
+}
+
 .map-carriage-line {
   stroke: #c9a24a;
   stroke-width: 0.7;
@@ -712,6 +701,36 @@
   opacity: calc(var(--map-night) * 0.35);
 }
 
+.map-banner {
+  opacity: 0;
+  transition: opacity 0.6s var(--ui-ease);
+}
+
+.map-banner[data-shown] {
+  opacity: 1;
+  transition: none;
+}
+
+.map-banner-ribbon {
+  fill: #a8231f;
+  stroke: #f2c14e;
+  stroke-width: 1.5;
+}
+
+.map-banner-tails {
+  fill: #7e1a17;
+}
+
+.map-banner-text {
+  fill: #fff4d6;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
 .map-arrival {
   opacity: 0;
   transform-box: fill-box;
@@ -752,8 +771,20 @@
 }
 
 .map-sound-ring,
-.map-sound-steam {
+.map-sound-steam,
+.map-stall-ring {
   opacity: 0;
+}
+
+.map-stall-ring {
+  fill: none;
+  stroke: #e0483f;
+  stroke-width: 3;
+}
+
+.map-train[data-stalled] .map-stall-ring {
+  opacity: 1;
+  animation: map-breathe 0.9s ease-in-out infinite alternate;
 }
 
 .map-sound-ring {
@@ -893,7 +924,6 @@
   }
 
   .map-building .map-window,
-  .map-zone-glow,
   .map-plaque-board,
   .map-station-pulse,
   .map-person,

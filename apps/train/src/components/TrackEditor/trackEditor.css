@@ -23,9 +23,9 @@
 
 .zone-row-main {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 88px auto;
+  grid-template-columns: 32px minmax(0, 1fr) 92px auto;
   align-items: end;
-  gap: 8px;
+  gap: 10px;
 }
 
 .zone-row-number {
@@ -50,10 +50,6 @@
   font-size: 12px;
 }
 
-.zone-row .zone-row-station {
-  height: 36px;
-}
-
 .zone-row-error {
   margin: 0;
   color: var(--ui-danger);
@@ -61,11 +57,39 @@
 }
 
 .zone-row-timing > summary {
-  width: fit-content;
-  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--ui-radius-md);
   color: var(--ui-muted-foreground);
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+
+.zone-row-timing > summary::-webkit-details-marker {
+  display: none;
+}
+
+.zone-row-timing > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+  transition: rotate 0.15s var(--ui-ease);
+}
+
+.zone-row-timing[open] > summary::before {
+  rotate: 45deg;
+}
+
+.zone-row-timing > summary:hover {
+  background: var(--ui-muted);
 }
 
 .zone-row-timing[open] > summary {
@@ -84,7 +108,7 @@
     grid-template-columns: 32px minmax(0, 1fr) 76px;
   }
 
-  .zone-row-main .zone-row-station {
+  .zone-row-main .ui-switch {
     grid-column: 2 / -1;
   }
 }

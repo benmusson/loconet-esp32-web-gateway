@@ -22,9 +22,9 @@ export default function LayoutSummary() {
         tone={
           power === 'on'
             ? 'success'
-            : power === 'emergency_stop'
-              ? 'danger'
-              : undefined
+            : power === 'unknown'
+              ? undefined
+              : 'danger'
         }
       />
       <Stat
@@ -38,7 +38,6 @@ export default function LayoutSummary() {
         icon="radio"
         value={counts.sensors}
         detail={`${counts.sensorsOn} on now`}
-        tone={counts.sensorsOn > 0 ? 'warning' : undefined}
       />
       <Stat
         label="Slots in use"

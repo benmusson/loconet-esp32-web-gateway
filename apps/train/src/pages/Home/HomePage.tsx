@@ -25,7 +25,7 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
   const connection = useTrain((state) => state.connection)
   const settings = useSettings()
   const config = settings.data?.config
-  const slow = useDelayedFlag(!train || !config, 600)
+  const slow = useDelayedFlag(!train || !config, 250)
 
   if (!train || !config) {
     if (settings.error && !config) {
@@ -80,7 +80,7 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
           {!config.guest_mode && <DriveByHand train={train} config={config} />}
         </div>
       </div>
-      <TrainFacts train={train} config={config} />
+      <TrainFacts train={train} />
     </div>
   )
 }

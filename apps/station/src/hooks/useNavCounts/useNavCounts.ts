@@ -14,9 +14,10 @@ export default function useNavCounts(): Partial<Record<PageId, string>> {
         .length
   )
   const train = useGateway((state) => state.train?.state)
+  const power = useGateway((state) => state.power.state)
   return {
     throttles: throttles > 0 ? String(throttles) : undefined,
     layout: sensorsOn > 0 ? `${sensorsOn} on` : undefined,
-    train: train ? trainStateLook(train).label : undefined,
+    train: train ? trainStateLook(train, power).label : undefined,
   }
 }

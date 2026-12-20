@@ -63,6 +63,7 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
       <FunctionGrid
         functions={train.functions}
         label="Train functions"
+        hidden={new Set(buttons.map((button) => button.number))}
         onToggle={driver.setFunction}
       />
       <ErrorText error={driver.error} />

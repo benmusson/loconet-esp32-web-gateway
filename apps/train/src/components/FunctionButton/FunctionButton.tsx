@@ -3,6 +3,7 @@ import type { TrainFunction } from '@loconet-gateway/api'
 
 import useMomentaryPress from '../../hooks/useMomentaryPress'
 import functionIcon from '../../utils/functionIcon'
+import holdHint from '../../utils/holdHint'
 
 export interface FunctionButtonProps {
   button: TrainFunction
@@ -27,7 +28,7 @@ export default function FunctionButton({
       </span>
       <span className="function-button-label">{button.label}</span>
       <span className="function-button-hint">
-        {button.momentary ? 'Hold' : on ? 'On' : 'Off'}
+        {button.momentary ? holdHint(button.label) : on ? 'On' : 'Off'}
       </span>
     </>
   )

@@ -1,3 +1,4 @@
+import PageHeader from '../../components/PageHeader'
 import useGateway from '../../hooks/useGateway'
 import LayoutSummary from '../Layout/LayoutSummary'
 import BusPanel from './BusPanel'
@@ -23,7 +24,7 @@ export default function OverviewPage() {
 
   return (
     <div className="page overview">
-      <h1 className="visually-hidden">Overview</h1>
+      <PageHeader title="Overview" />
       <LayoutSummary />
       <div className="panel-grid">
         <Panel title="Christmas train" icon="train" page="train" span="wide">

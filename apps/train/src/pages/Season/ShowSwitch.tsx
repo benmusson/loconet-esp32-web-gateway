@@ -14,11 +14,13 @@ export default function ShowSwitch({ config }: { config: TrainConfig }) {
   return (
     <div className="season-step" data-done={schedule.enabled || undefined}>
       <div>
-        <strong>{showTimesText(schedule)}</strong>
+        <strong>
+          {schedule.enabled ? 'The daily show is on' : 'Turn the daily show on'}
+        </strong>
         <p className="muted">
           {schedule.enabled
-            ? 'The show starts and finishes by itself every day.'
-            : 'Turn it on to run the show by itself every day.'}
+            ? `${showTimesText(schedule)}. It starts and finishes by itself.`
+            : 'So the show starts and finishes by itself every evening.'}
         </p>
       </div>
       {!schedule.enabled && (

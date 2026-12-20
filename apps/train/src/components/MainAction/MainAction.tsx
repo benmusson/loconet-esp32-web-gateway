@@ -2,7 +2,8 @@ import { Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 
-import { finishShow, startShow, stopTrain } from '../../store'
+import useTrain from '../../hooks/useTrain'
+import { finishShow, startShow, stopTrain, turnPowerOn } from '../../store'
 import parkingStation from '../../utils/parkingStation'
 import zoneName from '../../utils/zoneName'
 import './mainAction.css'
@@ -12,21 +13,23 @@ export interface MainActionProps {
   config: TrainConfig
 }
 
-type Mode = 'start' | 'finish' | 'finishing' | 'retry'
+type Mode = 'start' | 'finish' | 'finishing' | 'retry' | 'power'
 
-function actionMode(train: TrainStatus): Mode {
+function actionMode(train: TrainStatus, powerOff: boolean): Mode {
+  if (powerOff) return 'power'
   if (train.state === 'stalled') return 'retry'
   if (train.mode !== 'attract' || train.state === 'stopped') return 'start'
   return train.finishing ? 'finishing' : 'finish'
 }
 
 /**
- * The one obvious thing to do now: start the show, finish it gracefully at the next station, or
- * try again after a stall, with a smaller "Stop now" while the train runs.
+ * The one obvious thing to do now: turn the track power on, start the show, finish it gracefully
+ * at the next station, or try again after a stall, with a smaller "Stop now" while the train runs.
  */
 export default function MainAction({ train, config }: MainActionProps) {
   const { busy, error, run } = useAsyncAction()
-  const mode = actionMode(train)
+  const power = useTrain((state) => state.power.state)
+  const mode = actionMode(train, power === 'off' || power === 'emergency_stop')
   const station = parkingStation(config, train)
   const parkAt = station === null ? null : zoneName(config, station)
   const canStopNow =
@@ -47,6 +50,19 @@ export default function MainAction({ train, config }: MainActionProps) {
         >
           <Icon name="sparkles" size={24} />
           Start the show
+        </Button>
+      )}
+      {mode === 'power' && (
+        <Button
+          className="main-action-button"
+          variant="primary"
+          size="lg"
+          block
+          disabled={busy}
+          onClick={() => run(turnPowerOn)}
+        >
+          <Icon name="power" size={24} />
+          Turn the power on
         </Button>
       )}
       {mode === 'retry' && (
@@ -78,11 +94,6 @@ export default function MainAction({ train, config }: MainActionProps) {
         <p className="main-action-note" role="status">
           <Icon name="flag" size={20} />
           {parkAt ? `Parking at ${parkAt}` : 'Finishing the show'}
-        </p>
-      )}
-      {mode === 'retry' && (
-        <p className="main-action-hint">
-          Check the train is on the track and nothing is in its way.
         </p>
       )}
       {canStopNow && (

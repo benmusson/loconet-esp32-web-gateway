@@ -1,5 +1,33 @@
 import { createStore } from '@esp32-web/ui'
 
+import storedHistory from '../utils/storedHistory'
 import reducer, { initialState } from './reducer'
 
-export const gatewayStore = createStore(reducer, initialState)
+const HISTORY_KEY = 'loconet-station-history'
+
+function savedHistory() {
+  try {
+    return storedHistory(sessionStorage.getItem(HISTORY_KEY))
+  } catch {
+    return storedHistory(null)
+  }
+}
+
+export const gatewayStore = createStore(reducer, {
+  ...initialState,
+  ...savedHistory(),
+})
+
+let savedHits = gatewayStore.getState().sensorHits
+
+gatewayStore.subscribe(() => {
+  const { sensorHits, historySince } = gatewayStore.getState()
+  if (sensorHits === savedHits) return
+  savedHits = sensorHits
+  try {
+    sessionStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({ sensorHits, historySince })
+    )
+  } catch {}
+})

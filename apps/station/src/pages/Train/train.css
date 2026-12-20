@@ -241,6 +241,12 @@
   font-size: 11px;
 }
 
+.zone-hits-label {
+  width: 100%;
+  color: var(--ui-muted-foreground);
+  font-size: 11px;
+}
+
 .zone-hit {
   padding: 0 6px;
   border-radius: var(--ui-radius-full);
@@ -320,7 +326,7 @@ tr[data-lap] .timeline-number {
 
 .lap-bars li {
   display: grid;
-  grid-template-columns: 56px 1fr 52px;
+  grid-template-columns: 44px 1fr 52px;
   align-items: center;
   gap: 10px;
   font-size: 12px;
@@ -507,5 +513,11 @@ tr[data-lap] .timeline-number {
 
   .train-hero-title {
     font-size: 22px;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1399px) {
+  .train-hero .stat-grid:has(> :nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

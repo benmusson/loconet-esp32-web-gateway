@@ -27,15 +27,15 @@ function text(
 }
 
 function validateZones(config: TrainConfig, errors: ConfigErrors): void {
-  if (config.zones.length === 0) errors.zones = 'Add at least one zone.'
-  if (config.zones.length > 8) errors.zones = 'Use 8 zones or fewer.'
+  if (config.zones.length === 0) errors.zones = 'Add at least one stop.'
+  if (config.zones.length > 8) errors.zones = 'Use 8 stops or fewer.'
   const sensors = config.zones.map((zone) => zone.sensor)
   config.zones.forEach((zone, index) => {
     const path = `zones.${index}`
     text(errors, `${path}.name`, zone.name, 23)
     wholeNumber(errors, `${path}.sensor`, zone.sensor, 1, 2048)
     if (sensors.indexOf(zone.sensor) !== index) {
-      errors[`${path}.sensor`] ??= 'Another zone uses this sensor.'
+      errors[`${path}.sensor`] ??= 'Another stop uses this track spot.'
     }
     wholeNumber(errors, `${path}.approach_speed`, zone.approach_speed, 0, 126)
     wholeNumber(errors, `${path}.stop_delay_s`, zone.stop_delay_s, 0, 600)
@@ -49,7 +49,7 @@ function validateTrain(config: TrainConfig, errors: ConfigErrors): void {
   wholeNumber(errors, 'speed_limit', config.speed_limit, 0, 126)
   wholeNumber(errors, 'cruise_speed', config.cruise_speed, 0, 126)
   if (!errors.cruise_speed && config.cruise_speed > config.speed_limit) {
-    errors.cruise_speed = 'Keep cruise speed at or below the speed limit.'
+    errors.cruise_speed = 'Keep the running speed at or below the top speed.'
   }
   if (config.lights_function !== null) {
     wholeNumber(errors, 'lights_function', config.lights_function, 0, 28)
@@ -64,7 +64,8 @@ function validateFunctions(config: TrainConfig, errors: ConfigErrors): void {
     text(errors, `${path}.label`, button.label, 15)
     wholeNumber(errors, `${path}.number`, button.number, 0, 28)
     if (numbers.indexOf(button.number) !== index) {
-      errors[`${path}.number`] ??= 'Another button uses this function.'
+      errors[`${path}.number`] ??=
+        'Another button uses this button on the train.'
     }
   })
 }

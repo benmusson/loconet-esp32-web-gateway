@@ -69,6 +69,27 @@ describe('trainReducer', () => {
     expect(state.zoneEntries).toHaveLength(ZONE_HISTORY)
     expect(state.zoneEntries.at(-1)?.at).toBe((ZONE_HISTORY + 5) * 1_000)
   })
+  it('remembers spots that saw the train arrive', () => {
+    let state = receive(initialTrainState, snapshot(), 0)
+    state = receive(
+      state,
+      {
+        type: 'sensor',
+        sensor: { address: 4, source: 'aux', state: 'on', updated_ms: 7_000 },
+      },
+      7_000
+    )
+    state = receive(
+      state,
+      {
+        type: 'sensor',
+        sensor: { address: 4, source: 'aux', state: 'off', updated_ms: 9_000 },
+      },
+      9_000
+    )
+    expect(state.spotsSeen).toEqual([{ address: 4, at: 7_000 }])
+    expect(state.sensors[4].state).toBe('off')
+  })
   it('keeps the gateway state from the common reducer', () => {
     const state = trainReducer(initialTrainState, {
       type: 'connection',

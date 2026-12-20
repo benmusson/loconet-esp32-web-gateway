@@ -53,7 +53,8 @@
 }
 
 .side-nav-count {
-  max-width: 96px;
+  width: 84px;
+  text-align: center;
   padding: 0 7px;
   overflow: hidden;
   border-radius: var(--ui-radius-full);

@@ -78,11 +78,7 @@ export default function Sensors() {
                     {sensor.state === 'on' ? 'On' : 'Off'}
                   </span>
                 </div>
-                {zone && (
-                  <span className="sensor-zone">
-                    Zone {zone.number} · {zone.name}
-                  </span>
-                )}
+                {zone && <span className="sensor-zone">{zone.name}</span>}
                 <span className="tile-age">
                   {formatAge(sensor.updated_ms, now)}
                 </span>

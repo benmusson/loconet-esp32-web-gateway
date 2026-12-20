@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Field, Input } from '@esp32-web/ui'
+import { Button, Card, Field, Input, Switch } from '@esp32-web/ui'
 import type { TrainFunction } from '@loconet-gateway/api'
 
 import type { ConfigErrors } from '../../utils/validateConfig'
@@ -13,7 +13,7 @@ export interface ButtonsEditorProps {
 const BUTTON_LIMIT = 8
 
 /**
- * The function buttons shown on the home screen, such as a bell or a horn.
+ * The extra buttons shown on the home screen, such as a bell or a whistle.
  */
 export default function ButtonsEditor({
   buttons,
@@ -28,10 +28,7 @@ export default function ButtonsEditor({
   )
 
   return (
-    <Card
-      title="Buttons"
-      description="Extra buttons on the home screen. Hold buttons stay on only while pressed."
-    >
+    <Card description="Extra buttons on the home screen, such as a bell or a whistle. Hold buttons work only while pressed.">
       {buttons.map((button, index) => {
         const path = `functions.${index}`
         return (
@@ -48,7 +45,7 @@ export default function ButtonsEditor({
                 />
               </Field>
               <NumberField
-                label="Function"
+                label="Button on the train"
                 value={button.number}
                 min={0}
                 max={28}
@@ -57,8 +54,8 @@ export default function ButtonsEditor({
               />
             </div>
             <div className="button-editor-actions">
-              <Checkbox
-                label="Hold button"
+              <Switch
+                label="Hold to use"
                 checked={button.momentary}
                 onCheckedChange={(momentary) =>
                   update(index, { ...button, momentary })
@@ -85,7 +82,7 @@ export default function ButtonsEditor({
             onClick={() =>
               onChange([
                 ...buttons,
-                { number: free, label: `F${free}`, momentary: false },
+                { number: free, label: `Button ${free}`, momentary: false },
               ])
             }
           >

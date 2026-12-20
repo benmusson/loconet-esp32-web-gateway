@@ -1,4 +1,4 @@
-import { Input, Toggle } from '@esp32-web/ui'
+import { Input, Switch } from '@esp32-web/ui'
 import type { TrainZone } from '@loconet-gateway/api'
 
 import type { ConfigErrors } from '../../utils/validateConfig'
@@ -14,7 +14,7 @@ export interface ZoneRowProps {
 const TIMING_FIELDS = ['approach_speed', 'stop_delay_s', 'dwell_s', 'timeout_s']
 
 /**
- * One zone in a compact row: number, name, sensor address and a Station toggle, with its
+ * One stop in a compact row: number, name, track spot and a "Stops here" switch, with its
  * timings folded under "Timing".
  */
 export default function ZoneRow({
@@ -36,7 +36,7 @@ export default function ZoneRow({
           <Input
             value={zone.name}
             maxLength={23}
-            aria-label={`Zone ${number} name`}
+            aria-label={`Name of stop ${number}`}
             aria-invalid={error('name') ? true : undefined}
             onChange={(event) =>
               onChange({ ...zone, name: event.target.value })
@@ -45,7 +45,7 @@ export default function ZoneRow({
         </div>
         <div className="zone-row-sensor">
           <span className="zone-row-caption" aria-hidden>
-            Sensor
+            Track spot
           </span>
           <Input
             type="number"
@@ -53,7 +53,7 @@ export default function ZoneRow({
             min={1}
             max={2048}
             value={Number.isNaN(zone.sensor) ? '' : zone.sensor}
-            aria-label={`Zone ${number} sensor address`}
+            aria-label={`Track spot of stop ${number}`}
             aria-invalid={error('sensor') ? true : undefined}
             onChange={(event) =>
               onChange({
@@ -66,14 +66,11 @@ export default function ZoneRow({
             }
           />
         </div>
-        <Toggle
-          className="zone-row-station"
-          pressed={zone.station}
-          aria-label={`Zone ${number} is a station`}
-          onPressedChange={(station) => onChange({ ...zone, station })}
-        >
-          Station
-        </Toggle>
+        <Switch
+          label="Stops here"
+          checked={zone.station}
+          onCheckedChange={(station) => onChange({ ...zone, station })}
+        />
       </div>
       {(error('name') || error('sensor')) && (
         <p className="zone-row-error" role="alert">
@@ -116,7 +113,7 @@ export default function ZoneRow({
             </>
           )}
           <NumberField
-            label="Seconds to reach the next zone"
+            label="Seconds to reach the next stop"
             hint="Longer than this and the train is stopped."
             value={zone.timeout_s}
             min={5}

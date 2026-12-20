@@ -7,6 +7,7 @@ import useGateway from '../../hooks/useGateway'
 import AcquireForm from './AcquireForm'
 import LayoutLocos from './LayoutLocos'
 import QuickAcquire from './QuickAcquire'
+import ThrottleActivity from './ThrottleActivity'
 import ThrottleCard from './ThrottleCard'
 import './throttles.css'
 
@@ -52,6 +53,7 @@ export default function ThrottlesPage() {
             <QuickAcquire />
           </section>
         )}
+        <ThrottleActivity />
         <LayoutLocos />
       </aside>
     </div>

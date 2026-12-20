@@ -1,11 +1,24 @@
-import { Badge, Button, Card, Input, Table, ToggleGroup } from '@esp32-web/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  Table,
+  ToggleGroup,
+  useStore,
+} from '@esp32-web/ui'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
 import useNow from '../../hooks/useNow'
-import { gatewayStore, LOG_LIMIT, type LogEntry } from '../../store'
+import {
+  gatewayStore,
+  LOG_LIMIT,
+  type LogEntry,
+  monitorQueryStore,
+} from '../../store'
 import busRate from '../../utils/busRate'
 import filterLog, { type LogScope } from '../../utils/filterLog'
 import type { MessageFamily } from '../../utils/messageFamily'
@@ -23,7 +36,7 @@ export default function MonitorPage() {
   const now = useNow(1_000)
   const [paused, setPaused] = useState<LogEntry[] | null>(null)
   const [scope, setScope] = useState<LogScope>('all')
-  const [query, setQuery] = useState('')
+  const query = useStore(monitorQueryStore, (state) => state)
   const [families, setFamilies] = useState<Set<MessageFamily>>(new Set())
   const source = paused ?? log
   const rows = useMemo(
@@ -77,7 +90,7 @@ export default function MonitorPage() {
             placeholder="Filter by name, field or bytes"
             aria-label="Filter packets"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => monitorQueryStore.dispatch(event.target.value)}
           />
         </div>
         <ToggleGroup

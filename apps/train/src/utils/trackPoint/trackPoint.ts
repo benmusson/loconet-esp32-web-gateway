@@ -16,7 +16,7 @@ export interface TrackGeometry {
 
 export const LANDSCAPE: TrackGeometry = {
   width: 590,
-  height: 350,
+  height: 296,
   centerX: 357,
   centerY: 150,
   straight: 214,

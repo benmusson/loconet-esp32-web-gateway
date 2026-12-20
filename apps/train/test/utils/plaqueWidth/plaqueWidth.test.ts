@@ -4,7 +4,7 @@ import plaqueWidth from '../../../src/utils/plaqueWidth'
 
 describe('plaqueWidth', () => {
   it('fits short names as they are', () => {
-    expect(plaqueWidth('Bakery')).toEqual({ text: 'Bakery', width: 52 })
+    expect(plaqueWidth('Bakery')).toEqual({ text: 'Bakery', width: 57 })
   })
   it('shortens long names', () => {
     expect(plaqueWidth('St Bartholomew Church').text).toBe('St Bartholome…')

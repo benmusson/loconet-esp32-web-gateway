@@ -1,27 +1,40 @@
-import { Alert, Button, useAsyncAction } from '@esp32-web/ui'
+import { Alert, Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { type ComponentType, useState } from 'react'
 
 import useConfigDraft from '../../hooks/useConfigDraft'
-import { saveSettings } from '../../store'
+import useSettings from '../../hooks/useSettings'
+import { saveSettings, startShow } from '../../store'
+import type { LearnedSpot } from '../../utils/learnSpots'
 import nextStep, { WIZARD_STEPS, type WizardStep } from '../../utils/nextStep'
 import previousStep from '../../utils/previousStep'
+import startAtLowest from '../../utils/startAtLowest'
 import stepErrors from '../../utils/stepErrors'
-import SetupFinish from './SetupFinish'
-import SetupStations from './SetupStations'
-import SetupTestLap from './SetupTestLap'
-import SetupZones, { type SetupStepProps } from './SetupZones'
+import timeZoneForIana from '../../utils/timeZoneForIana'
+import zonesFromSpots from '../../utils/zonesFromSpots'
+import SetupDone from './SetupDone'
+import SetupLap from './SetupLap'
+import SetupStops from './SetupStops'
+import SetupTimes from './SetupTimes'
+import SetupTrack from './SetupTrack'
+import SetupWelcome from './SetupWelcome'
+import type { SetupStepProps } from './setupStep'
 import './setup.css'
 
 const steps: Record<
   WizardStep,
   { title: string; View: ComponentType<SetupStepProps> }
 > = {
-  zones: { title: 'Name the zones', View: SetupZones },
-  stations: { title: 'Pick the stations', View: SetupStations },
-  test: { title: 'Test lap', View: SetupTestLap },
-  finish: { title: 'Ready', View: SetupFinish },
+  welcome: { title: 'Welcome', View: SetupWelcome },
+  track: { title: 'Put the train on the track', View: SetupTrack },
+  lap: { title: 'Learn the way round', View: SetupLap },
+  stops: { title: 'Name the stops', View: SetupStops },
+  times: { title: 'Show times', View: SetupTimes },
+  done: { title: 'All set', View: SetupDone },
 }
+
+const SKIP_LAP =
+  'Skip the learning lap? You will need to type in the track spot numbers yourself.'
 
 export interface SetupPageProps {
   onSkip: () => void
@@ -29,11 +42,14 @@ export interface SetupPageProps {
 }
 
 /**
- * First-time setup: zones, stations, a test lap and guest mode, one step at a time.
+ * The first-time setup, one friendly step at a time: welcome, put the train on the track, learn
+ * the way round on one lap, name the stops, pick the show times, and start the show.
  */
 export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
+  const settings = useSettings()
   const [draft, setDraft] = useConfigDraft()
-  const [step, setStep] = useState<WizardStep>('zones')
+  const [step, setStep] = useState<WizardStep>('welcome')
+  const [learned, setLearned] = useState<LearnedSpot[]>([])
   const [checked, setChecked] = useState(false)
   const finish = useAsyncAction()
   if (!draft) return null
@@ -48,52 +64,112 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
     setStep(target)
     window.scrollTo(0, 0)
   }
+
   const forward = () => {
     setChecked(true)
     if (Object.keys(stepErrors(step, draft)).length > 0) return
-    if (following) go(following)
-    else
-      finish.run(async () => {
-        await saveSettings(draft)
-        onDone()
+    if (step === 'lap') {
+      if (learned.length < 2 && !window.confirm(SKIP_LAP)) return
+      if (learned.length >= 2) {
+        setDraft({
+          ...draft,
+          zones: zonesFromSpots(
+            startAtLowest(learned.map((spot) => spot.address)),
+            draft.zones
+          ),
+        })
+      }
+    }
+    if (step === 'stops' && settings.data?.saved === false) {
+      const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      setDraft({
+        ...draft,
+        schedule: {
+          ...draft.schedule,
+          time_zone: timeZoneForIana(browserZone),
+        },
       })
+    }
+    if (step === 'times') {
+      finish.run(async () => {
+        await saveSettings({ ...draft })
+        go('done')
+      })
+      return
+    }
+    if (following) go(following)
   }
 
+  const startTheShow = () =>
+    finish.run(async () => {
+      await startShow()
+      onDone()
+    })
+
   return (
-    <div className="setup">
+    <div className="setup" data-step={step}>
       <header className="setup-header">
         <p className="muted">
           Step {WIZARD_STEPS.indexOf(step) + 1} of {WIZARD_STEPS.length}
         </p>
         <h1>{title}</h1>
       </header>
-      <View config={draft} errors={errors} onChange={setDraft} />
+      <View
+        config={draft}
+        errors={errors}
+        learned={learned}
+        onChange={setDraft}
+        onLearned={setLearned}
+      />
       {Object.keys(errors).length > 0 && (
         <Alert tone="warning" title="Some fields need fixing">
           They are marked above.
         </Alert>
       )}
       <ErrorText error={finish.error} />
-      <div className="setup-nav">
-        {preceding ? (
-          <Button size="lg" icon="arrowLeft" onClick={() => go(preceding)}>
-            Back
+      {step === 'done' ? (
+        <div className="setup-finale">
+          <Button
+            className="setup-start"
+            size="lg"
+            variant="primary"
+            block
+            disabled={finish.busy}
+            onClick={startTheShow}
+          >
+            <Icon name="sparkles" size={24} />
+            Start the show
           </Button>
-        ) : (
-          <Button size="lg" variant="ghost" onClick={onSkip}>
-            Skip setup
+          <Button variant="ghost" onClick={onDone}>
+            Not now, go to the show
           </Button>
-        )}
-        <Button
-          size="lg"
-          variant="primary"
-          iconEnd={following ? 'arrowRight' : 'check'}
-          disabled={finish.busy}
-          onClick={forward}
-        >
-          {following ? 'Continue' : 'Finish'}
-        </Button>
-      </div>
+        </div>
+      ) : (
+        <div className="setup-nav">
+          {preceding ? (
+            <Button size="lg" icon="arrowLeft" onClick={() => go(preceding)}>
+              Back
+            </Button>
+          ) : (
+            <Button size="lg" variant="ghost" onClick={onSkip}>
+              Skip setup
+            </Button>
+          )}
+          <Button
+            size="lg"
+            variant="primary"
+            iconEnd="arrowRight"
+            disabled={finish.busy}
+            onClick={forward}
+          >
+            {step === 'welcome'
+              ? "Let's start"
+              : step === 'times'
+                ? 'Save'
+                : 'Continue'}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -5,6 +5,7 @@ import EmptyPanel from '../../components/EmptyPanel'
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import useZoneLabel from '../../hooks/useZoneLabel'
 import busErrors from '../../utils/busErrors'
 import formatBytes from '../../utils/formatBytes'
 import signalQuality from '../../utils/signalQuality'
@@ -15,9 +16,10 @@ import signalQuality from '../../utils/signalQuality'
 export default function StatusOverview() {
   const status = useGateway((state) => state.status)
   const now = useGatewayNow()
+  const zone = useZoneLabel()
   if (!status) {
     return (
-      <Section title="Status">
+      <Section title="System">
         <EmptyPanel icon="cpu" title="No status yet" />
       </Section>
     )
@@ -28,7 +30,10 @@ export default function StatusOverview() {
   const errors = busErrors(loconet)
 
   return (
-    <Section title="Status" description="Updated every 5 seconds.">
+    <Section
+      title="System"
+      description="Gateway status, updated every 5 seconds."
+    >
       <div className="stat-grid">
         <Stat
           label="Running for"
@@ -94,7 +99,12 @@ export default function StatusOverview() {
                   </Badge>
                 </span>,
               ],
-              ['Clock', system.time?.replace('T', ' ') ?? 'Not set yet'],
+              [
+                'Local time',
+                system.time
+                  ? `${system.time.replace('T', ' ')} ${zone}`.trim()
+                  : 'Not set yet',
+              ],
             ]}
           />
         </Card>

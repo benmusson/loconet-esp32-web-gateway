@@ -14,12 +14,12 @@ const lightsChoices = [
   { value: 'none', label: 'No lights' },
   ...Array.from({ length: 29 }, (_, number) => ({
     value: String(number),
-    label: `F${number}`,
+    label: `Button ${number} on the train`,
   })),
 ]
 
 /**
- * The loco address, its speeds and which function turns its lights on.
+ * The train number, its speeds and which button on the train turns its lights on.
  */
 export default function TrainEditor({
   config,
@@ -27,10 +27,10 @@ export default function TrainEditor({
   onChange,
 }: TrainEditorProps) {
   return (
-    <Card title="Train">
+    <Card>
       <div className="field-row">
         <NumberField
-          label="Loco address"
+          label="Train number"
           value={config.address}
           min={0}
           max={9999}
@@ -38,8 +38,8 @@ export default function TrainEditor({
           onValueChange={(address) => onChange({ ...config, address })}
         />
         <NumberField
-          label="Cruise speed"
-          hint="0 to 126"
+          label="Running speed"
+          hint="How fast it goes in the show, 0 to 126"
           value={config.cruise_speed}
           min={0}
           max={126}
@@ -49,7 +49,7 @@ export default function TrainEditor({
           }
         />
         <NumberField
-          label="Speed limit"
+          label="Top speed"
           hint="The fastest anyone can drive it"
           value={config.speed_limit}
           min={0}
@@ -57,7 +57,11 @@ export default function TrainEditor({
           error={errors.speed_limit}
           onValueChange={(speed_limit) => onChange({ ...config, speed_limit })}
         />
-        <Field label="Lights" error={errors.lights_function}>
+        <Field
+          label="Lights"
+          hint="Which button on the train turns its lights on"
+          error={errors.lights_function}
+        >
           <Select
             value={
               config.lights_function === null

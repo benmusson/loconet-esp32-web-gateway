@@ -1,108 +1,112 @@
 import { describe, expect, it } from 'vitest'
-
 import { train, trainConfig } from '../../../../common/test/fixtures'
 import describeStatus from '../../../src/utils/describeStatus'
 
 const config = trainConfig()
 
+function headline(
+  overrides: Parameters<typeof train>[0],
+  power?: 'on' | 'off'
+) {
+  return describeStatus(train(overrides), config, power, 'en-GB').headline
+}
+
 describe('describeStatus', () => {
-  it('names the next zone and the next station while running', () => {
+  it('says where the train is and its next stop while running', () => {
     expect(
-      describeStatus(train({ state: 'running', zone: 1, next_zone: 2 }), config)
-    ).toEqual({
-      headline: 'On the way to Church',
-      detail: null,
+      describeStatus(
+        train({ state: 'running', zone: 2, next_zone: 3 }),
+        config,
+        'on',
+        'en-GB'
+      )
+    ).toMatchObject({
+      headline: 'Passing Church',
       nextStop: 'Market',
+      nextStopZone: 4,
       tone: 'moving',
     })
+  })
+  it('says it is leaving a station', () => {
+    expect(headline({ state: 'running', zone: 1, next_zone: 2 })).toBe(
+      'Leaving Station'
+    )
   })
   it('does not put "the" before zone names', () => {
     const named = trainConfig()
     named.zones[1] = { ...named.zones[1], name: 'Zone 2' }
     expect(
-      describeStatus(train({ state: 'running', zone: 1, next_zone: 2 }), named)
-        .headline
-    ).toBe('On the way to Zone 2')
+      describeStatus(train({ state: 'running', zone: 2 }), named).headline
+    ).toBe('Passing Zone 2')
   })
-  it('names the station while arriving and waiting', () => {
+  it('names the station while arriving, with it as the next stop', () => {
     expect(
-      describeStatus(train({ state: 'approaching', zone: 4 }), config).headline
-    ).toBe('Arriving at Market')
+      describeStatus(train({ state: 'approaching', zone: 4 }), config)
+    ).toMatchObject({
+      headline: 'Arriving at Market',
+      detail: 'Stopping for passengers',
+      nextStopZone: 4,
+    })
+  })
+  it('names the station and the stop after it while waiting', () => {
     expect(
       describeStatus(train({ state: 'dwelling', zone: 1 }), config)
-    ).toMatchObject({ headline: 'Waiting at Station', tone: 'waiting' })
+    ).toMatchObject({
+      headline: 'Waiting at Station',
+      nextStop: 'Market',
+      tone: 'waiting',
+    })
   })
   it('says where it will park while finishing', () => {
-    expect(
-      describeStatus(
-        train({ state: 'running', zone: 2, finishing: true }),
-        config
-      ).headline
-    ).toBe('Heading to Market to park')
-  })
-  it('gives the gateway’s reason for a stall as the detail', () => {
-    expect(
-      describeStatus(
-        train({
-          state: 'stalled',
-          zone: 3,
-          message: 'Stopped: no movement for 30 s after Bridge',
-        }),
-        config
-      )
-    ).toEqual({
-      headline: 'The train has stopped',
-      detail: 'No movement for 30 s after Bridge',
-      nextStop: null,
-      tone: 'problem',
-    })
-  })
-  it('has a headline for a stall without a message', () => {
-    expect(describeStatus(train({ state: 'stalled' }), config).headline).toBe(
-      'The train has stopped'
+    expect(headline({ state: 'running', zone: 2, finishing: true })).toBe(
+      'Heading to Market to park'
     )
+  })
+  it('explains a stall with the zone the train did not reach', () => {
+    expect(
+      describeStatus(train({ state: 'stalled', zone: 3, next_zone: 4 }), config)
+    ).toMatchObject({
+      headline: "The train hasn't reached Market",
+      detail: "Check it's on the rails.",
+      tone: 'problem',
+      problem: 'stall',
+    })
+    expect(headline({ state: 'stalled' })).toBe('The train has stopped')
+  })
+  it('puts track power first', () => {
+    expect(
+      describeStatus(train({ state: 'running', zone: 2 }), config, 'off')
+    ).toMatchObject({ headline: 'Track power is off', problem: 'power' })
+    expect(describeStatus(train(), config, 'emergency_stop').headline).toBe(
+      'Everything is stopped'
+    )
+  })
+  it('ignores unknown track power', () => {
+    expect(
+      describeStatus(train({ state: 'running', zone: 2 }), config, 'unknown')
+        .headline
+    ).toBe('Passing Church')
   })
   it('says when the show starts while waiting for it', () => {
-    const waiting = train({
-      state: 'stopped',
+    const waiting = {
+      state: 'stopped' as const,
       time: '16:30',
       show: { scheduled: true, active: false },
-    })
-    expect(describeStatus(waiting, config).headline).toBe(
-      'Show starts at 17:00'
-    )
-    expect(describeStatus({ ...waiting, time: '21:30' }, config).headline).toBe(
+    }
+    expect(headline(waiting)).toBe('Show starts at 17:00')
+    expect(headline({ ...waiting, time: '21:30' })).toBe(
       'Show starts tomorrow at 17:00'
     )
   })
   it('says where the train is parked', () => {
-    expect(
-      describeStatus(train({ state: 'stopped', zone: 4 }), config).headline
-    ).toBe('Parked at Market')
-    expect(
-      describeStatus(train({ state: 'stopped', zone: 2 }), config)
-    ).toMatchObject({
-      headline: 'Ready for the show',
-      tone: 'idle',
-    })
+    expect(headline({ state: 'stopped', zone: 4 })).toBe('Parked at Market')
+    expect(headline({ state: 'stopped', zone: 2 })).toBe('Ready for the show')
   })
-  it('reports manual driving and finding the train', () => {
-    expect(
-      describeStatus(
-        train({ state: 'running', mode: 'manual', speed: 20 }),
-        config
-      )
-    ).toMatchObject({ headline: 'Driving by hand', nextStop: null })
-    expect(describeStatus(train({ state: 'locating' }), config).headline).toBe(
-      'Finding the train'
+  it('reports manual driving, starting and finding the train', () => {
+    expect(headline({ state: 'running', mode: 'manual', speed: 20 })).toBe(
+      'Driving by hand'
     )
-  })
-  it('passes other messages on as detail', () => {
-    expect(
-      describeStatus(
-        train({ state: 'starting', message: 'Acquiring loco 2' }),
-        config
-      ).detail
-    ).toBe('Acquiring loco 2')
+    expect(headline({ state: 'starting' })).toBe('All aboard')
+    expect(headline({ state: 'locating' })).toBe('Finding the train')
   })
 })

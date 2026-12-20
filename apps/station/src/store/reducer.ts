@@ -9,6 +9,7 @@ import {
 import {
   hitsAfterSensor,
   hitsAfterSnapshot,
+  restartedSince,
   type SensorHit,
 } from './sensorHits'
 
@@ -28,6 +29,7 @@ export interface StationState extends GatewayState {
   nextEntryId: number
   failures: LogEntry[]
   sensorHits: readonly SensorHit[]
+  historySince: number | null
 }
 
 export type StationAction =
@@ -43,6 +45,7 @@ export const initialState: StationState = {
   nextEntryId: 1,
   failures: [],
   sensorHits: [],
+  historySince: null,
 }
 
 function capped<T>(items: T[], limit: number): T[] {
@@ -172,7 +175,8 @@ function logTransmit(
 /**
  * The Command Station's state after an action: the gateway state from `gatewayReducer`, plus a
  * packet log of the last 500 entries that pairs each transmit result with the bus echo of the
- * same bytes, and the recent times each sensor turned on.
+ * same bytes, and the times sensors turned on since `historySince` (wall-clock ms), which starts
+ * again when the gateway restarts.
  * @param state The current state.
  * @param action What happened.
  */
@@ -189,7 +193,15 @@ export default function reducer(
     case 'snapshot':
       return logSnapshot(
         state,
-        { ...next, sensorHits: hitsAfterSnapshot(state.sensorHits, message) },
+        {
+          ...next,
+          sensorHits: hitsAfterSnapshot(state.sensorHits, message),
+          historySince:
+            state.historySince === null ||
+            restartedSince(state.sensorHits, message)
+              ? receivedAt
+              : state.historySince,
+        },
         message
       )
     case 'sensor':

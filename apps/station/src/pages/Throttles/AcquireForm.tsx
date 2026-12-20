@@ -41,7 +41,7 @@ export default function AcquireForm() {
       />
       <Button
         type="submit"
-        variant="primary"
+        variant={text ? 'primary' : 'outline'}
         icon="plus"
         disabled={busy || !text}
       >

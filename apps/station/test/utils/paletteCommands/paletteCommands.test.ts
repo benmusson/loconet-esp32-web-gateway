@@ -63,3 +63,19 @@ describe('paletteCommands for locos', () => {
     expect(labels('f29 3')).toEqual([])
   })
 })
+
+describe('paletteCommands page shortcuts', () => {
+  it('does not offer a page for a bare number', () => {
+    const many = [
+      { id: 'overview', label: 'Overview' },
+      { id: 'throttles', label: 'Throttles' },
+      { id: 'train', label: 'Train' },
+    ]
+    expect(
+      paletteCommands('3', many).map((command) => command.action.kind)
+    ).not.toContain('page')
+  })
+  it('runs release for release 3, not a switch', () => {
+    expect(paletteCommands('release 3', pages)[0].action.kind).toBe('release')
+  })
+})

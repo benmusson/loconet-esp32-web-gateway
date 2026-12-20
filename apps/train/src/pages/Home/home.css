@@ -38,6 +38,13 @@
   }
 }
 
+@media (min-width: 641px) and (max-width: 899px) {
+  .home-map .village-map[data-shape="tall"] {
+    width: min(100%, calc(70vh * 340 / 500));
+    margin-inline: auto;
+  }
+}
+
 @media (min-width: 900px) {
   .app-main[data-route="home"] {
     max-width: none;
@@ -59,13 +66,18 @@
 
   .home-stage {
     position: relative;
-    display: block;
-    height: calc(100dvh - 66px);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 64px);
     overflow: hidden;
     background: #e2ebf2;
   }
 
-  .home-map,
+  .home-map {
+    flex: 1;
+    min-height: 0;
+  }
+
   .home-map .village-map,
   .home-map .village-map svg {
     height: 100%;
@@ -84,41 +96,17 @@
     width: min(350px, 30%);
   }
 
-  .home-ticket .status-card {
-    gap: 6px;
-    padding-top: 14px;
-    padding-bottom: 12px;
-  }
-
-  .train-app .home-ticket .status-card .status-card-headline {
-    font-size: 26px;
-  }
-
-  .home-ticket .status-card-countdown,
-  .home-ticket .status-card-next {
-    font-size: 16px;
-  }
-
   .home-dock {
-    position: absolute;
-    right: 18px;
-    bottom: 18px;
-    left: 18px;
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(
-        220px,
-        280px
-      );
-    align-items: end;
+    grid-template-columns: minmax(260px, 340px) auto minmax(220px, 280px);
+    align-items: center;
+    justify-content: center;
     gap: 14px;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 12px;
-    border: 1px solid var(--ui-border);
-    border-radius: 24px;
-    background: color-mix(in oklab, var(--ui-card) 86%, transparent);
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
-    backdrop-filter: blur(12px);
+    padding: 12px 18px;
+    border-top: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.6);
   }
 
   .home-dock .main-action .main-action-button {
@@ -126,7 +114,9 @@
   }
 
   .home-dock .function-pad-grid {
-    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: 100px;
+    grid-auto-flow: column;
   }
 
   .home-dock .function-button {

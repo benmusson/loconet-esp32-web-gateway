@@ -29,10 +29,14 @@ export default function SeasonPage() {
       <SeasonCard
         icon="listChecks"
         title="Getting ready"
-        description="Set the train on the track, switch everything on, then run a test lap to check every detector."
+        description="Set the train on the track, switch everything on, then run a test lap to check every track spot."
       >
         <TestLap config={config} />
         <ShowSwitch config={config} />
+        <details className="season-restore-box">
+          <summary>Bring back last year's settings from a backup</summary>
+          <BackupRestore />
+        </details>
       </SeasonCard>
       <SeasonCard
         icon="package"
@@ -40,13 +44,6 @@ export default function SeasonPage() {
         description="Before the train goes back in its box."
       >
         <PackingUp config={config} />
-      </SeasonCard>
-      <SeasonCard
-        icon="upload"
-        title="Restore from a backup"
-        description="Bring back last year's settings from a backup file."
-      >
-        <BackupRestore />
       </SeasonCard>
     </div>
   )

@@ -8,6 +8,7 @@ import {
   phonePageIds,
 } from '../App/pages'
 import StationIcon from '../StationIcon'
+import StopAllButton from '../StopAllButton'
 import './phoneNav.css'
 
 export interface PhoneNavProps {
@@ -15,22 +16,29 @@ export interface PhoneNavProps {
   onMore: () => void
 }
 
+function PageLink({ id, current }: { id: PageId; current: PageId }) {
+  return (
+    <a href={hashFor(id)} aria-current={id === current ? 'page' : undefined}>
+      <StationIcon name={pageIcons[id]} size={20} />
+      <span>{pageLabels[id]}</span>
+    </a>
+  )
+}
+
 /**
- * The bottom bar on a phone: the four most used pages and a More button for the rest.
+ * The bottom bar on a phone: the four most used pages, a Stop all button in the middle and a
+ * More button for the rest.
  */
 export default function PhoneNav({ current, onMore }: PhoneNavProps) {
   const inMore = morePageIds.includes(current)
+  const [first, second, ...rest] = phonePageIds
   return (
     <nav className="phone-nav" aria-label="Pages">
-      {phonePageIds.map((id) => (
-        <a
-          key={id}
-          href={hashFor(id)}
-          aria-current={id === current ? 'page' : undefined}
-        >
-          <StationIcon name={pageIcons[id]} size={20} />
-          <span>{pageLabels[id]}</span>
-        </a>
+      <PageLink id={first} current={current} />
+      <PageLink id={second} current={current} />
+      <StopAllButton />
+      {rest.map((id) => (
+        <PageLink key={id} id={id} current={current} />
       ))}
       <button
         type="button"

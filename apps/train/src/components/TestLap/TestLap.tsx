@@ -16,8 +16,8 @@ export interface TestLapProps {
 }
 
 /**
- * A test lap: drives the train once round at cruise speed and ticks each zone as its detector
- * answers, then stops. Zones that stay silent are listed with what to check.
+ * A test lap: drives the train once round at cruise speed and ticks each stop as its track spot
+ * answers, then stops. Stops that stay silent are listed with what to check.
  */
 export default function TestLap({ config, beforeStart }: TestLapProps) {
   const sensors = useTrain((state) => state.sensors)
@@ -63,7 +63,7 @@ export default function TestLap({ config, beforeStart }: TestLapProps) {
               {progress[number - 1] ? <Icon name="check" size={16} /> : number}
             </span>
             <span className="test-lap-name">{zone.name}</span>
-            <span className="test-lap-sensor">sensor {zone.sensor}</span>
+            <span className="test-lap-sensor">spot {zone.sensor}</span>
             <span className="visually-hidden">
               {progress[number - 1] ? 'answered' : 'not yet'}
             </span>
@@ -72,11 +72,11 @@ export default function TestLap({ config, beforeStart }: TestLapProps) {
       </ol>
       {startedAt !== null && !done && !stopped && (
         <p className="test-lap-progress" role="status">
-          {answered} of {config.zones.length} detectors answered so far
+          Testing… {answered} of {config.zones.length}
         </p>
       )}
       {done && (
-        <Alert tone="success" title="Every detector answered">
+        <Alert tone="success" title="Every track spot answered">
           The train has stopped. All set for the show.
         </Alert>
       )}

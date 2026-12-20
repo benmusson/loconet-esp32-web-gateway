@@ -62,12 +62,14 @@ export default function MapTrain({
   geometry,
   lightsOn,
   moving,
+  stalled,
   sound,
 }: {
   config: TrainConfig
   geometry: TrackGeometry
   lightsOn: boolean
   moving: boolean
+  stalled: boolean
   sound: TrainSound | null
 }) {
   const group = useRef<SVGGElement>(null)
@@ -117,6 +119,7 @@ export default function MapTrain({
       className="map-train"
       data-lights={lightsOn || undefined}
       data-moving={moving || undefined}
+      data-stalled={stalled || undefined}
       visibility="hidden"
       aria-hidden
     >
@@ -214,6 +217,7 @@ export default function MapTrain({
         <circle className="map-puff" r="3" />
         <circle className="map-puff map-puff-2" r="3" />
         <circle className="map-puff map-puff-3" r="3" />
+        <circle className="map-stall-ring" r="16" />
         <g className="map-sound" data-sound={sound ?? undefined}>
           <circle className="map-sound-ring" r="7" />
           <circle className="map-sound-ring map-sound-ring-late" r="7" />

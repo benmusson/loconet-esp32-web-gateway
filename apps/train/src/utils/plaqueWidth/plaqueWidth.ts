@@ -12,5 +12,5 @@ export default function plaqueWidth(name: string): {
     name.length > PLAQUE_LETTERS
       ? `${name.slice(0, PLAQUE_LETTERS - 1)}…`
       : name
-  return { text, width: Math.round(text.length * 6.4 + 14) }
+  return { text, width: Math.round(text.length * 7.2 + 14) }
 }

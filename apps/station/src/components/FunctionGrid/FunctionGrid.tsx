@@ -7,15 +7,20 @@ import './functionGrid.css'
 export interface FunctionGridProps {
   functions: readonly boolean[]
   label: string
+  names?: ReadonlyMap<number, string>
+  hidden?: ReadonlySet<number>
   onToggle: (number: number, on: boolean) => void
 }
 
 /**
- * Toggles for F0 to F12, with F13 to F28 on request. Functions that are on are lit.
+ * Toggles for F0 to F12, with F13 to F28 on request, named where the loco's functions are known
+ * and leaving out any shown elsewhere. Functions that are on are lit.
  */
 export default function FunctionGrid({
   functions,
   label,
+  names,
+  hidden,
   onToggle,
 }: FunctionGridProps) {
   const [showAll, setShowAll] = useState(false)
@@ -33,20 +38,26 @@ export default function FunctionGrid({
         </Button>
       </div>
       <fieldset className="function-grid" aria-label={label}>
-        {shownFunctions(showAll).map((number) => {
-          const on = functions[number] ?? false
-          return (
-            <button
-              key={number}
-              type="button"
-              className="function-key"
-              aria-pressed={on}
-              onClick={() => onToggle(number, !on)}
-            >
-              F{number}
-            </button>
-          )
-        })}
+        {shownFunctions(showAll)
+          .filter((number) => !hidden?.has(number))
+          .map((number) => {
+            const on = functions[number] ?? false
+            return (
+              <button
+                key={number}
+                type="button"
+                className="function-key"
+                aria-pressed={on}
+                data-named={names?.has(number) || undefined}
+                onClick={() => onToggle(number, !on)}
+              >
+                F{number}
+                {names?.has(number) && (
+                  <span className="function-name">{names.get(number)}</span>
+                )}
+              </button>
+            )
+          })}
       </fieldset>
     </div>
   )

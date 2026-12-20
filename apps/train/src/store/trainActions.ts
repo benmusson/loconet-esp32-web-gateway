@@ -51,3 +51,10 @@ export async function driveTrain(drive: TrainDrive) {
 export async function saveSettings(config: TrainConfig) {
   settingsResource.set(await gateway.setTrainSettings(config))
 }
+
+/**
+ * Switch the track power on, so the train can run.
+ */
+export async function turnPowerOn() {
+  await gateway.setPower('on')
+}
