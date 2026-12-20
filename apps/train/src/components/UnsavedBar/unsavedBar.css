@@ -1,0 +1,49 @@
+.unsaved-bar {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in oklab, var(--ui-card) 94%, transparent);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+  animation: unsaved-in 0.2s var(--ui-ease);
+}
+
+.unsaved-bar[data-problem] {
+  border-color: color-mix(in oklab, var(--ui-danger) 60%, var(--ui-border));
+}
+
+.unsaved-bar p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.unsaved-bar[data-problem] p {
+  color: var(--ui-danger);
+}
+
+.unsaved-bar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@keyframes unsaved-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unsaved-bar {
+    animation: none;
+  }
+}

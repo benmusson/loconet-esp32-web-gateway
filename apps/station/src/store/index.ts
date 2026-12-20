@@ -1,5 +1,7 @@
 export * from './gatewayStore'
+export * from './recentLocos'
 export * from './reducer'
 export { default as reducer } from './reducer'
 export * from './resources'
+export * from './sensorHits'
 export * from './throttleActions'

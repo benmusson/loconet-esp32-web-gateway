@@ -1,0 +1,64 @@
+.phone-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.phone-nav a,
+.phone-nav button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-muted-foreground);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.phone-nav span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-nav a::before,
+.phone-nav button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--station-accent);
+  translate: -50% 0;
+  transition: 0.2s var(--ui-ease);
+}
+
+.phone-nav [aria-current="page"] {
+  color: var(--ui-foreground);
+}
+
+.phone-nav [aria-current="page"]::before {
+  width: 28px;
+}
+
+.phone-nav [aria-current="page"] svg {
+  color: var(--station-accent);
+}
+
+.phone-nav a:active,
+.phone-nav button:active {
+  background: var(--ui-muted);
+}

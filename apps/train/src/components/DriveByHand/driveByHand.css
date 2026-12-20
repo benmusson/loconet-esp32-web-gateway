@@ -1,35 +1,97 @@
-.drive-by-hand {
+.drive {
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--ui-radius-xl);
   background: var(--ui-card);
+  box-shadow: var(--ui-shadow-sm);
 }
 
-.drive-by-hand > summary {
-  padding: 14px 16px;
-  font-size: 16px;
-  font-weight: 600;
+.drive > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 18px;
+  font-size: 17px;
+  font-weight: 650;
   cursor: pointer;
+  list-style: none;
 }
 
-.drive-by-hand-body {
+.drive > summary::-webkit-details-marker {
+  display: none;
+}
+
+.drive > summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -3px;
+  transition: rotate 0.2s var(--ui-ease);
+}
+
+.drive[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.drive > summary:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--ui-radius-xl);
+}
+
+.drive-badge {
+  padding: 2px 10px;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-warning) 18%, transparent);
+  color: var(--ui-warning);
+  font-size: 13px;
+}
+
+.drive-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0 16px 16px;
+  gap: 14px;
+  padding: 0 18px 18px;
 }
 
-.drive-by-hand-body p {
+.drive-note {
   margin: 0;
+  color: var(--ui-muted-foreground);
 }
 
-.drive-by-hand-speed {
+.drive-readout {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  font-size: 16px;
+  gap: 10px;
 }
 
-.drive-by-hand-speed strong {
-  font-size: 28px;
+.drive-speed {
+  font-size: 48px;
+  font-weight: 750;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.drive-unit {
+  color: var(--ui-muted-foreground);
+}
+
+.drive-lever.ui-slider[data-size="lg"] {
+  --thumb: 44px;
+  --track: 16px;
+  height: 56px;
+}
+
+.drive-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.drive-buttons .ui-button {
+  padding: 0 8px;
 }

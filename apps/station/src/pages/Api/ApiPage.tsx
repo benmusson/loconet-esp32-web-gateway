@@ -1,17 +1,30 @@
 import {
   Alert,
   Button,
+  Input,
   Section,
   useDelayedFlag,
   useResource,
 } from '@esp32-web/ui'
-import { useMemo } from 'react'
+import { type MouseEvent, useMemo, useState } from 'react'
 
+import EmptyPanel from '../../components/EmptyPanel'
 import RichText from '../../components/RichText'
+import StationIcon from '../../components/StationIcon'
 import { openApiResource } from '../../store'
+import filterOperations from '../../utils/filterOperations'
 import operationsByTag from '../../utils/operationsByTag'
 import OperationView from './OperationView'
 import './api.css'
+
+function jumpTo(tag: string) {
+  return (event: MouseEvent) => {
+    event.preventDefault()
+    document
+      .getElementById(`api-${tag}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
 
 /**
  * The gateway's OpenAPI document, by tag, with every schema resolved.
@@ -19,9 +32,14 @@ import './api.css'
 export default function ApiPage() {
   const { data: document, error, loading } = useResource(openApiResource)
   const slow = useDelayedFlag(loading && !document)
-  const groups = useMemo(
+  const [query, setQuery] = useState('')
+  const allGroups = useMemo(
     () => (document ? operationsByTag(document) : []),
     [document]
+  )
+  const groups = useMemo(
+    () => filterOperations(allGroups, query),
+    [allGroups, query]
   )
 
   if (!document && error) {
@@ -44,43 +62,77 @@ export default function ApiPage() {
     )
   }
   if (!document) {
-    return slow ? <p className="muted">Loading the API description.</p> : null
+    return slow ? (
+      <EmptyPanel icon="code" title="Loading the API description" />
+    ) : null
   }
 
   const { info } = document
   return (
-    <div className="page">
+    <div className="page api-page">
       <header className="api-intro">
         <h1>
-          {info.title} <span className="muted">{info.version}</span>
+          {info.title} <span className="api-version">{info.version}</span>
         </h1>
         {info.summary && <p className="api-summary">{info.summary}</p>}
         {info.description && (
-          <p>
+          <p className="muted">
             <RichText text={info.description} />
           </p>
         )}
-        <p className="muted">
+        <p className="api-machine">
+          <StationIcon name="code" size={14} />
           Machine-readable: <a href="/openapi.json">/openapi.json</a>
         </p>
       </header>
-      {groups.map((group) => (
-        <Section
-          key={group.name}
-          title={group.name}
-          description={group.description}
-        >
-          <div className="api-operations">
-            {group.operations.map((operation) => (
-              <OperationView
-                key={operation.id}
-                document={document}
-                operation={operation}
-              />
-            ))}
+      <div className="api-layout">
+        <nav className="api-index" aria-label="API sections">
+          <div className="search-field">
+            <StationIcon name="search" size={14} />
+            <Input
+              type="search"
+              placeholder="Filter operations"
+              aria-label="Filter operations"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
           </div>
-        </Section>
-      ))}
+          <ul>
+            {groups.map((group) => (
+              <li key={group.name}>
+                <a href={`#api-${group.name}`} onClick={jumpTo(group.name)}>
+                  {group.name}
+                  <span className="api-count">{group.operations.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="api-groups">
+          {groups.length === 0 && (
+            <EmptyPanel icon="search" title="No operations match" />
+          )}
+          {groups.map((group) => (
+            <div
+              key={group.name}
+              id={`api-${group.name}`}
+              className="api-group"
+            >
+              <Section title={group.name} description={group.description}>
+                <div className="api-operations">
+                  {group.operations.map((operation) => (
+                    <OperationView
+                      key={operation.id}
+                      document={document}
+                      operation={operation}
+                    />
+                  ))}
+                </div>
+              </Section>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

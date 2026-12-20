@@ -1,0 +1,80 @@
+import type { Message } from '@loconet-gateway/api'
+import { describe, expect, it } from 'vitest'
+
+import { snapshot, train } from '../../../common/test/fixtures'
+import trainReducer, {
+  initialTrainState,
+  type TrainAppState,
+  ZONE_HISTORY,
+} from '../../src/store/trainReducer'
+
+function receive(state: TrainAppState, message: Message, receivedAt: number) {
+  return trainReducer(state, { type: 'message', message, receivedAt })
+}
+
+function enter(state: TrainAppState, zone: number, at: number) {
+  return receive(
+    state,
+    { type: 'train', train: train({ state: 'running', zone }) },
+    at
+  )
+}
+
+describe('trainReducer', () => {
+  it('takes the train from the snapshot and notes when it arrived', () => {
+    const state = receive(
+      initialTrainState,
+      snapshot({ train: train({ zone: 2 }) }),
+      100
+    )
+    expect(state.train?.zone).toBe(2)
+    expect(state.trainAt).toBe(100)
+    expect(state.zoneEntries).toEqual([{ zone: 2, at: 100 }])
+  })
+  it('records each zone the train enters, once', () => {
+    let state = receive(
+      initialTrainState,
+      snapshot({ train: train({ zone: 1 }) }),
+      0
+    )
+    state = enter(state, 2, 5_000)
+    state = enter(state, 2, 6_000)
+    state = enter(state, 3, 9_000)
+    expect(state.zoneEntries).toEqual([
+      { zone: 1, at: 0 },
+      { zone: 2, at: 5_000 },
+      { zone: 3, at: 9_000 },
+    ])
+    expect(state.trainAt).toBe(9_000)
+  })
+  it('starts the history again with a new snapshot', () => {
+    let state = receive(
+      initialTrainState,
+      snapshot({ train: train({ zone: 1 }) }),
+      0
+    )
+    state = enter(state, 2, 5_000)
+    state = receive(state, snapshot({ train: train({ zone: 6 }) }), 60_000)
+    expect(state.zoneEntries).toEqual([{ zone: 6, at: 60_000 }])
+  })
+  it(`keeps the last ${ZONE_HISTORY} entries`, () => {
+    let state = receive(
+      initialTrainState,
+      snapshot({ train: train({ zone: 1 }) }),
+      0
+    )
+    for (let step = 1; step <= ZONE_HISTORY + 5; step++) {
+      state = enter(state, (step % 8) + 1, step * 1_000)
+    }
+    expect(state.zoneEntries).toHaveLength(ZONE_HISTORY)
+    expect(state.zoneEntries.at(-1)?.at).toBe((ZONE_HISTORY + 5) * 1_000)
+  })
+  it('keeps the gateway state from the common reducer', () => {
+    const state = trainReducer(initialTrainState, {
+      type: 'connection',
+      state: 'open',
+    })
+    expect(state.connection).toBe('open')
+    expect(state.zoneEntries).toEqual([])
+  })
+})

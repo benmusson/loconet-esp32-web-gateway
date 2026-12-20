@@ -1,7 +1,7 @@
-import { Badge, Button, Card, useAsyncAction } from '@esp32-web/ui'
+import { Badge, Button, useAsyncAction } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
-
 import { ErrorText } from '@loconet-gateway/common'
+
 import { release } from '../../store'
 import isAcquiring from '../../utils/isAcquiring'
 import throttleStateBadge from '../../utils/throttleStateBadge'
@@ -17,24 +17,25 @@ export default function ThrottleCard({ throttle }: { throttle: Throttle }) {
   const driving = throttle.state === 'in_use'
   const details = [
     throttle.slot === null ? null : `Slot ${throttle.slot}`,
-    `${throttle.speed_steps.replace('_', ' ')} speed steps`,
+    `${throttle.speed_steps.replace('_', ' ')} steps`,
   ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
-    <Card
+    <section
       className="throttle-card"
-      muted={!driving}
+      data-state={throttle.state}
       aria-label={`Loco ${throttle.address}`}
-      title={
-        <span className="throttle-title">
-          <span className="throttle-address">{throttle.address}</span>
+    >
+      <header className="throttle-header">
+        <span className="throttle-address">{throttle.address}</span>
+        <div className="throttle-heading">
           <Badge tone={badge.tone} dot>
             {badge.label}
           </Badge>
-        </span>
-      }
-      description={details.filter(Boolean).join(' · ')}
-      actions={
+          <span className="throttle-details">{details}</span>
+        </div>
         <Button
           size="sm"
           variant="ghost"
@@ -44,14 +45,15 @@ export default function ThrottleCard({ throttle }: { throttle: Throttle }) {
         >
           {isAcquiring(throttle.state) ? 'Cancel' : 'Release'}
         </Button>
-      }
-    >
-      {driving ? (
-        <DriveControls throttle={throttle} />
-      ) : (
-        <ThrottleProblem throttle={throttle} />
-      )}
-      <ErrorText error={releasing.error} />
-    </Card>
+      </header>
+      <div className="throttle-body">
+        {driving ? (
+          <DriveControls throttle={throttle} />
+        ) : (
+          <ThrottleProblem throttle={throttle} />
+        )}
+        <ErrorText error={releasing.error} />
+      </div>
+    </section>
   )
 }

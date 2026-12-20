@@ -1,41 +1,91 @@
-import { Badge } from '@esp32-web/ui'
 import { memo } from 'react'
 
+import StationIcon from '../../components/StationIcon'
 import type { LogEntry } from '../../store'
+import fieldEntries from '../../utils/fieldEntries'
 import formatClock from '../../utils/formatClock'
-import formatFields from '../../utils/formatFields'
 import formatOpcode from '../../utils/formatOpcode'
+import messageFamily from '../../utils/messageFamily'
 import transmitLabel from '../../utils/transmitLabel'
 
-function TransmitBadge({ entry }: { entry: LogEntry }) {
+function TransmitMark({ entry }: { entry: LogEntry }) {
   if (entry.transmit === null) return null
-  const failed = entry.transmit !== 'ok'
+  if (entry.transmit !== 'ok') {
+    return (
+      <span className="monitor-mark" data-kind="failed">
+        <StationIcon name="circleAlert" size={12} />
+        {transmitLabel(entry.transmit)}
+      </span>
+    )
+  }
   return (
-    <Badge tone={failed ? 'danger' : 'info'}>
-      {failed ? transmitLabel(entry.transmit) : 'Sent by gateway'}
-    </Badge>
+    <span
+      className="monitor-mark"
+      data-kind="sent"
+      title={
+        entry.seenOnBus
+          ? 'Sent by the gateway and seen on the bus'
+          : 'Sent by the gateway, echo not seen yet'
+      }
+    >
+      <StationIcon name="arrowUpRight" size={12} />
+      Sent
+    </span>
+  )
+}
+
+function PacketBytes({ bytes }: { bytes: string }) {
+  const parts = bytes.split(' ')
+  return (
+    <span className="monitor-bytes">
+      {parts.map((part, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: bytes repeat and never reorder
+          key={index}
+          data-role={
+            index === 0
+              ? 'opcode'
+              : index === parts.length - 1
+                ? 'checksum'
+                : undefined
+          }
+        >
+          {part}
+        </span>
+      ))}
+    </span>
   )
 }
 
 /**
- * One packet in the monitor, marked when the gateway sent it.
+ * One packet in the monitor: coloured by message family and marked when the gateway sent it.
  */
 function LogRow({ entry }: { entry: LogEntry }) {
   const { packet } = entry
+  const failed = entry.transmit !== null && entry.transmit !== 'ok'
   return (
-    <tr data-failed={(entry.transmit && entry.transmit !== 'ok') || undefined}>
+    <tr
+      data-family={messageFamily(packet.opcode)}
+      data-failed={failed || undefined}
+      data-sent={entry.transmit === 'ok' || undefined}
+    >
       <td className="monitor-time">{formatClock(entry.time)}</td>
-      <td>
-        <div className="monitor-message">
-          <strong>{packet.name}</strong>
-          <span className="muted">{formatOpcode(packet.opcode)}</span>
-          <TransmitBadge entry={entry} />
-        </div>
+      <td className="monitor-message">
+        <span className="monitor-name">{packet.name}</span>
+        <span className="monitor-opcode">{formatOpcode(packet.opcode)}</span>
+        <TransmitMark entry={entry} />
       </td>
-      <td data-wrap className="monitor-mono">
-        {formatFields(packet.fields)}
+      <td data-wrap className="monitor-fields">
+        {fieldEntries(packet.fields).map(([name, text]) => (
+          <span key={name} className="monitor-field">
+            <span className="monitor-field-name">{name}</span>
+            {text}
+          </span>
+        ))}
       </td>
-      <td className="monitor-mono">{packet.bytes}</td>
+      <td className="monitor-bytes-cell">
+        <PacketBytes bytes={packet.bytes} />
+      </td>
     </tr>
   )
 }

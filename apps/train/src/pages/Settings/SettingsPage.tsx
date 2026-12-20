@@ -1,144 +1,126 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Checkbox,
-  Section,
-  useAsyncAction,
-} from '@esp32-web/ui'
-import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
+import { Card, Checkbox, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
 
 import ButtonsEditor from '../../components/ButtonsEditor'
 import GuestLock from '../../components/GuestLock'
 import ScheduleEditor from '../../components/ScheduleEditor'
+import TrackEditor from '../../components/TrackEditor'
 import TrainEditor from '../../components/TrainEditor'
-import ZoneEditor from '../../components/ZoneEditor'
+import UnsavedBar from '../../components/UnsavedBar'
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
 import { saveSettings } from '../../store'
-import newZone from '../../utils/newZone'
-import numberedZones from '../../utils/numberedZones'
+import isSameConfig from '../../utils/isSameConfig'
+import sectionForError, {
+  type SettingsSection,
+} from '../../utils/sectionForError'
 import validateConfig from '../../utils/validateConfig'
 import './settings.css'
 
-const ZONE_LIMIT = 8
+const sections: { value: SettingsSection; label: string }[] = [
+  { value: 'track', label: 'Track' },
+  { value: 'train', label: 'Train' },
+  { value: 'buttons', label: 'Buttons' },
+  { value: 'show', label: 'Show' },
+  { value: 'guests', label: 'Guests' },
+]
 
 /**
- * Every train setting: zones, the train, its buttons, the daily show and guest mode.
+ * Every train setting, one section at a time: the track's zones, the train, its buttons, the
+ * daily show and guest mode. Changes are kept until saved or discarded.
  */
 export default function SettingsPage() {
   const settings = useSettings()
   const [draft, setDraft] = useConfigDraft()
-  const [checked, setChecked] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const [section, setSection] = useState<SettingsSection>('track')
+  const [tried, setTried] = useState(false)
   const save = useAsyncAction()
 
-  if (!draft || !settings.data) return null
-  if (settings.data.config.guest_mode) {
-    return <GuestLock config={settings.data.config} />
-  }
+  const saved = settings.data?.config
+  if (!draft || !saved) return null
+  if (saved.guest_mode) return <GuestLock config={saved} />
 
-  const errors = checked ? validateConfig(draft) : {}
-  const change = (config: TrainConfig) => {
-    setDraft(config)
-    setSaved(false)
-  }
-  const changeZone = (index: number, zone: TrainZone) =>
-    change({
-      ...draft,
-      zones: draft.zones.map((current, at) => (at === index ? zone : current)),
-    })
+  const errors = validateConfig(draft)
+  const problems = Object.keys(errors)
+  const dirty = !isSameConfig(draft, saved)
 
   const submit = () => {
-    setChecked(true)
-    if (Object.keys(validateConfig(draft)).length > 0) return
+    setTried(true)
+    if (problems.length > 0) {
+      setSection(sectionForError(problems[0]))
+      return
+    }
     save.run(async () => {
       await saveSettings(draft)
-      setSaved(true)
+      setTried(false)
     })
   }
 
   return (
     <div className="settings">
-      <h1 className="page-title">Settings</h1>
-      <Section
-        title="Zones"
-        description="The train passes them in this order. Each zone has a sensor that reports the train."
-      >
-        {numberedZones(draft.zones).map(({ zone, number }) => (
-          <ZoneEditor
-            key={number}
-            zone={zone}
-            number={number}
-            errors={errors}
-            onChange={(next) => changeZone(number - 1, next)}
-          />
-        ))}
-        <div className="settings-zone-actions">
-          {draft.zones.length < ZONE_LIMIT && (
-            <Button
-              icon="plus"
-              onClick={() =>
-                change({
-                  ...draft,
-                  zones: [...draft.zones, newZone(draft.zones)],
-                })
-              }
-            >
-              Add zone
-            </Button>
-          )}
-          {draft.zones.length > 1 && (
-            <Button
-              variant="ghost"
-              icon="trash"
-              onClick={() =>
-                change({ ...draft, zones: draft.zones.slice(0, -1) })
-              }
-            >
-              Remove zone {draft.zones.length}
-            </Button>
-          )}
-        </div>
-      </Section>
-      <TrainEditor config={draft} errors={errors} onChange={change} />
-      <ButtonsEditor
-        buttons={draft.functions}
-        errors={errors}
-        onChange={(functions) => change({ ...draft, functions })}
-      />
-      <ScheduleEditor
-        schedule={draft.schedule}
-        errors={errors}
-        onChange={(schedule) => change({ ...draft, schedule })}
-      />
-      <Card title="Guest mode">
-        <Checkbox
-          label="Hide the settings from visitors"
-          checked={draft.guest_mode}
-          onCheckedChange={(guest_mode) => change({ ...draft, guest_mode })}
-        />
-      </Card>
-      <div className="settings-save">
-        {Object.keys(errors).length > 0 && (
-          <Alert tone="warning" title="Some settings need fixing">
-            They are marked above.
-          </Alert>
-        )}
-        {saved && <Alert tone="success" title="Saved" />}
-        <ErrorText error={save.error} />
-        <Button
-          size="lg"
-          variant="primary"
+      <header>
+        <h1 className="page-title">Settings</h1>
+        <p className="page-intro">Changes take effect when you save them.</p>
+      </header>
+      <div className="settings-tabs">
+        <ToggleGroup
           block
-          disabled={save.busy}
-          onClick={submit}
-        >
-          Save settings
-        </Button>
+          aria-label="Settings section"
+          value={section}
+          onValueChange={setSection}
+          items={sections}
+        />
       </div>
+      {section === 'track' && (
+        <TrackEditor config={draft} errors={errors} onChange={setDraft} />
+      )}
+      {section === 'train' && (
+        <TrainEditor config={draft} errors={errors} onChange={setDraft} />
+      )}
+      {section === 'buttons' && (
+        <ButtonsEditor
+          buttons={draft.functions}
+          errors={errors}
+          onChange={(functions) => setDraft({ ...draft, functions })}
+        />
+      )}
+      {section === 'show' && (
+        <ScheduleEditor
+          schedule={draft.schedule}
+          errors={errors}
+          onChange={(schedule) => setDraft({ ...draft, schedule })}
+        />
+      )}
+      {section === 'guests' && (
+        <Card
+          title="Guest mode"
+          description="For when visitors run the show: only the show, the map and the train's buttons are shown. Settings and the season's jobs are locked."
+        >
+          <Checkbox
+            label="Guest mode"
+            checked={draft.guest_mode}
+            onCheckedChange={(guest_mode) => setDraft({ ...draft, guest_mode })}
+          />
+        </Card>
+      )}
+      <ErrorText error={save.error} />
+      {dirty && (
+        <UnsavedBar
+          message={
+            tried && problems.length > 0
+              ? `Fix ${problems.length === 1 ? 'the marked field' : `${problems.length} marked fields`} first`
+              : 'Unsaved changes'
+          }
+          problem={tried && problems.length > 0}
+          busy={save.busy}
+          onSave={submit}
+          onDiscard={() => {
+            setDraft(saved)
+            setTried(false)
+          }}
+        />
+      )}
     </div>
   )
 }

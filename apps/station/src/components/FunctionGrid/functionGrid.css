@@ -1,0 +1,83 @@
+.functions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.functions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.functions-count {
+  margin-left: 8px;
+  color: var(--ui-foreground);
+}
+
+.function-grid {
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.function-key {
+  position: relative;
+  height: 42px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-card);
+  color: var(--ui-muted-foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: 0.12s var(--ui-ease);
+}
+
+.function-key:first-child {
+  grid-column: span 2;
+}
+
+.function-key::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ui-input);
+}
+
+.function-key:hover {
+  background: var(--ui-muted);
+  color: var(--ui-foreground);
+}
+
+.function-key:active {
+  translate: 0 1px;
+}
+
+.function-key[aria-pressed="true"] {
+  border-color: var(--station-lit);
+  background: color-mix(in oklab, var(--station-lit) 22%, var(--ui-card));
+  color: var(--ui-foreground);
+  box-shadow: 0 0 12px -3px
+    color-mix(in oklab, var(--station-lit) 70%, transparent);
+}
+
+.function-key[aria-pressed="true"]::after {
+  background: var(--station-lit);
+  box-shadow: 0 0 6px var(--station-lit);
+}

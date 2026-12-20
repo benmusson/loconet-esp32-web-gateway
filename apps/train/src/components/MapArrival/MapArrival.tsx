@@ -1,0 +1,34 @@
+export interface MapArrivalProps {
+  x: number
+  y: number
+  active: boolean
+}
+
+/**
+ * The arrival moment at a station: a little lantern sign saying "All aboard" inside the loop,
+ * shown while the train waits there and fading as it leaves.
+ */
+export default function MapArrival({ x, y, active }: MapArrivalProps) {
+  return (
+    <g
+      className="map-arrival"
+      data-active={active || undefined}
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+      aria-hidden
+    >
+      <circle className="map-arrival-glow" r="22" fill="url(#map-glow)" />
+      <rect
+        className="map-arrival-sign"
+        x="-31"
+        y="-10"
+        width="62"
+        height="20"
+        rx="4"
+      />
+      <circle className="map-arrival-lamp" cx="-29" cy="0" r="3" />
+      <text className="map-arrival-text" x="5" y="0.5">
+        All aboard
+      </text>
+    </g>
+  )
+}

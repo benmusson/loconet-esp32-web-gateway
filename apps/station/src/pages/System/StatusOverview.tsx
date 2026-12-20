@@ -1,12 +1,16 @@
 import { Badge, Card, DescriptionList, Section } from '@esp32-web/ui'
 import { formatAge, formatDuration, humanize } from '@loconet-gateway/common'
 
+import EmptyPanel from '../../components/EmptyPanel'
+import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import busErrors from '../../utils/busErrors'
 import formatBytes from '../../utils/formatBytes'
+import signalQuality from '../../utils/signalQuality'
 
 /**
- * Firmware, memory, network and bus counters from the latest status.
+ * Key figures, then firmware, memory, network and bus counters from the latest status.
  */
 export default function StatusOverview() {
   const status = useGateway((state) => state.status)
@@ -14,52 +18,105 @@ export default function StatusOverview() {
   if (!status) {
     return (
       <Section title="Status">
-        <Card>Waiting for the gateway.</Card>
+        <EmptyPanel icon="cpu" title="No status yet" />
       </Section>
     )
   }
   const { firmware, system, network, loconet } = status
   const { station, access_point: accessPoint } = network
+  const signal = signalQuality(station.rssi)
+  const errors = busErrors(loconet)
 
   return (
     <Section title="Status" description="Updated every 5 seconds.">
+      <div className="stat-grid">
+        <Stat
+          label="Running for"
+          icon="clock"
+          value={formatDuration(system.uptime_ms)}
+          detail={`Last restart: ${humanize(system.reset_reason).toLowerCase()}`}
+        />
+        <Stat
+          label="Free memory"
+          icon="cpu"
+          value={formatBytes(system.free_heap)}
+          detail={`Lowest ${formatBytes(system.min_free_heap)}`}
+        />
+        <Stat
+          label="Wi-Fi"
+          icon="wifi"
+          value={station.connected ? `${station.rssi} dBm` : 'Offline'}
+          meter={station.connected ? signal.fraction : 0}
+          tone={station.connected ? signal.tone : 'danger'}
+          detail={
+            station.connected
+              ? `${signal.label} · ${station.ssid}`
+              : station.configured
+                ? `Connecting to ${station.ssid}`
+                : 'Not set up'
+          }
+        />
+        <Stat
+          label="LocoNet"
+          icon="activity"
+          value={loconet.received.toLocaleString()}
+          detail={`Received · ${loconet.sent.toLocaleString()} sent`}
+        />
+        <Stat
+          label="Bus errors"
+          icon="circleAlert"
+          value={errors}
+          tone={errors > 0 ? 'warning' : undefined}
+          detail={`${loconet.busy_messages} busy replies`}
+        />
+        <Stat
+          label="Live clients"
+          icon="radio"
+          value={status.clients}
+          detail="Browsers on the event stream"
+        />
+      </div>
       <div className="system-grid">
         <Card title="Gateway">
           <DescriptionList
             items={[
-              ['Firmware', `${firmware.version} (built ${firmware.built})`],
+              ['Firmware', firmware.version],
+              ['Built', firmware.built],
               ['ESP-IDF', firmware.idf],
-              ['Running for', formatDuration(system.uptime_ms)],
-              ['Last restart', humanize(system.reset_reason)],
               [
                 'App partition',
-                <>
-                  {system.partition}{' '}
+                <span key="partition" className="system-inline">
+                  <span className="mono">{system.partition}</span>
                   <Badge
                     tone={system.ota_state === 'valid' ? 'outline' : 'warning'}
                   >
                     {humanize(system.ota_state)}
                   </Badge>
-                </>,
+                </span>,
               ],
-              [
-                'Free memory',
-                `${formatBytes(system.free_heap)} (lowest ${formatBytes(system.min_free_heap)})`,
-              ],
+              ['Clock', system.time?.replace('T', ' ') ?? 'Not set yet'],
             ]}
           />
         </Card>
         <Card title="Network">
           <DescriptionList
             items={[
-              ['Hostname', `${network.hostname}.local`],
               [
-                'Wi-Fi',
-                station.connected
-                  ? `${station.ssid}, ${station.ip}, ${station.rssi} dBm`
-                  : station.configured
-                    ? `Connecting to ${station.ssid}`
-                    : 'Not set up',
+                'Hostname',
+                <span key="host" className="mono">
+                  {network.hostname}.local
+                </span>,
+              ],
+              ['Network', station.configured ? station.ssid : 'Not set up'],
+              [
+                'Address',
+                station.connected ? (
+                  <span key="ip" className="mono">
+                    {station.ip}
+                  </span>
+                ) : (
+                  'Not connected'
+                ),
               ],
               [
                 'Setup network',
@@ -67,21 +124,25 @@ export default function StatusOverview() {
                   ? `${accessPoint.ssid}, ${accessPoint.ip}`
                   : 'Off',
               ],
-              ['Live clients', status.clients],
             ]}
           />
         </Card>
         <Card title="LocoNet">
           <DescriptionList
             items={[
-              ['Received', loconet.received],
-              ['Sent', loconet.sent],
+              ['Received', loconet.received.toLocaleString()],
+              ['Sent', loconet.sent.toLocaleString()],
               ['Bad checksums', loconet.bad_checksums],
               ['Dropped', loconet.dropped_packets],
               ['Bus busy', loconet.busy_messages],
               ['Collisions', loconet.collisions],
               ['Last packet', formatAge(loconet.last_packet_ms, now)],
-              ['Throttle ID', loconet.throttle_id],
+              [
+                'Throttle ID',
+                <span key="id" className="mono">
+                  {loconet.throttle_id}
+                </span>,
+              ],
             ]}
           />
         </Card>

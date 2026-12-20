@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+
+import { trainConfig } from '../../../../common/test/fixtures'
+import backupFile, { BACKUP_KIND } from '../../../src/utils/backupFile'
+
+describe('backupFile', () => {
+  it('names the file after the day and wraps the configuration', () => {
+    const config = trainConfig()
+    const file = backupFile(config, new Date('2026-12-20T09:00:00Z'))
+    expect(file.name).toBe('christmas-train-2026-12-20.json')
+    expect(JSON.parse(file.text)).toEqual({
+      kind: BACKUP_KIND,
+      version: 1,
+      saved: '2026-12-20',
+      config,
+    })
+  })
+})

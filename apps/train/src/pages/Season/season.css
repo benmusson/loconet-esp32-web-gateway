@@ -1,0 +1,118 @@
+.season {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.season > header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.season-card {
+  gap: 18px;
+}
+
+.season-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.season-card-header h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.season-card-header p {
+  margin: 2px 0 0;
+  color: var(--ui-muted-foreground);
+}
+
+.season-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in oklab, var(--ui-warning) 16%, transparent);
+  color: var(--ui-warning);
+}
+
+.season-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.season-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+div.season-step {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.season-step p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.season-step[data-done] {
+  border-color: color-mix(in oklab, var(--ui-success) 50%, transparent);
+}
+
+.season-step-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ui-input);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.season-step[data-done] .season-step-mark {
+  border-color: var(--ui-success);
+  background: var(--ui-success);
+  color: var(--ui-card);
+}
+
+.season-restore {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.season-file {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .season-step {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .season-step > .ui-button {
+    grid-column: 1 / -1;
+  }
+
+  div.season-step > .ui-button {
+    grid-column: auto;
+  }
+}

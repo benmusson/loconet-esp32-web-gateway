@@ -1,0 +1,68 @@
+import { Button, Card } from '@esp32-web/ui'
+import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
+
+import newZone from '../../utils/newZone'
+import numberedZones from '../../utils/numberedZones'
+import type { ConfigErrors } from '../../utils/validateConfig'
+import ZoneRow from '../ZoneRow'
+import './trackEditor.css'
+
+export interface TrackEditorProps {
+  config: TrainConfig
+  errors: ConfigErrors
+  onChange: (config: TrainConfig) => void
+}
+
+const ZONE_LIMIT = 8
+
+/**
+ * The zones of the loop in the order the train passes them, one compact row each.
+ */
+export default function TrackEditor({
+  config,
+  errors,
+  onChange,
+}: TrackEditorProps) {
+  const setZones = (zones: TrainZone[]) => onChange({ ...config, zones })
+  return (
+    <Card description="Zones in the order the train passes them. Each has a detector with a sensor address.">
+      <ol className="zone-list">
+        {numberedZones(config.zones).map(({ zone, number }) => (
+          <ZoneRow
+            key={number}
+            zone={zone}
+            number={number}
+            errors={errors}
+            onChange={(next) =>
+              setZones(
+                config.zones.map((current, at) =>
+                  at === number - 1 ? next : current
+                )
+              )
+            }
+          />
+        ))}
+      </ol>
+      {errors.zones && <p className="zone-row-error">{errors.zones}</p>}
+      <div className="zone-list-actions">
+        {config.zones.length < ZONE_LIMIT && (
+          <Button
+            icon="plus"
+            onClick={() => setZones([...config.zones, newZone(config.zones)])}
+          >
+            Add zone
+          </Button>
+        )}
+        {config.zones.length > 1 && (
+          <Button
+            variant="ghost"
+            icon="trash"
+            onClick={() => setZones(config.zones.slice(0, -1))}
+          >
+            Remove zone {config.zones.length}
+          </Button>
+        )}
+      </div>
+    </Card>
+  )
+}

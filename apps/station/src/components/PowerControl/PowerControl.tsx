@@ -1,50 +1,61 @@
-import { Badge, Button, type Tone, useAsyncAction } from '@esp32-web/ui'
-import type { Power } from '@loconet-gateway/api'
+import { Button, useAsyncAction } from '@esp32-web/ui'
 import { gateway, type PowerCommand } from '@loconet-gateway/common'
 
 import useGateway from '../../hooks/useGateway'
+import powerLook from '../../utils/powerLook'
 import './powerControl.css'
 
-const badges: Record<Power['state'], { label: string; tone: Tone }> = {
-  on: { label: 'Track on', tone: 'success' },
-  off: { label: 'Track off', tone: 'neutral' },
-  emergency_stop: { label: 'Stopped', tone: 'danger' },
-  unknown: { label: 'Power unknown', tone: 'outline' },
+export interface PowerControlProps {
+  variant: 'side' | 'rail' | 'dock'
 }
 
 /**
- * Track power state with buttons to switch it and to stop every loco.
+ * Track power state with a button to switch it and one to stop every loco. In the phone dock the
+ * buttons are large enough to hit with a thumb; in the narrow sidebar rail they are icons.
  */
-export default function PowerControl() {
+export default function PowerControl({ variant }: PowerControlProps) {
   const power = useGateway((state) => state.power.state)
   const { busy, error, run } = useAsyncAction()
-  const badge = badges[power]
+  const look = powerLook(power)
   const send = (command: PowerCommand) => run(() => gateway.setPower(command))
+  const rail = variant === 'rail'
 
   return (
-    <div className="power-control" title={error ?? undefined}>
-      <Badge tone={error ? 'danger' : badge.tone} dot>
-        {error ? 'Power command failed' : badge.label}
-      </Badge>
-      <Button
-        size="sm"
-        icon="power"
+    <div
+      className="power-control"
+      data-variant={variant}
+      data-state={power}
+      title={error ?? undefined}
+    >
+      <button
+        type="button"
+        className="power-toggle"
         disabled={busy}
-        onClick={() => send(power === 'on' ? 'off' : 'on')}
-        aria-label={
-          power === 'on' ? 'Switch track power off' : 'Switch track power on'
-        }
+        aria-label={look.actionLabel}
+        title={rail ? `${look.label}. ${look.action}.` : undefined}
+        onClick={() => send(look.command)}
       >
-        {power === 'on' ? 'Off' : 'On'}
-      </Button>
+        <span className="power-lamp" aria-hidden />
+        {!rail && (
+          <span className="power-text">
+            <span className="power-state">
+              {error ? 'Command failed' : look.label}
+            </span>
+            <span className="power-action">{look.action}</span>
+          </span>
+        )}
+      </button>
       <Button
-        size="sm"
+        size="lg"
         variant="danger"
         icon="octagonX"
         disabled={busy}
+        className="power-stop"
+        title="Stop all"
+        aria-label={rail ? 'Stop all' : undefined}
         onClick={() => send('emergency_stop')}
       >
-        Stop all
+        {rail ? undefined : 'Stop all'}
       </Button>
     </div>
   )

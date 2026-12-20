@@ -1,0 +1,108 @@
+.status-card {
+  --tone: var(--ui-muted-foreground);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 18px 24px;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-card);
+  box-shadow: var(--ui-shadow-md);
+}
+
+.status-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--tone);
+  transition: background-color 0.4s var(--ui-ease);
+}
+
+.status-card[data-tone="moving"] {
+  --tone: var(--ui-success);
+}
+
+.status-card[data-tone="waiting"] {
+  --tone: var(--ui-warning);
+}
+
+.status-card[data-tone="problem"] {
+  --tone: var(--ui-danger);
+  border-color: color-mix(in oklab, var(--ui-danger) 50%, var(--ui-border));
+}
+
+.status-card p {
+  margin: 0;
+}
+
+.status-card-headline {
+  font-size: clamp(26px, 6.4vw, 34px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.status-card-countdown,
+.status-card-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.status-card-countdown {
+  width: fit-content;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-warning) 16%, transparent);
+  color: var(--ui-warning);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-card-next svg {
+  color: var(--ui-warning);
+}
+
+.status-card-detail {
+  color: var(--ui-muted-foreground);
+  font-size: 16px;
+}
+
+.status-card-countdown .split-flap {
+  font-size: 18px;
+}
+
+@media (max-width: 899px) {
+  .status-card {
+    gap: 6px;
+    padding: 14px 16px 14px 20px;
+  }
+
+  .status-card-headline {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+
+  .status-card-countdown,
+  .status-card-next {
+    font-size: 16px;
+  }
+
+  .status-card-facts {
+    display: none;
+  }
+}
+
+.status-card[data-tone="problem"] .status-card-headline {
+  color: var(--ui-danger);
+}
+
+.status-card-countdown-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

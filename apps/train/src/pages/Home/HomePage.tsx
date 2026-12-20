@@ -1,15 +1,14 @@
-import { Alert, LinkButton, useDelayedFlag } from '@esp32-web/ui'
+import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
 
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
-import ShowButtons from '../../components/ShowButtons'
-import StallNotice from '../../components/StallNotice'
-import StatusHeadline from '../../components/StatusHeadline'
-import TrainStats from '../../components/TrainStats'
+import MainAction from '../../components/MainAction'
+import StatusCard from '../../components/StatusCard'
+import TrainFacts from '../../components/TrainFacts'
 import VillageMap from '../../components/VillageMap'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
-import describeStatus from '../../utils/describeStatus'
+import { settingsResource } from '../../store'
 import './home.css'
 
 export interface HomePageProps {
@@ -17,32 +16,46 @@ export interface HomePageProps {
 }
 
 /**
- * The show: what the train is doing in plain words, the start and stop buttons, the village map,
- * the train's buttons and driving by hand.
+ * The show. On wide screens the village fills the window like a diorama, with the ticket over the
+ * sky and the controls docked over the snow below; on phones the ticket, the village and the
+ * controls stack. Guest mode leaves out driving by hand.
  */
 export default function HomePage({ setupSkipped }: HomePageProps) {
   const train = useTrain((state) => state.train)
+  const connection = useTrain((state) => state.connection)
   const settings = useSettings()
   const config = settings.data?.config
-  const waiting = useDelayedFlag(!train || !config, 800)
+  const slow = useDelayedFlag(!train || !config, 600)
 
   if (!train || !config) {
-    if (settings.error) {
+    if (settings.error && !config) {
       return (
-        <Alert tone="danger" title="The train settings could not be loaded">
-          {settings.error}
+        <Alert
+          tone="danger"
+          title="Could not reach the train"
+          actions={
+            <Button size="sm" onClick={() => settingsResource.reload()}>
+              Try again
+            </Button>
+          }
+        >
+          Check the gateway is switched on and on the same network.
         </Alert>
       )
     }
-    return waiting ? (
-      <p className="home-waiting">Connecting to the train</p>
+    return slow ? (
+      <div className="home-waiting" role="status">
+        <span className="home-waiting-dot" />
+        {connection === 'closed'
+          ? 'Looking for the train'
+          : 'Connecting to the train'}
+      </div>
     ) : null
   }
 
-  const status = describeStatus(train, config)
   return (
-    <div className="home">
-      {!settings.data?.saved && setupSkipped && (
+    <div className="home" data-guest={config.guest_mode || undefined}>
+      {!settings.data?.saved && setupSkipped && !config.guest_mode && (
         <Alert
           title="The train is not set up yet"
           actions={
@@ -51,16 +64,23 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
             </LinkButton>
           }
         >
-          It runs with the standard zones until you set it up.
+          It uses the standard zones until you set it up.
         </Alert>
       )}
-      <StatusHeadline status={status} />
-      {train.state === 'stalled' && <StallNotice />}
-      <ShowButtons train={train} />
-      <VillageMap train={train} config={config} />
-      <FunctionPad train={train} config={config} />
-      <DriveByHand train={train} config={config} />
-      <TrainStats train={train} />
+      <div className="home-stage">
+        <div className="home-map">
+          <VillageMap train={train} config={config} />
+        </div>
+        <div className="home-ticket">
+          <StatusCard train={train} config={config} />
+        </div>
+        <div className="home-dock">
+          <MainAction train={train} config={config} />
+          <FunctionPad train={train} config={config} />
+          {!config.guest_mode && <DriveByHand train={train} config={config} />}
+        </div>
+      </div>
+      <TrainFacts train={train} config={config} />
     </div>
   )
 }

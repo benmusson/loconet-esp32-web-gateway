@@ -2,12 +2,15 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
+  Icon,
   Section,
   useAsyncAction,
 } from '@esp32-web/ui'
 import { ErrorText, gateway, humanize, sortedBy } from '@loconet-gateway/common'
 import { useMemo } from 'react'
+
+import EmptyPanel from '../../components/EmptyPanel'
+import FunctionPills from '../../components/FunctionPills'
 import useGateway from '../../hooks/useGateway'
 import { acquire } from '../../store'
 import isLocoSlot from '../../utils/isLocoSlot'
@@ -28,36 +31,50 @@ export default function LayoutLocos() {
       ),
     [slots, throttles]
   )
+  const scan = (
+    <Button
+      size="sm"
+      icon="refresh"
+      disabled={busy}
+      onClick={() => run(() => gateway.scanSlots())}
+    >
+      Scan slots
+    </Button>
+  )
 
   return (
     <Section
       title="Locos on the layout"
       description="Locos the command station has a slot for."
-      actions={
-        <Button
-          size="sm"
-          icon="refresh"
-          disabled={busy}
-          onClick={() => run(() => gateway.scanSlots())}
-        >
-          Scan slots
-        </Button>
-      }
+      actions={locos.length > 0 && scan}
     >
       <ErrorText error={error} />
       {locos.length === 0 ? (
-        <EmptyState>
-          No other locos seen. Scan slots to ask the command station.
-        </EmptyState>
+        <EmptyPanel icon="train" title="No other locos seen" actions={scan}>
+          Scan slots to ask the command station which locos it knows.
+        </EmptyPanel>
       ) : (
-        <Card>
+        <Card className="loco-card">
           <ul className="loco-list">
             {locos.map((slot) => (
               <li key={slot.slot} className="loco-row">
                 <span className="loco-address">{slot.address}</span>
                 <span className="loco-detail">
-                  Slot {slot.slot} · speed {slotSpeedText(slot.speed)} ·{' '}
-                  {slot.direction}
+                  <span>
+                    Slot {slot.slot} · speed {slotSpeedText(slot.speed)}
+                  </span>
+                  <span className="loco-direction">
+                    <Icon
+                      name={
+                        slot.direction === 'forward'
+                          ? 'arrowRight'
+                          : 'arrowLeft'
+                      }
+                      size={12}
+                    />
+                    {slot.direction}
+                  </span>
+                  <FunctionPills functions={slot.functions} />
                 </span>
                 <Badge
                   tone={
@@ -68,6 +85,7 @@ export default function LayoutLocos() {
                 </Badge>
                 <Button
                   size="sm"
+                  variant="primary"
                   disabled={busy}
                   onClick={() => run(() => acquire(slot.address, false))}
                 >

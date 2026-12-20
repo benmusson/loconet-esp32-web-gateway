@@ -1,5 +1,7 @@
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
+import nextStation from '../nextStation'
+import parkingStation from '../parkingStation'
 import showStartText from '../showStartText'
 import zoneName from '../zoneName'
 
@@ -8,73 +10,112 @@ export type StatusTone = 'idle' | 'moving' | 'waiting' | 'problem'
 export interface StatusDescription {
   headline: string
   detail: string | null
+  nextStop: string | null
   tone: StatusTone
 }
 
-function stalledHeadline(train: TrainStatus, config: TrainConfig): string {
-  if (train.message) return train.message
-  if (train.zone === null) return 'Stopped: the train is not moving'
-  const timeout = config.zones[train.zone - 1]?.timeout_s
-  const after = `after the ${zoneName(config, train.zone)}`
-  return timeout
-    ? `Stopped: no movement for ${timeout} s ${after}`
-    : `Stopped: no movement ${after}`
+function stallReason(message: string | null): string | null {
+  if (!message) return null
+  const reason = message.replace(/^stopped:\s*/i, '')
+  return reason.charAt(0).toUpperCase() + reason.slice(1)
 }
 
 function stoppedHeadline(train: TrainStatus, config: TrainConfig): string {
   if (train.show.scheduled && !train.show.active) {
     return showStartText(config.schedule, train.time)
   }
-  return 'Stopped'
+  const zone = train.zone === null ? null : config.zones[train.zone - 1]
+  if (zone?.station) return `Parked at ${zone.name}`
+  return 'Ready for the show'
+}
+
+function stoppedTone(train: TrainStatus): StatusTone {
+  return train.mode === 'manual' && train.speed > 0 ? 'moving' : 'idle'
 }
 
 /**
- * The train's state in plain words for the home screen: a headline such as
- * `Running, heading to the Church`, an optional detail line, and a tone for colouring it.
+ * The train's state in plain words for the status card: a headline such as
+ * `On the way to Church`, an optional detail line, the next station, and a tone for colouring.
  * @param train The train status.
- * @param config The train configuration, for zone names and the schedule.
+ * @param config The train configuration, for zone names, stations and the schedule.
  */
 export default function describeStatus(
   train: TrainStatus,
   config: TrainConfig
 ): StatusDescription {
-  const detail = train.state === 'stalled' ? null : train.message
+  const station = nextStation(config, train.zone)
+  const nextStop =
+    train.mode === 'attract' && station !== null
+      ? zoneName(config, station)
+      : null
   const here = train.zone === null ? null : zoneName(config, train.zone)
   const next =
     train.next_zone === null ? null : zoneName(config, train.next_zone)
+  const base = {
+    detail: train.state === 'stalled' ? null : train.message,
+    nextStop,
+  }
+
+  if (train.state === 'stalled') {
+    return {
+      ...base,
+      headline: 'The train has stopped',
+      detail: stallReason(train.message),
+      nextStop: null,
+      tone: 'problem',
+    }
+  }
+  if (train.finishing && train.state !== 'dwelling') {
+    const park = parkingStation(config, train)
+    return {
+      ...base,
+      headline:
+        park === null
+          ? 'Finishing the show'
+          : `Heading to ${zoneName(config, park)} to park`,
+      tone: 'moving',
+    }
+  }
   switch (train.state) {
-    case 'stalled':
-      return {
-        headline: stalledHeadline(train, config),
-        detail,
-        tone: 'problem',
-      }
     case 'starting':
-      return { headline: 'Starting the train', detail, tone: 'moving' }
+      return { ...base, headline: 'All aboard', tone: 'moving' }
     case 'locating':
-      return { headline: 'Finding the train', detail, tone: 'moving' }
+      return { ...base, headline: 'Finding the train', tone: 'moving' }
     case 'approaching':
       return {
-        headline: here ? `Arriving at the ${here}` : 'Arriving',
-        detail,
+        ...base,
+        headline: here ? `Arriving at ${here}` : 'Arriving',
         tone: 'moving',
       }
     case 'dwelling':
       return {
-        headline: here ? `Waiting at the ${here}` : 'Waiting',
-        detail,
+        ...base,
+        headline: here ? `Waiting at ${here}` : 'Waiting at the station',
         tone: 'waiting',
       }
     case 'running':
       if (train.mode === 'manual') {
-        return { headline: 'Driving by hand', detail, tone: 'moving' }
+        return {
+          ...base,
+          headline: 'Driving by hand',
+          nextStop: null,
+          tone: 'moving',
+        }
       }
       return {
-        headline: next ? `Running, heading to the ${next}` : 'Running',
-        detail,
+        ...base,
+        headline: next ? `On the way to ${next}` : 'On the move',
         tone: 'moving',
       }
     case 'stopped':
-      return { headline: stoppedHeadline(train, config), detail, tone: 'idle' }
+      return {
+        ...base,
+        headline:
+          train.mode === 'manual' && train.speed > 0
+            ? 'Driving by hand'
+            : stoppedHeadline(train, config),
+        nextStop: null,
+        tone: stoppedTone(train),
+      }
   }
 }

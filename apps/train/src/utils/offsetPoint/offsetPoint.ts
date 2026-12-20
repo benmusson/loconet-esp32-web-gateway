@@ -1,4 +1,4 @@
-import trackPoint from '../trackPoint'
+import trackPoint, { LANDSCAPE, type TrackGeometry } from '../trackPoint'
 
 export interface OffsetPoint {
   x: number
@@ -9,12 +9,14 @@ export interface OffsetPoint {
  * A point beside the track: positive distances go outside the loop, negative ones inside.
  * @param fraction Where along the track, 0 to 1.
  * @param distance How far from the track.
+ * @param geometry The track's shape; wide unless given.
  */
 export default function offsetPoint(
   fraction: number,
-  distance: number
+  distance: number,
+  geometry: TrackGeometry = LANDSCAPE
 ): OffsetPoint {
-  const point = trackPoint(fraction)
+  const point = trackPoint(fraction, geometry)
   const radians = ((point.angle - 90) * Math.PI) / 180
   return {
     x: point.x + distance * Math.cos(radians),

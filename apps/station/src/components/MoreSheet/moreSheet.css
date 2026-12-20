@@ -1,0 +1,90 @@
+.more-sheet {
+  width: 100%;
+  max-width: 520px;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-bottom: 0;
+  border-radius: var(--ui-radius-xl) var(--ui-radius-xl) 0 0;
+  background: var(--ui-card);
+  color: var(--ui-foreground);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.3);
+}
+
+.more-sheet[open] {
+  animation: sheet-up 0.22s var(--ui-ease);
+}
+
+.more-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+}
+
+.more-sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 40px;
+  }
+}
+
+.more-sheet-grip {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-bottom: 4px;
+  border-radius: 2px;
+  background: var(--ui-input);
+}
+
+.more-sheet-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.more-sheet-links a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--ui-border);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.more-sheet-links a svg {
+  color: var(--ui-muted-foreground);
+}
+
+.more-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 8px;
+  color: var(--ui-muted-foreground);
+}
+
+.more-sheet-close {
+  height: 44px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-sheet[open] {
+    animation: none;
+  }
+}

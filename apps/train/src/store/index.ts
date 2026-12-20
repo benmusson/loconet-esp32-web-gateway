@@ -1,3 +1,5 @@
 export * from './resources'
 export * from './trainActions'
+export * from './trainReducer'
+export { default as trainReducer } from './trainReducer'
 export * from './trainStore'

@@ -1,16 +1,28 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
-.settings-zone-actions,
-.button-editor-actions {
+.settings > header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-tabs {
+  position: sticky;
+  top: 72px;
+  z-index: 4;
+  padding: 6px;
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in oklab, var(--ui-background) 85%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.settings-tabs .ui-toggle {
+  height: 42px;
+  padding: 0 6px;
 }
 
 .button-editor {
@@ -21,13 +33,10 @@
   border-bottom: 1px solid var(--ui-border);
 }
 
-.settings-save {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
+.button-editor-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--ui-background) 30%);
 }

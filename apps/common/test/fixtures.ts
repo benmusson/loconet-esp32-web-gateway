@@ -111,6 +111,7 @@ export function train(overrides: Partial<TrainStatus> = {}): TrainStatus {
   return {
     state: 'stopped',
     mode: 'attract',
+    finishing: false,
     zone: null,
     next_zone: null,
     speed: 0,
@@ -118,6 +119,7 @@ export function train(overrides: Partial<TrainStatus> = {}): TrainStatus {
     functions: Array.from({ length: 29 }, () => false),
     laps: 0,
     running_ms: 0,
+    last_lap_ms: null,
     message: null,
     show: { scheduled: false, active: false },
     time: '17:05',

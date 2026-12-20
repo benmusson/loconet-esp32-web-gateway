@@ -1,5 +1,6 @@
 import '@esp32-web/ui/theme.css'
 import '@loconet-gateway/common/christmas.css'
+import './theme/victorian.css'
 import { initTheme } from '@esp32-web/ui'
 import { EXTRA_THEMES } from '@loconet-gateway/common'
 import { StrictMode } from 'react'

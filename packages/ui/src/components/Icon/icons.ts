@@ -5,6 +5,84 @@ const path = (d: string): Shape => ['path', { d }]
 export const icons = {
   arrowLeft: [path('m12 19-7-7 7-7'), path('M19 12H5')],
   arrowRight: [path('M5 12h14'), path('m12 5 7 7-7 7')],
+  bell: [
+    path('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'),
+    path('M10.3 21a1.94 1.94 0 0 0 3.4 0'),
+  ],
+  calendar: [
+    ['rect', { width: '18', height: '18', x: '3', y: '4', rx: '2' }],
+    path('M16 2v4'),
+    path('M8 2v4'),
+    path('M3 10h18'),
+  ],
+  chevronDown: [path('m6 9 6 6 6-6')],
+  chevronLeft: [path('m15 18-6-6 6-6')],
+  chevronUp: [path('m18 15-6-6-6 6')],
+  clock: [['circle', { cx: '12', cy: '12', r: '10' }], path('M12 6v6l4 2')],
+  cloud: [path('M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z')],
+  flag: [
+    path('M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'),
+    path('M4 22v-7'),
+  ],
+  gauge: [path('m12 14 4-4'), path('M3.34 19a10 10 0 1 1 17.32 0')],
+  house: [
+    path('M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'),
+    path(
+      'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
+    ),
+  ],
+  lightbulb: [
+    path(
+      'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'
+    ),
+    path('M9 18h6'),
+    path('M10 22h4'),
+  ],
+  listChecks: [
+    path('m3 17 2 2 4-4'),
+    path('m3 7 2 2 4-4'),
+    path('M13 6h8'),
+    path('M13 12h8'),
+    path('M13 18h8'),
+  ],
+  lock: [
+    ['rect', { width: '18', height: '11', x: '3', y: '11', rx: '2' }],
+    path('M7 11V7a5 5 0 0 1 10 0v4'),
+  ],
+  megaphone: [
+    path('m3 11 18-5v12L3 14v-3z'),
+    path('M11.6 16.8a3 3 0 1 1-5.8-1.6'),
+  ],
+  package: [
+    path('m7.5 4.27 9 5.15'),
+    path(
+      'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z'
+    ),
+    path('m3.3 7 8.7 5 8.7-5'),
+    path('M12 22V12'),
+  ],
+  sliders: [
+    path('M4 21v-7'),
+    path('M4 10V3'),
+    path('M12 21v-9'),
+    path('M12 8V3'),
+    path('M20 21v-5'),
+    path('M20 12V3'),
+    path('M2 14h4'),
+    path('M10 8h4'),
+    path('M18 16h4'),
+  ],
+  sparkles: [
+    path(
+      'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'
+    ),
+  ],
+  users: [
+    path('M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'),
+    ['circle', { cx: '9', cy: '7', r: '4' }],
+    path('M22 21v-2a4 4 0 0 0-3-3.87'),
+    path('M16 3.13a4 4 0 0 1 0 7.75'),
+  ],
   check: [path('M20 6 9 17l-5-5')],
   chevronRight: [path('m9 18 6-6-6-6')],
   circleAlert: [

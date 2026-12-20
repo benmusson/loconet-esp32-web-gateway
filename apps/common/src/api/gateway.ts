@@ -43,6 +43,7 @@ export const gateway = {
     request<TrainStatus>('PATCH', '/api/train', drive),
   startTrain: () => request<TrainStatus>('POST', '/api/train/start'),
   stopTrain: () => request<TrainStatus>('POST', '/api/train/stop'),
+  finishTrain: () => request<TrainStatus>('POST', '/api/train/finish'),
   getTrainSettings: () => request<TrainSettings>('GET', '/api/train/settings'),
   setTrainSettings: (config: TrainConfig) =>
     request<TrainSettings>('PUT', '/api/train/settings', config),

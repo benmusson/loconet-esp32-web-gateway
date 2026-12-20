@@ -1,4 +1,4 @@
-import trackPoint from '../trackPoint'
+import trackPoint, { LANDSCAPE, type TrackGeometry } from '../trackPoint'
 import zoneSpan from '../zoneSpan'
 
 const STEPS = 24
@@ -9,17 +9,19 @@ const STEPS = 24
  * @param zone The zone number, counted from 1.
  * @param zoneCount How many zones the loop has.
  * @param gap The fraction of the loop left out at each end.
+ * @param geometry The track's shape; wide unless given.
  */
 export default function zonePath(
   zone: number,
   zoneCount: number,
-  gap = 0.004
+  gap = 0.004,
+  geometry: TrackGeometry = LANDSCAPE
 ): string {
   const { start, end } = zoneSpan(zone, zoneCount)
   const from = start + gap
   const length = end - gap - from
   const points = Array.from({ length: STEPS + 1 }, (_, step) =>
-    trackPoint(from + (length * step) / STEPS)
+    trackPoint(from + (length * step) / STEPS, geometry)
   )
   return points
     .map(

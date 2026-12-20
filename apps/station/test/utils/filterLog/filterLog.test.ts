@@ -38,3 +38,18 @@ describe('filterLog', () => {
     expect(filterLog(log, 'all', '', 2).map((item) => item.id)).toEqual([4, 3])
   })
 })
+
+describe('filterLog by family', () => {
+  it('keeps only the chosen message families', () => {
+    const mixed = [
+      { ...entry(1), packet: { ...entry(1).packet, opcode: 0xb2 } },
+      entry(2),
+    ]
+    expect(
+      filterLog(mixed, 'all', '', 10, new Set(['sensor'])).map(
+        (item) => item.id
+      )
+    ).toEqual([1])
+    expect(filterLog(mixed, 'all', '', 10, new Set())).toHaveLength(2)
+  })
+})

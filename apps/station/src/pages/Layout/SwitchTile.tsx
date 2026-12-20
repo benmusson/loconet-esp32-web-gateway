@@ -3,6 +3,8 @@ import type { Switch, SwitchDirection } from '@loconet-gateway/api'
 import { ErrorText, formatAge, gateway } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
 
+import TurnoutGlyph from './TurnoutGlyph'
+
 const PENDING_MS = 3_000
 
 export interface SwitchTileProps {
@@ -19,6 +21,7 @@ export default function SwitchTile({ address, state, now }: SwitchTileProps) {
   const { error, run } = useAsyncAction()
   const [pending, setPending] = useState<SwitchDirection | null>(null)
   const updated = state?.updated_ms ?? null
+  const shown = pending ?? state?.direction ?? null
 
   useEffect(() => {
     if (pending === null) return
@@ -38,18 +41,29 @@ export default function SwitchTile({ address, state, now }: SwitchTileProps) {
   }
 
   return (
-    <div className="switch-tile">
+    <div
+      className="switch-tile"
+      data-direction={shown ?? undefined}
+      data-pending={pending ? true : undefined}
+    >
       <div className="tile-header">
-        <span className="tile-address">{address}</span>
-        <span className="tile-age">
-          {pending ? 'Sending' : formatAge(updated, now)}
-        </span>
+        <TurnoutGlyph direction={shown} />
+        <div className="tile-heading">
+          <span className="tile-address">{address}</span>
+          <span className="tile-age">
+            {pending
+              ? 'Sending'
+              : state
+                ? `${state.direction === 'closed' ? 'Closed' : 'Thrown'} ${formatAge(updated, now)}`
+                : 'Not seen on the bus'}
+          </span>
+        </div>
       </div>
       <ToggleGroup
         block
         size="sm"
         aria-label={`Switch ${address}`}
-        value={pending ?? state?.direction ?? null}
+        value={shown}
         onValueChange={set}
         items={[
           { value: 'closed', label: 'Closed' },

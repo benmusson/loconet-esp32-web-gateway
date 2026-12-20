@@ -7,7 +7,6 @@ import {
 } from '@esp32-web/ui'
 import {
   ChristmasLights,
-  ConnectionBadge,
   EXTRA_THEMES,
   GatewayConnection,
   OfflineNotice,
@@ -19,19 +18,20 @@ import { useEffect, useState } from 'react'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import HomePage from '../../pages/Home'
+import SeasonPage from '../../pages/Season'
 import SettingsPage from '../../pages/Settings'
 import SetupPage from '../../pages/Setup'
-import { trainStore } from '../../store'
+import { settingsResource, trainStore } from '../../store'
 import './app.css'
 
 export const THEME_KEY = 'loconet-train-theme'
 export const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
 
-const routes = ['home', 'settings', 'setup'] as const
+const routes = ['home', 'settings', 'season', 'setup'] as const
 
 /**
- * The Christmas Train app: the show on the home screen, settings behind guest mode, and a
- * first-time setup while the train has never been set up.
+ * The Christmas Train app: the show on the home screen, settings and the season's jobs behind
+ * guest mode, and a first-time setup while the train has never been set up.
  */
 export default function App() {
   const route = useHashRoute(routes, 'home')
@@ -41,7 +41,8 @@ export default function App() {
     'christmas'
   )
   const connection = useTrain((state) => state.connection)
-  const synced = useTrain((state) => state.snapshots > 0)
+  const snapshots = useTrain((state) => state.snapshots)
+  const synced = snapshots > 0
   const settings = useSettings()
   const [skipped, setSkipped] = useState(
     () => localStorage.getItem(SETUP_SKIPPED_KEY) !== null
@@ -50,6 +51,10 @@ export default function App() {
   const guest = settings.data?.config.guest_mode ?? false
   const christmas = theme === 'christmas'
   useScrollRestoration(route)
+
+  useEffect(() => {
+    if (snapshots > 0) settingsResource.load()
+  }, [snapshots])
 
   useEffect(() => {
     if (needsSetup && route === 'home') location.replace(hashFor('setup'))
@@ -62,7 +67,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app train-app">
       <GatewayConnection store={trainStore} />
       {christmas && <Snowfall />}
       <header className="app-header christmas-header">
@@ -72,16 +77,57 @@ export default function App() {
           </span>
           <span className="app-name">Christmas Train</span>
         </a>
-        <div className="app-tools">
-          <ConnectionBadge connection={connection} />
-          <ThemePicker theme={theme} onThemeChange={setPreference} />
-        </div>
+        <nav className="app-tools" aria-label="App">
+          {guest && (
+            <a
+              className="app-link"
+              href={hashFor('settings')}
+              aria-label="Settings (locked)"
+            >
+              <Icon name="lock" size={18} />
+            </a>
+          )}
+          {!guest && (
+            <>
+              <a
+                className="app-link"
+                href={hashFor('season')}
+                aria-current={route === 'season' ? 'page' : undefined}
+              >
+                <Icon name="calendar" size={18} />
+                <span>Season</span>
+              </a>
+              <a
+                className="app-link"
+                href={hashFor('settings')}
+                aria-current={route === 'settings' ? 'page' : undefined}
+              >
+                <Icon name="sliders" size={18} />
+                <span>Settings</span>
+              </a>
+            </>
+          )}
+          <a className="app-link app-wide-only" href="/station/">
+            <Icon name="gauge" size={18} />
+            <span>Command Station</span>
+          </a>
+          <span className="app-wide-only">
+            <ThemePicker theme={theme} onThemeChange={setPreference} />
+          </span>
+        </nav>
         {christmas && <ChristmasLights />}
       </header>
-      <main className="app-main christmas-above-snow">
+      <main className="app-main christmas-above-snow" data-route={route}>
         <OfflineNotice connection={connection} synced={synced} />
+        {route !== 'home' && route !== 'setup' && (
+          <a className="app-back" href={hashFor('home')}>
+            <Icon name="chevronLeft" size={18} />
+            Back to the show
+          </a>
+        )}
         {route === 'home' && <HomePage setupSkipped={skipped} />}
         {route === 'settings' && <SettingsPage />}
+        {route === 'season' && <SeasonPage />}
         {route === 'setup' && (
           <SetupPage
             onSkip={skip}
@@ -92,14 +138,11 @@ export default function App() {
         )}
       </main>
       <footer className="app-footer christmas-above-snow">
-        {route === 'home' ? (
-          <a href={hashFor('settings')}>
-            {guest ? 'Settings (locked)' : 'Settings'}
-          </a>
-        ) : (
-          <a href={hashFor('home')}>Back to the show</a>
-        )}
-        <a href="/station/">Command Station</a>
+        <ThemePicker theme={theme} onThemeChange={setPreference} />
+        <a href="/station/">
+          <Icon name="gauge" size={16} />
+          Command Station
+        </a>
       </footer>
     </div>
   )

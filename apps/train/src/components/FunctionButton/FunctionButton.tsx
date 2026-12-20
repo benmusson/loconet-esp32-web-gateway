@@ -1,47 +1,57 @@
-import { Toggle } from '@esp32-web/ui'
+import { Icon } from '@esp32-web/ui'
 import type { TrainFunction } from '@loconet-gateway/api'
 
 import useMomentaryPress from '../../hooks/useMomentaryPress'
+import functionIcon from '../../utils/functionIcon'
 
 export interface FunctionButtonProps {
   button: TrainFunction
   on: boolean
-  disabled: boolean
   onChange: (on: boolean) => void
 }
 
 /**
- * One function button: a toggle, or for momentary functions a button that is on while held.
+ * One big function button with an icon: a toggle that glows while on, or for momentary
+ * functions a button that acts while held, with a little bounce.
  */
 export default function FunctionButton({
   button,
   on,
-  disabled,
   onChange,
 }: FunctionButtonProps) {
   const press = useMomentaryPress(onChange)
-  if (!button.momentary) {
+  const content = (
+    <>
+      <span className="function-button-icon">
+        <Icon name={functionIcon(button.label)} size={26} />
+      </span>
+      <span className="function-button-label">{button.label}</span>
+      <span className="function-button-hint">
+        {button.momentary ? 'Hold' : on ? 'On' : 'Off'}
+      </span>
+    </>
+  )
+  if (button.momentary) {
     return (
-      <Toggle
-        size="lg"
-        pressed={on}
-        disabled={disabled}
-        onPressedChange={onChange}
+      <button
+        type="button"
+        className="function-button"
+        data-momentary
+        aria-pressed={on}
+        {...press}
       >
-        {button.label}
-      </Toggle>
+        {content}
+      </button>
     )
   }
   return (
     <button
       type="button"
-      className="ui-toggle function-hold"
-      data-size="lg"
+      className="function-button"
       aria-pressed={on}
-      disabled={disabled}
-      {...press}
+      onClick={() => onChange(!on)}
     >
-      {button.label}
+      {content}
     </button>
   )
 }

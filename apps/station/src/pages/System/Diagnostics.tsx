@@ -8,8 +8,10 @@ import {
 } from '@esp32-web/ui'
 import { crashDumpUrl, ErrorText, gateway } from '@loconet-gateway/common'
 import { useState } from 'react'
+
 import useGateway from '../../hooks/useGateway'
 import { logResource } from '../../store'
+import LogViewer from './LogViewer'
 
 /**
  * Restart, the recent log and the crash dump.
@@ -33,9 +35,10 @@ export default function Diagnostics() {
   return (
     <Card
       title="Diagnostics"
+      description="The gateway's recent log, its crash dump if it saved one, and a restart."
       actions={
         <Button size="sm" icon="rotateCcw" disabled={busy} onClick={restart}>
-          Restart
+          Restart gateway
         </Button>
       }
     >
@@ -78,19 +81,11 @@ export default function Diagnostics() {
           the .elf of the firmware that crashed.
         </Alert>
       )}
-      <div>
-        <Button
-          size="sm"
-          icon="refresh"
-          disabled={log.loading}
-          onClick={() => logResource.reload()}
-        >
-          {log.data === undefined ? 'Show log' : 'Reload log'}
-        </Button>
-      </div>
-      {log.data !== undefined && (
-        <pre className="system-log">{log.data || 'The log is empty.'}</pre>
-      )}
+      <LogViewer
+        text={log.data}
+        loading={log.loading}
+        onLoad={() => logResource.reload()}
+      />
       <ErrorText error={error ?? log.error} />
     </Card>
   )

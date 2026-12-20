@@ -2,6 +2,7 @@ import { errorMessage } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
+
 import { driveTrain } from '../../store'
 import trainButtons from '../../utils/trainButtons'
 import FunctionButton from '../FunctionButton'
@@ -29,13 +30,15 @@ export default function FunctionPad({ train, config }: FunctionPadProps) {
 
   return (
     <section className="function-pad" aria-label="Train buttons">
-      <div className="function-pad-grid">
+      <div
+        className="function-pad-grid"
+        data-count={Math.min(buttons.length, 4)}
+      >
         {buttons.map((button) => (
           <FunctionButton
             key={button.number}
             button={button}
             on={train.functions[button.number] ?? false}
-            disabled={false}
             onChange={(on) => change(button.number, on)}
           />
         ))}

@@ -6,6 +6,12 @@ import {
   initialGatewayState,
 } from '@loconet-gateway/common'
 
+import {
+  hitsAfterSensor,
+  hitsAfterSnapshot,
+  type SensorHit,
+} from './sensorHits'
+
 export type TransmitEvent = Extract<Event, { type: 'transmit' }>
 export type TransmitResult = TransmitEvent['result']
 
@@ -21,6 +27,7 @@ export interface StationState extends GatewayState {
   log: LogEntry[]
   nextEntryId: number
   failures: LogEntry[]
+  sensorHits: readonly SensorHit[]
 }
 
 export type StationAction =
@@ -35,6 +42,7 @@ export const initialState: StationState = {
   log: [],
   nextEntryId: 1,
   failures: [],
+  sensorHits: [],
 }
 
 function capped<T>(items: T[], limit: number): T[] {
@@ -164,7 +172,7 @@ function logTransmit(
 /**
  * The Command Station's state after an action: the gateway state from `gatewayReducer`, plus a
  * packet log of the last 500 entries that pairs each transmit result with the bus echo of the
- * same bytes.
+ * same bytes, and the recent times each sensor turned on.
  * @param state The current state.
  * @param action What happened.
  */
@@ -179,7 +187,16 @@ export default function reducer(
   const { message, receivedAt } = action
   switch (message.type) {
     case 'snapshot':
-      return logSnapshot(state, next, message)
+      return logSnapshot(
+        state,
+        { ...next, sensorHits: hitsAfterSnapshot(state.sensorHits, message) },
+        message
+      )
+    case 'sensor':
+      return {
+        ...next,
+        sensorHits: hitsAfterSensor(state.sensorHits, message.sensor),
+      }
     case 'packet':
       return logPacket(next, message.packet, receivedAt)
     case 'transmit':

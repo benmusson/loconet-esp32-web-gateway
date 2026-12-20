@@ -11,11 +11,14 @@ export default function SystemPage() {
   return (
     <div className="page">
       <StatusOverview />
-      <div className="system-grid">
-        <NetworkSettings />
-        <FirmwareUpdate />
-      </div>
-      <Diagnostics />
+      <section className="system-settings">
+        <h2 className="ui-section-title">Settings and maintenance</h2>
+        <div className="system-columns">
+          <NetworkSettings />
+          <FirmwareUpdate />
+        </div>
+        <Diagnostics />
+      </section>
     </div>
   )
 }

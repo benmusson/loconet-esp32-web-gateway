@@ -1,12 +1,12 @@
 import { createStore } from '@esp32-web/ui'
-import {
-  type GatewayAction,
-  type GatewayState,
-  gatewayReducer,
-  initialGatewayState,
-} from '@loconet-gateway/common'
+import type { GatewayAction } from '@loconet-gateway/common'
 
-export const trainStore = createStore<GatewayState, GatewayAction>(
-  gatewayReducer,
-  initialGatewayState
+import trainReducer, {
+  initialTrainState,
+  type TrainAppState,
+} from './trainReducer'
+
+export const trainStore = createStore<TrainAppState, GatewayAction>(
+  trainReducer,
+  initialTrainState
 )

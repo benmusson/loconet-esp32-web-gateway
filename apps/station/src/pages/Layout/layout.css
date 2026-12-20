@@ -1,22 +1,28 @@
-.add-switch {
+.layout-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px 28px;
+  align-items: start;
+}
+
+.inline-form {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
   gap: 8px;
 }
 
-.add-switch .error-text {
-  flex-basis: 100%;
+.inline-form .ui-input {
+  width: 160px;
 }
 
-.add-switch-address {
-  width: 140px;
+.inline-form .error-text {
+  flex-basis: 100%;
 }
 
 .switch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
 }
 
 .switch-tile {
@@ -27,29 +33,63 @@
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-card);
+  box-shadow: var(--ui-shadow-sm);
+  transition: 0.2s var(--ui-ease);
+}
+
+.switch-tile[data-pending] {
+  border-color: color-mix(in oklab, var(--ui-info) 50%, transparent);
 }
 
 .tile-header {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+}
+
+.tile-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .tile-address {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 650;
+  line-height: 22px;
   font-variant-numeric: tabular-nums;
 }
 
 .tile-age {
+  overflow: hidden;
   color: var(--ui-muted-foreground);
   font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turnout-glyph {
+  flex: none;
+  padding: 2px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-muted);
+}
+
+.turnout-glyph path {
+  stroke: var(--ui-input);
+  stroke-width: 3;
+  transition: 0.2s var(--ui-ease);
+}
+
+.turnout-glyph[data-direction="closed"] .turnout-closed,
+.turnout-glyph[data-direction="thrown"] .turnout-thrown {
+  stroke: var(--station-accent);
+  stroke-width: 4;
 }
 
 .sensor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 8px;
 }
 
@@ -57,26 +97,98 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px;
+  min-width: 0;
+  padding: 10px 12px;
   border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-lg);
   background: var(--ui-card);
-  transition:
-    background-color 0.3s var(--ui-ease),
-    border-color 0.3s var(--ui-ease);
+  transition: 0.3s var(--ui-ease);
 }
 
 .sensor-tile[data-on] {
-  border-color: color-mix(in oklab, var(--ui-warning) 50%, transparent);
+  border-color: color-mix(in oklab, var(--ui-warning) 55%, transparent);
   background: var(--ui-warning-surface);
 }
 
+.sensor-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sensor-lamp {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ui-input);
+  transition: 0.2s var(--ui-ease);
+}
+
+.sensor-tile[data-on] .sensor-lamp {
+  background: var(--ui-warning);
+  box-shadow: 0 0 8px 1px var(--ui-warning);
+}
+
 .sensor-state {
+  margin-left: auto;
   color: var(--ui-muted-foreground);
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .sensor-tile[data-on] .sensor-state {
   color: var(--ui-warning);
+}
+
+.sensor-zone {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-loco {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slot-speed-bar {
+  width: 56px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-muted);
+}
+
+.slot-speed-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ui-success);
+}
+
+.slot-estop {
+  color: var(--ui-danger);
   font-weight: 600;
+}
+
+.slot-direction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 1099px) {
+  .layout-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

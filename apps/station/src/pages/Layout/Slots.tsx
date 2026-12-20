@@ -2,7 +2,7 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
+  Icon,
   Section,
   Table,
   type Tone,
@@ -14,19 +14,37 @@ import {
   formatAge,
   gateway,
   humanize,
+  SPEED_MAX,
   sortedBy,
 } from '@loconet-gateway/common'
 import { useMemo } from 'react'
+
+import EmptyPanel from '../../components/EmptyPanel'
+import FunctionPills from '../../components/FunctionPills'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
-import formatFunctions from '../../utils/formatFunctions'
-import slotSpeedText from '../../utils/slotSpeedText'
+import slotSpeed from '../../utils/slotSpeed'
 
 const activityTones: Record<Slot['status']['activity'], Tone> = {
   in_use: 'success',
   common: 'info',
   idle: 'neutral',
   free: 'outline',
+}
+
+function SpeedCell({ speedByte }: { speedByte: number }) {
+  const speed = slotSpeed(speedByte)
+  if (speed === 'emergency_stop') {
+    return <span className="slot-estop">E-stop</span>
+  }
+  return (
+    <span className="slot-speed">
+      <span className="slot-speed-bar" aria-hidden>
+        <span style={{ width: `${(speed / SPEED_MAX) * 100}%` }} />
+      </span>
+      <span className="mono">{speed}</span>
+    </span>
+  )
 }
 
 /**
@@ -44,29 +62,30 @@ export default function Slots() {
       ),
     [slots]
   )
+  const scan = (
+    <Button
+      size="sm"
+      icon="refresh"
+      disabled={busy}
+      onClick={() => run(() => gateway.scanSlots())}
+    >
+      {busy ? 'Scanning' : 'Scan slots'}
+    </Button>
+  )
 
   return (
     <Section
       title="Slots"
       description="Command station slots in use. Free slots are hidden."
-      actions={
-        <Button
-          size="sm"
-          icon="refresh"
-          disabled={busy}
-          onClick={() => run(() => gateway.scanSlots())}
-        >
-          Scan slots
-        </Button>
-      }
+      actions={list.length > 0 && scan}
     >
       <ErrorText error={error} />
       {list.length === 0 ? (
-        <EmptyState>
-          No slots seen yet. Scan slots to read them from the command station.
-        </EmptyState>
+        <EmptyPanel icon="gauge" title="No slots seen yet" actions={scan}>
+          Scan to read every slot from the command station.
+        </EmptyPanel>
       ) : (
-        <Card>
+        <Card className="table-card">
           <Table
             aria-label="Slots"
             head={
@@ -74,7 +93,7 @@ export default function Slots() {
                 <th data-align="end">Slot</th>
                 <th data-align="end">Loco</th>
                 <th>Activity</th>
-                <th data-align="end">Speed</th>
+                <th>Speed</th>
                 <th>Direction</th>
                 <th>Functions on</th>
                 <th data-align="end">Throttle ID</th>
@@ -84,22 +103,41 @@ export default function Slots() {
           >
             {list.map((slot) => (
               <tr key={slot.slot}>
-                <td data-align="end">{slot.slot}</td>
+                <td data-align="end" className="muted">
+                  {slot.slot}
+                </td>
                 <td data-align="end">
-                  <strong>{slot.address}</strong>
+                  <strong className="slot-loco">{slot.address}</strong>
                 </td>
                 <td>
                   <Badge tone={activityTones[slot.status.activity]}>
                     {humanize(slot.status.activity)}
                   </Badge>
                 </td>
-                <td data-align="end">{slotSpeedText(slot.speed)}</td>
-                <td>{slot.direction}</td>
-                <td>{formatFunctions(slot.functions)}</td>
-                <td data-align="end">
-                  {slot.throttle_id}
-                  {slot.throttle_id === throttleId && (
-                    <span className="muted"> (this gateway)</span>
+                <td>
+                  <SpeedCell speedByte={slot.speed} />
+                </td>
+                <td>
+                  <span className="slot-direction">
+                    <Icon
+                      name={
+                        slot.direction === 'forward'
+                          ? 'arrowRight'
+                          : 'arrowLeft'
+                      }
+                      size={14}
+                    />
+                    {humanize(slot.direction)}
+                  </span>
+                </td>
+                <td>
+                  <FunctionPills functions={slot.functions} />
+                </td>
+                <td data-align="end" className="mono">
+                  {slot.throttle_id === throttleId ? (
+                    <Badge tone="info">This gateway</Badge>
+                  ) : (
+                    slot.throttle_id
                   )}
                 </td>
                 <td className="muted">{formatAge(slot.updated_ms, now)}</td>

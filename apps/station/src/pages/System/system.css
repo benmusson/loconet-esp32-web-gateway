@@ -1,8 +1,28 @@
 .system-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 16px;
   align-items: start;
+}
+
+.system-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.system-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.system-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .settings-form {
@@ -11,10 +31,130 @@
   gap: 14px;
 }
 
+.firmware-drop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px dashed var(--ui-input);
+  border-radius: var(--ui-radius-lg);
+  background: color-mix(in oklab, var(--ui-muted) 40%, transparent);
+  color: var(--ui-muted-foreground);
+  cursor: pointer;
+  transition: 0.15s var(--ui-ease);
+}
+
+.firmware-drop:hover {
+  border-color: var(--station-accent);
+  background: var(--station-accent-surface);
+}
+
+.firmware-drop:has(:focus-visible) {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.firmware-drop[data-disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.firmware-file {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ui-foreground);
+  overflow-wrap: anywhere;
+}
+
+.firmware-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.firmware-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 3px solid var(--ui-muted);
+  color: var(--ui-muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.firmware-steps li[data-state="active"] {
+  border-color: var(--ui-info);
+  color: var(--ui-foreground);
+}
+
+.firmware-steps li[data-state="done"] {
+  border-color: var(--ui-success);
+  color: var(--ui-foreground);
+}
+
+.firmware-steps li[data-state="failed"] {
+  border-color: var(--ui-danger);
+  color: var(--ui-danger);
+}
+
+.firmware-step-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ui-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.firmware-steps li[data-state="done"] .firmware-step-dot {
+  background: var(--ui-success);
+  color: var(--ui-background);
+}
+
 .upload-progress {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.log-viewer {
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+}
+
+.log-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-muted);
+}
+
+.log-viewer-title {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.log-viewer-empty {
+  margin: 0;
+  padding: 20px 12px;
+  color: var(--ui-muted-foreground);
+  text-align: center;
 }
 
 .system-log {
@@ -22,8 +162,7 @@
   margin: 0;
   padding: 12px;
   overflow: auto;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-muted);
+  background: color-mix(in oklab, var(--ui-background) 70%, var(--ui-card));
   font-size: 12px;
   line-height: 18px;
   white-space: pre-wrap;

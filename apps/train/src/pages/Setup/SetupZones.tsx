@@ -1,10 +1,10 @@
-import { Button, Card } from '@esp32-web/ui'
-import type { TrainConfig } from '@loconet-gateway/api'
+import { Button, Input } from '@esp32-web/ui'
+import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
 
-import ZoneBasics from '../../components/ZoneBasics'
 import newZone from '../../utils/newZone'
 import numberedZones from '../../utils/numberedZones'
 import type { ConfigErrors } from '../../utils/validateConfig'
+import '../../components/TrackEditor/trackEditor.css'
 
 export interface SetupStepProps {
   config: TrainConfig
@@ -22,29 +22,65 @@ export default function SetupZones({
   errors,
   onChange,
 }: SetupStepProps) {
+  const update = (index: number, zone: TrainZone) =>
+    onChange({
+      ...config,
+      zones: config.zones.map((current, at) => (at === index ? zone : current)),
+    })
   return (
     <>
       <p className="setup-intro">
-        Your loop is split into zones, each with a sensor that reports the
-        train. Name them in the order the train passes them.
+        The loop is split into zones, each with a detector that sees the train.
+        Name them in the order the train passes them, with each detector's
+        sensor address.
       </p>
-      {numberedZones(config.zones).map(({ zone, number }) => (
-        <Card key={number} title={`Zone ${number}`}>
-          <ZoneBasics
-            zone={zone}
-            path={`zones.${number - 1}`}
-            errors={errors}
-            onChange={(next) =>
-              onChange({
-                ...config,
-                zones: config.zones.map((current, at) =>
-                  at === number - 1 ? next : current
-                ),
-              })
-            }
-          />
-        </Card>
-      ))}
+      <ol className="zone-list">
+        {numberedZones(config.zones).map(({ zone, number }) => {
+          const path = `zones.${number - 1}`
+          const problem = errors[`${path}.name`] ?? errors[`${path}.sensor`]
+          return (
+            <li key={number} className="zone-row">
+              <div className="zone-row-main zone-row-main-basic">
+                <span className="zone-row-number" aria-hidden>
+                  {number}
+                </span>
+                <Input
+                  value={zone.name}
+                  maxLength={23}
+                  aria-label={`Zone ${number} name`}
+                  aria-invalid={errors[`${path}.name`] ? true : undefined}
+                  onChange={(event) =>
+                    update(number - 1, { ...zone, name: event.target.value })
+                  }
+                />
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={2048}
+                  value={Number.isNaN(zone.sensor) ? '' : zone.sensor}
+                  aria-label={`Zone ${number} sensor address`}
+                  aria-invalid={errors[`${path}.sensor`] ? true : undefined}
+                  onChange={(event) =>
+                    update(number - 1, {
+                      ...zone,
+                      sensor:
+                        event.target.value === ''
+                          ? Number.NaN
+                          : Number(event.target.value),
+                    })
+                  }
+                />
+              </div>
+              {problem && (
+                <p className="zone-row-error" role="alert">
+                  {problem}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ol>
       <div className="setup-row">
         {config.zones.length < ZONE_LIMIT && (
           <Button

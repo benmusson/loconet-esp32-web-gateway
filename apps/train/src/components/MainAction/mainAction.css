@@ -1,0 +1,82 @@
+.main-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.main-action .main-action-button {
+  gap: 12px;
+  height: 72px;
+  border-radius: var(--ui-radius-xl);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: var(--ui-shadow-md);
+  transition:
+    transform 0.12s var(--ui-ease),
+    box-shadow 0.2s var(--ui-ease),
+    background-color 0.2s var(--ui-ease);
+}
+
+.main-action .main-action-button:active {
+  translate: none;
+  transform: scale(0.98);
+}
+
+.main-action[data-mode="finish"] .main-action-button {
+  border-width: 2px;
+}
+
+.main-action[data-mode="start"] .main-action-button,
+.main-action[data-mode="retry"] .main-action-button {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--ui-primary) 88%, white),
+    var(--ui-primary)
+  );
+  box-shadow:
+    0 6px 18px -6px color-mix(in oklab, var(--ui-primary) 70%, transparent),
+    var(--ui-shadow-md);
+}
+
+.main-action[data-mode="start"] .main-action-button:hover,
+.main-action[data-mode="retry"] .main-action-button:hover {
+  transform: translateY(-1px);
+}
+
+.main-action-note,
+.main-action-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.main-action-note {
+  min-height: 72px;
+  border: 2px dashed var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  color: var(--ui-warning);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.main-action-hint {
+  color: var(--ui-muted-foreground);
+}
+
+.main-action .main-action-stop {
+  align-self: center;
+  height: 44px;
+  color: var(--ui-danger);
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-action .main-action-button:hover {
+    transform: none;
+  }
+}

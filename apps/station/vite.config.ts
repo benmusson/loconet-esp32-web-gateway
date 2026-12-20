@@ -13,6 +13,7 @@ export default defineConfig({
     sourcemap: false,
     assetsInlineLimit: 8192,
     cssCodeSplit: false,
+    modulePreload: false,
   },
   server: {
     proxy: {

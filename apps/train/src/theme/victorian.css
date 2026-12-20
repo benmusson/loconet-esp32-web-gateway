@@ -1,0 +1,188 @@
+:root[data-theme="christmas"] .train-app {
+  --brass: #c9a24a;
+  --brass-dark: #8a6a24;
+  --parchment: #f5eedc;
+  --parchment-shade: #e9dfc6;
+  --ink: #2b2420;
+  --holly: oklch(0.5 0.18 27);
+  --serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --ui-primary: var(--holly);
+  --ui-border: color-mix(in oklab, var(--brass) 30%, transparent);
+  --ui-input: color-mix(in oklab, var(--brass) 45%, transparent);
+  --ui-ring: #e8c46a;
+  --garland:
+    radial-gradient(circle at 5px 5px, #c62f2a 1.7px, transparent 2.2px) 0 0 /
+    26px 10px repeat-x,
+    radial-gradient(circle at 18px 6px, #e8c46a 1.3px, transparent 1.8px) 0 0 /
+    26px 10px repeat-x,
+    radial-gradient(ellipse 10px 5px at 8px 5px, #2f6b4a 92%, transparent) 0 0 /
+    13px 10px repeat-x;
+}
+
+:root[data-theme="christmas"]
+  .train-app
+  :is(
+    .app-name,
+    .page-title,
+    .ui-section-title,
+    .ui-card-title,
+    .setup-header h1,
+    .status-card-headline,
+    .season-card h2
+  ) {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:root[data-theme="christmas"] .train-app .app-name {
+  font-size: 23px;
+}
+
+:root[data-theme="christmas"] .train-app .christmas-header {
+  border-bottom: 2px solid var(--brass);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #173a29 92%, transparent),
+    color-mix(in oklab, #10291d 88%, transparent)
+  );
+}
+
+:root[data-theme="christmas"] .train-app .christmas-mark {
+  border: 1.5px solid var(--brass);
+  background: var(--holly);
+}
+
+:root[data-theme="christmas"] .train-app .ui-card {
+  border-color: color-mix(in oklab, var(--brass) 45%, transparent);
+  background: var(--garland), var(--ui-card);
+  background-position:
+    0 -1px,
+    0 -1px,
+    0 -1px,
+    0 0;
+  box-shadow:
+    inset 0 0 0 3px var(--ui-card),
+    inset 0 0 0 4px color-mix(in oklab, var(--brass) 25%, transparent),
+    var(--ui-shadow-md);
+  padding-top: 20px;
+}
+
+:root[data-theme="christmas"] .train-app .village-map {
+  position: relative;
+  border: 2px solid var(--brass);
+  box-shadow:
+    0 0 0 4px #10291d,
+    0 0 0 5px color-mix(in oklab, var(--brass) 50%, transparent),
+    0 18px 40px -18px rgb(0 0 0 / 0.7);
+}
+
+:root[data-theme="christmas"] .train-app .village-map::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 10px;
+  background: var(--garland);
+  pointer-events: none;
+}
+
+:root[data-theme="christmas"] .train-app .map-zone-label {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+:root[data-theme="christmas"] .train-app .status-card {
+  --ui-muted-foreground: #6b5d4f;
+  --ui-warning: #8a5a00;
+  --ui-success: #2f6b4a;
+  --ui-danger: #a8231f;
+  border: 1px solid var(--brass-dark);
+  background: linear-gradient(180deg, var(--parchment), var(--parchment-shade));
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 4px var(--parchment),
+    inset 0 0 0 5px color-mix(in oklab, var(--brass-dark) 55%, transparent),
+    0 14px 30px -14px rgb(0 0 0 / 0.65);
+  padding-left: 34px;
+}
+
+:root[data-theme="christmas"] .train-app .status-card::before {
+  inset: 0 auto 0 14px;
+  width: 0;
+  border-left: 2px dashed
+    color-mix(in oklab, var(--brass-dark) 55%, transparent);
+  background: none;
+}
+
+:root[data-theme="christmas"] .train-app .status-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  background:
+    radial-gradient(
+      circle at 0 6px,
+      var(--ui-background) 3.5px,
+      transparent 4px
+    )
+    0 0 / 8px 12px repeat-y;
+}
+
+:root[data-theme="christmas"] .train-app .status-card[data-tone="problem"] {
+  border-color: var(--ui-danger);
+}
+
+:root[data-theme="christmas"] .train-app .status-card-headline {
+  font-size: clamp(28px, 6.8vw, 38px);
+}
+
+:root[data-theme="christmas"] .train-app .status-card-countdown {
+  border: 1px solid color-mix(in oklab, var(--brass-dark) 60%, transparent);
+  background: color-mix(in oklab, var(--brass) 22%, var(--parchment));
+  color: var(--ink);
+}
+
+:root[data-theme="christmas"] .train-app .status-card-next svg {
+  color: var(--holly);
+}
+
+:root[data-theme="christmas"]
+  .train-app
+  .main-action[data-mode="start"]
+  .main-action-button,
+:root[data-theme="christmas"]
+  .train-app
+  .main-action[data-mode="retry"]
+  .main-action-button {
+  border: 2px solid var(--brass);
+  background: linear-gradient(180deg, #c0342c, #8f1d18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 24px -10px rgb(143 29 24 / 0.9);
+}
+
+:root[data-theme="christmas"]
+  .train-app
+  .main-action[data-mode="finish"]
+  .main-action-button {
+  border-color: var(--brass);
+  background: color-mix(in oklab, var(--brass) 10%, var(--ui-card));
+}
+
+:root[data-theme="christmas"] .train-app .function-button {
+  --glow: #f2c14e;
+  border-color: color-mix(in oklab, var(--brass) 40%, transparent);
+}
+
+:root[data-theme="christmas"] .train-app .function-button-icon {
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in oklab, var(--brass) 60%, transparent);
+}
+
+:root[data-theme="christmas"] .train-app .drive {
+  border-color: color-mix(in oklab, var(--brass) 40%, transparent);
+}

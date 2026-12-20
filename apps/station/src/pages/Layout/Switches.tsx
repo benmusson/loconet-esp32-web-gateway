@@ -1,12 +1,12 @@
-import { Button, EmptyState, Field, Input, Section } from '@esp32-web/ui'
-import { ErrorText, sortedBy } from '@loconet-gateway/common'
-import { type FormEvent, useMemo, useState } from 'react'
+import { Badge, Section } from '@esp32-web/ui'
+import { sortedBy } from '@loconet-gateway/common'
+import { useMemo, useState } from 'react'
+
+import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
-import parseAddress from '../../utils/parseAddress'
+import AddSwitchForm from './AddSwitchForm'
 import SwitchTile from './SwitchTile'
-
-const SWITCH_MAX = 2048
 
 /**
  * Every switch seen on the bus plus any added here, each with buttons to set it.
@@ -15,8 +15,6 @@ export default function Switches() {
   const switches = useGateway((state) => state.switches)
   const now = useGatewayNow()
   const [added, setAdded] = useState<number[]>([])
-  const [text, setText] = useState('')
-  const [error, setError] = useState<string | null>(null)
 
   const addresses = useMemo(() => {
     const seen = sortedBy(switches, (item) => item.address).map(
@@ -25,41 +23,22 @@ export default function Switches() {
     return [...new Set([...seen, ...added])].sort((a, b) => a - b)
   }, [switches, added])
 
-  const add = (event: FormEvent) => {
-    event.preventDefault()
-    const address = parseAddress(text, 1, SWITCH_MAX)
-    if (address === null) {
-      setError(`Enter a switch address from 1 to ${SWITCH_MAX}.`)
-      return
-    }
-    setError(null)
-    setAdded((current) => [...current, address])
-    setText('')
-  }
-
   return (
-    <Section title="Switches" description="Last position commanded on the bus.">
-      <form className="add-switch" onSubmit={add}>
-        <Field label="Switch address" className="add-switch-address">
-          <Input
-            inputMode="numeric"
-            autoComplete="off"
-            value={text}
-            aria-invalid={error ? true : undefined}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="12"
-          />
-        </Field>
-        <Button type="submit" icon="plus" disabled={!text}>
-          Add
-        </Button>
-        <ErrorText error={error} />
-      </form>
+    <Section
+      title="Switches"
+      description="Last position commanded on the bus."
+      actions={
+        addresses.length > 0 && (
+          <Badge tone="outline">{addresses.length} known</Badge>
+        )
+      }
+    >
+      <AddSwitchForm onAdd={(address) => setAdded([...added, address])} />
       {addresses.length === 0 ? (
-        <EmptyState>
-          No switches seen yet. They appear when anything on the bus sets one,
-          or add one above.
-        </EmptyState>
+        <EmptyPanel icon="split" title="No switches seen yet">
+          They appear when anything on the bus sets one. Add one by address to
+          set it from here.
+        </EmptyPanel>
       ) : (
         <div className="switch-grid">
           {addresses.map((address) => (

@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+import { status } from '../../../../common/test/fixtures'
+import busErrors from '../../../src/utils/busErrors'
+
+describe('busErrors', () => {
+  it('adds bad checksums, dropped packets and collisions', () => {
+    const { loconet } = status()
+    expect(
+      busErrors({
+        ...loconet,
+        bad_checksums: 1,
+        dropped_packets: 2,
+        collisions: 3,
+        busy_messages: 40,
+      })
+    ).toBe(6)
+  })
+})

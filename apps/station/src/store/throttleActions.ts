@@ -1,14 +1,16 @@
 import { gateway } from '@loconet-gateway/common'
 import { gatewayStore } from './gatewayStore'
+import { recentLocosStore } from './recentLocos'
 
 /**
- * Ask the gateway for a loco and put the throttle it returns in the store.
+ * Ask the gateway for a loco, put the throttle it returns in the store and remember the address.
  * @param address The loco address.
  * @param steal Whether to take the loco from another throttle.
  */
 export async function acquire(address: number, steal: boolean) {
   const throttle = await gateway.acquireThrottle({ address, steal })
   gatewayStore.dispatch({ type: 'throttleResponse', throttle })
+  recentLocosStore.dispatch(address)
 }
 
 /**

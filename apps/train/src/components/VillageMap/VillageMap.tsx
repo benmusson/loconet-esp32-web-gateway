@@ -1,13 +1,27 @@
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
-import useAnimatedFraction from '../../hooks/useAnimatedFraction'
-import { TRACK } from '../../utils/trackPoint'
+import useMapGeometry from '../../hooks/useMapGeometry'
+import buildingFor from '../../utils/buildingFor'
+import isMoving from '../../utils/isMoving'
+import nextStation from '../../utils/nextStation'
+import numberedZones from '../../utils/numberedZones'
+import trainSound from '../../utils/trainSound'
 import zoneName from '../../utils/zoneName'
-import zonePath from '../../utils/zonePath'
+import zoneScenery from '../../utils/zoneScenery'
 import zoneSpan from '../../utils/zoneSpan'
-import MapScenery from '../MapScenery'
+import MapArrival from '../MapArrival'
+import MapBuilding from '../MapBuilding'
+import MapDecor from '../MapDecor'
+import MapLamps from '../MapLamps'
+import MapPaths from '../MapPaths'
+import MapPlaque from '../MapPlaque'
+import MapRiver from '../MapRiver'
+import MapSky from '../MapSky'
+import MapSquare from '../MapSquare'
+import MapStation from '../MapStation'
+import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
-import MapZone from '../MapZone'
+import MapZoneGlow from '../MapZoneGlow'
 import './villageMap.css'
 
 export interface VillageMapProps {
@@ -18,55 +32,139 @@ export interface VillageMapProps {
 function mapLabel(train: TrainStatus, config: TrainConfig): string {
   if (train.zone === null)
     return 'Village map. The train has not been found yet.'
-  const here = `The train is at the ${zoneName(config, train.zone)}`
+  const here = `The train is at ${zoneName(config, train.zone)}`
   return train.next_zone === null
     ? `Village map. ${here}.`
-    : `Village map. ${here}, next stop the ${zoneName(config, train.next_zone)}.`
+    : `Village map. ${here}, heading to ${zoneName(config, train.next_zone)}.`
 }
 
 /**
- * The loop around the village: its zones in order, stations marked, the next zone highlighted
- * and the train in the zone it last entered.
+ * The village at night, the star of the show: each zone's building beside its own stretch of
+ * track with its name on a hanging board, stations with people waiting, gas lamps along the
+ * line, the village square in the middle, and the train gliding round. Tall on phones, wide
+ * elsewhere.
  */
 export default function VillageMap({ train, config }: VillageMapProps) {
+  const geometry = useMapGeometry()
   const zoneCount = config.zones.length
-  const known = train.zone !== null && train.zone <= zoneCount
-  const target = known ? zoneSpan(train.zone ?? 1, zoneCount).center : null
-  const fraction = useAnimatedFraction(target)
+  const stop = train.mode === 'attract' ? nextStation(config, train.zone) : null
   const lightsOn =
     config.lights_function !== null &&
     (train.functions[config.lights_function] ?? false)
+  const lost = train.zone === null || train.zone > zoneCount
+  const showOn =
+    train.mode === 'attract' &&
+    train.state !== 'stopped' &&
+    train.state !== 'stalled'
+  const zones = numberedZones(config.zones).map(({ zone, number }) => ({
+    zone,
+    number,
+    kind: buildingFor(zone.name, number),
+    center: zoneSpan(number, zoneCount).center,
+    scenery: zoneScenery(number, zoneCount, geometry),
+    current: train.zone === number,
+    next: train.next_zone === number,
+  }))
 
   return (
-    <figure className="village-map">
+    <figure
+      className="village-map"
+      data-shape={geometry.vertical ? 'tall' : 'wide'}
+      data-show={showOn ? 'on' : 'off'}
+    >
       <svg
-        viewBox={`0 0 ${TRACK.width} ${TRACK.height}`}
+        viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         role="img"
         aria-label={mapLabel(train, config)}
       >
-        <MapScenery />
-        <path className="map-bed" d={zonePath(1, 1, 0)} />
-        {config.zones.map((zone, index) => (
-          <MapZone
-            key={zone.sensor}
-            zone={zone}
-            number={index + 1}
+        <MapSky geometry={geometry} />
+        <MapDecor geometry={geometry} />
+        <MapPaths
+          geometry={geometry}
+          to={zones
+            .filter(({ zone }) => zone.station)
+            .map(({ scenery }) => scenery.platform)}
+        />
+        {zones
+          .filter(({ kind }) => kind === 'bridge')
+          .map(({ number, center }) => (
+            <MapRiver key={number} fraction={center} geometry={geometry} />
+          ))}
+        <MapSquare geometry={geometry} />
+        {zones.map(({ number, current, next }) => (
+          <MapZoneGlow
+            key={number}
+            number={number}
             zoneCount={zoneCount}
-            current={train.zone === index + 1}
-            next={train.next_zone === index + 1}
+            geometry={geometry}
+            current={current}
+            next={next}
           />
         ))}
-        {fraction === null ? (
-          <g className="map-finding">
-            <MapTrain fraction={null} lightsOn={lightsOn} />
-            <text x={TRACK.centerX} y={TRACK.centerY + 28}>
+        <MapLamps zoneCount={zoneCount} geometry={geometry} />
+        <MapTrack geometry={geometry} />
+        {zones
+          .filter(({ zone }) => zone.station)
+          .map(({ number, scenery }) => (
+            <MapStation
+              key={number}
+              {...scenery.platform}
+              nextStop={stop === number && train.state !== 'dwelling'}
+              trainHere={train.zone === number && train.state === 'dwelling'}
+            />
+          ))}
+        {zones.map(({ number, kind, scenery, current }) => (
+          <MapBuilding
+            key={number}
+            kind={kind}
+            x={scenery.building.x}
+            y={scenery.building.y}
+            lit={current}
+          />
+        ))}
+        {zones.map(({ zone, number, scenery, current, next }) => (
+          <MapPlaque
+            key={number}
+            name={zone.name}
+            x={scenery.plaque.x}
+            y={scenery.plaque.y}
+            hanging={scenery.plaque.hanging}
+            current={current}
+            next={next}
+          />
+        ))}
+        {zones
+          .filter(({ zone }) => zone.station)
+          .map(({ number, scenery }) => (
+            <MapArrival
+              key={number}
+              x={scenery.arrival.x}
+              y={scenery.arrival.y}
+              active={train.zone === number && train.state === 'dwelling'}
+            />
+          ))}
+        <MapTrain
+          config={config}
+          geometry={geometry}
+          lightsOn={lightsOn}
+          moving={isMoving(train)}
+          sound={trainSound(train, config)}
+        />
+        {lost && (
+          <g className="map-lost">
+            <rect
+              x={geometry.centerX - 84}
+              y={geometry.centerY - 70}
+              width="168"
+              height="34"
+              rx="17"
+            />
+            <text x={geometry.centerX} y={geometry.centerY - 52}>
               {train.state === 'locating'
-                ? 'Finding the train'
-                : 'Position not known'}
+                ? 'Finding the train…'
+                : 'Start the show to find it'}
             </text>
           </g>
-        ) : (
-          <MapTrain fraction={fraction} lightsOn={lightsOn} />
         )}
       </svg>
     </figure>

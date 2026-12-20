@@ -1,3 +1,4 @@
+import LayoutSummary from './LayoutSummary'
 import Sensors from './Sensors'
 import Slots from './Slots'
 import Switches from './Switches'
@@ -9,8 +10,11 @@ import './layout.css'
 export default function LayoutPage() {
   return (
     <div className="page">
-      <Switches />
-      <Sensors />
+      <LayoutSummary />
+      <div className="layout-columns">
+        <Switches />
+        <Sensors />
+      </div>
       <Slots />
     </div>
   )
