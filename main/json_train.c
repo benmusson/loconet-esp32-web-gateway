@@ -43,6 +43,9 @@ static cJSON *json_train_message(const Train *const train) {
     case TRAIN_MESSAGE_NO_CONTROL:
         snprintf(text, sizeof(text), "Couldn't take control of loco %u", train->config.address);
         break;
+    case TRAIN_MESSAGE_POWER_OFF:
+        snprintf(text, sizeof(text), "Stopped: track power went off");
+        break;
     case TRAIN_MESSAGE_TAKEN_OVER:
         snprintf(text, sizeof(text), "Stopped: another throttle took loco %u", train->config.address);
         break;
@@ -50,6 +53,38 @@ static cJSON *json_train_message(const Train *const train) {
         return cJSON_CreateNull();
     }
     return cJSON_CreateString(text);
+}
+
+static const char *const json_train_problems[] = {
+    [TRAIN_MESSAGE_NONE] = NULL,
+    [TRAIN_MESSAGE_STALLED] = "stalled",
+    [TRAIN_MESSAGE_NOT_FOUND] = "not_found",
+    [TRAIN_MESSAGE_ZONE_SKIPPED] = "zone_skipped",
+    [TRAIN_MESSAGE_NO_CONTROL] = "no_control",
+    [TRAIN_MESSAGE_TAKEN_OVER] = "taken_over",
+    [TRAIN_MESSAGE_POWER_OFF] = "power_off",
+};
+
+static cJSON *json_train_problem(const TrainMessage message) {
+    const char *const name = json_train_problems[message];
+    return name ? cJSON_CreateString(name) : cJSON_CreateNull();
+}
+
+static cJSON *json_train_time(const int64_t ms) {
+    return ms == TRAIN_NO_TIME ? cJSON_CreateNull() : cJSON_CreateNumber((double)ms);
+}
+
+static cJSON *json_train_zone_stats(const Train *const train) {
+    cJSON *const array = cJSON_CreateArray();
+    for (uint8_t i = 0; i < train->config.zone_count; i++) {
+        const TrainZoneStats *const stats = &train->zone_stats[i];
+        cJSON *const object = cJSON_CreateObject();
+        cJSON_AddItemToObject(object, "entered_ms", json_train_time(stats->entered_ms));
+        cJSON_AddItemToObject(object, "last_trip_ms", json_train_time(stats->last_trip_ms));
+        cJSON_AddItemToObject(object, "average_trip_ms", json_train_time(stats->average_trip_ms));
+        cJSON_AddItemToArray(array, object);
+    }
+    return array;
 }
 
 static cJSON *json_train_zone_number(const uint8_t zone) {
@@ -105,11 +140,11 @@ cJSON *json_train_status(const Train *const train, const int64_t now_ms) {
     }
     cJSON_AddItemToObject(object, "functions", json_train_functions(train->functions));
     cJSON_AddNumberToObject(object, "laps", train->laps);
-    if (train->last_lap_ms == TRAIN_NO_TIME) {
-        cJSON_AddNullToObject(object, "last_lap_ms");
-    } else {
-        cJSON_AddNumberToObject(object, "last_lap_ms", (double)train->last_lap_ms);
-    }
+    cJSON_AddItemToObject(object, "last_lap_ms", json_train_time(train->last_lap_ms));
+    cJSON_AddItemToObject(object, "best_lap_ms", json_train_time(train->best_lap_ms));
+    cJSON_AddItemToObject(object, "average_lap_ms", json_train_time(train->average_lap_ms));
+    cJSON_AddItemToObject(object, "problem", json_train_problem(train->message));
+    cJSON_AddItemToObject(object, "zones", json_train_zone_stats(train));
     cJSON_AddNumberToObject(object, "running_ms", (double)train->running_ms);
     cJSON_AddItemToObject(object, "message", json_train_message(train));
     cJSON_AddItemToObject(object, "show", json_train_show(train));

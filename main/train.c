@@ -109,6 +109,24 @@ bool train_config_valid(const TrainConfig *const config) {
     return train_sensors_unique(config) && train_functions_valid(config) && train_schedule_valid(&config->schedule);
 }
 
+#define TRAIN_AVERAGE_WEIGHT 4
+
+static void train_reset_zone_stats(Train *const train) {
+    for (uint8_t i = 0; i < TRAIN_ZONE_LIMIT; i++) {
+        const TrainZoneStats empty = {
+            .entered_ms = TRAIN_NO_TIME,
+            .last_trip_ms = TRAIN_NO_TIME,
+            .average_trip_ms = TRAIN_NO_TIME,
+        };
+        train->zone_stats[i] = empty;
+    }
+}
+
+static int64_t train_average(const int64_t average, const int64_t sample) {
+    if (average == TRAIN_NO_TIME) return sample;
+    return (average * (TRAIN_AVERAGE_WEIGHT - 1) + sample) / TRAIN_AVERAGE_WEIGHT;
+}
+
 void train_init(Train *const train, const TrainConfig *const config) {
     *train = (Train){
         .config = *config,
@@ -119,7 +137,10 @@ void train_init(Train *const train, const TrainConfig *const config) {
         .minute = TRAIN_MINUTE_UNKNOWN,
         .lap_started_ms = TRAIN_NO_TIME,
         .last_lap_ms = TRAIN_NO_TIME,
+        .best_lap_ms = TRAIN_NO_TIME,
+        .average_lap_ms = TRAIN_NO_TIME,
     };
+    train_reset_zone_stats(train);
 }
 
 static bool train_zones_equal(const TrainConfig *const a, const TrainConfig *const b) {
@@ -141,6 +162,7 @@ static uint32_t train_lights_mask(const Train *const train) {
 
 static void train_halt(Train *const train, const TrainState state) {
     train->lap_started_ms = TRAIN_NO_TIME;
+    train->trip_valid = false;
     train->state = state;
     train->speed = 0;
 }
@@ -150,7 +172,10 @@ TrainOutput train_configure(Train *const train, const TrainConfig *const config)
     train->config = *config;
     train_halt(train, TRAIN_STOPPED);
     train->message = TRAIN_MESSAGE_NONE;
-    if (!same_zones) train->zone = TRAIN_NO_ZONE;
+    if (!same_zones) {
+        train->zone = TRAIN_NO_ZONE;
+        train_reset_zone_stats(train);
+    }
     return train_changed();
 }
 
@@ -291,18 +316,43 @@ static void train_note_skip(Train *const train, const uint8_t previous, const ui
 
 static void train_count_lap(Train *const train, const int64_t now_ms) {
     train->laps++;
-    if (train->lap_started_ms != TRAIN_NO_TIME) train->last_lap_ms = now_ms - train->lap_started_ms;
+    if (train->lap_started_ms != TRAIN_NO_TIME) {
+        const int64_t lap_ms = now_ms - train->lap_started_ms;
+        train->last_lap_ms = lap_ms;
+        if (train->best_lap_ms == TRAIN_NO_TIME || lap_ms < train->best_lap_ms) train->best_lap_ms = lap_ms;
+        train->average_lap_ms = train_average(train->average_lap_ms, lap_ms);
+    }
     train->lap_started_ms = now_ms;
+}
+
+static void train_time_trip(
+    Train *const train,
+    const uint8_t previous,
+    const uint8_t zone,
+    const bool in_order,
+    const int64_t now_ms
+) {
+    TrainZoneStats *const stats = &train->zone_stats[zone - 1];
+    const bool timed = in_order && train->trip_valid && train->zone_stats[previous - 1].entered_ms != TRAIN_NO_TIME;
+    if (timed) {
+        const int64_t trip_ms = now_ms - train->zone_stats[previous - 1].entered_ms;
+        stats->last_trip_ms = trip_ms;
+        stats->average_trip_ms = train_average(stats->average_trip_ms, trip_ms);
+    }
+    stats->entered_ms = now_ms;
 }
 
 TrainOutput train_sensor(Train *const train, const uint16_t address, const bool on, const int64_t now_ms) {
     const int zone = train_zone_for_sensor(train, address);
     if (!on || zone == TRAIN_NO_ZONE || zone == train->zone) return train_unchanged();
     const uint8_t previous = train->zone;
+    const bool in_order = previous != TRAIN_NO_ZONE && train_next_zone(train, previous) == zone;
+    train_time_trip(train, previous, (uint8_t)zone, in_order, now_ms);
     train_note_skip(train, previous, (uint8_t)zone);
     train->zone = (uint8_t)zone;
     if (zone == 1 && previous != TRAIN_NO_ZONE) train_count_lap(train, now_ms);
     if (train_moving(train)) train_arrive(train, now_ms);
+    train->trip_valid = train_moving(train);
     return train_changed();
 }
 
@@ -410,8 +460,18 @@ static void train_tick_running_time(Train *const train, const int64_t now_ms) {
     train->last_tick_ms = now_ms;
 }
 
+static bool train_tick_power(Train *const train, const TrainLink link) {
+    const bool running = train_moving(train) || train->state == TRAIN_DWELLING || train->state == TRAIN_STARTING;
+    if (!link.power_off || !running) return false;
+    train_halt(train, TRAIN_STALLED);
+    train->message = TRAIN_MESSAGE_POWER_OFF;
+    train->finishing = false;
+    return true;
+}
+
 TrainOutput train_tick(Train *const train, const int64_t now_ms, const int minute, const TrainLink link) {
     TrainOutput out = train_unchanged();
+    out.changed |= train_tick_power(train, link);
     train_tick_running_time(train, now_ms);
     out.changed |= train_tick_schedule(train, minute);
     out.changed |= train_tick_link(train, link, now_ms, &out);

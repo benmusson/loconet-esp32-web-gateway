@@ -191,7 +191,7 @@ ControlResult control_start_train(Train *const out) {
 
 static TrainOutput control_train_finish(Train *const train, const void *const argument) {
     (void)argument;
-    return train_finish(train, false);
+    return train_finish(train, true);
 }
 
 ControlResult control_finish_train(Train *const out) {

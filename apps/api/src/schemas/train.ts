@@ -123,6 +123,40 @@ export type TrainState = Static<typeof TrainState>
 
 const ZoneNumber = Type.Integer({ minimum: 1, maximum: TRAIN_ZONE_LIMIT })
 
+export const TrainProblem = Type.Union(
+  [
+    Type.Literal('stalled'),
+    Type.Literal('not_found'),
+    Type.Literal('power_off'),
+    Type.Literal('no_control'),
+    Type.Literal('taken_over'),
+    Type.Literal('zone_skipped'),
+    Type.Null(),
+  ],
+  {
+    description:
+      'Why the train stopped or what went wrong, for apps to word in their own way. power_off: track power went off while the train ran. zone_skipped is informational; the train keeps going.',
+  }
+)
+export type TrainProblem = Static<typeof TrainProblem>
+
+export const TrainZoneStats = Type.Object(
+  {
+    entered_ms: Type.Union([Milliseconds, Type.Null()], {
+      description: 'When the train last entered this zone.',
+    }),
+    last_trip_ms: Type.Union([Milliseconds, Type.Null()], {
+      description:
+        'How long the train took to get here from the zone before, the last time it ran without stopping.',
+    }),
+    average_trip_ms: Type.Union([Milliseconds, Type.Null()], {
+      description: 'A running average of trips to this zone.',
+    }),
+  },
+  { $id: 'TrainZoneStats' }
+)
+export type TrainZoneStats = Static<typeof TrainZoneStats>
+
 export const TrainStatus = Type.Object(
   {
     state: TrainState,
@@ -155,6 +189,14 @@ export const TrainStatus = Type.Object(
     last_lap_ms: Type.Union([Milliseconds, Type.Null()], {
       description:
         'The last full lap, from entering the first zone to entering it again. Null until a lap completes without a stop.',
+    }),
+    best_lap_ms: Type.Union([Milliseconds, Type.Null()]),
+    average_lap_ms: Type.Union([Milliseconds, Type.Null()]),
+    problem: TrainProblem,
+    zones: Type.Array(TrainZoneStats, {
+      maxItems: TRAIN_ZONE_LIMIT,
+      description:
+        'One entry per configured zone, in order. Kept by the gateway since it started.',
     }),
     running_ms: Milliseconds,
     message: Type.Union([Type.String(), Type.Null()], {

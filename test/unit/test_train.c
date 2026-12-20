@@ -11,6 +11,7 @@ static const TrainLink held = {.held = true};
 static const TrainLink acquiring = {.acquiring = true};
 static const TrainLink failed = {.failed = true};
 static const TrainLink released = {.held = false};
+static const TrainLink powerless = {.held = true, .power_off = true};
 
 static Train train;
 static int64_t now;
@@ -281,6 +282,51 @@ static void a_full_lap_is_timed(void) {
     TEST_ASSERT(train.last_lap_ms == 40 * SECOND_MS && train.laps == 2);
 }
 
+static void track_power_off_halts_the_train_with_its_cause(void) {
+    started_in_zone(4);
+    tick(powerless);
+    TEST_ASSERT(train.state == TRAIN_STALLED && train.message == TRAIN_MESSAGE_POWER_OFF && train.speed == 0);
+    now += train.config.zones[3].timeout_s * SECOND_MS;
+    tick(powerless);
+    TEST_ASSERT(train.message == TRAIN_MESSAGE_POWER_OFF);
+}
+
+static void trips_between_zones_are_timed(void) {
+    started_in_zone(4);
+    now += 6 * SECOND_MS;
+    enter(5);
+    TEST_ASSERT(train.zone_stats[4].last_trip_ms == TRAIN_NO_TIME);
+    now += 8 * SECOND_MS;
+    enter(6);
+    TEST_ASSERT(
+        train.zone_stats[5].last_trip_ms == 8 * SECOND_MS && train.zone_stats[5].average_trip_ms == 8 * SECOND_MS
+    );
+    TEST_ASSERT(train.zone_stats[5].entered_ms == now);
+}
+
+static void a_stop_breaks_the_trip_timing(void) {
+    started_in_zone(4);
+    enter(5);
+    train_stop(&train);
+    now += 60 * SECOND_MS;
+    enter(6);
+    TEST_ASSERT(train.zone_stats[5].last_trip_ms == TRAIN_NO_TIME);
+}
+
+static void best_and_average_laps_are_kept(void) {
+    started_in_zone(7);
+    enter(8);
+    enter(1);
+    now += 40 * SECOND_MS;
+    for (uint8_t zone = 2; zone <= 8; zone++) enter(zone);
+    enter(1);
+    now += 60 * SECOND_MS;
+    for (uint8_t zone = 2; zone <= 8; zone++) enter(zone);
+    enter(1);
+    TEST_ASSERT(train.best_lap_ms == 40 * SECOND_MS && train.last_lap_ms == 60 * SECOND_MS);
+    TEST_ASSERT(train.average_lap_ms == 45 * SECOND_MS);
+}
+
 static const Test tests[] = {
     {"the defaults are valid", the_defaults_are_valid},
     {"duplicate sensors are invalid", duplicate_sensors_are_invalid},
@@ -305,6 +351,10 @@ static const Test tests[] = {
     {"a waiting train counts down to departure", a_waiting_train_counts_down_to_departure},
     {"finishing parks at the next station", finishing_parks_at_the_next_station},
     {"a full lap is timed", a_full_lap_is_timed},
+    {"track power off halts the train with its cause", track_power_off_halts_the_train_with_its_cause},
+    {"trips between zones are timed", trips_between_zones_are_timed},
+    {"a stop breaks the trip timing", a_stop_breaks_the_trip_timing},
+    {"best and average laps are kept", best_and_average_laps_are_kept},
     {"finishing while waiting parks at once", finishing_while_waiting_parks_at_once},
     {"finishing without stations stops at once", finishing_without_stations_stops_at_once},
     {"the show ends at a station with the lights off", the_show_ends_at_a_station_with_the_lights_off},

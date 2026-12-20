@@ -37,6 +37,7 @@ import {
   TrainSettings,
   TrainStatus,
   TrainZone,
+  TrainZoneStats,
   TransmitEvent,
 } from './schemas'
 
@@ -100,6 +101,7 @@ export const api = defineApi({
     TrainSchedule,
     TrainConfig,
     TrainSettings,
+    TrainZoneStats,
     TrainStatus,
     TrainDrive,
     ThrottleEvent,

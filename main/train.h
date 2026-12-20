@@ -76,6 +76,7 @@ typedef enum TrainMessage {
     TRAIN_MESSAGE_ZONE_SKIPPED,
     TRAIN_MESSAGE_NO_CONTROL,
     TRAIN_MESSAGE_TAKEN_OVER,
+    TRAIN_MESSAGE_POWER_OFF,
 } TrainMessage;
 
 /** @brief What the gateway's throttle for the train is doing. */
@@ -83,6 +84,8 @@ typedef struct TrainLink {
     bool held;
     bool acquiring;
     bool failed;
+    /** @brief Track power is off, as last seen on the bus. */
+    bool power_off;
 } TrainLink;
 
 typedef struct TrainDriveRequest {
@@ -101,6 +104,13 @@ typedef struct TrainOutput {
     bool changed;
 } TrainOutput;
 
+/** @brief What the gateway has seen of one zone since it started. Times are TRAIN_NO_TIME until known. */
+typedef struct TrainZoneStats {
+    int64_t entered_ms;
+    int64_t last_trip_ms;
+    int64_t average_trip_ms;
+} TrainZoneStats;
+
 typedef struct Train {
     TrainConfig config;
     TrainState state;
@@ -116,6 +126,11 @@ typedef struct Train {
     int64_t lap_started_ms;
     /** @brief The last full lap's duration, or TRAIN_NO_TIME. */
     int64_t last_lap_ms;
+    int64_t best_lap_ms;
+    int64_t average_lap_ms;
+    TrainZoneStats zone_stats[TRAIN_ZONE_LIMIT];
+    /** @brief The train has run without stopping since it entered its current zone, so the next trip can be timed. */
+    bool trip_valid;
     int64_t running_ms;
     TrainMessage message;
     uint8_t message_zone;

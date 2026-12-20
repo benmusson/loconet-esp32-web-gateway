@@ -13,13 +13,14 @@
 static TrainLink gateway_train_link(GatewayState *const state) {
     const Throttle *const throttle = throttle_find(&state->throttles, state->train.config.address);
     if (!throttle) {
-        const TrainLink none = {.held = false};
+        const TrainLink none = {.held = false, .power_off = state->layout.power.state == LAYOUT_POWER_OFF};
         return none;
     }
     const TrainLink link = {
         .held = throttle->state == THROTTLE_IN_USE,
         .acquiring = throttle->state == THROTTLE_REQUESTING || throttle->state == THROTTLE_CLAIMING,
         .failed = throttle->state == THROTTLE_FAILED || throttle->state == THROTTLE_LOST,
+        .power_off = state->layout.power.state == LAYOUT_POWER_OFF,
     };
     return link;
 }
