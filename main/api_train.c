@@ -45,6 +45,10 @@ esp_err_t api_start_train(httpd_req_t *const req) {
     return api_train_command(req, control_start_train);
 }
 
+esp_err_t api_finish_train(httpd_req_t *const req) {
+    return api_train_command(req, control_finish_train);
+}
+
 esp_err_t api_stop_train(httpd_req_t *const req) {
     return api_train_command(req, control_stop_train);
 }

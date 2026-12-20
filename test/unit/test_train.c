@@ -191,7 +191,7 @@ static void the_show_starts_and_ends_on_schedule(void) {
     train_tick(&train, now, 17 * 60, released);
     train_tick(&train, now, 17 * 60, held);
     train_tick(&train, now, 21 * 60, held);
-    TEST_ASSERT(train.state == TRAIN_STOPPED && (train.functions & LIGHTS) == 0);
+    TEST_ASSERT(train.finishing && train.state == TRAIN_LOCATING);
 }
 
 static void running_time_counts_only_while_moving(void) {
@@ -224,6 +224,52 @@ static void a_waiting_train_counts_down_to_departure(void) {
     TEST_ASSERT(train_departs_in_ms(&train, now + 4 * SECOND_MS) == (train.config.zones[2].dwell_s - 4) * SECOND_MS);
 }
 
+static void finishing_parks_at_the_next_station(void) {
+    started_in_zone(1);
+    train_finish(&train, false);
+    TEST_ASSERT(train.finishing && train.state == TRAIN_RUNNING);
+    enter(2);
+    enter(3);
+    TEST_ASSERT(train.state == TRAIN_APPROACHING);
+    now += train.config.zones[2].stop_delay_s * SECOND_MS;
+    tick(held);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && train.mode == TRAIN_MODE_MANUAL && !train.finishing);
+    TEST_ASSERT((train.functions & LIGHTS) != 0);
+}
+
+static void finishing_while_waiting_parks_at_once(void) {
+    started_in_zone(2);
+    enter(3);
+    now += train.config.zones[2].stop_delay_s * SECOND_MS;
+    tick(held);
+    train_finish(&train, false);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && !train.finishing);
+}
+
+static void finishing_without_stations_stops_at_once(void) {
+    started_in_zone(1);
+    train.config.zones[2].station = false;
+    train_finish(&train, false);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && train.speed == 0);
+}
+
+static void the_show_ends_at_a_station_with_the_lights_off(void) {
+    reset();
+    train.config.schedule.enabled = true;
+    enter(1);
+    train_tick(&train, now, 17 * 60 - 1, released);
+    train_tick(&train, now, 17 * 60, released);
+    train_tick(&train, now, 17 * 60, released);
+    train_tick(&train, now, 17 * 60, held);
+    train_tick(&train, now, 21 * 60, held);
+    TEST_ASSERT(train.finishing && train.state == TRAIN_RUNNING);
+    enter(2);
+    enter(3);
+    now += train.config.zones[2].stop_delay_s * SECOND_MS;
+    train_tick(&train, now, 21 * 60, held);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && (train.functions & LIGHTS) == 0);
+}
+
 static const Test tests[] = {
     {"the defaults are valid", the_defaults_are_valid},
     {"duplicate sensors are invalid", duplicate_sensors_are_invalid},
@@ -246,6 +292,10 @@ static const Test tests[] = {
     {"running time counts only while moving", running_time_counts_only_while_moving},
     {"a function alone keeps attract mode", a_function_alone_keeps_attract_mode},
     {"a waiting train counts down to departure", a_waiting_train_counts_down_to_departure},
+    {"finishing parks at the next station", finishing_parks_at_the_next_station},
+    {"finishing while waiting parks at once", finishing_while_waiting_parks_at_once},
+    {"finishing without stations stops at once", finishing_without_stations_stops_at_once},
+    {"the show ends at a station with the lights off", the_show_ends_at_a_station_with_the_lights_off},
 };
 
 const TestSuite train_tests = {"train", tests, TEST_COUNT(tests)};

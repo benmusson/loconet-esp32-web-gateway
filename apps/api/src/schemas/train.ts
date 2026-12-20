@@ -130,6 +130,10 @@ export const TrainStatus = Type.Object(
       description:
         'Attract mode drives the train from station to station; manual mode follows PATCH requests.',
     }),
+    finishing: Type.Boolean({
+      description:
+        'Heading to the next station to park there and end attract mode.',
+    }),
     zone: Type.Union([ZoneNumber, Type.Null()], {
       description: 'The last zone the train entered.',
     }),

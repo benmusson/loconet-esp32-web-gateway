@@ -122,6 +122,9 @@ typedef struct Train {
     int64_t last_tick_ms;
     bool show_known;
     bool show_active;
+    /** @brief Heading for the next station to park there and end attract mode. */
+    bool finishing;
+    bool finish_lights_off;
     int16_t minute;
 } Train;
 
@@ -139,6 +142,13 @@ TrainOutput train_configure(Train *train, const TrainConfig *config);
 TrainOutput train_start(Train *train);
 
 TrainOutput train_stop(Train *train);
+
+/**
+ * @brief End attract mode gracefully: run on to the next station and park there. Stops at once when the train isn't
+ *        running attract mode, is already at a station, or no zone is a station.
+ * @param lights_off Turn the lights function off once parked.
+ */
+TrainOutput train_finish(Train *train, bool lights_off);
 
 /** @brief Drive by hand. A speed ends attract mode; functions alone leave the mode as it is. */
 TrainOutput train_drive(Train *train, const TrainDriveRequest *request);

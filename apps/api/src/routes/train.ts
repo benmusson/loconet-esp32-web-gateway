@@ -39,10 +39,20 @@ export const trainRoutes: ApiRoute[] = [
   },
   {
     method: 'post',
+    path: '/api/train/finish',
+    operationId: 'finishTrain',
+    tag: 'train',
+    summary: 'Finish the show at the next station',
+    description:
+      'In attract mode the train runs on to the next station, parks there and attract mode ends. If it is already waiting at a station, is not in attract mode, or no zone is a station, it stops at once.',
+    responses: { 202: json('Finishing', TrainStatus) },
+  },
+  {
+    method: 'post',
     path: '/api/train/stop',
     operationId: 'stopTrain',
     tag: 'train',
-    summary: 'Stop the train',
+    summary: 'Stop the train now',
     responses: { 202: json('Stopping', TrainStatus) },
   },
   {

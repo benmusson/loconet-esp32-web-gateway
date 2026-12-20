@@ -42,6 +42,8 @@ ControlResult control_start_train(Train *out);
 
 ControlResult control_stop_train(Train *out);
 
+ControlResult control_finish_train(Train *out);
+
 ControlResult control_drive_train(const TrainDriveRequest *request, Train *out);
 
 /** @brief Save and apply a new train configuration. CONTROL_INTERNAL when it can't be saved. */

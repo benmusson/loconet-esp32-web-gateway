@@ -93,6 +93,7 @@ cJSON *json_train_status(const Train *const train, const int64_t now_ms) {
     cJSON *const object = cJSON_CreateObject();
     cJSON_AddStringToObject(object, "state", json_train_states[train->state]);
     cJSON_AddStringToObject(object, "mode", train->mode == TRAIN_MODE_ATTRACT ? "attract" : "manual");
+    cJSON_AddBoolToObject(object, "finishing", train->finishing);
     cJSON_AddItemToObject(object, "zone", json_train_zone_number(train->zone));
     cJSON_AddItemToObject(object, "next_zone", json_train_zone_number(train_next_zone(train, train->zone)));
     cJSON_AddNumberToObject(object, "speed", train->speed);

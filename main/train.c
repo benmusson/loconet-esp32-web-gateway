@@ -202,7 +202,23 @@ static void train_arrive(Train *const train, const int64_t now_ms) {
     train_run_on(train, speed, now_ms);
 }
 
+static bool train_has_station(const Train *const train) {
+    for (uint8_t i = 0; i < train->config.zone_count; i++) {
+        if (train->config.zones[i].station) return true;
+    }
+    return false;
+}
+
+static void train_park(Train *const train) {
+    train_halt(train, train->state == TRAIN_STALLED ? TRAIN_STALLED : TRAIN_STOPPED);
+    train->mode = TRAIN_MODE_MANUAL;
+    if (train->finish_lights_off) train->functions &= ~train_lights_mask(train);
+    train->finishing = false;
+    train->finish_lights_off = false;
+}
+
 TrainOutput train_start(Train *const train) {
+    train->finishing = false;
     train->mode = TRAIN_MODE_ATTRACT;
     train->state = TRAIN_STARTING;
     train->message = TRAIN_MESSAGE_NONE;
@@ -211,7 +227,22 @@ TrainOutput train_start(Train *const train) {
     return train_changed();
 }
 
+TrainOutput train_finish(Train *const train, const bool lights_off) {
+    train->finish_lights_off = lights_off;
+    const bool heading_on =
+        train->mode == TRAIN_MODE_ATTRACT
+        && train_has_station(train)
+        && (train->state == TRAIN_RUNNING || train->state == TRAIN_LOCATING || train->state == TRAIN_APPROACHING);
+    if (heading_on) {
+        train->finishing = true;
+    } else {
+        train_park(train);
+    }
+    return train_changed();
+}
+
 TrainOutput train_stop(Train *const train) {
+    train->finishing = false;
     train_halt(train, TRAIN_STOPPED);
     train->mode = TRAIN_MODE_MANUAL;
     return train_changed();
@@ -223,6 +254,7 @@ TrainOutput train_drive(Train *const train, const TrainDriveRequest *const reque
     if (!request->set_speed) return train_changed();
     train->mode = TRAIN_MODE_MANUAL;
     train->message = TRAIN_MESSAGE_NONE;
+    train->finishing = false;
     if (request->speed == 0) {
         train_halt(train, TRAIN_STOPPED);
     } else if (train_moving(train)) {
@@ -266,6 +298,7 @@ TrainOutput train_sensor(Train *const train, const uint16_t address, const bool 
 }
 
 static void train_stall(Train *const train) {
+    train->finishing = false;
     const bool locating = train->state == TRAIN_LOCATING;
     train_halt(train, TRAIN_STALLED);
     train->message = locating ? TRAIN_MESSAGE_NOT_FOUND : TRAIN_MESSAGE_STALLED;
@@ -276,6 +309,10 @@ static bool train_tick_timers(Train *const train, const int64_t now_ms) {
     if (now_ms < train->deadline_ms) return false;
     switch (train->state) {
     case TRAIN_APPROACHING:
+        if (train->finishing) {
+            train_park(train);
+            return true;
+        }
         train->state = TRAIN_DWELLING;
         train->speed = 0;
         train->deadline_ms = now_ms + (int64_t)train_zone(train, train->zone)->dwell_s * TRAIN_MS_PER_S;
@@ -340,9 +377,7 @@ bool train_schedule_contains(const TrainSchedule *const schedule, const int minu
 }
 
 static void train_show_ends(Train *const train) {
-    train_halt(train, train->state == TRAIN_STALLED ? TRAIN_STALLED : TRAIN_STOPPED);
-    train->mode = TRAIN_MODE_MANUAL;
-    train->functions &= ~train_lights_mask(train);
+    train_finish(train, true);
 }
 
 static bool train_tick_schedule(Train *const train, const int minute) {
