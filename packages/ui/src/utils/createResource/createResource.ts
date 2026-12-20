@@ -11,13 +11,15 @@ export interface Resource<T> {
   subscribe: (listener: () => void) => () => void
   load: () => Promise<void>
   reload: () => Promise<void>
+  set: (data: T) => void
 }
 
 /**
  * Data fetched once and kept for the life of the page, so a view that shows it again renders at
  * once instead of loading. Reloading keeps the old data on screen until the new data arrives.
  * @param loader Fetches the data.
- * @returns `load` fetches unless the data is already loaded or loading; `reload` always fetches.
+ * @returns `load` fetches unless the data is already loaded or loading; `reload` always fetches;
+ * `set` replaces the data, such as with what a save returned.
  */
 export default function createResource<T>(
   loader: () => Promise<T>
@@ -58,5 +60,6 @@ export default function createResource<T>(
     load: () =>
       state.data !== undefined ? Promise.resolve() : (pending ?? reload()),
     reload,
+    set: (data) => update({ data, error: null }),
   }
 }

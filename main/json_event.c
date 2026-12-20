@@ -6,6 +6,7 @@
 #include "json_packet.h"
 #include "json_status.h"
 #include "json_throttle.h"
+#include "json_train.h"
 
 cJSON *json_event(const char *const type, const char *const field, cJSON *const item) {
     cJSON *const object = cJSON_CreateObject();
@@ -25,5 +26,6 @@ cJSON *json_snapshot(const GatewayState *const state, const Status *const status
     cJSON_AddItemToObject(object, "sensors", json_sensors(&state->layout));
     cJSON_AddItemToObject(object, "throttles", json_throttles(&state->throttles));
     cJSON_AddItemToObject(object, "packets", json_packets(&state->packets));
+    cJSON_AddItemToObject(object, "train", json_train_status(&state->train, ts_ms));
     return object;
 }

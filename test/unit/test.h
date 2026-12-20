@@ -29,5 +29,7 @@ extern const TestSuite packets_tests;
 extern const TestSuite dcc_tests;
 extern const TestSuite throttle_tests;
 extern const TestSuite json_request_tests;
+extern const TestSuite train_tests;
+extern const TestSuite json_train_tests;
 
 #endif

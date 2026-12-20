@@ -9,6 +9,7 @@
 #include "json_packet.h"
 #include "json_status.h"
 #include "json_throttle.h"
+#include "json_train.h"
 
 static GatewayState state;
 
@@ -20,7 +21,9 @@ static void apply(const LocoNetMessageRaw *const message, const int64_t now_ms) 
 }
 
 static void build_layout(void) {
-    gateway_state_init(&state, 0x1234);
+    TrainConfig train;
+    train_default_config(&train);
+    gateway_state_init(&state, 0x1234, &train, false);
     LocoNetMessageRaw message;
     loconet_message_power_on_encode(&message);
     apply(&message, 5);
@@ -99,6 +102,7 @@ static Status example_status(void) {
         .partition = "ota_0",
         .ota_state = "valid",
         .crash_dump = false,
+        .time = "2026-12-20T17:05:00",
     };
     const StatusStation station = {
         .configured = true,
@@ -136,6 +140,26 @@ static cJSON *events(const Status *const status) {
     cJSON_AddItemToArray(array, json_event("sensor", "sensor", json_sensor(&state.layout.sensors[0])));
     cJSON_AddItemToArray(array, json_event("throttle", "throttle", json_throttle(&state.throttles.throttles[0])));
     cJSON_AddItemToArray(array, json_event("status", "status", json_status(status)));
+    cJSON_AddItemToArray(array, json_event("train", "train", json_train_status(&state.train, 80)));
+    return array;
+}
+
+static cJSON *train_statuses(void) {
+    cJSON *const array = cJSON_CreateArray();
+    Train train = state.train;
+    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
+    const TrainLink held = {.held = true};
+    train_sensor(&train, train.config.zones[3].sensor, true, 1000);
+    train_start(&train);
+    train_tick(&train, 1000, 17 * 60 + 5, held);
+    train_tick(&train, 1000, 17 * 60 + 5, held);
+    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
+    train_sensor(&train, train.config.zones[4].sensor, true, 2000);
+    train.state = TRAIN_DWELLING;
+    train.deadline_ms = 45000;
+    cJSON_AddItemToArray(array, json_train_status(&train, 40000));
+    train_tick(&train, 46000 + 31000, 17 * 60 + 6, held);
+    cJSON_AddItemToArray(array, json_train_status(&train, 80000));
     return array;
 }
 
@@ -151,6 +175,8 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Throttle", json_throttles(&state.throttles));
     cJSON_AddItemToObject(fixtures, "Packet", json_packets(&state.packets));
     cJSON_AddItemToObject(fixtures, "Status", one(json_status(&status)));
+    cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
+    cJSON_AddItemToObject(fixtures, "TrainSettings", one(json_train_settings(true, &state.train.config)));
     cJSON_AddItemToObject(fixtures, "Snapshot", one(json_snapshot(&state, &status, 70)));
     cJSON_AddItemToObject(fixtures, "Event", events(&status));
     char *const text = cJSON_Print(fixtures);

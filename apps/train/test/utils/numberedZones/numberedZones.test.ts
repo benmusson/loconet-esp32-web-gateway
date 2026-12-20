@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import { trainConfig } from '../../../../common/test/fixtures'
+import numberedZones from '../../../src/utils/numberedZones'
+
+describe('numberedZones', () => {
+  it('numbers zones from 1 in order', () => {
+    const zones = trainConfig().zones.slice(0, 2)
+    expect(numberedZones(zones)).toEqual([
+      { zone: zones[0], number: 1 },
+      { zone: zones[1], number: 2 },
+    ])
+  })
+})

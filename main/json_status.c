@@ -21,6 +21,11 @@ static cJSON *json_system(const StatusSystem *const system) {
     cJSON_AddStringToObject(object, "partition", system->partition);
     cJSON_AddStringToObject(object, "ota_state", system->ota_state);
     cJSON_AddBoolToObject(object, "crash_dump", system->crash_dump);
+    if (system->time[0] == '\0') {
+        cJSON_AddNullToObject(object, "time");
+    } else {
+        cJSON_AddStringToObject(object, "time", system->time);
+    }
     return object;
 }
 

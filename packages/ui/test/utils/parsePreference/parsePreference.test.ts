@@ -21,3 +21,12 @@ describe('parsePreference with extra themes', () => {
     expect(parsePreference('festive')).toBe('system')
   })
 })
+
+describe('parsePreference with a fallback', () => {
+  it('uses the fallback when nothing valid is stored', () => {
+    expect(parsePreference(null, ['festive'], 'festive')).toBe('festive')
+  })
+  it('prefers a stored theme over the fallback', () => {
+    expect(parsePreference('dark', ['festive'], 'festive')).toBe('dark')
+  })
+})

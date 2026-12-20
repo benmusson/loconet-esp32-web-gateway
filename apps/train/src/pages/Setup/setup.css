@@ -1,0 +1,72 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setup-header p,
+.setup-header h1 {
+  margin: 0;
+}
+
+.setup-header h1 {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.setup-intro {
+  margin: 0;
+  font-size: 17px;
+  line-height: 25px;
+}
+
+.setup-row,
+.setup-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-nav {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--ui-background) 30%);
+}
+
+.setup-stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.setup-lap {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+}
+
+.setup-lap li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.setup-lap-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ui-input);
+  border-radius: 50%;
+}
+
+.setup-lap li[data-passed] .setup-lap-mark {
+  border-color: var(--ui-success);
+  background: var(--ui-success);
+  color: var(--ui-background);
+}

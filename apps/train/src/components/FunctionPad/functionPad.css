@@ -1,0 +1,22 @@
+.function-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.function-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.function-pad-grid .ui-toggle {
+  height: 56px;
+  font-size: 17px;
+}
+
+.function-hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

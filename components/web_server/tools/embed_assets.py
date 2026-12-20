@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Embed a built web UI in the firmware as gzipped C arrays for web_server_assets.
+"""Embed built web apps in the firmware as gzipped C arrays for web_server_assets.
 
-Usage: embed_assets.py <dist dir> <output .c> [--extra <url path>=<file>]...
+Usage: embed_assets.py <output .c> --mount <url prefix>=<dist dir>... [--extra <url path>=<file>]...
 
-Files under /assets/ are served as immutable. The output is the same for the same input.
+Each mount serves a dist folder under its prefix, such as / or /station/. Files in an assets folder are
+served as immutable. The output is the same for the same input.
 """
 
 import argparse
@@ -28,11 +29,11 @@ MIME_TYPES = {
 BYTES_PER_LINE = 16
 
 
-def dist_files(dist):
+def mounted_files(prefix, dist):
     for root, _, names in os.walk(dist):
         for name in names:
             path = os.path.join(root, name)
-            yield '/' + os.path.relpath(path, dist).replace(os.sep, '/'), path
+            yield prefix + os.path.relpath(path, dist).replace(os.sep, '/'), path
 
 
 def extra_files(entries):
@@ -56,16 +57,19 @@ def c_array(name, data):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('dist')
     parser.add_argument('output')
+    parser.add_argument('--mount', action='append', required=True)
     parser.add_argument('--extra', action='append', default=[])
     arguments = parser.parse_args()
 
-    if not os.path.isfile(os.path.join(arguments.dist, 'index.html')):
-        print(f'embed_assets: {arguments.dist}/index.html is missing; build the web UI first', file=sys.stderr)
-        return 1
-
-    files = sorted([*dist_files(arguments.dist), *extra_files(arguments.extra)])
+    files = list(extra_files(arguments.extra))
+    for mount in arguments.mount:
+        prefix, dist = mount.split('=', 1)
+        if not os.path.isfile(os.path.join(dist, 'index.html')):
+            print(f'embed_assets: {dist}/index.html is missing; build the web app first', file=sys.stderr)
+            return 1
+        files += mounted_files(prefix, dist)
+    files.sort()
     lines = ['#include "web_server.h"', '']
     entries = []
     total = 0
@@ -73,7 +77,7 @@ def main():
         with open(path, 'rb') as file:
             data = gzip.compress(file.read(), compresslevel=9, mtime=0)
         total += len(data)
-        immutable = 'true' if url.startswith('/assets/') else 'false'
+        immutable = 'true' if '/assets/' in url else 'false'
         lines += c_array(f'asset_{index}', data)
         entries.append(f'    {{"{url}", "{mime_type(url)}", asset_{index}, sizeof(asset_{index}), {immutable}}},')
 

@@ -8,6 +8,7 @@
 #include "layout.h"
 #include "packets.h"
 #include "throttle.h"
+#include "train.h"
 
 #define GATEWAY_PULSE_CAPACITY 16
 #define GATEWAY_SWITCH_PULSE_MS 200
@@ -34,8 +35,10 @@ typedef struct GatewayState {
     uint8_t pulse_count;
     SlotScan scan;
     int64_t last_packet_ms;
+    Train train;
+    bool train_saved;
 } GatewayState;
 
-void gateway_state_init(GatewayState *state, uint16_t throttle_id);
+void gateway_state_init(GatewayState *state, uint16_t throttle_id, const TrainConfig *train, bool train_saved);
 
 #endif

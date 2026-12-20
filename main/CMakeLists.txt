@@ -15,17 +15,22 @@ idf_component_register(
         "packets.c"
         "dcc.c"
         "throttle.c"
+        "train.c"
+        "train_store.c"
+        "gateway_train.c"
         "json_layout.c"
         "json_throttle.c"
         "json_packet.c"
         "json_status.c"
         "json_event.c"
         "json_request.c"
+        "json_train.c"
         "api_reply.c"
         "api_status.c"
         "api_layout.c"
         "api_throttles.c"
         "api_system.c"
+        "api_train.c"
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}"
     REQUIRES
         loconet-esp32
@@ -35,6 +40,7 @@ idf_component_register(
         log_ring
         crash_dump
         device
+        network_time
         json
         esp_driver_gpio
         esp_timer
@@ -46,7 +52,11 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     find_program(NPM NAMES npm.cmd npm REQUIRED)
     set(npm_installed "${GATEWAY_ROOT}/node_modules/.package-lock.json")
     file(GLOB_RECURSE api_sources CONFIGURE_DEPENDS "${GATEWAY_ROOT}/apps/api/src/*" "${GATEWAY_ROOT}/packages/api-tools/src/*")
-    file(GLOB_RECURSE web_sources CONFIGURE_DEPENDS "${GATEWAY_ROOT}/apps/web/src/*" "${GATEWAY_ROOT}/packages/ui/src/*")
+    file(GLOB_RECURSE web_sources CONFIGURE_DEPENDS
+        "${GATEWAY_ROOT}/apps/train/src/*"
+        "${GATEWAY_ROOT}/apps/station/src/*"
+        "${GATEWAY_ROOT}/apps/common/src/*"
+        "${GATEWAY_ROOT}/packages/ui/src/*")
 
     add_custom_command(
         OUTPUT "${npm_installed}"
@@ -67,9 +77,9 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
 
     web_server_embed_assets(
         TARGET ${COMPONENT_LIB}
-        DIST "${GATEWAY_ROOT}/apps/web/dist"
+        MOUNTS "/=${GATEWAY_ROOT}/apps/train/dist" "/station/=${GATEWAY_ROOT}/apps/station/dist"
         EXTRA "/openapi.json=${GATEWAY_GENERATED}/openapi.json"
-        BUILD_COMMAND "${NPM}" run build -w @loconet-gateway/web
+        BUILD_COMMAND "${NPM}" run build -w @loconet-gateway/train -w @loconet-gateway/station
         WORKING_DIRECTORY "${GATEWAY_ROOT}"
         DEPENDS ${web_sources} "${npm_installed}" "${GATEWAY_GENERATED}/openapi.json")
 endif()

@@ -46,7 +46,9 @@ esp_err_t web_server_start(httpd_handle_t *out);
 esp_err_t web_server_register(httpd_handle_t server, const httpd_uri_t *routes, size_t count);
 
 /**
- * @brief Serve @p assets for every GET no route matched. Paths without an extension get index.html.
+ * @brief Serve @p assets for every GET no route matched. A path without an extension gets the index.html of the
+ *        deepest app folder that contains it, so each app's client-side routes load; an app folder without its
+ *        trailing slash is redirected to it.
  * @param assets The table web_server_embed_assets() generates: web_server_assets and web_server_asset_count.
  */
 esp_err_t web_server_register_assets(httpd_handle_t server, const WebServerAsset *assets, size_t count);

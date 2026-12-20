@@ -10,6 +10,7 @@
 
 #define STATUS_TEXT_SIZE 33
 #define STATUS_IP_SIZE 16
+#define STATUS_TIME_SIZE 20
 
 typedef struct StatusFirmware {
     char version[STATUS_TEXT_SIZE];
@@ -25,6 +26,8 @@ typedef struct StatusSystem {
     char partition[STATUS_TEXT_SIZE];
     const char *ota_state;
     bool crash_dump;
+    /** @brief Local time as YYYY-MM-DDTHH:MM:SS, empty until set from the network. */
+    char time[STATUS_TIME_SIZE];
 } StatusSystem;
 
 typedef struct StatusStation {

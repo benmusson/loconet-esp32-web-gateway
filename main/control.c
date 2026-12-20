@@ -3,6 +3,9 @@
 #include "control.h"
 
 #include "gateway.h"
+#include "gateway_train.h"
+#include "network_time.h"
+#include "train_store.h"
 
 static ControlResult control_from_send(const LocoNetSendResult result) {
     switch (result) {
@@ -156,4 +159,51 @@ ControlResult control_release_throttle(const uint16_t address) {
     const ControlResult result = control_release_locked(state, address);
     gateway_unlock();
     return result;
+}
+
+typedef TrainOutput (*ControlTrainAction)(Train *train, const void *argument);
+
+static ControlResult control_train(const ControlTrainAction action, const void *const argument, Train *const out) {
+    GatewayState *const state = gateway_lock();
+    gateway_train_apply(state, action(&state->train, argument));
+    *out = state->train;
+    gateway_unlock();
+    return CONTROL_OK;
+}
+
+static TrainOutput control_train_start(Train *const train, const void *const argument) {
+    (void)argument;
+    return train_start(train);
+}
+
+static TrainOutput control_train_stop(Train *const train, const void *const argument) {
+    (void)argument;
+    return train_stop(train);
+}
+
+static TrainOutput control_train_drive(Train *const train, const void *const argument) {
+    return train_drive(train, argument);
+}
+
+ControlResult control_start_train(Train *const out) {
+    return control_train(control_train_start, NULL, out);
+}
+
+ControlResult control_stop_train(Train *const out) {
+    return control_train(control_train_stop, NULL, out);
+}
+
+ControlResult control_drive_train(const TrainDriveRequest *const request, Train *const out) {
+    return control_train(control_train_drive, request, out);
+}
+
+ControlResult control_configure_train(const TrainConfig *const config) {
+    if (!train_config_valid(config)) return CONTROL_BAD_REQUEST;
+    if (train_store_save(config) != ESP_OK) return CONTROL_INTERNAL;
+    network_time_set_zone(config->schedule.time_zone);
+    GatewayState *const state = gateway_lock();
+    gateway_train_apply(state, train_configure(&state->train, config));
+    state->train_saved = true;
+    gateway_unlock();
+    return CONTROL_OK;
 }

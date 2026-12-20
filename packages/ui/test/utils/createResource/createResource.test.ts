@@ -65,3 +65,14 @@ describe('createResource', () => {
     expect(calls).toBe(2)
   })
 })
+
+describe('createResource set', () => {
+  it('replaces the data and clears the error', async () => {
+    const resource = createResource(async (): Promise<string> => {
+      throw new Error('offline')
+    })
+    await resource.load()
+    resource.set('saved')
+    expect(resource.getState()).toMatchObject({ data: 'saved', error: null })
+  })
+})

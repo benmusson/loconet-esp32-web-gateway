@@ -5,6 +5,7 @@ import { layoutRoutes } from './routes/layout'
 import { statusRoutes } from './routes/status'
 import { systemRoutes } from './routes/system'
 import { throttleRoutes } from './routes/throttles'
+import { trainRoutes } from './routes/train'
 import {
   ApiError,
   Direction,
@@ -28,6 +29,14 @@ import {
   SwitchEvent,
   Throttle,
   ThrottleEvent,
+  TrainConfig,
+  TrainDrive,
+  TrainEvent,
+  TrainFunction,
+  TrainSchedule,
+  TrainSettings,
+  TrainStatus,
+  TrainZone,
   TransmitEvent,
 } from './schemas'
 
@@ -51,6 +60,11 @@ export const api = defineApi({
     {
       name: 'throttles',
       description: 'Locos the gateway drives on behalf of API clients.',
+    },
+    {
+      name: 'train',
+      description:
+        'One train running a loop of block-detected zones: attract mode, stall detection and a daily show.',
     },
     {
       name: 'events',
@@ -81,7 +95,15 @@ export const api = defineApi({
     SlotEvent,
     SwitchEvent,
     SensorEvent,
+    TrainZone,
+    TrainFunction,
+    TrainSchedule,
+    TrainConfig,
+    TrainSettings,
+    TrainStatus,
+    TrainDrive,
     ThrottleEvent,
+    TrainEvent,
     StatusEvent,
     Event,
     Message,
@@ -90,6 +112,7 @@ export const api = defineApi({
     ...statusRoutes,
     ...layoutRoutes,
     ...throttleRoutes,
+    ...trainRoutes,
     ...eventRoutes,
     ...systemRoutes,
   ],

@@ -7,6 +7,7 @@
 
 #include "layout.h"
 #include "throttle.h"
+#include "train.h"
 
 /** @brief The outcome of an operation. Shared by every front end: HTTP today, Modbus later. */
 typedef enum ControlResult {
@@ -35,5 +36,15 @@ ControlResult control_acquire_throttle(uint16_t address, bool steal, Throttle *o
 ControlResult control_drive_throttle(uint16_t address, const ThrottleDrive *drive, Throttle *out);
 
 ControlResult control_release_throttle(uint16_t address);
+
+/** @brief Start attract mode. @p out receives the train's status. */
+ControlResult control_start_train(Train *out);
+
+ControlResult control_stop_train(Train *out);
+
+ControlResult control_drive_train(const TrainDriveRequest *request, Train *out);
+
+/** @brief Save and apply a new train configuration. CONTROL_INTERNAL when it can't be saved. */
+ControlResult control_configure_train(const TrainConfig *config);
 
 #endif

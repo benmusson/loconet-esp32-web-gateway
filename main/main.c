@@ -8,6 +8,7 @@
 #include "gateway.h"
 #include "leds.h"
 #include "log_ring.h"
+#include "network_time.h"
 #include "nvs_flash.h"
 #include "ota_update.h"
 #include "web_server.h"
@@ -54,6 +55,7 @@ void app_main(void) {
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
+    ESP_ERROR_CHECK(network_time_start());
     const esp_err_t gateway = gateway_start(events_publish);
     const esp_err_t web = main_start_web();
     if (gateway != ESP_OK) ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));

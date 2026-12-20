@@ -1,0 +1,20 @@
+import type { OpenApiDocument } from '@loconet-gateway/common'
+import type { Body } from '../../utils/operationsByTag'
+import SchemaView from './SchemaView'
+
+export interface BodyViewProps {
+  document: OpenApiDocument
+  body: Body
+}
+
+/**
+ * A request or response body: its content type and schema.
+ */
+export default function BodyView({ document, body }: BodyViewProps) {
+  return (
+    <div className="api-body">
+      <span className="muted">{body.contentType}</span>{' '}
+      {body.schema && <SchemaView document={document} schema={body.schema} />}
+    </div>
+  )
+}

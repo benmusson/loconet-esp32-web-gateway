@@ -18,13 +18,15 @@ jobs:
         run: npx biome ci .
       - name: Type check
         run: |
-          for project in packages/api-tools packages/ui apps/api apps/web; do
+          for project in packages/api-tools packages/ui apps/api apps/common apps/station apps/train; do
             npx tsc -p "$project"
           done
       - name: Test
         run: npm test
-      - name: Build the UI
-        run: npm run build -w @loconet-gateway/web
+      - name: Build the apps
+        run: |
+          npm run build -w @loconet-gateway/train
+          npm run build -w @loconet-gateway/station
 
   host:
     runs-on: ubuntu-latest

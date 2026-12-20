@@ -1,0 +1,17 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home > .muted {
+  margin: 0;
+  text-align: center;
+}
+
+.home-waiting {
+  margin: 48px 0;
+  color: var(--ui-muted-foreground);
+  font-size: 18px;
+  text-align: center;
+}

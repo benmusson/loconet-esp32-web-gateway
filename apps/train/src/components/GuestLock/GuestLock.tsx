@@ -1,0 +1,31 @@
+import { Button, Card, useAsyncAction } from '@esp32-web/ui'
+import type { TrainConfig } from '@loconet-gateway/api'
+import { ErrorText } from '@loconet-gateway/common'
+
+import { saveSettings } from '../../store'
+
+/**
+ * What the Settings page shows while guest mode is on: a deliberate way to turn it off.
+ */
+export default function GuestLock({ config }: { config: TrainConfig }) {
+  const { busy, error, run } = useAsyncAction()
+  return (
+    <Card
+      title="Settings are locked"
+      description="Guest mode is on, so visitors can run the show but not change it."
+    >
+      <div>
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={() =>
+            run(() => saveSettings({ ...config, guest_mode: false }))
+          }
+        >
+          Turn off guest mode
+        </Button>
+      </div>
+      <ErrorText error={error} />
+    </Card>
+  )
+}

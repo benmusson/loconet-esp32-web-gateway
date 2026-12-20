@@ -4,6 +4,7 @@ import { Milliseconds } from './common'
 import { Power, Sensor, Slot, Switch } from './layout'
 import { Status } from './status'
 import { Throttle } from './throttle'
+import { TrainStatus } from './train'
 
 export const Packet = Type.Object(
   {
@@ -43,6 +44,7 @@ export const Snapshot = Type.Object(
     switches: Type.Array(Switch),
     sensors: Type.Array(Sensor),
     throttles: Type.Array(Throttle),
+    train: TrainStatus,
     packets: Type.Array(Packet, {
       description: 'The most recent packets, oldest first, up to 64.',
     }),
@@ -90,6 +92,10 @@ export const ThrottleEvent = Type.Object(
     description: 'A throttle changed. State `released` means it was removed.',
   }
 )
+export const TrainEvent = Type.Object(
+  { type: Type.Literal('train'), train: TrainStatus },
+  { $id: 'TrainEvent' }
+)
 export const StatusEvent = Type.Object(
   { type: Type.Literal('status'), status: Status },
   { $id: 'StatusEvent', description: 'Sent every 5 s.' }
@@ -104,6 +110,7 @@ export const Event = Type.Union(
     SwitchEvent,
     SensorEvent,
     ThrottleEvent,
+    TrainEvent,
     StatusEvent,
   ],
   { $id: 'Event' }

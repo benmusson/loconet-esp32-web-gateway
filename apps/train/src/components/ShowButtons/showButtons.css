@@ -1,0 +1,19 @@
+.show-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.show-buttons .ui-button {
+  height: 64px;
+  font-size: 20px;
+}
+
+.show-buttons .ui-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.show-buttons .error-text {
+  grid-column: 1 / -1;
+}

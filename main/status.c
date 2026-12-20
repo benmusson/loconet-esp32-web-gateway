@@ -9,6 +9,7 @@
 #include "esp_app_desc.h"
 #include "esp_system.h"
 #include "gateway.h"
+#include "network_time.h"
 #include "ota_update.h"
 #include "wifi_manager.h"
 
@@ -29,6 +30,8 @@ static void status_read_system(StatusSystem *const out) {
         .crash_dump = crash_dump_present(),
     };
     strlcpy(out->partition, ota_update_partition(), sizeof(out->partition));
+    struct tm local;
+    if (network_time_local(&local)) strftime(out->time, sizeof(out->time), "%Y-%m-%dT%H:%M:%S", &local);
 }
 
 static void status_read_network(StatusNetwork *const out) {

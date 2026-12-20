@@ -24,6 +24,10 @@ export const Status = Type.Object(
         Type.Literal('undefined'),
       ]),
       crash_dump: Type.Boolean(),
+      time: Type.Union([Type.String(), Type.Null()], {
+        description:
+          'Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network.',
+      }),
     }),
     network: Type.Object({
       hostname: Type.String(),

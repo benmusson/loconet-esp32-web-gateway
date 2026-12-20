@@ -1,7 +1,12 @@
 # LocoNet ESP32 Web Gateway
 
-Firmware for the ESP32 LocoNet/RS485 board that puts a LocoNet bus on Wi-Fi. The gateway serves a web UI
-for watching the bus and driving locos, and an HTTP and WebSocket API for other programs. It runs on
+Firmware for the ESP32 LocoNet/RS485 board that puts a LocoNet bus on Wi-Fi. It serves two web apps and an
+HTTP and WebSocket API for other programs:
+
+- The Christmas Train app, at `/`, runs one train around a loop of block-detected zones. Anyone can start the
+  show; the gateway runs the train from station to station on its own, stops it if it stalls, and can start
+  and end the show on a daily schedule.
+- The Command Station app, at `/station/`, shows everything on the bus and drives any loco. It runs on
 [loconet-esp32](https://github.com/benmusson/loconet-esp32), the ESP-IDF port of
 [loconet-c](https://github.com/benmusson/loconet-c).
 
@@ -13,9 +18,11 @@ page works in setup mode with no internet connection.
 | Path | Contents |
 |---|---|
 | `main/` | The gateway firmware: LocoNet state, throttles, the control layer and the API handlers |
-| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device` |
+| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
 | `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C route table and the UI's types are generated from it |
-| `apps/web/` | The web UI (React and Vite) |
+| `apps/train/` | The Christmas Train app (React and Vite) |
+| `apps/station/` | The Command Station app |
+| `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
 | `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1 and an ESP-IDF route table |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state and JSON code, and the API contract fixtures |
@@ -46,7 +53,22 @@ If the saved network can't be joined after 5 attempts, the setup access point op
 keeps trying. If you change the network and the new one never connects, the gateway goes back to the old
 one on its own.
 
-## Web UI
+## Christmas Train
+
+One train runs a loop divided into zones, each with a block detector that reports through OPC_INPUT_REP. The
+zones are passed in order. The gateway itself runs the train, so it keeps going with no phone or browser open:
+
+- Attract mode: the train runs at cruise speed, slows into each station zone, stops for its dwell time, then
+  leaves for the next station.
+- Stall detection: if the train doesn't reach the next zone within that zone's timeout, the gateway stops it
+  and says where. If it doesn't know where the train is, it runs at cruise speed until a zone reports it.
+- Show schedule: attract mode starts and ends at set times each day, with the lights on, using network time.
+- Driving by hand ends attract mode; stall detection stays on while the train moves.
+
+Zones, the loco address, speeds, function buttons, the schedule and guest mode are set in the app and kept on
+the gateway (`PUT /api/train/settings`).
+
+## Command Station app
 
 - Throttles: acquire a loco by address, or take over one held elsewhere. Speed, direction, stop and
   emergency stop, F0 to F28, release. Locos in use on the layout are listed below.
@@ -75,6 +97,9 @@ message about it. Times are milliseconds since the gateway started.
 | GET | `/api/sensors` | Sensor inputs seen on the bus |
 | GET, POST | `/api/throttles` | Throttles the gateway holds; POST `{"address": 3}` acquires a loco |
 | GET, PATCH, DELETE | `/api/throttles/{address}` | PATCH speed, direction, emergency stop and functions; DELETE releases |
+| GET, PATCH | `/api/train` | The train's state and zone; PATCH drives it by hand |
+| POST | `/api/train/start`, `/api/train/stop` | Start attract mode, or stop |
+| GET, PUT | `/api/train/settings` | The train, its zones and the show schedule |
 | GET | `/api/events` | WebSocket: snapshot, then events |
 | GET, PUT | `/api/system/network` | Wi-Fi settings; PUT saves and restarts |
 | POST | `/api/system/firmware` | Install firmware (body: the `.bin`) |
@@ -106,7 +131,7 @@ To work on the UI against a running gateway:
 
 ```powershell
 $env:GATEWAY = "http://loconet-gw.local"
-npm run dev -w @loconet-gateway/web
+npm run dev -w @loconet-gateway/train
 ```
 
 The host tests build the firmware's state machines and JSON encoders with gcc and run them. The contract

@@ -20,13 +20,15 @@ export interface ThemeControl<Name extends string = BaseTheme> {
  * An app can add its own themes by name; each needs a `:root[data-theme="name"]` block of tokens.
  * @param storageKey The localStorage key holding the user's choice.
  * @param extraThemes Theme names the app adds to `light` and `dark`. Pass a constant array.
+ * @param fallback The theme before the user picks one; `system` follows the system.
  */
 export default function useTheme<Extra extends string = never>(
   storageKey: string,
-  extraThemes: readonly Extra[] = []
+  extraThemes: readonly Extra[] = [],
+  fallback: ThemePreference<BaseTheme | Extra> = 'system'
 ): ThemeControl<BaseTheme | Extra> {
   const [preference, setStoredPreference] = useState(() =>
-    parsePreference(localStorage.getItem(storageKey), extraThemes)
+    parsePreference(localStorage.getItem(storageKey), extraThemes, fallback)
   )
   const [prefersDark, setPrefersDark] = useState(
     () => darkSchemeQuery().matches

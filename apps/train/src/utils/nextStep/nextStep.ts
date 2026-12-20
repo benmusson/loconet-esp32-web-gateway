@@ -1,0 +1,10 @@
+export const WIZARD_STEPS = ['zones', 'stations', 'test', 'finish'] as const
+export type WizardStep = (typeof WIZARD_STEPS)[number]
+
+/**
+ * The step after this one, or null on the last step.
+ * @param step The current step.
+ */
+export default function nextStep(step: WizardStep): WizardStep | null {
+  return WIZARD_STEPS[WIZARD_STEPS.indexOf(step) + 1] ?? null
+}

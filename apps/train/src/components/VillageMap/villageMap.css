@@ -1,0 +1,125 @@
+.village-map {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-card);
+}
+
+.village-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.map-ground {
+  fill: color-mix(in oklab, var(--ui-success) 10%, var(--ui-card));
+}
+
+.map-tree path {
+  fill: color-mix(in oklab, var(--ui-success) 55%, var(--ui-card));
+}
+
+.map-tree rect,
+.map-house path {
+  fill: color-mix(in oklab, var(--ui-warning) 30%, var(--ui-muted-foreground));
+}
+
+.map-window {
+  fill: var(--ui-warning);
+}
+
+.map-bed {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ui-foreground) 12%, transparent);
+  stroke-width: 14;
+  stroke-linejoin: round;
+}
+
+.map-zone-track {
+  fill: none;
+  stroke: var(--ui-muted-foreground);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke 0.4s var(--ui-ease);
+}
+
+.map-zone[data-next] .map-zone-track {
+  stroke: var(--ui-warning);
+  stroke-dasharray: 10 6;
+  animation: map-next 1.2s linear infinite;
+}
+
+.map-zone[data-current] .map-zone-track {
+  stroke: var(--ui-primary);
+}
+
+.map-zone-label {
+  fill: var(--ui-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.map-zone[data-next] .map-zone-label {
+  fill: var(--ui-warning);
+}
+
+.map-station path {
+  fill: var(--ui-danger);
+}
+
+.map-station rect {
+  fill: var(--ui-card);
+}
+
+.map-train {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+}
+
+.map-train-body {
+  fill: var(--ui-primary);
+  stroke: var(--ui-primary-foreground);
+  stroke-width: 1.2;
+}
+
+.map-train-cab {
+  fill: color-mix(in oklab, var(--ui-primary-foreground) 70%, transparent);
+}
+
+.map-train-lamp {
+  fill: var(--ui-muted-foreground);
+}
+
+.map-train-beam {
+  fill: var(--ui-warning);
+  opacity: 0;
+}
+
+.map-train[data-lights] .map-train-lamp {
+  fill: var(--ui-warning);
+}
+
+.map-train[data-lights] .map-train-beam {
+  opacity: 0.35;
+}
+
+.map-finding text {
+  fill: var(--ui-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+@keyframes map-next {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-zone[data-next] .map-zone-track {
+    animation: none;
+  }
+}

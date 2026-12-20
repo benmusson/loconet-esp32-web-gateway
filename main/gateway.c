@@ -10,11 +10,14 @@
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "gateway_train.h"
 #include "json_event.h"
 #include "json_layout.h"
 #include "json_packet.h"
 #include "json_throttle.h"
 #include "loconet_esp32.h"
+#include "network_time.h"
+#include "train_store.h"
 
 #define GATEWAY_INBOX_SIZE 32
 #define GATEWAY_TICK_MS 20
@@ -145,6 +148,7 @@ static void gateway_handle_message(const GatewayInbound *const inbound) {
     gateway_emit(json_event("packet", "packet", json_packet(packet)));
     const LayoutChanges layout = layout_apply(&state->layout, &inbound->message, inbound->ts_ms);
     gateway_emit_layout(&layout);
+    gateway_train_sensors(state, &layout, inbound->ts_ms);
     ThrottleOutbox outbox = {.count = 0};
     const ThrottleChanges throttles =
         throttle_table_message(&state->throttles, &inbound->message, inbound->ts_ms, &outbox);
@@ -198,6 +202,7 @@ static void gateway_tick(const int64_t now_ms) {
     GatewayState *const state = &gateway.state;
     gateway_tick_pulses(state, now_ms);
     gateway_tick_scan(state, now_ms);
+    gateway_train_tick(state, now_ms);
     ThrottleOutbox outbox = {.count = 0};
     const ThrottleChanges throttles = throttle_table_tick(&state->throttles, now_ms, &outbox);
     gateway_send_outbox(&outbox);
@@ -248,7 +253,10 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     gateway.lock = xSemaphoreCreateMutex();
     gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
     if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
-    gateway_state_init(&gateway.state, gateway_throttle_id());
+    TrainConfig train;
+    const bool train_saved = train_store_load(&train);
+    network_time_set_zone(train.schedule.time_zone);
+    gateway_state_init(&gateway.state, gateway_throttle_id(), &train, train_saved);
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;
     const BaseType_t created =
