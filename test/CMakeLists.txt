@@ -4,13 +4,11 @@ project(gateway_host_tests LANGUAGES C)
 
 include(FetchContent)
 FetchContent_Declare(loconet GIT_REPOSITORY https://github.com/benmusson/loconet-c.git GIT_TAG v0.1.1)
-FetchContent_Declare(cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.18)
+FetchContent_Declare(cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.18 SOURCE_SUBDIR sources-only)
 set(LOCONET_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(ENABLE_CJSON_TEST OFF CACHE BOOL "" FORCE)
-set(ENABLE_CJSON_UTILS OFF CACHE BOOL "" FORCE)
-set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(BUILD_SHARED_AND_STATIC_LIBS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(loconet cjson)
+add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
+target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
 
 set(GATEWAY_MAIN ${CMAKE_CURRENT_SOURCE_DIR}/../main)
 
@@ -29,7 +27,7 @@ add_library(gateway_core
     ${GATEWAY_MAIN}/json_request.c
     ${GATEWAY_MAIN}/json_train.c
 )
-target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN} ${cjson_SOURCE_DIR})
+target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN})
 target_link_libraries(gateway_core PUBLIC loconet cjson)
 
 function(gateway_host_target target)
