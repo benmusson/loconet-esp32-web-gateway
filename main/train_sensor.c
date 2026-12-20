@@ -15,7 +15,7 @@ typedef enum TrainEntry {
 } TrainEntry;
 
 static uint8_t train_zone_for_sensor(const Train *const train, const uint16_t address) {
-    for (uint8_t i = 0; i < train->config.zone_count; i++) {
+    for (uint8_t i = 0; i < train_zone_count(&train->config); i++) {
         if (train->config.zones[i].sensor == address) return (uint8_t)(i + 1);
     }
     return TRAIN_NO_ZONE;

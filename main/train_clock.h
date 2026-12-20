@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+#ifndef TRAIN_CLOCK_H
+#define TRAIN_CLOCK_H
+
+#include <stdint.h>
+
+#define TRAIN_CLOCK_SIZE 6
+
+/** @brief Write a minute of the day as HH:MM. */
+void train_clock_text(int minute, char out[TRAIN_CLOCK_SIZE]);
+
+/** @brief The minute of the day of an HH:MM time, as the API schema checks it. */
+uint16_t train_clock_minute(const char *text);
+
+#endif

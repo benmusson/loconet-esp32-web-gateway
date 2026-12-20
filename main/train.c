@@ -31,8 +31,8 @@ void train_init(Train *const train, const TrainConfig *const config, const uint3
 }
 
 static bool train_zones_equal(const TrainConfig *const a, const TrainConfig *const b) {
-    if (a->zone_count != b->zone_count) return false;
-    for (uint8_t i = 0; i < a->zone_count; i++) {
+    if (train_zone_count(a) != train_zone_count(b)) return false;
+    for (uint8_t i = 0; i < train_zone_count(a); i++) {
         if (a->zones[i].sensor != b->zones[i].sensor) return false;
     }
     return true;

@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "api_types.h"
 #include "loconet.h"
 
 #define TRAIN_ZONE_LIMIT 8
@@ -13,67 +14,28 @@
 #define TRAIN_TIMETABLE_LENGTH 4
 #define TRAIN_EXTRA_LAPS_LIMIT 3
 #define TRAIN_PERCENT_MAX 100
-#define TRAIN_NAME_SIZE 24
-#define TRAIN_LABEL_SIZE 16
-#define TRAIN_TIME_ZONE_SIZE 48
-#define TRAIN_NO_FUNCTION 0xFF
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
 #define TRAIN_NO_TIME (-1)
 #define TRAIN_MINUTES_PER_DAY 1440
 #define TRAIN_MS_PER_S 1000
 
-typedef struct TrainZone {
-    char name[TRAIN_NAME_SIZE];
-    uint16_t sensor;
-    bool station;
-    uint8_t approach_speed;
-    uint16_t stop_delay_s;
-    /** @brief Seconds allowed to cross the zone at regular speed. */
-    uint16_t timeout_s;
-} TrainZone;
+/** @brief A zone of the loop, in the API's own type: the generated ApiTrainZone. */
+typedef ApiTrainZone TrainZone;
 
-typedef struct TrainFunction {
-    uint8_t number;
-    char label[TRAIN_LABEL_SIZE];
-    bool momentary;
-} TrainFunction;
+typedef ApiTrainFunction TrainFunction;
 
 /** @brief How the timetable varies its trips. */
-typedef struct TrainTimetable {
-    uint8_t regular_speed;
-    uint8_t leisurely_speed;
-    uint8_t express_speed;
-    uint16_t dwell_min_s;
-    uint16_t dwell_max_s;
-    uint8_t reverse_percent;
-    uint8_t extra_laps_percent;
-    uint8_t extra_laps_max;
-    uint8_t pace_percent;
-} TrainTimetable;
+typedef ApiTrainTimetable TrainTimetable;
 
-/** @brief The daily opening hours, as minutes of the local day. Closing may be after midnight. */
-typedef struct TrainHours {
-    bool enabled;
-    uint16_t open_minute;
-    uint16_t close_minute;
-    char time_zone[TRAIN_TIME_ZONE_SIZE];
-} TrainHours;
+/** @brief The daily opening hours as local HH:MM times. Closing may be after midnight. */
+typedef ApiTrainHours TrainHours;
 
-typedef struct TrainConfig {
-    uint16_t address;
-    uint8_t speed_limit;
-    /** @brief The function turned on when the timetable starts, or TRAIN_NO_FUNCTION. */
-    uint8_t lights_function;
-    /** @brief Zones in the order the train passes them running forward. */
-    uint8_t zone_count;
-    TrainZone zones[TRAIN_ZONE_LIMIT];
-    uint8_t function_count;
-    TrainFunction functions[TRAIN_FUNCTION_LIMIT];
-    TrainTimetable timetable;
-    TrainHours hours;
-    bool guest_mode;
-} TrainConfig;
+/**
+ * @brief The train's settings, in the API's own type, so a new setting needs no mapping. Zones are in the order the
+ *        train passes them running forward; the lights function is turned on only when has_lights_function is set.
+ */
+typedef ApiTrainConfig TrainConfig;
 
 typedef enum TrainState {
     TRAIN_STOPPED = 0,
@@ -238,5 +200,8 @@ bool train_moving(const Train *train);
 
 /** @brief Whether @p minute falls between opening and closing, which may run past midnight. */
 bool train_hours_contain(const TrainHours *hours, int minute);
+
+/** @brief The number of zones, which the schema bounds by TRAIN_ZONE_LIMIT. */
+uint8_t train_zone_count(const TrainConfig *config);
 
 #endif

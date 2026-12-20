@@ -2,19 +2,22 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import { Milliseconds } from './common'
 
+const Text = Type.String({ maxLength: 32 })
+const Address = Type.String({ maxLength: 15 })
+
 export const Status = Type.Object(
   {
     firmware: Type.Object({
-      version: Type.String(),
-      idf: Type.String(),
-      built: Type.String(),
+      version: Text,
+      idf: Text,
+      built: Text,
     }),
     system: Type.Object({
       uptime_ms: Milliseconds,
       free_heap: Type.Integer(),
       min_free_heap: Type.Integer(),
       reset_reason: Type.String(),
-      partition: Type.String(),
+      partition: Text,
       ota_state: Type.Union([
         Type.Literal('new'),
         Type.Literal('pending_verify'),
@@ -24,24 +27,24 @@ export const Status = Type.Object(
         Type.Literal('undefined'),
       ]),
       crash_dump: Type.Boolean(),
-      time: Type.Union([Type.String(), Type.Null()], {
+      time: Type.Union([Type.String({ maxLength: 19 }), Type.Null()], {
         description:
           'Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network.',
       }),
     }),
     network: Type.Object({
-      hostname: Type.String(),
+      hostname: Text,
       station: Type.Object({
         configured: Type.Boolean(),
         connected: Type.Boolean(),
-        ssid: Type.String(),
-        ip: Type.String(),
+        ssid: Text,
+        ip: Address,
         rssi: Type.Integer(),
       }),
       access_point: Type.Object({
         active: Type.Boolean(),
-        ssid: Type.String(),
-        ip: Type.String(),
+        ssid: Text,
+        ip: Address,
       }),
     }),
     loconet: Type.Object({

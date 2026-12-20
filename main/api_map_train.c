@@ -2,10 +2,10 @@
 
 #include <stdio.h>
 
-#include "api_map_clock.h"
 #include "api_map_layout.h"
 #include "api_map_throttle.h"
 #include "api_map_train.h"
+#include "train_clock.h"
 #include "train_estimate.h"
 
 static const ApiTrainStatusState api_map_train_states[] = {
@@ -95,14 +95,14 @@ static void api_map_timetable(const Train *const train, const int64_t now_ms, Ap
 }
 
 static void api_map_zone_stats(const Train *const train, ApiTrainStatus *const out) {
-    for (uint8_t i = 0; i < train->config.zone_count; i++) {
+    for (uint8_t i = 0; i < train_zone_count(&train->config); i++) {
         const TrainZoneStats *const stats = &train->zone_stats[i];
         ApiTrainZoneStats *const zone = &out->zones[i];
         api_map_train_time(stats->entered_ms, &zone->has_entered_ms, &zone->entered_ms);
         api_map_train_time(stats->last_ms, &zone->has_last_ms, &zone->last_ms);
         api_map_train_time(stats->average_ms, &zone->has_average_ms, &zone->average_ms);
     }
-    out->zones_count = train->config.zone_count;
+    out->zones_count = train_zone_count(&train->config);
 }
 
 void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTrainStatus *const out) {
@@ -126,5 +126,17 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
     api_map_timetable(train, now_ms, out);
     api_map_zone_stats(train, out);
     out->has_message = api_map_train_message(train, out->message, sizeof(out->message));
-    if (out->has_time) api_map_clock_text(train->minute, out->time);
+    if (out->has_time) train_clock_text(train->minute, out->time);
+}
+
+TrainDriveRequest api_map_train_drive(const ApiTrainDrive *const body) {
+    const TrainDriveRequest request = {
+        .set_speed = body->has_speed,
+        .speed = body->speed,
+        .set_direction = body->has_direction,
+        .direction = api_map_loconet_direction(body->direction),
+        .function_mask = body->has_functions ? body->functions.mask : 0,
+        .functions = body->has_functions ? body->functions.values : 0,
+    };
+    return request;
 }

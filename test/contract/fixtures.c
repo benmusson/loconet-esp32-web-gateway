@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "api_map_snapshot.h"
-#include "api_map_status.h"
 #include "api_map_train.h"
 
 static GatewayState state;
@@ -90,27 +89,28 @@ static void build_throttles(void) {
 }
 
 static Status example_status(void) {
-    const StatusFirmware firmware = {.version = "1.0.0", .idf = "v5.5.1", .built = "Dec 20 2026 12:00:00"};
-    const StatusSystem system = {
+    const ApiStatusFirmware firmware = {.version = "1.0.0", .idf = "v5.5.1", .built = "Dec 20 2026 12:00:00"};
+    const ApiStatusSystem system = {
         .uptime_ms = 123456,
         .free_heap = 150000,
         .min_free_heap = 120000,
         .reset_reason = "power_on",
         .partition = "ota_0",
-        .ota_state = "valid",
+        .ota_state = API_STATUS_SYSTEM_OTA_STATE_VALID,
         .crash_dump = false,
+        .has_time = true,
         .time = "2026-12-20T17:05:00",
     };
-    const StatusStation station = {
+    const ApiStatusNetworkStation station = {
         .configured = true,
         .connected = true,
         .ssid = "layout",
         .ip = "192.168.1.50",
         .rssi = -61,
     };
-    const StatusAccessPoint access_point = {.active = false};
-    const StatusNetwork network = {.hostname = "loconet-gw", .station = station, .access_point = access_point};
-    const StatusLocoNet loconet = {.throttle_id = 0x1234, .last_packet_ms = LAYOUT_NEVER};
+    const ApiStatusNetworkAccessPoint access_point = {.active = false};
+    const ApiStatusNetwork network = {.hostname = "loconet-gw", .station = station, .access_point = access_point};
+    const ApiStatusLoconet loconet = {.throttle_id = 0x1234, .has_last_packet_ms = false};
     const Status status = {
         .firmware = firmware,
         .system = system,
@@ -146,9 +146,7 @@ static cJSON *sensor_json(const LayoutSensor *const sensor) {
 }
 
 static cJSON *status_json(const Status *const status) {
-    ApiStatus wire;
-    api_map_status(status, &wire);
-    return api_status_to_json(&wire);
+    return api_status_to_json(status);
 }
 
 static cJSON *train_json(const Train *const train, const int64_t now_ms) {
@@ -158,9 +156,8 @@ static cJSON *train_json(const Train *const train, const int64_t now_ms) {
 }
 
 static cJSON *settings_json(const bool saved, const TrainConfig *const config) {
-    ApiTrainSettings wire = {.saved = saved};
-    api_map_train_config(config, &wire.config);
-    return api_train_settings_to_json(&wire);
+    const ApiTrainSettings settings = {.saved = saved, .config = *config};
+    return api_train_settings_to_json(&settings);
 }
 
 static void add_event(cJSON *const array, const ApiEvent *const event) {
@@ -196,7 +193,7 @@ static cJSON *events(const Status *const status) {
     api_map_throttle(&state.throttles.throttles[0], &event.as.throttle.throttle);
     add_event(array, &event);
     event.type = API_EVENT_STATUS;
-    api_map_status(status, &event.as.status.status);
+    event.as.status.status = *status;
     add_event(array, &event);
     event.type = API_EVENT_TRAIN;
     api_map_train_status(&state.train, 80, &event.as.train.train);
@@ -308,9 +305,9 @@ static cJSON *train_settings(void) {
         .extra_laps_max = 3,
         .pace_percent = 100,
     };
-    config.hours = (TrainHours){.enabled = true, .open_minute = 22 * 60, .close_minute = 90, .time_zone = "CST6CDT"};
-    config.lights_function = TRAIN_NO_FUNCTION;
-    config.zone_count = 4;
+    config.hours = (TrainHours){.enabled = true, .open = "22:00", .close = "01:30", .time_zone = "CST6CDT"};
+    config.has_lights_function = false;
+    config.zones_count = 4;
     cJSON_AddItemToArray(array, settings_json(true, &config));
     return array;
 }

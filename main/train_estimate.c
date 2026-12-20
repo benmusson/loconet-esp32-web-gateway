@@ -17,7 +17,7 @@ static int64_t train_remaining_ms(const Train *const train, const int64_t now_ms
 static int64_t train_mean_crossing_ms(const Train *const train) {
     int64_t total = 0;
     int64_t count = 0;
-    for (uint8_t i = 0; i < train->config.zone_count; i++) {
+    for (uint8_t i = 0; i < train_zone_count(&train->config); i++) {
         if (train->zone_stats[i].average_ms == TRAIN_NO_TIME) continue;
         total += train->zone_stats[i].average_ms;
         count++;
@@ -49,7 +49,7 @@ static int64_t train_route_ms(
     const uint8_t pace_speed = train_pace_speed(config, trip->pace);
     const uint8_t approach_speed = train_limited_speed(config, destination->approach_speed);
     const int crossings =
-        train_zone_distance(config, start, trip->to, trip->direction) + trip->laps * config->zone_count;
+        train_zone_distance(config, start, trip->to, trip->direction) + trip->laps * train_zone_count(config);
     int64_t total = (int64_t)destination->stop_delay_s * TRAIN_MS_PER_S;
     uint8_t zone = start;
     for (int i = 0; i < crossings; i++) {

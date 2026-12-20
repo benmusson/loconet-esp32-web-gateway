@@ -60,7 +60,7 @@ esp_err_t api_stop_train(httpd_req_t *const req) {
 static void api_train_settings(ApiTrainSettings *const out) {
     const GatewayState *const state = gateway_lock();
     out->saved = state->train_saved;
-    api_map_train_config(&state->train.config, &out->config);
+    out->config = state->train.config;
     gateway_unlock();
 }
 
@@ -70,13 +70,11 @@ esp_err_t api_get_train_settings(httpd_req_t *const req) {
     return api_get_train_settings_ok(req, &reply);
 }
 
-esp_err_t api_set_train_settings(httpd_req_t *const req, const ApiTrainConfig *const body) {
-    TrainConfig config;
-    api_map_train_config_from_wire(body, &config);
-    if (!train_config_valid(&config)) {
+esp_err_t api_set_train_settings(httpd_req_t *const req, const TrainConfig *const body) {
+    if (!train_config_valid(body)) {
         return api_reply_bad_request(req, "Two zones share a sensor, or dwell_min_s is more than dwell_max_s");
     }
-    const ControlResult result = control_configure_train(&config);
+    const ControlResult result = control_configure_train(body);
     if (result != CONTROL_OK) return api_reply_control_error(req, result);
     ApiTrainSettings reply;
     api_train_settings(&reply);

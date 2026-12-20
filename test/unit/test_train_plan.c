@@ -26,7 +26,7 @@ static void generate_trips(const TrainConfig *const config, const uint32_t seed)
 }
 
 static void time_every_zone(const int64_t crossing_ms) {
-    for (uint8_t i = 0; i < train.config.zone_count; i++) train.zone_stats[i].average_ms = crossing_ms;
+    for (uint8_t i = 0; i < train.config.zones_count; i++) train.zone_stats[i].average_ms = crossing_ms;
 }
 
 static TrainTripTimes estimate(const uint8_t index) {

@@ -4,8 +4,8 @@
 
 uint8_t train_zone_ahead(const TrainConfig *const config, const uint8_t zone, const LocoNetDirection direction) {
     if (zone == TRAIN_NO_ZONE) return TRAIN_NO_ZONE;
-    if (direction == LOCONET_DIRECTION_REVERSE) return zone <= 1 ? config->zone_count : (uint8_t)(zone - 1);
-    return zone >= config->zone_count ? 1 : (uint8_t)(zone + 1);
+    if (direction == LOCONET_DIRECTION_REVERSE) return zone <= 1 ? train_zone_count(config) : (uint8_t)(zone - 1);
+    return zone >= train_zone_count(config) ? 1 : (uint8_t)(zone + 1);
 }
 
 uint8_t train_zone_distance(
@@ -15,16 +15,16 @@ uint8_t train_zone_distance(
     const LocoNetDirection direction
 ) {
     uint8_t zone = from;
-    for (uint8_t steps = 1; steps < config->zone_count; steps++) {
+    for (uint8_t steps = 1; steps < train_zone_count(config); steps++) {
         zone = train_zone_ahead(config, zone, direction);
         if (zone == to) return steps;
     }
-    return config->zone_count;
+    return train_zone_count(config);
 }
 
 uint8_t train_station_ahead(const TrainConfig *const config, const uint8_t zone, const LocoNetDirection direction) {
     uint8_t candidate = zone;
-    for (uint8_t steps = 0; steps < config->zone_count; steps++) {
+    for (uint8_t steps = 0; steps < train_zone_count(config); steps++) {
         candidate = train_zone_ahead(config, candidate, direction);
         if (candidate != TRAIN_NO_ZONE && train_zone_config(config, candidate)->station) return candidate;
     }
@@ -32,7 +32,7 @@ uint8_t train_station_ahead(const TrainConfig *const config, const uint8_t zone,
 }
 
 bool train_has_station(const TrainConfig *const config) {
-    for (uint8_t i = 0; i < config->zone_count; i++) {
+    for (uint8_t i = 0; i < train_zone_count(config); i++) {
         if (config->zones[i].station) return true;
     }
     return false;

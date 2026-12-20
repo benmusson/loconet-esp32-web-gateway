@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include "test.h"
+#include "train_clock.h"
 #include "train_harness.h"
 
 #define MINUTE(hours, minutes) ((hours) * 60 + (minutes))
@@ -19,8 +20,8 @@ static void cross_into(const uint8_t zone, const int seconds) {
 static void reset_with_hours(const int open, const int close) {
     TrainConfig config = calm_config();
     config.hours.enabled = true;
-    config.hours.open_minute = (uint16_t)open;
-    config.hours.close_minute = (uint16_t)close;
+    train_clock_text(open, config.hours.open);
+    train_clock_text(close, config.hours.close);
     reset_with(&config);
 }
 
@@ -96,8 +97,8 @@ static void finishing_before_setting_off_parks_with_the_lights_off(void) {
 }
 
 static void the_hours_may_cross_midnight(void) {
-    const TrainHours evening = {.enabled = true, .open_minute = MINUTE(17, 0), .close_minute = MINUTE(21, 0)};
-    const TrainHours night = {.enabled = true, .open_minute = MINUTE(22, 0), .close_minute = MINUTE(2, 0)};
+    const TrainHours evening = {.enabled = true, .open = "17:00", .close = "21:00"};
+    const TrainHours night = {.enabled = true, .open = "22:00", .close = "02:00"};
     TEST_ASSERT(train_hours_contain(&evening, MINUTE(18, 0)) && !train_hours_contain(&evening, MINUTE(21, 0)));
     TEST_ASSERT(train_hours_contain(&night, MINUTE(23, 0)) && train_hours_contain(&night, MINUTE(1, 0)));
     TEST_ASSERT(!train_hours_contain(&night, MINUTE(12, 0)) && !train_hours_contain(&night, MINUTE(2, 0)));

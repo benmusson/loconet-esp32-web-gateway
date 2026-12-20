@@ -29,7 +29,7 @@ static bool train_random_chance(uint32_t *const state, const uint8_t percent) {
 
 static uint8_t train_station_count_except(const TrainConfig *const config, const uint8_t excluded) {
     uint8_t count = 0;
-    for (uint8_t zone = 1; zone <= config->zone_count; zone++) {
+    for (uint8_t zone = 1; zone <= train_zone_count(config); zone++) {
         if (zone != excluded && train_zone_config(config, zone)->station) count++;
     }
     return count;
@@ -39,7 +39,7 @@ static uint8_t train_random_station(const TrainConfig *const config, uint32_t *c
     const uint8_t count = train_station_count_except(config, from);
     if (count == 0) return from;
     uint8_t remaining = (uint8_t)train_random_below(random, count);
-    for (uint8_t zone = 1; zone <= config->zone_count; zone++) {
+    for (uint8_t zone = 1; zone <= train_zone_count(config); zone++) {
         if (zone == from || !train_zone_config(config, zone)->station) continue;
         if (remaining == 0) return zone;
         remaining--;

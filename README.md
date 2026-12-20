@@ -17,7 +17,7 @@ page works in setup mode with no internet connection.
 
 | Path | Contents |
 |---|---|
-| `main/` | The gateway firmware: LocoNet state, throttles, the control layer, the API handlers and the mapping between the gateway's structs and the API's |
+| `main/` | The gateway firmware: LocoNet state, throttles, the control layer, the API handlers and the mapping from LocoNet state to the API's types |
 | `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
 | `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
 | `apps/train/` | The Christmas Train app (React and Vite) |
@@ -176,8 +176,10 @@ npm run dev -w @loconet-gateway/train
    success status, such as `api_drive_train_accepted(req, &status)`. Write the handler in `main/api_<tag>.c`.
    It runs only after the body and parameters have been read and checked; a request that breaks a rule gets a
    400 that names the field and the rule, such as `speed: must be at most 126`.
-4. Put the conversion between the gateway's structs and the API's in `main/api_map_*.c`, field by field, so
-   the compiler checks it.
+4. Where the gateway keeps its own structs, such as layout state in loconet-c's types, convert them in
+   `main/api_map_*.c` so the compiler checks every field. Data that exists for the API uses the generated type
+   itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new setting or status field
+   needs C only where it is used.
 
 ### Generated C
 
@@ -196,8 +198,8 @@ The structs are encoded and decoded by the `api_codec` component from field tabl
 checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
 listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
-one, a lenient decoder that keeps the default of a missing field. The gateway's defaults for the train come from
-`api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has
+one, a lenient decoder that keeps the default of a missing field. The train's settings are an `ApiTrainConfig`, its defaults
+are `api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has
 brought an older shape up to date.
 
 The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc and run

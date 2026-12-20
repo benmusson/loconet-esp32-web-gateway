@@ -13,7 +13,7 @@ static void the_defaults_are_valid(void) {
     TrainConfig config;
     train_default_config(&config);
     TEST_ASSERT(train_config_valid(&config));
-    TEST_ASSERT(config.address == 2 && config.zone_count == 8 && config.lights_function == 0);
+    TEST_ASSERT(config.address == 2 && config.zones_count == 8 && config.has_lights_function);
     TEST_ASSERT(config.zones[1].station && config.zones[3].station && !config.zones[0].station);
     TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && strcmp(config.zones[4].name, "Zone 5") == 0);
 }
@@ -25,21 +25,12 @@ static void duplicate_sensors_are_invalid(void) {
     TEST_ASSERT(!train_config_valid(&config));
 }
 
-static void timetable_values_are_checked(void) {
+static void the_shortest_wait_is_no_longer_than_the_longest(void) {
     TrainConfig config = calm_config();
     config.timetable.dwell_min_s = DWELL_S + 1;
     TEST_ASSERT(!train_config_valid(&config));
-    config = calm_config();
-    config.timetable.reverse_percent = 101;
-    TEST_ASSERT(!train_config_valid(&config));
-    config = calm_config();
-    config.timetable.extra_laps_max = 0;
-    TEST_ASSERT(!train_config_valid(&config));
-    config.timetable.extra_laps_max = 4;
-    TEST_ASSERT(!train_config_valid(&config));
-    config = calm_config();
-    config.timetable.express_speed = 127;
-    TEST_ASSERT(!train_config_valid(&config));
+    config.timetable.dwell_min_s = DWELL_S;
+    TEST_ASSERT(train_config_valid(&config));
 }
 
 static void starting_acquires_the_loco_and_turns_the_lights_on(void) {
@@ -289,7 +280,7 @@ static void track_power_off_halts_the_train_with_its_cause(void) {
 static const Test tests[] = {
     {"the defaults are valid", the_defaults_are_valid},
     {"duplicate sensors are invalid", duplicate_sensors_are_invalid},
-    {"timetable values are checked", timetable_values_are_checked},
+    {"the shortest wait is no longer than the longest", the_shortest_wait_is_no_longer_than_the_longest},
     {"starting acquires the loco and turns the lights on", starting_acquires_the_loco_and_turns_the_lights_on},
     {"an unknown position is found running forward at leisurely speed",
      an_unknown_position_is_found_running_forward_at_leisurely_speed},

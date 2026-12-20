@@ -54,15 +54,13 @@ add_library(gateway_core
     ${GATEWAY_MAIN}/train_estimate.c
     ${GATEWAY_MAIN}/train_saved.c
     ${GATEWAY_MAIN}/train_saved_migrate.c
-    ${GATEWAY_MAIN}/api_map_clock.c
+    ${GATEWAY_MAIN}/train_clock.c
     ${GATEWAY_MAIN}/api_map_layout.c
     ${GATEWAY_MAIN}/api_map_packet.c
     ${GATEWAY_MAIN}/api_map_packet_fields.c
     ${GATEWAY_MAIN}/api_map_snapshot.c
-    ${GATEWAY_MAIN}/api_map_status.c
     ${GATEWAY_MAIN}/api_map_throttle.c
-    ${GATEWAY_MAIN}/api_map_train_config.c
-    ${GATEWAY_MAIN}/api_map_train_status.c
+    ${GATEWAY_MAIN}/api_map_train.c
 )
 target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN})
 target_link_libraries(gateway_core PUBLIC loconet api_codec)

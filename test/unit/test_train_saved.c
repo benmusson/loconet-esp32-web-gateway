@@ -26,12 +26,18 @@ static ApiError error;
 static void a_2025_setup_keeps_its_zones_and_functions(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse(setup_2025, &config, &error));
-    TEST_ASSERT(config.address == 3 && config.speed_limit == 90 && config.lights_function == 0 && config.guest_mode);
-    TEST_ASSERT(config.zone_count == 4 && strcmp(config.zones[2].name, "Village") == 0);
+    TEST_ASSERT(
+        config.address == 3
+        && config.speed_limit == 90
+        && config.has_lights_function
+        && config.lights_function == 0
+        && config.guest_mode
+    );
+    TEST_ASSERT(config.zones_count == 4 && strcmp(config.zones[2].name, "Village") == 0);
     TEST_ASSERT(config.zones[0].station && !config.zones[1].station && config.zones[2].station);
     TEST_ASSERT(config.zones[3].sensor == 104 && config.zones[3].timeout_s == 60);
     TEST_ASSERT(config.zones[2].approach_speed == 12 && config.zones[2].stop_delay_s == 4);
-    TEST_ASSERT(config.function_count == 3 && strcmp(config.functions[1].label, "Horn") == 0);
+    TEST_ASSERT(config.functions_count == 3 && strcmp(config.functions[1].label, "Horn") == 0);
     TEST_ASSERT(config.functions[1].number == 2 && config.functions[1].momentary);
 }
 
@@ -40,8 +46,8 @@ static void a_2025_setup_moves_its_speed_and_schedule(void) {
     TEST_ASSERT(train_saved_parse(setup_2025, &config, &error));
     TEST_ASSERT(config.timetable.regular_speed == 35);
     TEST_ASSERT(config.timetable.leisurely_speed == 25 && config.timetable.dwell_min_s == 15);
-    TEST_ASSERT(config.hours.enabled && config.hours.open_minute == 16 * 60 + 30);
-    TEST_ASSERT(config.hours.close_minute == 22 * 60 + 15);
+    TEST_ASSERT(config.hours.enabled && strcmp(config.hours.open, "16:30") == 0);
+    TEST_ASSERT(strcmp(config.hours.close, "22:15") == 0);
     TEST_ASSERT(strcmp(config.hours.time_zone, "CST6CDT,M3.2.0,M11.1.0") == 0);
 }
 
@@ -72,7 +78,7 @@ static void settings_saved_before_versions_are_read(void) {
 static void a_missing_value_takes_its_default(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse("{\"version\":2,\"address\":7}", &config, &error));
-    TEST_ASSERT(config.address == 7 && config.zone_count == TRAIN_ZONE_LIMIT && config.timetable.express_speed == 60);
+    TEST_ASSERT(config.address == 7 && config.zones_count == TRAIN_ZONE_LIMIT && config.timetable.express_speed == 60);
 }
 
 static void unreadable_settings_are_refused(void) {

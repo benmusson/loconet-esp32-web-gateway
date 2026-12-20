@@ -14,13 +14,10 @@ static const char *text_of(const cJSON *const object, const char *const name) {
 }
 
 static bool round_trips(const TrainConfig *const config, TrainConfig *const out) {
-    ApiTrainConfig wire;
-    api_map_train_config(config, &wire);
-    cJSON *const json = api_train_config_to_json(&wire);
+    cJSON *const json = api_train_config_to_json(config);
     ApiError error;
-    const bool decoded = api_train_config_from_json(json, &wire, &error);
+    const bool decoded = api_train_config_from_json(json, out, &error);
     cJSON_Delete(json);
-    if (decoded) api_map_train_config_from_wire(&wire, out);
     return decoded;
 }
 
@@ -33,14 +30,16 @@ static cJSON *status_json(const Train *const train, const int64_t now_ms) {
 static void the_defaults_come_from_the_schema(void) {
     TrainConfig config;
     train_default_config(&config);
-    TEST_ASSERT(config.address == 2 && config.speed_limit == 80 && config.lights_function == 0);
-    TEST_ASSERT(config.zone_count == TRAIN_ZONE_LIMIT && config.function_count == 1);
+    TEST_ASSERT(
+        config.address == 2 && config.speed_limit == 80 && config.has_lights_function && config.lights_function == 0
+    );
+    TEST_ASSERT(config.zones_count == TRAIN_ZONE_LIMIT && config.functions_count == 1);
     TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && config.zones[1].station);
     TEST_ASSERT(strcmp(config.zones[3].name, "Station 2") == 0 && config.zones[3].station);
     TEST_ASSERT(strcmp(config.zones[4].name, "Zone 5") == 0 && config.zones[4].sensor == 5);
     TEST_ASSERT(config.zones[0].approach_speed == 20 && config.zones[0].timeout_s == 30);
     TEST_ASSERT(config.timetable.regular_speed == 40 && config.timetable.dwell_max_s == 45);
-    TEST_ASSERT(config.hours.open_minute == 17 * 60 && config.hours.close_minute == 21 * 60);
+    TEST_ASSERT(strcmp(config.hours.open, "17:00") == 0 && strcmp(config.hours.close, "21:00") == 0);
     TEST_ASSERT(strcmp(config.hours.time_zone, "UTC0") == 0 && !config.hours.enabled);
     TEST_ASSERT(strcmp(config.functions[0].label, "Lights") == 0 && train_config_valid(&config));
 }
@@ -49,7 +48,7 @@ static void a_config_round_trips(void) {
     TrainConfig config;
     TrainConfig parsed;
     train_default_config(&config);
-    config.hours.close_minute = 2 * 60 + 30;
+    strcpy(config.hours.close, "02:30");
     config.timetable.reverse_percent = 100;
     TEST_ASSERT(round_trips(&config, &parsed));
     TEST_ASSERT(memcmp(&config, &parsed, sizeof(config)) == 0);
@@ -59,13 +58,11 @@ static void no_lights_function_is_null(void) {
     TrainConfig config;
     TrainConfig parsed;
     train_default_config(&config);
-    config.lights_function = TRAIN_NO_FUNCTION;
-    ApiTrainConfig wire;
-    api_map_train_config(&config, &wire);
-    cJSON *const json = api_train_config_to_json(&wire);
+    config.has_lights_function = false;
+    cJSON *const json = api_train_config_to_json(&config);
     TEST_ASSERT(cJSON_IsNull(member(json, "lights_function")));
     cJSON_Delete(json);
-    TEST_ASSERT(round_trips(&config, &parsed) && parsed.lights_function == TRAIN_NO_FUNCTION);
+    TEST_ASSERT(round_trips(&config, &parsed) && !parsed.has_lights_function);
 }
 
 static void a_stalled_train_names_the_zone_it_missed(void) {

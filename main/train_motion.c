@@ -17,7 +17,7 @@ static int64_t train_zone_stall_ms(const Train *const train) {
 
 static int64_t train_lap_stall_ms(const Train *const train) {
     int64_t total_s = 0;
-    for (uint8_t i = 0; i < train->config.zone_count; i++) total_s += train->config.zones[i].timeout_s;
+    for (uint8_t i = 0; i < train_zone_count(&train->config); i++) total_s += train->config.zones[i].timeout_s;
     return train_stall_ms(train, total_s * TRAIN_MS_PER_S);
 }
 
@@ -124,8 +124,8 @@ void train_reach_stop(Train *const train, const int64_t now_ms) {
 }
 
 uint32_t train_lights_mask(const Train *const train) {
-    const uint8_t lights = train->config.lights_function;
-    return lights == TRAIN_NO_FUNCTION ? 0 : LOCONET_FUNCTION(lights);
+    const TrainConfig *const config = &train->config;
+    return config->has_lights_function ? LOCONET_FUNCTION(config->lights_function) : 0;
 }
 
 void train_end_timetable(Train *const train) {

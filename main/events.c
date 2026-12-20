@@ -5,7 +5,6 @@
 #include <stdlib.h>
 
 #include "api_map_snapshot.h"
-#include "api_map_status.h"
 #include "api_routes.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -35,10 +34,8 @@ void events_publish(const ApiEvent *const event) {
 static void events_publish_status(void *const argument) {
     (void)argument;
     if (events_clients() == 0) return;
-    Status status;
-    status_read(&status, events_clients());
     ApiEvent event = {.type = API_EVENT_STATUS};
-    api_map_status(&status, &event.as.status.status);
+    status_read(&event.as.status.status, events_clients());
     events_publish(&event);
 }
 
