@@ -6,8 +6,9 @@ idf_component_register(
         "loconet_bridge.c"
         "loconet_json.c"
         "status_led.c"
+        "layout_state.c"
     INCLUDE_DIRS "."
-    EMBED_TXTFILES "www/index.html"
+    EMBED_TXTFILES "www/index.html" "www/openapi.json" "www/docs.html"
     REQUIRES
         loconet-esp32
         esp_driver_gpio

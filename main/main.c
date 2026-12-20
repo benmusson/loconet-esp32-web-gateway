@@ -1,3 +1,5 @@
+#include <stdbool.h>
+
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
@@ -28,10 +30,10 @@ void app_main(void) {
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
     wifi_start();
-    status_led_start();
 
-    if (http_server_start() != ESP_OK) {
-        status_led_set_fault();
-    }
-    loconet_bridge_start();
+    const bool http_ok = http_server_start() == ESP_OK;
+    loconet_bridge_start();     /* also initialises the layout state the LEDs read */
+
+    status_led_start();
+    if (!http_ok) status_led_set_fault();
 }

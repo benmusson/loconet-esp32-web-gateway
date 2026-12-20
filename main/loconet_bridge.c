@@ -1,3 +1,6 @@
+#include <stdlib.h>
+#include <string.h>
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -9,6 +12,7 @@
 
 #include "board.h"
 #include "http_server.h"
+#include "layout_state.h"
 #include "loconet_bridge.h"
 #include "loconet_json.h"
 #include "status_led.h"
@@ -16,22 +20,14 @@
 static const char *TAG = "loconet";
 
 #define RX_QUEUE_LEN 64
-#define JSON_BUF_LEN 768
 
 static QueueHandle_t s_rx_queue;
 static LocoNetUartInterfaceHandle s_loconet;
-static volatile loconet_bridge_stats_t s_stats = { .last_rx_ms = -1, .track_power = -1 };
+static volatile loconet_bridge_stats_t s_stats = { .last_rx_ms = -1 };
 
-static void track_power_update(const LocoNetMessageRaw *msg) {
-    switch ((LocoNetOPCode)msg->opcode) {
-    case LOCONET_OPC_GPON:  s_stats.track_power = 1; break;
-    case LOCONET_OPC_GPOFF: s_stats.track_power = 0; break;
-    case LOCONET_OPC_SL_RD_DATA:
-        /* TRK byte, bit 0 = global track power */
-        if (msg->size >= 14) s_stats.track_power = msg->data[7] & 0x01;
-        break;
-    default: break;
-    }
+static void broadcast_change(const char *json, size_t len) {
+    ESP_LOGI(TAG, "%s", json);
+    http_server_ws_broadcast(json, len);
 }
 
 /* Called from the LocoNet UART task (not an ISR). Keep it short. */
@@ -42,7 +38,6 @@ static void on_loconet_rx(LocoNetInterfaceHandle handle, LocoNetMessageRaw *mess
 }
 
 static void bridge_task(void *arg) {
-    static char json[JSON_BUF_LEN];
     LocoNetMessageRaw msg;
 
     for (;;) {
@@ -51,20 +46,25 @@ static void bridge_task(void *arg) {
         const int64_t now_ms = esp_timer_get_time() / 1000;
         s_stats.rx_packets++;
         s_stats.last_rx_ms = now_ms;
-        track_power_update(&msg);
         status_led_loconet_activity();
 
-        size_t len = loconet_packet_to_json(&msg, "rx", now_ms, json, sizeof(json));
-        if (len == 0) {
-            ESP_LOGW(TAG, "Packet 0x%02X too large to encode", msg.opcode);
-            continue;
+        /* Raw packet event first, then any state-change events it causes. */
+        cJSON *ev = loconet_packet_to_cjson(&msg, "rx", now_ms);
+        char *json = ev ? cJSON_PrintUnformatted(ev) : NULL;
+        cJSON_Delete(ev);
+        if (json) {
+            ESP_LOGD(TAG, "%s", json);
+            http_server_ws_broadcast(json, strlen(json));
+            free(json);
         }
-        ESP_LOGI(TAG, "%s", json);
-        http_server_ws_broadcast(json, len);
+
+        layout_state_handle(&msg, now_ms);
     }
 }
 
 void loconet_bridge_start(void) {
+    layout_state_init(broadcast_change);
+
     s_rx_queue = xQueueCreate(RX_QUEUE_LEN, sizeof(LocoNetMessageRaw));
     configASSERT(s_rx_queue);
 
@@ -85,5 +85,4 @@ void loconet_bridge_get_stats(loconet_bridge_stats_t *stats) {
     stats->rx_packets = s_stats.rx_packets;
     stats->rx_dropped = s_stats.rx_dropped;
     stats->last_rx_ms = s_stats.last_rx_ms;
-    stats->track_power = s_stats.track_power;
 }

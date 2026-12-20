@@ -1,0 +1,349 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LocoNet Web Gateway",
+    "version": "0.2.0",
+    "description": "REST and WebSocket API for an ESP32 LocoNet gateway.\n\nLayout state (track power, slots, switches, sensors) is built passively from LocoNet traffic: an item appears once it has been seen on the bus. Timestamps (`ts`, `updated_ms`) are milliseconds since the gateway booted; compare with `system.uptime_ms` from `/api/status`.\n\nLive events are pushed over the WebSocket at `/api/events`; see the `Event` schema."
+  },
+  "servers": [{ "url": "/" }],
+  "tags": [
+    { "name": "system", "description": "Gateway status and configuration" },
+    { "name": "layout", "description": "Layout state seen on LocoNet" },
+    { "name": "events", "description": "Live WebSocket stream" }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "tags": ["system"],
+        "summary": "Gateway status",
+        "operationId": "getStatus",
+        "responses": {
+          "200": { "description": "Status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Status" } } } }
+        }
+      }
+    },
+    "/api/config/wifi": {
+      "get": {
+        "tags": ["system"],
+        "summary": "Saved Wi-Fi network and hostname",
+        "operationId": "getWifiConfig",
+        "responses": {
+          "200": { "description": "Wi-Fi settings (password is never returned)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WifiConfig" } } } }
+        }
+      },
+      "put": {
+        "tags": ["system"],
+        "summary": "Save Wi-Fi network and restart",
+        "description": "Saves the settings and restarts the gateway about one second after responding.",
+        "operationId": "putWifiConfig",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WifiConfigUpdate" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; restarting",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "properties": { "saved": { "type": "boolean" }, "restarting": { "type": "boolean" } }
+            } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/power": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "Track power state",
+        "operationId": "getPower",
+        "responses": {
+          "200": { "description": "Track power", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Power" } } } }
+        }
+      }
+    },
+    "/api/slots": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "Loco slots seen on the bus",
+        "operationId": "listSlots",
+        "parameters": [
+          {
+            "name": "state", "in": "query", "required": false,
+            "description": "`active` returns only slots that are in use or common.",
+            "schema": { "type": "string", "enum": ["all", "active"], "default": "all" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Slots, ordered by slot number", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Slot" } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/slots/{slot}": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "One loco slot",
+        "operationId": "getSlot",
+        "parameters": [ { "name": "slot", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 0, "maximum": 119 } } ],
+        "responses": {
+          "200": { "description": "Slot", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Slot" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/switches": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "Switches (turnouts) seen on the bus",
+        "operationId": "listSwitches",
+        "responses": {
+          "200": { "description": "Switches, ordered by address", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Switch" } } } } }
+        }
+      }
+    },
+    "/api/switches/{address}": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "One switch",
+        "operationId": "getSwitch",
+        "parameters": [ { "name": "address", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1, "maximum": 2048 } } ],
+        "responses": {
+          "200": { "description": "Switch", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Switch" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/sensors": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "Sensors seen on the bus",
+        "operationId": "listSensors",
+        "responses": {
+          "200": { "description": "Sensors, ordered by address", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Sensor" } } } } }
+        }
+      }
+    },
+    "/api/sensors/{address}": {
+      "get": {
+        "tags": ["layout"],
+        "summary": "One sensor",
+        "operationId": "getSensor",
+        "parameters": [ { "name": "address", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1, "maximum": 4096 } } ],
+        "responses": {
+          "200": { "description": "Sensor", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Sensor" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": ["events"],
+        "summary": "Live event stream (WebSocket)",
+        "description": "Upgrade to a WebSocket (`ws://<host>/api/events`). The gateway sends one JSON text frame per event (see the `Event` schema): every LocoNet packet as a `loconet` event, followed by any `power`, `slot`, `switch` or `sensor` state-change events the packet caused. Frames sent by the client are currently ignored.",
+        "operationId": "events",
+        "responses": {
+          "101": { "description": "Switching protocols to WebSocket" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BadRequest": { "description": "Invalid request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Not seen on the bus yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } }
+      },
+      "Timestamp": {
+        "type": ["integer", "null"],
+        "description": "Milliseconds since boot; null if never updated."
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "firmware": {
+            "type": "object",
+            "properties": {
+              "project": { "type": "string" },
+              "version": { "type": "string" },
+              "idf": { "type": "string" },
+              "built": { "type": "string" }
+            }
+          },
+          "system": {
+            "type": "object",
+            "properties": {
+              "uptime_ms": { "type": "integer" },
+              "free_heap": { "type": "integer" },
+              "min_free_heap": { "type": "integer" }
+            }
+          },
+          "wifi": {
+            "type": "object",
+            "properties": {
+              "hostname": { "type": "string" },
+              "station": {
+                "type": "object",
+                "properties": {
+                  "configured": { "type": "boolean" },
+                  "connected": { "type": "boolean" },
+                  "ssid": { "type": "string" },
+                  "ip": { "type": "string" },
+                  "rssi": { "type": "integer", "description": "dBm; 0 when not connected" }
+                }
+              },
+              "access_point": {
+                "type": "object",
+                "properties": {
+                  "active": { "type": "boolean" },
+                  "ssid": { "type": "string" },
+                  "ip": { "type": "string" }
+                }
+              }
+            }
+          },
+          "loconet": {
+            "type": "object",
+            "properties": {
+              "rx_packets": { "type": "integer" },
+              "rx_dropped": { "type": "integer" },
+              "last_rx_ms": { "$ref": "#/components/schemas/Timestamp" },
+              "track_power": { "$ref": "#/components/schemas/PowerState" }
+            }
+          },
+          "websocket_clients": { "type": "integer" }
+        }
+      },
+      "WifiConfig": {
+        "type": "object",
+        "properties": {
+          "ssid": { "type": "string" },
+          "hostname": { "type": "string" }
+        }
+      },
+      "WifiConfigUpdate": {
+        "type": "object",
+        "required": ["ssid"],
+        "properties": {
+          "ssid": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "password": { "type": "string", "maxLength": 64, "description": "Omit to keep the saved password." },
+          "hostname": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$", "description": "mDNS name, reachable as <hostname>.local" }
+        }
+      },
+      "PowerState": {
+        "type": "string",
+        "enum": ["on", "off", "estop", "unknown"],
+        "description": "`estop`: power on but all locos stopped (OPC_IDLE, or the command station reports the track paused)."
+      },
+      "Power": {
+        "type": "object",
+        "properties": {
+          "state": { "$ref": "#/components/schemas/PowerState" },
+          "updated_ms": { "$ref": "#/components/schemas/Timestamp" }
+        }
+      },
+      "Slot": {
+        "type": "object",
+        "description": "A loco slot. Slots 0x7B (fast clock) and 0x7C (programmer) appear only in `loconet` events, with a `kind` field instead of loco fields.",
+        "properties": {
+          "slot": { "type": "integer", "minimum": 0, "maximum": 127 },
+          "kind": { "type": "string", "enum": ["fast_clock", "programmer"] },
+          "state": { "type": "string", "enum": ["free", "common", "idle", "in_use"] },
+          "address": { "type": "integer", "description": "DCC loco address" },
+          "speed": { "type": "integer", "minimum": 0, "maximum": 127, "description": "0 = stop, 1 = emergency stop, 2..127 = speed" },
+          "speed_steps": { "type": "integer", "enum": [14, 28, 128] },
+          "direction": { "type": "string", "enum": ["forward", "reverse"] },
+          "functions": {
+            "type": "array",
+            "items": { "type": "boolean" },
+            "description": "F0, F1, F2, ... In layout state: F0..F12 (13 entries). In slot data packets: F0..F8."
+          },
+          "throttle_id": { "type": "integer" },
+          "track": {
+            "type": "object",
+            "properties": {
+              "power": { "type": "boolean" },
+              "running": { "type": "boolean" },
+              "loconet_1_1": { "type": "boolean" },
+              "programming_busy": { "type": "boolean" }
+            }
+          },
+          "updated_ms": { "$ref": "#/components/schemas/Timestamp" }
+        }
+      },
+      "Switch": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "integer", "minimum": 1, "maximum": 2048 },
+          "position": { "type": "string", "enum": ["closed", "thrown"], "description": "Last commanded or reported position." },
+          "updated_ms": { "$ref": "#/components/schemas/Timestamp" }
+        }
+      },
+      "Sensor": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "integer", "minimum": 1, "maximum": 4096 },
+          "state": { "type": "string", "enum": ["occupied", "free"] },
+          "updated_ms": { "$ref": "#/components/schemas/Timestamp" }
+        }
+      },
+      "LocoNetEvent": {
+        "type": "object",
+        "description": "One LocoNet packet.",
+        "required": ["type", "dir", "ts", "opcode", "name", "raw", "data"],
+        "properties": {
+          "type": { "const": "loconet" },
+          "dir": { "type": "string", "enum": ["rx", "tx"] },
+          "ts": { "type": "integer" },
+          "opcode": { "type": "string", "examples": ["0xA0"] },
+          "name": { "type": ["string", "null"], "examples": ["OPC_LOCO_SPD"] },
+          "raw": { "type": "string", "description": "Packet bytes in hex, space separated", "examples": ["A0 0D 26 74"] },
+          "data": { "type": "object", "description": "Decoded fields; empty for opcodes not decoded yet." }
+        }
+      },
+      "PowerEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Power" },
+          { "type": "object", "required": ["type", "ts"], "properties": { "type": { "const": "power" }, "ts": { "type": "integer" } } }
+        ]
+      },
+      "SlotEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Slot" },
+          { "type": "object", "required": ["type", "ts"], "properties": { "type": { "const": "slot" }, "ts": { "type": "integer" } } }
+        ]
+      },
+      "SwitchEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Switch" },
+          { "type": "object", "required": ["type", "ts"], "properties": { "type": { "const": "switch" }, "ts": { "type": "integer" } } }
+        ]
+      },
+      "SensorEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Sensor" },
+          { "type": "object", "required": ["type", "ts"], "properties": { "type": { "const": "sensor" }, "ts": { "type": "integer" } } }
+        ]
+      },
+      "Event": {
+        "description": "A WebSocket frame from /api/events.",
+        "oneOf": [
+          { "$ref": "#/components/schemas/LocoNetEvent" },
+          { "$ref": "#/components/schemas/PowerEvent" },
+          { "$ref": "#/components/schemas/SlotEvent" },
+          { "$ref": "#/components/schemas/SwitchEvent" },
+          { "$ref": "#/components/schemas/SensorEvent" }
+        ],
+        "discriminator": { "propertyName": "type" }
+      }
+    }
+  }
+}
