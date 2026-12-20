@@ -168,6 +168,9 @@ and a 64 KB `coredump` partition.
 
 ## Hardware
 
-`hardware/docs` holds the ESP32 LocoNet/RS485 board v1 design files: schematic, Gerber files, bill of materials,
-pick-and-place file, STEP model and photos. `hardware/drivers` holds the Windows driver for the board's CP210x
-USB serial chip, with Silicon Labs' licence agreement.
+The firmware runs on the ESP32 LocoNet/RS485 board v1. The board carries an ESP32-WROOM-32D (16 MB
+flash), a CP2102 USB-C serial port, a LocoNet interface on two RJ12 jacks, a MAX3485 RS485 interface, three
+LEDs and an 8-way DIP switch. It needs a command station or another device on the bus to supply the LocoNet pull-up.
+
+[hardware/README.md](hardware/README.md) covers the GPIO map, the LocoNet and RS485 circuits, the strapping
+pins, the Windows driver and the design files. DIP switches 6 and 8 must be ON at power-up and for flashing.
