@@ -2,6 +2,11 @@
 
 #include "gateway.h"
 
+#include <stdlib.h>
+
+#include "api_map_layout.h"
+#include "api_map_packet.h"
+#include "api_map_throttle.h"
 #include "board.h"
 #include "esp_log.h"
 #include "esp_mac.h"
@@ -12,17 +17,13 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "gateway_train.h"
-#include "json_event.h"
-#include "json_layout.h"
-#include "json_packet.h"
-#include "json_throttle.h"
 #include "loconet_esp32.h"
 #include "network_time.h"
 #include "train_store.h"
 
 #define GATEWAY_INBOX_SIZE 32
 #define GATEWAY_TICK_MS 20
-#define GATEWAY_TASK_STACK_SIZE 6144
+#define GATEWAY_TASK_STACK_SIZE 7168
 #define GATEWAY_TASK_PRIORITY 5
 #define GATEWAY_THROTTLE_ID_MASK 0x3FFF
 
@@ -64,6 +65,14 @@ void gateway_unlock(void) {
     xSemaphoreGive(gateway.lock);
 }
 
+GatewayState *gateway_copy(void) {
+    GatewayState *const copy = malloc(sizeof(GatewayState));
+    if (!copy) return NULL;
+    *copy = *gateway_lock();
+    gateway_unlock();
+    return copy;
+}
+
 LocoNetSendResult gateway_send(const LocoNetMessageRaw *const message) {
     return loconet_send(&gateway.loconet, message);
 }
@@ -77,16 +86,14 @@ LocoNetSendResult gateway_send_outbox(const ThrottleOutbox *const outbox) {
     return first_failure;
 }
 
-void gateway_emit(cJSON *const event) {
-    if (gateway.sink) {
-        gateway.sink(event);
-    } else {
-        cJSON_Delete(event);
-    }
+void gateway_emit(const ApiEvent *const event) {
+    if (gateway.sink) gateway.sink(event);
 }
 
 void gateway_emit_throttle(const Throttle *const throttle) {
-    gateway_emit(json_event("throttle", "throttle", json_throttle(throttle)));
+    ApiEvent event = {.type = API_EVENT_THROTTLE};
+    api_map_throttle(throttle, &event.as.throttle.throttle);
+    gateway_emit(&event);
 }
 
 LocoNetStats gateway_loconet_stats(void) {
@@ -114,25 +121,33 @@ static void gateway_transmitted(
     if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, transmit result dropped");
 }
 
-static cJSON *gateway_layout_event(const LayoutChange *const change) {
+static bool gateway_layout_event(const LayoutChange *const change, ApiEvent *const out) {
     switch (change->kind) {
     case LAYOUT_CHANGE_POWER:
-        return json_event("power", "power", json_power(change->power));
+        out->type = API_EVENT_POWER;
+        api_map_power(change->power, &out->as.power.power);
+        return true;
     case LAYOUT_CHANGE_SLOT:
-        return json_event("slot", "slot", json_slot(change->slot));
+        out->type = API_EVENT_SLOT;
+        api_map_slot(change->slot, &out->as.slot.slot);
+        return true;
     case LAYOUT_CHANGE_SWITCH:
-        return json_event("switch", "switch", json_switch(change->switch_));
+        out->type = API_EVENT_SWITCH;
+        api_map_switch(change->switch_, &out->as.switch_.switch_);
+        return true;
     case LAYOUT_CHANGE_SENSOR:
-        return json_event("sensor", "sensor", json_sensor(change->sensor));
+        out->type = API_EVENT_SENSOR;
+        api_map_sensor(change->sensor, &out->as.sensor.sensor);
+        return true;
     default:
-        return NULL;
+        return false;
     }
 }
 
 static void gateway_emit_layout(const LayoutChanges *const changes) {
     for (uint8_t i = 0; i < changes->count; i++) {
-        cJSON *const event = gateway_layout_event(&changes->items[i]);
-        if (event) gateway_emit(event);
+        ApiEvent event;
+        if (gateway_layout_event(&changes->items[i], &event)) gateway_emit(&event);
     }
 }
 
@@ -146,7 +161,9 @@ static void gateway_handle_message(const GatewayInbound *const inbound) {
     GatewayState *const state = &gateway.state;
     const Packet *const packet = packets_add(&state->packets, &inbound->message, inbound->ts_ms);
     state->last_packet_ms = inbound->ts_ms;
-    gateway_emit(json_event("packet", "packet", json_packet(packet)));
+    ApiEvent event = {.type = API_EVENT_PACKET};
+    api_map_packet(&packet->message, packet->ts_ms, &event.as.packet.packet);
+    gateway_emit(&event);
     const LayoutChanges layout = layout_apply(&state->layout, &inbound->message, inbound->ts_ms);
     gateway_emit_layout(&layout);
     gateway_train_sensors(state, &layout, inbound->ts_ms);
@@ -158,7 +175,9 @@ static void gateway_handle_message(const GatewayInbound *const inbound) {
 }
 
 static void gateway_handle_transmitted(const GatewayInbound *const inbound) {
-    gateway_emit(json_transmit(&inbound->message, inbound->result, inbound->ts_ms));
+    ApiEvent event = {.type = API_EVENT_TRANSMIT};
+    api_map_transmit(&inbound->message, inbound->result, inbound->ts_ms, &event.as.transmit);
+    gateway_emit(&event);
     const ThrottleChanges throttles =
         throttle_table_transmitted(&gateway.state.throttles, &inbound->message, inbound->result, inbound->ts_ms);
     gateway_emit_throttles(throttles);

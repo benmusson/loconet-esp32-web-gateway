@@ -1,10 +1,10 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 import { Type } from '@sinclair/typebox'
 
 import { NetworkSettings, NetworkUpdate } from '../schemas'
 import { badRequest, json, notFound } from './responses'
 
-export const systemRoutes: ApiRoute[] = [
+export const systemRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/system/network',
@@ -92,4 +92,4 @@ export const systemRoutes: ApiRoute[] = [
     summary: 'Delete the crash dump',
     responses: { 204: { description: 'Deleted' } },
   },
-]
+])

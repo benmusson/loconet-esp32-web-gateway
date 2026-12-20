@@ -1,9 +1,9 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 
 import { TrainConfig, TrainDrive, TrainSettings, TrainStatus } from '../schemas'
 import { badRequest, json, unavailable } from './responses'
 
-export const trainRoutes: ApiRoute[] = [
+export const trainRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/train',
@@ -74,4 +74,4 @@ export const trainRoutes: ApiRoute[] = [
     body: TrainConfig,
     responses: { 200: json('Saved', TrainSettings), 400: badRequest },
   },
-]
+])

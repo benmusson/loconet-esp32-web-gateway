@@ -4,13 +4,16 @@
   "version": "1.0.0",
   "description": "The LocoNet web gateway's HTTP and WebSocket API, defined once with TypeBox.",
   "type": "module",
+  "sideEffects": false,
   "main": "src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./operations": "./src/operations.ts"
   },
   "scripts": {
     "build": "tsc",
     "generate": "tsx scripts/generate.ts",
+    "generate:client": "tsx scripts/generateClient.ts",
     "test": "vitest run",
     "check-contract": "tsx scripts/checkContract.ts"
   },

@@ -34,7 +34,7 @@ export default function PowerBanner() {
         size="sm"
         icon="power"
         disabled={busy}
-        onClick={() => run(() => gateway.setPower('on'))}
+        onClick={() => run(() => gateway.setPower({ state: 'on' }))}
       >
         Turn on
       </Button>

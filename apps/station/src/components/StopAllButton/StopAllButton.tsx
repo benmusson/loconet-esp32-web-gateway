@@ -16,7 +16,7 @@ export default function StopAllButton() {
       disabled={busy}
       title={error ?? 'Stop all locos'}
       aria-label="Stop all locos"
-      onClick={() => run(() => gateway.setPower('emergency_stop'))}
+      onClick={() => run(() => gateway.setPower({ state: 'emergency_stop' }))}
     >
       <span className="stop-all-dot">
         <Icon name="octagonX" size={18} />

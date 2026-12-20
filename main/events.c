@@ -4,12 +4,12 @@
 
 #include <stdlib.h>
 
+#include "api_map_snapshot.h"
+#include "api_map_status.h"
 #include "api_routes.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "gateway.h"
-#include "json_event.h"
-#include "json_status.h"
 #include "status.h"
 #include "web_server.h"
 
@@ -23,13 +23,13 @@ uint32_t events_clients(void) {
     return events_server ? (uint32_t)web_server_websocket_count(events_server) : 0;
 }
 
-void events_publish(cJSON *const event) {
-    if (events_server && web_server_websocket_count(events_server) > 0) {
-        char *const text = cJSON_PrintUnformatted(event);
-        if (text) web_server_websocket_broadcast(events_server, text);
-        free(text);
-    }
-    cJSON_Delete(event);
+void events_publish(const ApiEvent *const event) {
+    if (!events_server || web_server_websocket_count(events_server) == 0) return;
+    cJSON *const json = api_event_to_json(event);
+    char *const text = cJSON_PrintUnformatted(json);
+    cJSON_Delete(json);
+    if (text) web_server_websocket_broadcast(events_server, text);
+    free(text);
 }
 
 static void events_publish_status(void *const argument) {
@@ -37,7 +37,9 @@ static void events_publish_status(void *const argument) {
     if (events_clients() == 0) return;
     Status status;
     status_read(&status, events_clients());
-    events_publish(json_event("status", "status", json_status(&status)));
+    ApiEvent event = {.type = API_EVENT_STATUS};
+    api_map_status(&status, &event.as.status.status);
+    events_publish(&event);
 }
 
 esp_err_t events_start(const httpd_handle_t server) {
@@ -48,14 +50,23 @@ esp_err_t events_start(const httpd_handle_t server) {
     return created == ESP_OK ? esp_timer_start_periodic(timer, EVENTS_STATUS_INTERVAL_US) : created;
 }
 
+static char *events_snapshot_text(const Status *const status) {
+    GatewayState *const state = gateway_copy();
+    if (!state) return NULL;
+    ApiMapSnapshotCursors cursors;
+    ApiSnapshot snapshot;
+    api_map_snapshot(state, status, gateway_now_ms(), &cursors, &snapshot);
+    cJSON *const json = api_snapshot_to_json(&snapshot);
+    free(state);
+    char *const text = cJSON_PrintUnformatted(json);
+    cJSON_Delete(json);
+    return text;
+}
+
 static esp_err_t events_send_snapshot(httpd_req_t *const req) {
     Status status;
     status_read(&status, events_clients());
-    const GatewayState *const state = gateway_lock();
-    cJSON *const snapshot = json_snapshot(state, &status, gateway_now_ms());
-    gateway_unlock();
-    char *const text = cJSON_PrintUnformatted(snapshot);
-    cJSON_Delete(snapshot);
+    char *const text = events_snapshot_text(&status);
     if (!text) return ESP_ERR_NO_MEM;
     const esp_err_t result = web_server_websocket_send(req, text);
     free(text);

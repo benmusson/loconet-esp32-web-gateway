@@ -17,15 +17,15 @@ page works in setup mode with no internet connection.
 
 | Path | Contents |
 |---|---|
-| `main/` | The gateway firmware: LocoNet state, throttles, the control layer and the API handlers |
-| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
-| `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C route table and the UI's types are generated from it |
+| `main/` | The gateway firmware: LocoNet state, throttles, the control layer, the API handlers and the mapping between the gateway's structs and the API's |
+| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
+| `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
 | `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
-| `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1 and an ESP-IDF route table |
+| `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
-| `test/` | Host tests for the firmware's state and JSON code, and the API contract fixtures |
+| `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
 | `hardware/` | The board's design files, datasheets and reference |
 
 ## Build and flash
@@ -78,7 +78,8 @@ year's settings) and packing up (park the train, turn the daily show off, downlo
 everything but the show.
 
 Zones, the loco address, speeds, function buttons, the schedule and guest mode are set in the app and kept on
-the gateway (`PUT /api/train/settings`).
+the gateway (`PUT /api/train/settings`). A firmware update keeps them: settings saved by an older version are
+converted to the new shape, and a value the old version didn't have takes its default.
 
 ## Command Station app
 
@@ -139,8 +140,16 @@ Invoke-RestMethod -Method Delete "$gateway/api/throttles/3"
 
 ## Development
 
-The API is defined in `apps/api/src`. Change it there; the build regenerates `openapi.json`, the C route
-table and the declarations of the `api_*` handlers that `main/` implements.
+The API is defined in `apps/api/src`: schemas in `schemas/`, routes in `routes/`. `idf.py build` runs
+`npm run generate -w @loconet-gateway/api`, which writes `openapi.json` and four C files to the build
+directory. `api_types.h` and `api_types.c` hold a struct or enum for each schema and the functions that encode
+and decode it. `api_routes.h` and `api_routes.c` hold the route table, the declaration of each typed handler
+and the functions that send its replies. None of these files are committed.
+
+The web apps call the API through `gateway` in `apps/common`, which `createClient` builds from the route
+table's types and `apps/api/src/operations.ts`. That file holds only each operation's method and path, so the
+apps don't bundle the schemas. `npm run generate:client -w @loconet-gateway/api` rewrites it, and a test fails
+when it is out of date.
 
 ```powershell
 npm install
@@ -155,8 +164,45 @@ $env:GATEWAY = "http://loconet-gw.local"
 npm run dev -w @loconet-gateway/train
 ```
 
-The host tests build the firmware's state machines and JSON encoders with gcc and run them. The contract
-check then validates the encoders' output against the API schemas:
+### Adding an endpoint
+
+1. Add the schemas to `apps/api/src/schemas` and the route to a file in `apps/api/src/routes`. A route that
+   takes a body or path parameters needs a 400 response. Every string the gateway receives needs a
+   `maxLength` and every array a `maxItems`; generation stops and names the field when one is missing.
+2. Run `npm run generate:client -w @loconet-gateway/api`. The new operation is now on `gateway`, with its
+   parameters, body and response typed.
+3. Build. `api_routes.h` declares the handler with typed arguments, such as
+   `esp_err_t api_drive_train(httpd_req_t *req, const ApiTrainDrive *body)`, and a reply function for each
+   success status, such as `api_drive_train_accepted(req, &status)`. Write the handler in `main/api_<tag>.c`.
+   It runs only after the body and parameters have been read and checked; a request that breaks a rule gets a
+   400 that names the field and the rule, such as `speed: must be at most 126`.
+4. Put the conversion between the gateway's structs and the API's in `main/api_map_*.c`, field by field, so
+   the compiler checks it.
+
+### Generated C
+
+A named schema becomes `Api<Name>`. An unnamed object or enum is named after where it is used, such as
+`ApiTrainStatusHours` for the `hours` of `TrainStatus`. A string with a `maxLength` is a char array one byte
+longer; a string without one is a `const char *` that must stay valid while it is encoded, so it can only be
+sent. A union of string literals is an enum with a `_COUNT` and a `_names` table. An optional or nullable
+field has a `bool has_<name>` before it, false when the field is missing or null. An array with a `maxItems`
+is held in the struct, with a `size_t <name>_count` unless its length is fixed. An array without one can only
+be sent: it is a list that encodes one item at a time from a `next` function, so a list of slots needs no
+storage. A record of numbered booleans, such as the functions in a drive request, is an `ApiFlags` bit mask. A
+free-form object is an `ApiJson` built while it is encoded. A union of objects with a `type` literal is a
+tagged union, such as `ApiEvent`.
+
+The structs are encoded and decoded by the `api_codec` component from field tables in `api_types.c`. Decoding
+checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
+listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
+gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
+one, a lenient decoder that keeps the default of a missing field. The gateway's defaults for the train come from
+`api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has
+brought an older shape up to date.
+
+The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc and run
+them, so they need Node.js to generate the C first. The contract check then validates the encoders' output
+against the API schemas:
 
 ```powershell
 cmake -S test -B build/host

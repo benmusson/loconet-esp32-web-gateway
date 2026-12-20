@@ -7,11 +7,13 @@ static const TestSuite *const suites[] = {
     &packets_tests,
     &dcc_tests,
     &throttle_tests,
-    &json_request_tests,
+    &api_codec_tests,
+    &api_map_tests,
+    &api_map_train_tests,
+    &train_saved_tests,
     &train_tests,
     &train_service_tests,
     &train_plan_tests,
-    &json_train_tests,
 };
 
 int main(void) {

@@ -35,7 +35,7 @@ export default function SwitchTile({ address, state, now }: SwitchTileProps) {
 
   const set = (direction: SwitchDirection) => {
     setPending(direction)
-    run(() => gateway.setSwitch(address, direction)).then((result) => {
+    run(() => gateway.setSwitch(address, { direction })).then((result) => {
       if (result === undefined) setPending(null)
     })
   }

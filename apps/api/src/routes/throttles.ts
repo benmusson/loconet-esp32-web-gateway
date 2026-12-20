@@ -1,10 +1,10 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 import { Type } from '@sinclair/typebox'
 
 import { AcquireRequest, DriveRequest, LocoAddress, Throttle } from '../schemas'
 import { badRequest, conflict, json, notFound, unavailable } from './responses'
 
-export const throttleRoutes: ApiRoute[] = [
+export const throttleRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/throttles',
@@ -36,7 +36,11 @@ export const throttleRoutes: ApiRoute[] = [
     tag: 'throttles',
     summary: 'One throttle',
     params: { address: LocoAddress },
-    responses: { 200: json('Throttle', Throttle), 404: notFound },
+    responses: {
+      200: json('Throttle', Throttle),
+      400: badRequest,
+      404: notFound,
+    },
   },
   {
     method: 'patch',
@@ -65,6 +69,10 @@ export const throttleRoutes: ApiRoute[] = [
     description:
       'Stops the loco, marks its slot common so another throttle can take it, and removes the throttle. A failed or lost throttle stays listed until it is released this way.',
     params: { address: LocoAddress },
-    responses: { 204: { description: 'Released' }, 404: notFound },
+    responses: {
+      204: { description: 'Released' },
+      400: badRequest,
+      404: notFound,
+    },
   },
-]
+])

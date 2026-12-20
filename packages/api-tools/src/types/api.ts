@@ -15,10 +15,12 @@ export interface ApiRoute {
   tag: string
   summary: string
   description?: string
-  params?: Record<string, TSchema>
+  params?: Readonly<Record<string, TSchema>>
   body?: TSchema
   bodyContentType?: string
-  responses: Record<number, ApiResponse>
+  /** The longest JSON body the C route reads, in bytes. By default, twice the longest compact body the schema allows, and at least 256. */
+  bodyLimit?: number
+  responses: Readonly<Record<number, ApiResponse>>
   websocket?: boolean
 }
 
@@ -33,7 +35,7 @@ export interface ApiDefinition {
   summary: string
   description: string
   license: string
-  tags: ApiTag[]
-  schemas: TSchema[]
-  routes: ApiRoute[]
+  tags: readonly ApiTag[]
+  schemas: readonly TSchema[]
+  routes: readonly ApiRoute[]
 }

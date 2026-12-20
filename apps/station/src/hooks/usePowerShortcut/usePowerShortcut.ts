@@ -27,7 +27,7 @@ export default function usePowerShortcut(): void {
         return
       }
       gateway
-        .setPower(look.command)
+        .setPower({ state: look.command })
         .then(() =>
           showToast({
             message:

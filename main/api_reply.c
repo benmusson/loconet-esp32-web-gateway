@@ -4,13 +4,13 @@
 
 #include "web_server.h"
 
-typedef struct ApiError {
+typedef struct ApiReplyError {
     const char *status;
     const char *code;
     const char *message;
-} ApiError;
+} ApiReplyError;
 
-static const ApiError api_control_errors[] = {
+static const ApiReplyError api_control_errors[] = {
     [CONTROL_BAD_REQUEST] = {"400 Bad Request", "bad_request", "A value is out of range"},
     [CONTROL_NOT_FOUND] = {"404 Not Found", "not_found", "No such throttle"},
     [CONTROL_CONFLICT] = {"409 Conflict", "conflict", "Not possible in the current state"},
@@ -27,14 +27,11 @@ esp_err_t api_reply_not_found(httpd_req_t *const req, const char *const message)
     return web_server_send_error(req, "404 Not Found", "not_found", message);
 }
 
-esp_err_t api_reply_control_error(httpd_req_t *const req, const ControlResult result) {
-    const ApiError *const error = &api_control_errors[result];
-    return web_server_send_error(req, error->status, error->code, error->message);
+esp_err_t api_reply_internal(httpd_req_t *const req, const char *const message) {
+    return web_server_send_error(req, "500 Internal Server Error", "internal", message);
 }
 
-bool api_path_integer(const httpd_req_t *const req, const long minimum, const long maximum, long *const out) {
-    long value;
-    if (!web_server_path_integer(req, &value) || value < minimum || value > maximum) return false;
-    *out = value;
-    return true;
+esp_err_t api_reply_control_error(httpd_req_t *const req, const ControlResult result) {
+    const ApiReplyError *const error = &api_control_errors[result];
+    return web_server_send_error(req, error->status, error->code, error->message);
 }

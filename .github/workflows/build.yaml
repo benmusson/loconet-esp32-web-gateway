@@ -76,10 +76,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: npm ci
       - name: Install clang-format
         run: pip install clang-format==21.1.8
+      - name: Generate the API C files
+        run: npm run generate -w @loconet-gateway/api -- ../../build/generated
       - name: Check formatting
-        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror
+        run: |
+          git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror
+          clang-format --dry-run --Werror build/generated/*.c build/generated/*.h

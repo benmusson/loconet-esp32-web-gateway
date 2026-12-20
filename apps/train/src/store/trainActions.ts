@@ -56,5 +56,5 @@ export async function saveSettings(config: TrainConfig) {
  * Switch the track power on, so the train can run.
  */
 export async function turnPowerOn() {
-  await gateway.setPower('on')
+  await gateway.setPower({ state: 'on' })
 }

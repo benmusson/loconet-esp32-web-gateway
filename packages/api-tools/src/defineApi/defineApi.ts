@@ -45,7 +45,9 @@ function definitionProblems(api: ApiDefinition): string[] {
  * @returns The same definition.
  * @throws Error listing every problem found.
  */
-export default function defineApi(api: ApiDefinition): ApiDefinition {
+export default function defineApi<const Api extends ApiDefinition>(
+  api: Api
+): Api {
   const problems = definitionProblems(api)
   if (problems.length > 0) {
     throw new Error(`Invalid API definition:\n${problems.join('\n')}`)

@@ -1,9 +1,9 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 
 import { Status } from '../schemas'
 import { json } from './responses'
 
-export const statusRoutes: ApiRoute[] = [
+export const statusRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/status',
@@ -12,4 +12,4 @@ export const statusRoutes: ApiRoute[] = [
     summary: 'Gateway status',
     responses: { 200: json('Status', Status) },
   },
-]
+])

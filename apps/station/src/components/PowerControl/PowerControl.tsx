@@ -18,7 +18,8 @@ export default function PowerControl({ variant }: PowerControlProps) {
   const power = useGateway((state) => state.power.state)
   const { busy, error, run } = useAsyncAction()
   const look = powerLook(power)
-  const send = (command: PowerCommand) => run(() => gateway.setPower(command))
+  const send = (command: PowerCommand) =>
+    run(() => gateway.setPower({ state: command }))
   const rail = variant === 'rail'
 
   return (

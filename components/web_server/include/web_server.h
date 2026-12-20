@@ -68,9 +68,6 @@ esp_err_t web_server_send_no_content(httpd_req_t *req);
  */
 cJSON *web_server_read_json(httpd_req_t *req, size_t max_size);
 
-/** @brief The integer in the last path segment, as in /api/slots/12. */
-bool web_server_path_integer(const httpd_req_t *req, long *out);
-
 /** @brief The number of open WebSocket sessions. */
 size_t web_server_websocket_count(httpd_handle_t server);
 

@@ -75,7 +75,7 @@ export const NetworkUpdate = Type.Object({
     })
   ),
   hostname: Type.Optional(
-    Type.String({ pattern: '^[a-z0-9][a-z0-9-]{0,31}$' })
+    Type.String({ maxLength: 32, pattern: '^[a-z0-9][a-z0-9-]{0,31}$' })
   ),
 })
 export type NetworkUpdate = Static<typeof NetworkUpdate>

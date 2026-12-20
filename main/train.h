@@ -194,6 +194,7 @@ typedef struct Train {
     int16_t minute;
 } Train;
 
+/** @brief The defaults the API schema gives TrainConfig. */
 void train_default_config(TrainConfig *out);
 
 /** @brief Whether every value is in range: speeds, zones, unique sensors, functions, timetable and hours. */

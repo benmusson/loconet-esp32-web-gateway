@@ -23,17 +23,19 @@ idf_component_register(
         "train_sensor.c"
         "train_tick.c"
         "train_estimate.c"
+        "train_saved.c"
+        "train_saved_migrate.c"
         "train_store.c"
         "gateway_train.c"
-        "json_layout.c"
-        "json_throttle.c"
-        "json_packet.c"
-        "json_status.c"
-        "json_event.c"
-        "json_request.c"
-        "json_train.c"
-        "json_train_config.c"
-        "json_train_parse.c"
+        "api_map_clock.c"
+        "api_map_layout.c"
+        "api_map_packet.c"
+        "api_map_packet_fields.c"
+        "api_map_snapshot.c"
+        "api_map_status.c"
+        "api_map_throttle.c"
+        "api_map_train_config.c"
+        "api_map_train_status.c"
         "api_reply.c"
         "api_status.c"
         "api_layout.c"
@@ -43,6 +45,7 @@ idf_component_register(
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}"
     REQUIRES
         loconet-esp32
+        api_codec
         web_server
         wifi_manager
         ota_update
@@ -75,14 +78,20 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
         COMMENT "Installing npm packages"
         VERBATIM)
 
+    set(api_generated
+        "${GATEWAY_GENERATED}/api_types.h"
+        "${GATEWAY_GENERATED}/api_types.c"
+        "${GATEWAY_GENERATED}/api_routes.h"
+        "${GATEWAY_GENERATED}/api_routes.c"
+        "${GATEWAY_GENERATED}/openapi.json")
     add_custom_command(
-        OUTPUT "${GATEWAY_GENERATED}/api_routes.h" "${GATEWAY_GENERATED}/api_routes.c" "${GATEWAY_GENERATED}/openapi.json"
+        OUTPUT ${api_generated}
         COMMAND "${NPM}" run generate -w @loconet-gateway/api -- "${GATEWAY_GENERATED}"
         DEPENDS ${api_sources} "${npm_installed}"
         WORKING_DIRECTORY "${GATEWAY_ROOT}"
-        COMMENT "Generating the API routes and OpenAPI document"
+        COMMENT "Generating the API types, codecs, routes and OpenAPI document"
         VERBATIM)
-    target_sources(${COMPONENT_LIB} PRIVATE "${GATEWAY_GENERATED}/api_routes.c")
+    target_sources(${COMPONENT_LIB} PRIVATE "${GATEWAY_GENERATED}/api_types.c" "${GATEWAY_GENERATED}/api_routes.c")
 
     web_server_embed_assets(
         TARGET ${COMPONENT_LIB}

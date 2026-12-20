@@ -28,10 +28,12 @@ extern const TestSuite layout_tests;
 extern const TestSuite packets_tests;
 extern const TestSuite dcc_tests;
 extern const TestSuite throttle_tests;
-extern const TestSuite json_request_tests;
+extern const TestSuite api_codec_tests;
+extern const TestSuite api_map_tests;
+extern const TestSuite api_map_train_tests;
+extern const TestSuite train_saved_tests;
 extern const TestSuite train_tests;
 extern const TestSuite train_service_tests;
 extern const TestSuite train_plan_tests;
-extern const TestSuite json_train_tests;
 
 #endif

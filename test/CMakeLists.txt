@@ -10,7 +10,33 @@ FetchContent_MakeAvailable(loconet cjson)
 add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
 target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
 
-set(GATEWAY_MAIN ${CMAKE_CURRENT_SOURCE_DIR}/../main)
+set(GATEWAY_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+set(GATEWAY_MAIN ${GATEWAY_ROOT}/main)
+set(GATEWAY_GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
+set(API_CODEC ${GATEWAY_ROOT}/components/api_codec)
+
+find_program(NPM NAMES npm.cmd npm REQUIRED)
+file(GLOB_RECURSE api_sources CONFIGURE_DEPENDS "${GATEWAY_ROOT}/apps/api/src/*" "${GATEWAY_ROOT}/packages/api-tools/src/*")
+add_custom_command(
+    OUTPUT ${GATEWAY_GENERATED}/api_types.h ${GATEWAY_GENERATED}/api_types.c
+    COMMAND ${NPM} run generate -w @loconet-gateway/api -- ${GATEWAY_GENERATED}
+    DEPENDS ${api_sources}
+    WORKING_DIRECTORY ${GATEWAY_ROOT}
+    COMMENT "Generating the API types and codecs"
+    VERBATIM)
+
+add_library(api_codec
+    ${API_CODEC}/api_codec_decode.c
+    ${API_CODEC}/api_codec_value.c
+    ${API_CODEC}/api_codec_encode.c
+    ${API_CODEC}/api_codec_integer.c
+    ${API_CODEC}/api_codec_path.c
+    ${API_CODEC}/api_codec_patterns.c
+    ${API_CODEC}/api_codec_uri.c
+    ${GATEWAY_GENERATED}/api_types.c
+)
+target_include_directories(api_codec PUBLIC ${API_CODEC}/include ${GATEWAY_GENERATED})
+target_link_libraries(api_codec PUBLIC cjson)
 
 add_library(gateway_core
     ${GATEWAY_MAIN}/gateway_state.c
@@ -26,18 +52,20 @@ add_library(gateway_core
     ${GATEWAY_MAIN}/train_sensor.c
     ${GATEWAY_MAIN}/train_tick.c
     ${GATEWAY_MAIN}/train_estimate.c
-    ${GATEWAY_MAIN}/json_layout.c
-    ${GATEWAY_MAIN}/json_throttle.c
-    ${GATEWAY_MAIN}/json_packet.c
-    ${GATEWAY_MAIN}/json_status.c
-    ${GATEWAY_MAIN}/json_event.c
-    ${GATEWAY_MAIN}/json_request.c
-    ${GATEWAY_MAIN}/json_train.c
-    ${GATEWAY_MAIN}/json_train_config.c
-    ${GATEWAY_MAIN}/json_train_parse.c
+    ${GATEWAY_MAIN}/train_saved.c
+    ${GATEWAY_MAIN}/train_saved_migrate.c
+    ${GATEWAY_MAIN}/api_map_clock.c
+    ${GATEWAY_MAIN}/api_map_layout.c
+    ${GATEWAY_MAIN}/api_map_packet.c
+    ${GATEWAY_MAIN}/api_map_packet_fields.c
+    ${GATEWAY_MAIN}/api_map_snapshot.c
+    ${GATEWAY_MAIN}/api_map_status.c
+    ${GATEWAY_MAIN}/api_map_throttle.c
+    ${GATEWAY_MAIN}/api_map_train_config.c
+    ${GATEWAY_MAIN}/api_map_train_status.c
 )
 target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN})
-target_link_libraries(gateway_core PUBLIC loconet cjson)
+target_link_libraries(gateway_core PUBLIC loconet api_codec)
 
 function(gateway_host_target target)
     set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
@@ -48,6 +76,7 @@ function(gateway_host_target target)
     endif()
 endfunction()
 
+gateway_host_target(api_codec)
 gateway_host_target(gateway_core)
 
 enable_testing()
@@ -60,12 +89,14 @@ add_executable(gateway_tests
     unit/test_packets.c
     unit/test_dcc.c
     unit/test_throttle.c
-    unit/test_json_request.c
+    unit/test_api_codec.c
+    unit/test_api_map.c
+    unit/test_api_map_train.c
+    unit/test_train_saved.c
     unit/train_harness.c
     unit/test_train.c
     unit/test_train_service.c
     unit/test_train_plan.c
-    unit/test_json_train.c
 )
 target_link_libraries(gateway_tests PRIVATE gateway_core)
 gateway_host_target(gateway_tests)

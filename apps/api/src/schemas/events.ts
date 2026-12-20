@@ -6,6 +6,9 @@ import { Status } from './status'
 import { Throttle } from './throttle'
 import { TrainStatus } from './train'
 
+const LOCONET_MESSAGE_MAX_SIZE = 127
+const PACKET_BYTES_LENGTH = LOCONET_MESSAGE_MAX_SIZE * 3 - 1
+
 export const Packet = Type.Object(
   {
     ts: Milliseconds,
@@ -14,6 +17,7 @@ export const Packet = Type.Object(
       description: 'loconet_opcode_to_string, such as SW_REQ, or UNKNOWN.',
     }),
     bytes: Type.String({
+      maxLength: PACKET_BYTES_LENGTH,
       description: 'Hex bytes separated by spaces, checksum included.',
     }),
     fields: Type.Record(Type.String(), Type.Unknown(), {

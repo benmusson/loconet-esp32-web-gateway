@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stdlib.h>
-#include <string.h>
 
 #include "web_server.h"
 
@@ -58,18 +57,4 @@ cJSON *web_server_read_json(httpd_req_t *const req, const size_t max_size) {
     }
     free(buffer);
     return body;
-}
-
-bool web_server_path_integer(const httpd_req_t *const req, long *const out) {
-    const size_t path_length = strcspn(req->uri, "?#");
-    const char *segment = req->uri + path_length;
-    while (segment > req->uri && segment[-1] != '/') segment--;
-    if (segment == req->uri + path_length) return false;
-    long value = 0;
-    for (const char *digit = segment; digit < req->uri + path_length; digit++) {
-        if (*digit < '0' || *digit > '9' || value > 100000) return false;
-        value = value * 10 + (*digit - '0');
-    }
-    *out = value;
-    return true;
 }

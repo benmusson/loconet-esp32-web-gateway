@@ -1,9 +1,9 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 
 import { Message } from '../schemas'
 import { json } from './responses'
 
-export const eventRoutes: ApiRoute[] = [
+export const eventRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/events',
@@ -15,4 +15,4 @@ export const eventRoutes: ApiRoute[] = [
     websocket: true,
     responses: { 101: json('Switching protocols', Message) },
   },
-]
+])

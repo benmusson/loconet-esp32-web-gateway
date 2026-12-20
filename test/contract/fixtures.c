@@ -4,12 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "json_event.h"
-#include "json_layout.h"
-#include "json_packet.h"
-#include "json_status.h"
-#include "json_throttle.h"
-#include "json_train.h"
+#include "api_map_snapshot.h"
+#include "api_map_status.h"
+#include "api_map_train.h"
 
 static GatewayState state;
 
@@ -130,18 +127,98 @@ static cJSON *one(cJSON *const item) {
     return array;
 }
 
+static cJSON *power_json(const LayoutPower *const power) {
+    ApiPower wire;
+    api_map_power(power, &wire);
+    return api_power_to_json(&wire);
+}
+
+static cJSON *switch_json(const LayoutSwitch *const switch_) {
+    ApiSwitch wire;
+    api_map_switch(switch_, &wire);
+    return api_switch_to_json(&wire);
+}
+
+static cJSON *sensor_json(const LayoutSensor *const sensor) {
+    ApiSensor wire;
+    api_map_sensor(sensor, &wire);
+    return api_sensor_to_json(&wire);
+}
+
+static cJSON *status_json(const Status *const status) {
+    ApiStatus wire;
+    api_map_status(status, &wire);
+    return api_status_to_json(&wire);
+}
+
+static cJSON *train_json(const Train *const train, const int64_t now_ms) {
+    ApiTrainStatus wire;
+    api_map_train_status(train, now_ms, &wire);
+    return api_train_status_to_json(&wire);
+}
+
+static cJSON *settings_json(const bool saved, const TrainConfig *const config) {
+    ApiTrainSettings wire = {.saved = saved};
+    api_map_train_config(config, &wire.config);
+    return api_train_settings_to_json(&wire);
+}
+
+static void add_event(cJSON *const array, const ApiEvent *const event) {
+    cJSON_AddItemToArray(array, api_event_to_json(event));
+}
+
+static void add_layout_events(cJSON *const array) {
+    ApiEvent event = {.type = API_EVENT_POWER};
+    api_map_power(&state.layout.power, &event.as.power.power);
+    add_event(array, &event);
+    event.type = API_EVENT_SLOT;
+    api_map_slot(&state.layout.slots[3], &event.as.slot.slot);
+    add_event(array, &event);
+    event.type = API_EVENT_SWITCH;
+    api_map_switch(&state.layout.switches[0], &event.as.switch_.switch_);
+    add_event(array, &event);
+    event.type = API_EVENT_SENSOR;
+    api_map_sensor(&state.layout.sensors[0], &event.as.sensor.sensor);
+    add_event(array, &event);
+}
+
 static cJSON *events(const Status *const status) {
     cJSON *const array = cJSON_CreateArray();
-    cJSON_AddItemToArray(array, json_event("packet", "packet", json_packet(packets_at(&state.packets, 1))));
-    cJSON_AddItemToArray(array, json_transmit(&packets_at(&state.packets, 0)->message, LOCONET_TRANSMIT_NO_ECHO, 80));
-    cJSON_AddItemToArray(array, json_event("power", "power", json_power(&state.layout.power)));
-    cJSON_AddItemToArray(array, json_event("slot", "slot", json_slot(&state.layout.slots[3])));
-    cJSON_AddItemToArray(array, json_event("switch", "switch", json_switch(&state.layout.switches[0])));
-    cJSON_AddItemToArray(array, json_event("sensor", "sensor", json_sensor(&state.layout.sensors[0])));
-    cJSON_AddItemToArray(array, json_event("throttle", "throttle", json_throttle(&state.throttles.throttles[0])));
-    cJSON_AddItemToArray(array, json_event("status", "status", json_status(status)));
-    cJSON_AddItemToArray(array, json_event("train", "train", json_train_status(&state.train, 80)));
+    const Packet *const packet = packets_at(&state.packets, 1);
+    ApiEvent event = {.type = API_EVENT_PACKET};
+    api_map_packet(&packet->message, packet->ts_ms, &event.as.packet.packet);
+    add_event(array, &event);
+    event.type = API_EVENT_TRANSMIT;
+    api_map_transmit(&packets_at(&state.packets, 0)->message, LOCONET_TRANSMIT_NO_ECHO, 80, &event.as.transmit);
+    add_event(array, &event);
+    add_layout_events(array);
+    event.type = API_EVENT_THROTTLE;
+    api_map_throttle(&state.throttles.throttles[0], &event.as.throttle.throttle);
+    add_event(array, &event);
+    event.type = API_EVENT_STATUS;
+    api_map_status(status, &event.as.status.status);
+    add_event(array, &event);
+    event.type = API_EVENT_TRAIN;
+    api_map_train_status(&state.train, 80, &event.as.train.train);
+    add_event(array, &event);
     return array;
+}
+
+static void add_lists(cJSON *const fixtures) {
+    ApiMapSnapshotCursors cursors;
+    const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout);
+    const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles);
+    const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets);
+    cJSON_AddItemToObject(fixtures, "Slot", api_slot_list_to_json(&slots));
+    cJSON_AddItemToObject(fixtures, "Throttle", api_throttle_list_to_json(&throttles));
+    cJSON_AddItemToObject(fixtures, "Packet", api_packet_list_to_json(&packets));
+}
+
+static cJSON *snapshot_json(const Status *const status) {
+    ApiMapSnapshotCursors cursors;
+    ApiSnapshot snapshot;
+    api_map_snapshot(&state, status, 70, &cursors, &snapshot);
+    return api_snapshot_to_json(&snapshot);
 }
 
 #define FIXTURE_MINUTE (17 * 60 + 5)
@@ -196,29 +273,29 @@ static int64_t run_steps(Train *const train, const int steps, int64_t now_ms) {
 
 static cJSON *train_statuses(void) {
     cJSON *const array = cJSON_CreateArray();
-    cJSON_AddItemToArray(array, json_train_status(&state.train, 40000));
+    cJSON_AddItemToArray(array, train_json(&state.train, 40000));
     Train forward = fixture_train(0, 1000);
     start_at(&forward, 4, 1000);
     int64_t now_ms = run_steps(&forward, 12, 1000);
-    cJSON_AddItemToArray(array, json_train_status(&forward, now_ms + 2000));
+    cJSON_AddItemToArray(array, train_json(&forward, now_ms + 2000));
     now_ms = run_until(&forward, TRAIN_ARRIVING, now_ms);
-    cJSON_AddItemToArray(array, json_train_status(&forward, now_ms + 1000));
+    cJSON_AddItemToArray(array, train_json(&forward, now_ms + 1000));
     now_ms = run_until(&forward, TRAIN_BOARDING, now_ms);
-    cJSON_AddItemToArray(array, json_train_status(&forward, forward.deadline_ms - 9000));
+    cJSON_AddItemToArray(array, train_json(&forward, forward.deadline_ms - 9000));
     Train reverse = fixture_train(100, 1000);
     start_at(&reverse, 2, 1000);
     now_ms = run_steps(&reverse, 2, 1000);
-    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 500));
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
     train_finish(&reverse, true, now_ms + 500);
-    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 500));
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
     train_tick(&reverse, now_ms + 600000, FIXTURE_MINUTE, fixture_held);
-    cJSON_AddItemToArray(array, json_train_status(&reverse, now_ms + 600000));
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 600000));
     return array;
 }
 
 static cJSON *train_settings(void) {
     cJSON *const array = cJSON_CreateArray();
-    cJSON_AddItemToArray(array, json_train_settings(false, &state.train.config));
+    cJSON_AddItemToArray(array, settings_json(false, &state.train.config));
     TrainConfig config = state.train.config;
     config.timetable = (TrainTimetable){
         .regular_speed = 35,
@@ -234,7 +311,7 @@ static cJSON *train_settings(void) {
     config.hours = (TrainHours){.enabled = true, .open_minute = 22 * 60, .close_minute = 90, .time_zone = "CST6CDT"};
     config.lights_function = TRAIN_NO_FUNCTION;
     config.zone_count = 4;
-    cJSON_AddItemToArray(array, json_train_settings(true, &config));
+    cJSON_AddItemToArray(array, settings_json(true, &config));
     return array;
 }
 
@@ -243,16 +320,14 @@ int main(void) {
     build_throttles();
     const Status status = example_status();
     cJSON *const fixtures = cJSON_CreateObject();
-    cJSON_AddItemToObject(fixtures, "Power", one(json_power(&state.layout.power)));
-    cJSON_AddItemToObject(fixtures, "Slot", json_slots(&state.layout));
-    cJSON_AddItemToObject(fixtures, "Switch", one(json_switch(&state.layout.switches[0])));
-    cJSON_AddItemToObject(fixtures, "Sensor", one(json_sensor(&state.layout.sensors[0])));
-    cJSON_AddItemToObject(fixtures, "Throttle", json_throttles(&state.throttles));
-    cJSON_AddItemToObject(fixtures, "Packet", json_packets(&state.packets));
-    cJSON_AddItemToObject(fixtures, "Status", one(json_status(&status)));
+    cJSON_AddItemToObject(fixtures, "Power", one(power_json(&state.layout.power)));
+    cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));
+    cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));
+    add_lists(fixtures);
+    cJSON_AddItemToObject(fixtures, "Status", one(status_json(&status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
-    cJSON_AddItemToObject(fixtures, "Snapshot", one(json_snapshot(&state, &status, 70)));
+    cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
     cJSON_AddItemToObject(fixtures, "Event", events(&status));
     char *const text = cJSON_Print(fixtures);
     puts(text);

@@ -51,23 +51,23 @@ export default async function runPaletteAction(
     }
     case 'switch': {
       const before = state.switches[action.address]?.direction
-      await gateway.setSwitch(action.address, action.direction)
+      await gateway.setSwitch(action.address, { direction: action.direction })
       return {
         message: `${action.direction === 'thrown' ? 'Threw' : 'Closed'} switch ${action.address}`,
         undo:
           before && before !== action.direction
-            ? () => gateway.setSwitch(action.address, before)
+            ? () => gateway.setSwitch(action.address, { direction: before })
             : undefined,
       }
     }
     case 'power': {
       const before = state.power.state
-      await gateway.setPower(action.command)
+      await gateway.setPower({ state: action.command })
       return {
         message: powerWords[action.command],
         undo:
           before !== 'unknown' && before !== action.command
-            ? () => gateway.setPower(before)
+            ? () => gateway.setPower({ state: before })
             : undefined,
       }
     }

@@ -4,10 +4,9 @@
 
 #include <stdlib.h>
 
-#include "cJSON.h"
 #include "esp_log.h"
-#include "json_train.h"
 #include "nvs.h"
+#include "train_saved.h"
 
 #define TRAIN_STORE_NAMESPACE "train"
 #define TRAIN_STORE_KEY "config"
@@ -32,13 +31,12 @@ bool train_store_load(TrainConfig *const out) {
     train_default_config(out);
     char *const text = train_store_read();
     if (!text) return false;
-    cJSON *const json = cJSON_Parse(text);
-    free(text);
     TrainConfig saved;
-    const bool parsed = json_parse_train_config(json, &saved);
-    cJSON_Delete(json);
+    ApiError error;
+    const bool parsed = train_saved_parse(text, &saved, &error);
+    free(text);
     if (!parsed) {
-        ESP_LOGW(TAG, "Saved train settings are invalid or from an older version; using the defaults");
+        ESP_LOGW(TAG, "Saved train settings can't be used (%s); using the defaults", error.message);
         return false;
     }
     *out = saved;
@@ -46,9 +44,7 @@ bool train_store_load(TrainConfig *const out) {
 }
 
 esp_err_t train_store_save(const TrainConfig *const config) {
-    cJSON *const json = json_train_config(config);
-    char *const text = cJSON_PrintUnformatted(json);
-    cJSON_Delete(json);
+    char *const text = train_saved_print(config);
     if (!text) return ESP_ERR_NO_MEM;
     nvs_handle_t handle;
     esp_err_t result = nvs_open(TRAIN_STORE_NAMESPACE, NVS_READWRITE, &handle);

@@ -1,73 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdio.h>
-
+#include "api_map_train.h"
 #include "throttle.h"
 #include "train.h"
 
-#define TRAIN_DEFAULT_ADDRESS 2
-#define TRAIN_DEFAULT_SPEED_LIMIT 80
-#define TRAIN_DEFAULT_APPROACH_SPEED 20
-#define TRAIN_DEFAULT_STOP_DELAY_S 3
-#define TRAIN_DEFAULT_TIMEOUT_S 30
-#define TRAIN_DEFAULT_OPEN (17 * 60)
-#define TRAIN_DEFAULT_CLOSE (21 * 60)
-#define TRAIN_FIRST_STATION_ZONE 2
-#define TRAIN_SECOND_STATION_ZONE 4
-
-static const TrainTimetable train_default_timetable = {
-    .regular_speed = 40,
-    .leisurely_speed = 25,
-    .express_speed = 60,
-    .dwell_min_s = 15,
-    .dwell_max_s = 45,
-    .reverse_percent = 30,
-    .extra_laps_percent = 25,
-    .extra_laps_max = 2,
-    .pace_percent = 50,
-};
-
-static const TrainHours train_default_hours = {
-    .enabled = false,
-    .open_minute = TRAIN_DEFAULT_OPEN,
-    .close_minute = TRAIN_DEFAULT_CLOSE,
-    .time_zone = "UTC0",
-};
-
-static TrainZone train_default_zone(const uint8_t number) {
-    TrainZone zone = {
-        .sensor = number,
-        .station = false,
-        .approach_speed = TRAIN_DEFAULT_APPROACH_SPEED,
-        .stop_delay_s = TRAIN_DEFAULT_STOP_DELAY_S,
-        .timeout_s = TRAIN_DEFAULT_TIMEOUT_S,
-    };
-    snprintf(zone.name, sizeof(zone.name), "Zone %u", number);
-    return zone;
-}
-
-static void train_default_station(TrainConfig *const config, const uint8_t zone, const char *const name) {
-    TrainZone *const station = &config->zones[zone - 1];
-    station->station = true;
-    snprintf(station->name, sizeof(station->name), "%s", name);
-}
-
 void train_default_config(TrainConfig *const out) {
-    const TrainFunction lights = {.number = 0, .label = "Lights", .momentary = false};
-    *out = (TrainConfig){
-        .address = TRAIN_DEFAULT_ADDRESS,
-        .speed_limit = TRAIN_DEFAULT_SPEED_LIMIT,
-        .lights_function = 0,
-        .zone_count = TRAIN_ZONE_LIMIT,
-        .function_count = 1,
-        .functions = {lights},
-        .timetable = train_default_timetable,
-        .hours = train_default_hours,
-        .guest_mode = false,
-    };
-    for (uint8_t i = 0; i < TRAIN_ZONE_LIMIT; i++) out->zones[i] = train_default_zone((uint8_t)(i + 1));
-    train_default_station(out, TRAIN_FIRST_STATION_ZONE, "Station 1");
-    train_default_station(out, TRAIN_SECOND_STATION_ZONE, "Station 2");
+    api_map_train_config_from_wire(&api_train_config_default, out);
 }
 
 static bool train_zone_valid(const TrainZone *const zone) {

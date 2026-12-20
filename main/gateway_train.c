@@ -2,9 +2,8 @@
 
 #include "gateway_train.h"
 
+#include "api_map_train.h"
 #include "gateway.h"
-#include "json_event.h"
-#include "json_train.h"
 #include "network_time.h"
 
 #define GATEWAY_TRAIN_ALL_FUNCTIONS ((1u << THROTTLE_FUNCTION_COUNT) - 1)
@@ -62,7 +61,10 @@ void gateway_train_apply(GatewayState *const state, const TrainOutput output) {
     const int64_t now_ms = gateway_now_ms();
     if (output.acquire) gateway_train_acquire(state, now_ms);
     if (output.drive) gateway_train_drive(state, &output);
-    if (output.changed) gateway_emit(json_event("train", "train", json_train_status(&state->train, gateway_now_ms())));
+    if (!output.changed) return;
+    ApiEvent event = {.type = API_EVENT_TRAIN};
+    api_map_train_status(&state->train, gateway_now_ms(), &event.as.train.train);
+    gateway_emit(&event);
 }
 
 void gateway_train_sensors(GatewayState *const state, const LayoutChanges *const changes, const int64_t now_ms) {

@@ -2,9 +2,27 @@ import { Type } from '@sinclair/typebox'
 
 import type { ApiDefinition } from '../src/types'
 
+export const Kind = Type.Union([Type.Literal('small'), Type.Literal('large')], {
+  $id: 'Kind',
+})
+
 export const Item = Type.Object(
-  { id: Type.Integer(), name: Type.String() },
+  {
+    id: Type.Integer({ minimum: 1, maximum: 1000 }),
+    name: Type.String({ minLength: 1, maxLength: 31, default: 'Item' }),
+    kind: Kind,
+    note: Type.Optional(Type.String({ maxLength: 15 })),
+    parent: Type.Union([
+      Type.Integer({ minimum: 1, maximum: 1000 }),
+      Type.Null(),
+    ]),
+  },
   { $id: 'Item' }
+)
+
+export const ErrorBody = Type.Object(
+  { message: Type.String() },
+  { $id: 'Error' }
 )
 
 export function testApi(overrides: Partial<ApiDefinition> = {}): ApiDefinition {
@@ -15,7 +33,7 @@ export function testApi(overrides: Partial<ApiDefinition> = {}): ApiDefinition {
     description: 'Used by the api-tools tests.',
     license: 'MIT',
     tags: [{ name: 'items', description: 'Items' }],
-    schemas: [Item],
+    schemas: [Kind, Item, ErrorBody],
     routes: [
       {
         method: 'get',
@@ -23,8 +41,11 @@ export function testApi(overrides: Partial<ApiDefinition> = {}): ApiDefinition {
         operationId: 'getItem',
         tag: 'items',
         summary: 'One item',
-        params: { id: Type.Integer({ minimum: 1 }) },
-        responses: { 200: { description: 'Item', schema: Item } },
+        params: { id: Type.Integer({ minimum: 1, maximum: 1000 }) },
+        responses: {
+          200: { description: 'Item', schema: Item },
+          400: { description: 'Bad', schema: ErrorBody },
+        },
       },
       {
         method: 'post',
@@ -35,6 +56,7 @@ export function testApi(overrides: Partial<ApiDefinition> = {}): ApiDefinition {
         body: Item,
         responses: {
           201: { description: 'Created', schema: Type.Array(Item) },
+          400: { description: 'Bad', schema: ErrorBody },
         },
       },
       {

@@ -77,7 +77,7 @@ export default function ProblemNotice({
             size="sm"
             icon="power"
             disabled={power.busy}
-            onClick={() => power.run(() => gateway.setPower('on'))}
+            onClick={() => power.run(() => gateway.setPower({ state: 'on' }))}
           >
             Turn on
           </Button>

@@ -1,4 +1,4 @@
-import type { ApiRoute } from '@esp32-web/api-tools'
+import { defineRoutes } from '@esp32-web/api-tools'
 import { Type } from '@sinclair/typebox'
 
 import { Power, Sensor, Slot, Switch, SwitchDirection } from '../schemas'
@@ -6,7 +6,7 @@ import { badRequest, conflict, json, notFound, unavailable } from './responses'
 
 const SwitchAddress = Type.Integer({ minimum: 1, maximum: 2048 })
 
-export const layoutRoutes: ApiRoute[] = [
+export const layoutRoutes = defineRoutes([
   {
     method: 'get',
     path: '/api/power',
@@ -110,4 +110,4 @@ export const layoutRoutes: ApiRoute[] = [
     summary: 'Sensor inputs seen on the bus (OPC_INPUT_REP)',
     responses: { 200: json('Sensors', Type.Array(Sensor)) },
   },
-]
+])
