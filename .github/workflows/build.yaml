@@ -1,0 +1,83 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint and format
+        run: npx biome ci .
+      - name: Type check
+        run: |
+          for project in packages/api-tools packages/ui apps/api apps/web; do
+            npx tsc -p "$project"
+          done
+      - name: Test
+        run: npm test
+      - name: Build the UI
+        run: npm run build -w @loconet-gateway/web
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the host tests
+        run: |
+          cmake -S test -B build/host -DGATEWAY_SANITIZE=ON
+          cmake --build build/host -j
+      - name: Unit tests
+        run: build/host/gateway_tests
+      - name: API contract
+        run: |
+          build/host/contract_fixtures > build/fixtures.json
+          npm run check-contract -w @loconet-gateway/api -- ../../build/fixtures.json
+
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/loconet-esp32-web-gateway.bin
+            build/loconet-esp32-web-gateway.elf
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/ota_data_initial.bin
+            build/flash_args
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install clang-format
+        run: pip install clang-format==21.1.8
+      - name: Check formatting
+        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror

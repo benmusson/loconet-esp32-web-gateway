@@ -1,170 +1,163 @@
 # LocoNet ESP32 Web Gateway
 
-ESP-IDF firmware for the ESP32 LocoNet/RS485 board that bridges a LocoNet bus to Wi-Fi:
-a REST + WebSocket API, an OpenAPI description, and a web UI for throttles, switches and sensors.
+Firmware for the ESP32 LocoNet/RS485 board that puts a LocoNet bus on Wi-Fi. The gateway serves a web UI
+for watching the bus and driving locos, and an HTTP and WebSocket API for other programs. It runs on
+[loconet-esp32](https://github.com/benmusson/loconet-esp32), the ESP-IDF port of
+[loconet-c](https://github.com/benmusson/loconet-c).
 
-Built on [`loconet-esp32`](https://github.com/benmusson/loconet-esp32) (git submodule in `components/`).
+The UI and the API description are built into the app image, so a firmware update replaces both, and every
+page works in setup mode with no internet connection.
 
-## Status
+## Repository layout
 
-- Milestone 1: Wi-Fi with setup access point, mDNS, status LEDs, live LocoNet packet stream
-  over WebSocket, built-in monitor page.
-- Milestone 2: layout state cache (track power, slots, switches, sensors) built from
-  bus traffic, read-only REST endpoints, state-change events, OpenAPI spec and `/docs` page.
-- Milestone 3: LocoNet transmit with collision detection, throttles (acquire, steal,
-  drive, F0-F28, release), switch and track power control, OTA updates with automatic
-  rollback, HTTP log and crash-dump access.
-- Milestone 4 (current): React web UI (throttles, layout, monitor, system pages) embedded in
-  the app image, so one OTA updates firmware and UI together.
-
-Everything is served from the device; nothing loads from a CDN, so all pages work in setup mode.
+| Path | Contents |
+|---|---|
+| `main/` | The gateway firmware: LocoNet state, throttles, the control layer and the API handlers |
+| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device` |
+| `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C route table and the UI's types are generated from it |
+| `apps/web/` | The web UI (React and Vite) |
+| `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1 and an ESP-IDF route table |
+| `packages/ui/` | React components, hooks and theme for device web UIs |
+| `test/` | Host tests for the firmware's state and JSON code, and the API contract fixtures |
+| `hardware/` | The board's design files, datasheets and reference |
 
 ## Build and flash
 
-Requires ESP-IDF v5.5 and Node.js (the web UI in `web/` is built and embedded by `idf.py build`).
+The build needs ESP-IDF 5.5 and Node.js 24. `idf.py build` installs the npm packages, generates the API
+routes, builds the UI and embeds it.
 
 ```powershell
-git clone --recurse-submodules https://github.com/benmusson/loconet-esp32-web-gateway.git
+git clone https://github.com/benmusson/loconet-esp32-web-gateway.git
 cd loconet-esp32-web-gateway
-idf.py set-target esp32
 idf.py build
-idf.py -p COM4 -b 460800 flash monitor
+idf.py -p COM6 -b 460800 flash monitor
 ```
 
-Use 460800 baud: the board's CP2102 corrupts data at 921600. After the first serial flash,
-use OTA (see Remote maintenance).
-DIP switch 8 (GPIO2, a strapping pin) must be ON to flash.
+DIP switches 6 and 8 must be ON to flash. Use 460800 baud; the board's CP2102 corrupts data at 921600.
+After the first serial flash, update over the network (see [Remote maintenance](#remote-maintenance)).
 
 ## First-time setup
 
-1. With no network saved, the gateway opens an open access point `LocoNet-GW-XXXX`.
-2. Join it and browse to `http://192.168.4.1/`.
-3. Enter your network name and password under **Wi-Fi network** and save. The gateway restarts and joins it.
-4. Browse to `http://loconet-gw.local/` (or the IP shown on the serial log).
+With no network saved, the gateway opens an open access point named `LocoNet-GW-` and the last four hex
+digits of its MAC address. Join it, browse to `http://192.168.4.1/`, and enter your network on the System
+page. The gateway restarts, joins the network and answers at `http://loconet-gw.local/`.
 
-If the saved network can't be reached after 5 attempts, the setup access point comes back
-while the gateway keeps retrying.
+If the saved network can't be joined after 5 attempts, the setup access point opens again while the gateway
+keeps trying. If you change the network and the new one never connects, the gateway goes back to the old
+one on its own.
 
 ## Web UI
 
-Open `http://loconet-gw.local/`. Pages:
-
-- **Throttles**: acquire locos by address (or take over one driven elsewhere), speed slider,
-  direction, stop/E-stop, F0-F28, release. Lists other locos on the layout.
-- **Layout**: switches (throw/close), sensor occupancy, command station slots.
-- **Monitor**: live LocoNet packets, decoded, with filtering.
-- **System**: status, Wi-Fi settings, firmware upload (OTA), restart, log, crash dump.
-
-The UI lives in `web/` (React + Vite + TypeScript). Components are in `web/src/ui/`: plain CSS
-modules with shadcn-style design tokens (`web/src/ui/core/tokens.css`), no CSS framework, no
-runtime CDN. Light and dark themes follow the system, with a toggle.
-
-Develop against a real gateway without flashing:
-
-```powershell
-cd web
-$env:GATEWAY = "http://loconet-gw.local"   # or the board's IP
-npm run dev
-```
-
-The dev server proxies `/api`, the WebSocket and `/docs` to the gateway. `npm run format` runs
-Prettier.
-
-Plain HTTP responses close their connection (`Connection: close`) so the gateway's few sockets
-stay free for WebSocket clients.
+- Throttles: acquire a loco by address, or take over one held elsewhere. Speed, direction, stop and
+  emergency stop, F0 to F28, release. Locos in use on the layout are listed below.
+- Layout: switches, sensors and command station slots.
+- Monitor: every packet on the bus, decoded, with a filter. Messages the gateway failed to send are marked.
+- System: status, Wi-Fi settings, firmware update, restart, log and crash dump.
+- API: the OpenAPI document, rendered.
 
 ## API
 
-Full description: `GET /openapi.json` (OpenAPI 3.1), browsable at `/docs`.
+`GET /openapi.json` returns the OpenAPI 3.1 document, and the API page in the UI renders it.
 
-| Method | Path | Description |
+Writes return 202 at once. The gateway queues the LocoNet messages and reports what happened as events on
+the `/api/events` WebSocket: its first message is a snapshot of the whole state, and every later one is an
+event. Layout state is built from bus traffic, so a switch or sensor appears once the gateway has seen a
+message about it. Times are milliseconds since the gateway started.
+
+| Method | Path | |
 |---|---|---|
-| GET | `/api/status` | Firmware, uptime, Wi-Fi, LocoNet counters, track power |
-| GET / PUT | `/api/config/wifi` | Saved SSID and hostname; PUT `{"ssid", "password"?, "hostname"?}` saves and restarts |
-| GET / PUT | `/api/power` | Track power: `on`, `off`, `estop` (or `unknown` when reading) |
-| GET | `/api/slots`, `/api/slots/{slot}` | Loco slots seen on the bus (`?state=active` for in-use/common) |
-| POST | `/api/slots/refresh` | Ask the command station for every slot's data |
-| GET / POST | `/api/switches`, `/api/switches/{address}` | Switch positions; POST `{"position": "closed" \| "thrown"}` |
-| GET | `/api/sensors`, `/api/sensors/{address}` | Sensor states seen on the bus |
-| GET / POST | `/api/throttles` | Throttles held by the gateway; POST `{"address", "steal"?}` acquires a loco |
-| GET / PATCH / DELETE | `/api/throttles/{address}` | PATCH `{"speed": 0..126, "direction", "emergency_stop", "functions"}`; DELETE releases |
-| POST | `/api/system/ota` | Install firmware (body: the `.bin`) |
-| POST | `/api/system/reboot` | Restart |
-| GET | `/api/system/log` | Recent console log (text) |
-| GET / DELETE | `/api/system/coredump` | Last crash dump (ELF core) |
-| WS | `/api/events` | Every LocoNet packet (`rx`/`tx`), plus `power`/`slot`/`switch`/`sensor`/`throttle` events |
+| GET | `/api/status` | Firmware, system, network and LocoNet counters |
+| GET, PUT | `/api/power` | Track power: `on`, `off` or `emergency_stop` |
+| GET | `/api/slots`, `/api/slots/{slot}` | Command station slots seen on the bus |
+| POST | `/api/slots/scan` | Request every loco slot from the command station |
+| GET | `/api/switches`, `/api/switches/{address}` | Switches seen on the bus |
+| PUT | `/api/switches/{address}` | Set a switch: `{"direction": "closed"}` or `"thrown"` |
+| GET | `/api/sensors` | Sensor inputs seen on the bus |
+| GET, POST | `/api/throttles` | Throttles the gateway holds; POST `{"address": 3}` acquires a loco |
+| GET, PATCH, DELETE | `/api/throttles/{address}` | PATCH speed, direction, emergency stop and functions; DELETE releases |
+| GET | `/api/events` | WebSocket: snapshot, then events |
+| GET, PUT | `/api/system/network` | Wi-Fi settings; PUT saves and restarts |
+| POST | `/api/system/firmware` | Install firmware (body: the `.bin`) |
+| POST | `/api/system/restart` | Restart |
+| GET | `/api/system/log` | Recent log output |
+| GET, DELETE | `/api/system/crash-dump` | The last crash dump |
 
-Layout state is passive: items appear once they've been seen on the bus. Timestamps are
-milliseconds since boot.
-
-Example events:
-
-```json
-{"type":"loconet","dir":"rx","ts":56891,"opcode":"0xB2","name":"OPC_INPUT_REP",
- "raw":"B2 03 70 3E","data":{"address":8,"state":"occupied"}}
-{"type":"sensor","ts":56891,"address":8,"state":"occupied","updated_ms":56891}
-```
-
-Example: drive loco 3.
+Drive loco 3 from PowerShell:
 
 ```powershell
-$gw = "http://loconet-gw.local"
-Invoke-RestMethod -Method Post  "$gw/api/throttles"   -ContentType application/json -Body '{"address": 3}'
-Invoke-RestMethod -Method Patch "$gw/api/throttles/3" -ContentType application/json -Body '{"speed": 20, "direction": "forward", "functions": {"0": true}}'
-Invoke-RestMethod -Method Delete "$gw/api/throttles/3"
+$gateway = "http://loconet-gw.local"
+Invoke-RestMethod -Method Post "$gateway/api/throttles" -ContentType application/json -Body '{"address": 3}'
+Invoke-RestMethod -Method Patch "$gateway/api/throttles/3" -ContentType application/json -Body '{"speed": 20, "functions": {"0": true}}'
+Invoke-RestMethod -Method Delete "$gateway/api/throttles/3"
 ```
 
-## Remote maintenance (no serial cable)
+## Development
 
-Once flashed over serial, the gateway can be updated and debugged entirely over HTTP.
-
-**Update firmware:**
+The API is defined in `apps/api/src`. Change it there; the build regenerates `openapi.json`, the C route
+table and the declarations of the `api_*` handlers that `main/` implements.
 
 ```powershell
-idf.py build
-curl.exe -X POST --data-binary "@build/loconet-esp32-web-gateway.bin" http://loconet-gw.local/api/system/ota
+npm install
+npm test
+npx biome check .
 ```
 
-The gateway restarts into the new image (in the other OTA slot). `GET /api/status` shows
-`system.partition` and `system.ota_state`: `pending_verify` at first, then `valid` once the new
-image has stayed on Wi-Fi for 15 s. If it crashes, hangs (task watchdog), or can't get on Wi-Fi
-within 2 minutes, the bootloader rolls back to the previous image automatically. Uploads for a
-different project are rejected.
-
-**Logs:** `GET /api/system/log` returns the console output since boot.
-
-**Crashes:** after a crash, `GET /api/status` shows `system.reset_reason` (e.g. `panic`) and
-`system.coredump: true`. Download and decode it with the ELF of the *exact* build that crashed,
-so keep `build/loconet-esp32-web-gateway.elf` for every image you install:
+To work on the UI against a running gateway:
 
 ```powershell
-curl.exe -o coredump.elf http://loconet-gw.local/api/system/coredump
-idf.py coredump-info --core coredump.elf
-curl.exe -X DELETE http://loconet-gw.local/api/system/coredump
+$env:GATEWAY = "http://loconet-gw.local"
+npm run dev -w @loconet-gateway/web
 ```
 
-**Wi-Fi changes:** if settings saved with `PUT /api/config/wifi` can't connect after 5 attempts,
-the gateway restores the previous network and restarts, so a typo can't lock you out.
+The host tests build the firmware's state machines and JSON encoders with gcc and run them. The contract
+check then validates the encoders' output against the API schemas:
 
-**Testing rollback:** `idf.py -B build-crash -DGATEWAY_TEST_CRASH_ON_BOOT=1 build` makes an image
-that crashes 3 s after boot. Uploading it should leave the gateway back on the previous image with
-a core dump stored.
+```powershell
+cmake -S test -B build/host
+cmake --build build/host
+./build/host/gateway_tests
+./build/host/contract_fixtures > build/fixtures.json
+npm run check-contract -w @loconet-gateway/api -- ../../build/fixtures.json
+```
 
-Changes to the bootloader, partition table or `sdkconfig` options that affect the bootloader
-still need a serial flash.
+C is formatted with clang-format 21 (`.clang-format`), TypeScript with Biome (`biome.json`).
+
+## Remote maintenance
+
+Update the firmware over the network:
+
+```powershell
+curl.exe -X POST --data-binary "@build/loconet-esp32-web-gateway.bin" http://loconet-gw.local/api/system/firmware
+```
+
+The gateway restarts into the other OTA slot. `GET /api/status` shows `system.ota_state` as
+`pending_verify` until the new image has kept a network connection for 15 s, then `valid`. If it crashes,
+hangs or has no network within 2 minutes, the bootloader goes back to the previous image. An image built
+for another project is refused.
+
+After a crash, `system.reset_reason` is `panic` or a watchdog and `system.crash_dump` is true. Decode the
+dump with the ELF of the build that crashed:
+
+```powershell
+curl.exe -o crash-dump.elf http://loconet-gw.local/api/system/crash-dump
+idf.py coredump-info -c crash-dump.elf
+curl.exe -X DELETE http://loconet-gw.local/api/system/crash-dump
+```
+
+Changes to the bootloader or partition table still need a serial flash.
 
 ## Status LEDs
 
-| LED | Meaning |
-|---|---|
-| LED1 | Heartbeat blink every 2 s = running; fast blink = startup error |
-| LED2 | Solid = Wi-Fi connected; 2 Hz blink = connecting; double blink = setup access point active |
-| LED3 | Solid = LocoNet active and track power on; 1 Hz blink = track power off; 4 Hz blink = emergency stop; off = no traffic for 30 s; flickers per packet |
+| LED | GPIO | Meaning |
+|---|---|---|
+| LED1 | 19 | Blinks every 2 s while running, fast after a startup error |
+| LED2 | 21 | On when joined to Wi-Fi, blinking while joining, double-blinking with the setup access point open |
+| LED3 | 22 | On with track power on, slow blink with power off, fast blink in emergency stop, off after 30 s without traffic; flickers on each packet |
 
-## Flash layout (16 MB)
+## Flash layout
 
-`nvs` 16 KB, `otadata`, `phy_init`, two 4 MB OTA app slots, a spare ~8 MB data partition (`www`),
-and a 64 KB `coredump` partition.
+16 MB: `nvs` (16 KB), `otadata`, `phy_init`, two 4 MB OTA app slots and a 64 KB `coredump` partition. The
+rest is unused.
 
 ## Hardware
 
@@ -174,3 +167,6 @@ LEDs and an 8-way DIP switch. It needs a command station or another device on th
 
 [hardware/README.md](hardware/README.md) covers the GPIO map, the LocoNet and RS485 circuits, the strapping
 pins, the Windows driver and the design files. DIP switches 6 and 8 must be ON at power-up and for flashing.
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).

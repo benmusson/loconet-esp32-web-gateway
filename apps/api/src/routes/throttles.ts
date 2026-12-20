@@ -63,7 +63,7 @@ export const throttleRoutes: ApiRoute[] = [
     tag: 'throttles',
     summary: 'Release a loco',
     description:
-      'Stops the loco, marks its slot common so another throttle can take it, and removes the throttle.',
+      'Stops the loco, marks its slot common so another throttle can take it, and removes the throttle. A failed or lost throttle stays listed until it is released this way.',
     params: { address: LocoAddress },
     responses: { 204: { description: 'Released' }, 404: notFound },
   },
