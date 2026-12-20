@@ -1,0 +1,85 @@
+.switches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.switch {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-card);
+}
+
+.switchHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.switchAddress {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.when {
+  color: var(--sc-muted-foreground);
+  font-size: 12px;
+}
+
+.addSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.addSwitch > :first-child {
+  width: 140px;
+}
+
+.sensors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+
+.sensor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-card);
+  transition:
+    background-color 0.3s var(--sc-ease),
+    border-color 0.3s var(--sc-ease);
+}
+
+.sensor[data-occupied] {
+  border-color: color-mix(in oklab, var(--sc-warning-bg) 60%, transparent);
+  background: color-mix(in oklab, var(--sc-warning-bg) 14%, var(--sc-card));
+}
+
+.sensorAddress {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sensorState {
+  color: var(--sc-muted-foreground);
+  font-size: 12px;
+}
+
+.sensor[data-occupied] .sensorState {
+  color: var(--sc-warning);
+  font-weight: 500;
+}

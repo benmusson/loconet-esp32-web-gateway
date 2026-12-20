@@ -1,0 +1,65 @@
+.slider {
+  --thumb: 16px;
+  --track: 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--thumb);
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Large: finger-sized, for driving locos on a phone. */
+.slider[data-size='lg'] {
+  --thumb: 28px;
+  --track: 10px;
+}
+
+.slider[data-disabled='true'] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.track {
+  position: relative;
+  flex-grow: 1;
+  overflow: hidden;
+  height: var(--track);
+  border-radius: 9999px;
+  background-color: var(--sc-muted);
+}
+
+.range {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  background-color: var(--sc-primary);
+}
+
+.thumb {
+  position: absolute;
+  display: block;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid var(--sc-primary);
+  border-radius: 9999px;
+  background-color: #fff;
+  box-shadow: var(--sc-shadow-sm);
+  translate: -50% 0;
+  outline: none;
+  transition-property: box-shadow;
+  transition-duration: 150ms;
+}
+
+.slider[data-size='lg'] .thumb {
+  border-width: 2px;
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--sc-ring) 50%, transparent),
+    var(--sc-shadow-sm);
+}

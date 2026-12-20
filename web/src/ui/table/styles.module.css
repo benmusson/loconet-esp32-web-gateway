@@ -1,0 +1,66 @@
+.container {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 40px;
+  padding: 0 8px;
+  background: var(--sc-card);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--sc-border);
+  transition: background-color 0.15s var(--sc-ease);
+}
+
+.table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background-color: color-mix(in oklab, var(--sc-muted) 50%, transparent);
+}
+
+.table td {
+  padding: 8px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table :is(th, td)[data-align='right'] {
+  text-align: right;
+}
+
+.table td[data-wrap] {
+  white-space: normal;
+}
+
+.mono td {
+  font-family: var(--sc-font-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.compact td {
+  padding: 4px 8px;
+}

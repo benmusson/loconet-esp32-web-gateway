@@ -15,6 +15,7 @@
 #include "esp_system.h"
 #include "esp_timer.h"
 
+#include "http_server.h"
 #include "system_api.h"
 #include "wifi.h"
 
@@ -334,7 +335,7 @@ esp_err_t system_api_register(httpd_handle_t server) {
         { .uri = "/api/system/coredump", .method = HTTP_DELETE, .handler = coredump_delete },
     };
     for (size_t i = 0; i < sizeof(routes) / sizeof(routes[0]); i++) {
-        esp_err_t err = httpd_register_uri_handler(server, &routes[i]);
+        esp_err_t err = http_server_register_route(server, &routes[i]);
         if (err != ESP_OK) return err;
     }
     return ESP_OK;

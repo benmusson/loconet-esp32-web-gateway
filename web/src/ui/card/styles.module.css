@@ -1,0 +1,75 @@
+.card {
+  --card-spacing: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-spacing);
+  min-width: 0;
+  padding: var(--card-spacing) 0;
+  border-radius: var(--sc-radius-xl);
+  background: var(--sc-card);
+  color: var(--sc-card-foreground);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sc-foreground) 10%, transparent),
+    var(--sc-shadow-xs);
+}
+
+.card[data-size='sm'] {
+  --card-spacing: 16px;
+}
+
+.card[data-muted] {
+  opacity: 0.85;
+}
+
+.header {
+  display: grid;
+  grid-auto-rows: min-content;
+  align-items: start;
+  gap: 4px;
+  padding: 0 var(--card-spacing);
+}
+
+.header[data-action] {
+  grid-template-columns: 1fr auto;
+}
+
+.title {
+  grid-column-start: 1;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.card[data-size='sm'] .title {
+  font-size: 14px;
+}
+
+.description {
+  grid-column-start: 1;
+  color: var(--sc-muted-foreground);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-column-start: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 var(--card-spacing);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--card-spacing);
+}
