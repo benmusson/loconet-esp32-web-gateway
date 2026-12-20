@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocoNet Web Gateway</title>
+<style>
+  :root { color-scheme: light dark; --muted: #888; --line: #8884; }
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; max-width: 1100px; margin-inline: auto; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  section { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  form { display: grid; gap: 6px; }
+  input, button { font: inherit; padding: 4px 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #c33; display: inline-block; }
+  .dot.on { background: #2a2; }
+  table { width: 100%; border-collapse: collapse; font: 12px ui-monospace, monospace; }
+  th, td { text-align: left; padding: 2px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { position: sticky; top: 0; background: Canvas; }
+  #log-wrap { max-height: 60vh; overflow: auto; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>LocoNet Web Gateway</h1>
+
+<div class="grid">
+  <section>
+    <h2>Status</h2>
+    <dl id="status"><dt>Loading</dt><dd>…</dd></dl>
+  </section>
+  <section>
+    <h2>Wi-Fi network</h2>
+    <form id="wifi">
+      <input name="ssid" placeholder="Network name (SSID)" required>
+      <input name="password" type="password" placeholder="Password (blank keeps saved password)">
+      <input name="hostname" placeholder="Hostname" pattern="[a-z0-9][a-z0-9\-]*">
+      <button>Save and restart</button>
+      <span id="wifi-msg" class="muted"></span>
+    </form>
+  </section>
+</div>
+
+<section>
+  <div class="row" style="justify-content: space-between">
+    <h2>LocoNet traffic</h2>
+    <div class="row">
+      <span class="dot" id="ws-dot"></span><span id="ws-state" class="muted">disconnected</span>
+      <input id="filter" placeholder="Filter (e.g. SL_RD or 0xB2)">
+      <button id="pause">Pause</button>
+      <button id="clear">Clear</button>
+    </div>
+  </div>
+  <div id="log-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Opcode</th><th>Decoded</th><th>Raw</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MAX_ROWS = 500;
+let paused = false;
+
+function fmtUptime(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m ${s % 60}s`;
+}
+
+async function refreshStatus() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    const sta = s.wifi.station, ap = s.wifi.access_point;
+    const rows = [
+      ['Firmware', `${s.firmware.project} ${s.firmware.version}`],
+      ['Uptime', fmtUptime(s.system.uptime_ms)],
+      ['Free heap', `${(s.system.free_heap / 1024).toFixed(0)} KB`],
+      ['Hostname', `${s.wifi.hostname}.local`],
+      ['Wi-Fi', sta.connected ? `${sta.ssid} (${sta.rssi} dBm) ${sta.ip}` : (sta.configured ? `connecting to ${sta.ssid}…` : 'not configured')],
+      ['Setup AP', ap.active ? `${ap.ssid} ${ap.ip}` : 'off'],
+      ['LocoNet rx', `${s.loconet.rx_packets} packets, ${s.loconet.rx_dropped} dropped`],
+      ['WS clients', s.websocket_clients],
+    ];
+    $('status').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${String(v).replace(/</g, '&lt;')}</dd>`).join('');
+  } catch { /* device restarting or offline */ }
+}
+
+async function loadWifi() {
+  try {
+    const c = await (await fetch('/api/config/wifi')).json();
+    const f = $('wifi');
+    f.ssid.value = c.ssid; f.hostname.value = c.hostname;
+  } catch {}
+}
+
+$('wifi').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const body = { ssid: f.ssid.value, hostname: f.hostname.value || undefined };
+  if (f.password.value) body.password = f.password.value;
+  const r = await fetch('/api/config/wifi', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  $('wifi-msg').textContent = r.ok ? 'Saved. Restarting; reconnect via the new network.' : j.error;
+});
+
+function decodedText(d) {
+  return Object.entries(d).map(([k, v]) => `${k}=${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' ');
+}
+
+function addRow(ev) {
+  if (paused) return;
+  const filter = $('filter').value.trim().toLowerCase();
+  const text = `${ev.opcode} ${ev.name} ${decodedText(ev.data)} ${ev.raw}`.toLowerCase();
+  if (filter && !text.includes(filter)) return;
+
+  const tr = document.createElement('tr');
+  const cells = [new Date().toLocaleTimeString(), `${ev.name ?? '?'} <span class="muted">${ev.opcode}</span>`, decodedText(ev.data), ev.raw];
+  tr.innerHTML = cells.map((c, i) => `<td>${i === 1 ? c : String(c).replace(/</g, '&lt;')}</td>`).join('');
+  const log = $('log');
+  log.prepend(tr);
+  while (log.rows.length > MAX_ROWS) log.deleteRow(-1);
+}
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/api/events`);
+  ws.onopen = () => { $('ws-dot').classList.add('on'); $('ws-state').textContent = 'live'; };
+  ws.onclose = () => {
+    $('ws-dot').classList.remove('on'); $('ws-state').textContent = 'reconnecting…';
+    setTimeout(connect, 2000);
+  };
+  ws.onmessage = (m) => {
+    try { const ev = JSON.parse(m.data); if (ev.type === 'loconet') addRow(ev); } catch {}
+  };
+}
+
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; };
+$('clear').onclick = () => { $('log').innerHTML = ''; };
+
+refreshStatus(); loadWifi(); connect();
+setInterval(refreshStatus, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+web/node_modules/
+web/dist/
+.vscode/
+build*.log
+cmake-build-*/
+.idea/
