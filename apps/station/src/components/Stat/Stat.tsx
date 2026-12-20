@@ -32,7 +32,7 @@ export default function Stat({
       <div className="stat-value">{value}</div>
       {meter !== undefined && (
         <div className="stat-meter" aria-hidden>
-          <span style={{ width: `${Math.round(meter * 100)}%` }} />
+          <span style={{ translate: `${Math.round(meter * 100) - 100}% 0` }} />
         </div>
       )}
       {detail && <div className="stat-detail">{detail}</div>}

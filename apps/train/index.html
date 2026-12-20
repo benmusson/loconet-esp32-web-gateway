@@ -11,6 +11,28 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Christmas Train" />
+    <script>
+      (() => {
+        const stored = localStorage.getItem("loconet-train-theme");
+        const preference = ["light", "dark", "christmas"].includes(stored)
+          ? stored
+          : "christmas";
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          preference === "system" ? (dark ? "dark" : "light") : preference;
+      })();
+    </script>
+    <style>
+      :root {
+        background: oklch(0.985 0 0);
+      }
+      :root[data-theme="dark"] {
+        background: oklch(0.16 0 0);
+      }
+      :root[data-theme="christmas"] {
+        background: oklch(0.21 0.045 155);
+      }
+    </style>
     <title>Christmas Train</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon.svg" />

@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 
+import PacketTicker from '../../components/PacketTicker'
 import useGateway from '../../hooks/useGateway'
-import formatClock from '../../utils/formatClock'
-import formatFields from '../../utils/formatFields'
 import locoActivity from '../../utils/locoActivity'
 
 const SHOWN = 8
@@ -31,19 +30,11 @@ export default function ThrottleActivity() {
       {rows.length === 0 ? (
         <p className="muted">No packets about their slots yet.</p>
       ) : (
-        <ul className="activity-list">
-          {rows.map((entry) => (
-            <li key={entry.id}>
-              <span className="mono muted">
-                {formatClock(entry.time).slice(0, 8)}
-              </span>
-              <strong className="mono">{entry.packet.name}</strong>
-              <span className="mono muted activity-fields">
-                {formatFields(entry.packet.fields)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <PacketTicker
+          entries={rows}
+          className="activity-list"
+          fieldsClassName="activity-fields"
+        />
       )}
     </section>
   )

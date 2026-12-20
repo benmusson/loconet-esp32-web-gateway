@@ -13,6 +13,8 @@ import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
 import useNow from '../../hooks/useNow'
+import useScrolledPast from '../../hooks/useScrolledPast'
+import useScrolling from '../../hooks/useScrolling'
 import {
   gatewayStore,
   LOG_LIMIT,
@@ -28,9 +30,13 @@ import LogRow from './LogRow'
 import './monitor.css'
 
 const ROWS_SHOWN = 200
+const PINNED_HEIGHT = 160
 
 /**
- * Live bus traffic, newest first, with the result of every message the gateway sent.
+ * Live bus traffic, newest first, with the result of every message the gateway sent. While the
+ * page is scrolling, and while the reader is scrolled down into older packets, the list holds
+ * still, so new ones arriving at the top do not move what is under their finger or push what they
+ * are reading off the screen; it catches up when they stop at the top.
  */
 export default function MonitorPage() {
   const log = useGateway((state) => state.log)
@@ -39,14 +45,21 @@ export default function MonitorPage() {
   const [scope, setScope] = useState<LogScope>('all')
   const query = useStore(monitorQueryStore, (state) => state)
   const [families, setFamilies] = useState<Set<MessageFamily>>(new Set())
-  const source = paused ?? log
+  const [listTop, readingOlder] = useScrolledPast<HTMLDivElement>(PINNED_HEIGHT)
+  const scrolling = useScrolling()
+  const hold = readingOlder || scrolling
+  const [held, setHeld] = useState<LogEntry[] | null>(null)
+  if (hold && !held) setHeld(log)
+  if (!hold && held) setHeld(null)
+  const frozen = paused ?? held
+  const source = frozen ?? log
   const rows = useMemo(
     () =>
       collapseRepeats(filterLog(source, scope, query, ROWS_SHOWN, families)),
     [source, scope, query, families]
   )
-  const pausedAt = paused?.at(-1)?.id ?? 0
-  const waiting = paused ? log.filter((entry) => entry.id > pausedAt).length : 0
+  const frozenAt = frozen?.at(-1)?.id ?? 0
+  const waiting = frozen ? log.filter((entry) => entry.id > frozenAt).length : 0
   const rate = busRate(log, now)
 
   const clear = () => {
@@ -69,7 +82,11 @@ export default function MonitorPage() {
             tone={paused ? 'warning' : rate > 0 ? 'success' : 'outline'}
             dot
           >
-            {paused ? `Paused, ${waiting} new` : `${rate.toFixed(1)} packets/s`}
+            {paused
+              ? `Paused, ${waiting} new`
+              : held
+                ? `${waiting} new above`
+                : `${rate.toFixed(1)} packets/s`}
           </Badge>
           <Button
             size="sm"
@@ -108,6 +125,7 @@ export default function MonitorPage() {
         />
         <FamilyFilter selected={families} onChange={setFamilies} />
       </div>
+      <div ref={listTop} className="monitor-list-top" />
       {rows.length === 0 ? (
         source.length === 0 ? (
           <EmptyPanel icon="activity" title="Waiting for traffic on the bus">
