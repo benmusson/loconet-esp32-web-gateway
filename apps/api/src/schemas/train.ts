@@ -152,6 +152,10 @@ export const TrainStatus = Type.Object(
       minimum: 0,
       description: 'Times the train has entered the first zone since start-up.',
     }),
+    last_lap_ms: Type.Union([Milliseconds, Type.Null()], {
+      description:
+        'The last full lap, from entering the first zone to entering it again. Null until a lap completes without a stop.',
+    }),
     running_ms: Milliseconds,
     message: Type.Union([Type.String(), Type.Null()], {
       description: 'Why the train stopped or what it is doing, in plain words.',

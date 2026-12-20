@@ -117,6 +117,8 @@ void train_init(Train *const train, const TrainConfig *const config) {
         .zone = TRAIN_NO_ZONE,
         .message = TRAIN_MESSAGE_NONE,
         .minute = TRAIN_MINUTE_UNKNOWN,
+        .lap_started_ms = TRAIN_NO_TIME,
+        .last_lap_ms = TRAIN_NO_TIME,
     };
 }
 
@@ -138,6 +140,7 @@ static uint32_t train_lights_mask(const Train *const train) {
 }
 
 static void train_halt(Train *const train, const TrainState state) {
+    train->lap_started_ms = TRAIN_NO_TIME;
     train->state = state;
     train->speed = 0;
 }
@@ -286,13 +289,19 @@ static void train_note_skip(Train *const train, const uint8_t previous, const ui
     train->message_zone = expected;
 }
 
+static void train_count_lap(Train *const train, const int64_t now_ms) {
+    train->laps++;
+    if (train->lap_started_ms != TRAIN_NO_TIME) train->last_lap_ms = now_ms - train->lap_started_ms;
+    train->lap_started_ms = now_ms;
+}
+
 TrainOutput train_sensor(Train *const train, const uint16_t address, const bool on, const int64_t now_ms) {
     const int zone = train_zone_for_sensor(train, address);
     if (!on || zone == TRAIN_NO_ZONE || zone == train->zone) return train_unchanged();
     const uint8_t previous = train->zone;
     train_note_skip(train, previous, (uint8_t)zone);
     train->zone = (uint8_t)zone;
-    if (zone == 1 && previous != TRAIN_NO_ZONE) train->laps++;
+    if (zone == 1 && previous != TRAIN_NO_ZONE) train_count_lap(train, now_ms);
     if (train_moving(train)) train_arrive(train, now_ms);
     return train_changed();
 }

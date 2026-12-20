@@ -14,6 +14,7 @@
 #define TRAIN_NO_FUNCTION 0xFF
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
+#define TRAIN_NO_TIME (-1)
 #define TRAIN_MINUTES_PER_DAY 1440
 
 typedef struct TrainZone {
@@ -111,6 +112,10 @@ typedef struct Train {
     /** @brief The stall deadline while moving, the stop time while approaching, the departure while dwelling. */
     int64_t deadline_ms;
     uint32_t laps;
+    /** @brief When the current lap began, or TRAIN_NO_TIME. */
+    int64_t lap_started_ms;
+    /** @brief The last full lap's duration, or TRAIN_NO_TIME. */
+    int64_t last_lap_ms;
     int64_t running_ms;
     TrainMessage message;
     uint8_t message_zone;

@@ -105,6 +105,11 @@ cJSON *json_train_status(const Train *const train, const int64_t now_ms) {
     }
     cJSON_AddItemToObject(object, "functions", json_train_functions(train->functions));
     cJSON_AddNumberToObject(object, "laps", train->laps);
+    if (train->last_lap_ms == TRAIN_NO_TIME) {
+        cJSON_AddNullToObject(object, "last_lap_ms");
+    } else {
+        cJSON_AddNumberToObject(object, "last_lap_ms", (double)train->last_lap_ms);
+    }
     cJSON_AddNumberToObject(object, "running_ms", (double)train->running_ms);
     cJSON_AddItemToObject(object, "message", json_train_message(train));
     cJSON_AddItemToObject(object, "show", json_train_show(train));

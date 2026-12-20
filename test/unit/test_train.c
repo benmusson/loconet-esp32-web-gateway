@@ -270,6 +270,17 @@ static void the_show_ends_at_a_station_with_the_lights_off(void) {
     TEST_ASSERT(train.state == TRAIN_STOPPED && (train.functions & LIGHTS) == 0);
 }
 
+static void a_full_lap_is_timed(void) {
+    started_in_zone(7);
+    enter(8);
+    enter(1);
+    TEST_ASSERT(train.last_lap_ms == TRAIN_NO_TIME);
+    now += 40 * SECOND_MS;
+    for (uint8_t zone = 2; zone <= 8; zone++) enter(zone);
+    enter(1);
+    TEST_ASSERT(train.last_lap_ms == 40 * SECOND_MS && train.laps == 2);
+}
+
 static const Test tests[] = {
     {"the defaults are valid", the_defaults_are_valid},
     {"duplicate sensors are invalid", duplicate_sensors_are_invalid},
@@ -293,6 +304,7 @@ static const Test tests[] = {
     {"a function alone keeps attract mode", a_function_alone_keeps_attract_mode},
     {"a waiting train counts down to departure", a_waiting_train_counts_down_to_departure},
     {"finishing parks at the next station", finishing_parks_at_the_next_station},
+    {"a full lap is timed", a_full_lap_is_timed},
     {"finishing while waiting parks at once", finishing_while_waiting_parks_at_once},
     {"finishing without stations stops at once", finishing_without_stations_stops_at_once},
     {"the show ends at a station with the lights off", the_show_ends_at_a_station_with_the_lights_off},
