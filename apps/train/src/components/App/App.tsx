@@ -7,33 +7,42 @@ import {
   Snowfall,
   ThemePicker,
 } from '@loconet-gateway/common'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import HomePage from '../../pages/Home'
-import SeasonPage from '../../pages/Season'
 import SettingsPage from '../../pages/Settings'
-import SetupPage from '../../pages/Setup'
 import {
-  confirmLeave,
   hasUnsaved,
+  saveStoredDraft,
   settingsResource,
+  storeDraft,
   trainStore,
 } from '../../store'
+import shouldBlockLeave from '../../utils/shouldBlockLeave'
+import LeaveSheet from '../LeaveSheet'
 import './app.css'
+
+const SeasonPage = lazy(() => import('../../pages/Season'))
+const SetupPage = lazy(() => import('../../pages/Setup'))
 
 export const THEME_KEY = 'loconet-train-theme'
 export const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
 
 const routes = ['home', 'settings', 'season', 'setup'] as const
 
+type Route = (typeof routes)[number]
+
 /**
  * The Christmas Train app: the show on the home screen, settings and the season's jobs behind
  * guest mode, and a first-time setup while the train has never been set up.
  */
 export default function App() {
-  const route = useHashRoute(routes, 'home')
+  const asked = useHashRoute(routes, 'home')
+  const [route, setRoute] = useState<Route>(asked)
+  const [leavingFor, setLeavingFor] = useState<Route | null>(null)
+  const [saving, setSaving] = useState(false)
   const { theme, setPreference } = useTheme(
     THEME_KEY,
     EXTRA_THEMES,
@@ -49,17 +58,38 @@ export default function App() {
   const needsSetup = settings.data?.saved === false && !skipped
   const guest = settings.data?.config.guest_mode ?? false
   const christmas = theme === 'christmas'
-  const previous = useRef(route)
 
   useEffect(() => {
-    if (previous.current === route) return
-    if (previous.current === 'settings' && hasUnsaved() && !confirmLeave()) {
-      location.hash = hashFor('settings')
+    if (asked === route) return
+    if (shouldBlockLeave(route, asked, hasUnsaved())) {
+      setLeavingFor(asked)
+      location.replace(hashFor(route))
       return
     }
-    previous.current = route
+    setRoute(asked)
     window.scrollTo(0, 0)
-  }, [route])
+  }, [asked, route])
+
+  const stay = useCallback(() => setLeavingFor(null), [])
+
+  const leave = () => {
+    if (leavingFor === null) return
+    setLeavingFor(null)
+    location.hash = hashFor(leavingFor)
+  }
+
+  const discardAndLeave = () => {
+    storeDraft(null)
+    leave()
+  }
+
+  const saveAndLeave = async () => {
+    setSaving(true)
+    const saved = await saveStoredDraft()
+    setSaving(false)
+    if (saved) leave()
+    else stay()
+  }
 
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
@@ -145,16 +175,30 @@ export default function App() {
         )}
         {route === 'home' && <HomePage setupSkipped={skipped} />}
         {route === 'settings' && <SettingsPage />}
-        {route === 'season' && <SeasonPage />}
+        {route === 'season' && (
+          <Suspense>
+            <SeasonPage />
+          </Suspense>
+        )}
         {route === 'setup' && (
-          <SetupPage
-            onSkip={skip}
-            onDone={() => {
-              location.hash = hashFor('home')
-            }}
-          />
+          <Suspense>
+            <SetupPage
+              onSkip={skip}
+              onDone={() => {
+                location.hash = hashFor('home')
+              }}
+            />
+          </Suspense>
         )}
       </main>
+      {leavingFor !== null && (
+        <LeaveSheet
+          busy={saving}
+          onSave={saveAndLeave}
+          onDiscard={discardAndLeave}
+          onStay={stay}
+        />
+      )}
       <footer className="app-footer christmas-above-snow">
         <span className="app-narrow-only theme-picker">
           <ThemePicker theme={theme} onThemeChange={setPreference} />

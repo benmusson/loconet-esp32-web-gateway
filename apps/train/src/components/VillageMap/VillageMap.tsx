@@ -3,11 +3,13 @@ import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import useMapGeometry from '../../hooks/useMapGeometry'
 import useStartMoment from '../../hooks/useStartMoment'
 import useTrain from '../../hooks/useTrain'
+import useTuckedIn from '../../hooks/useTuckedIn'
 import buildingFor from '../../utils/buildingFor'
 import describeStatus from '../../utils/describeStatus'
 import isMoving from '../../utils/isMoving'
 import numberedZones from '../../utils/numberedZones'
 import trainSound from '../../utils/trainSound'
+import tuckedInText from '../../utils/tuckedInText'
 import zoneName from '../../utils/zoneName'
 import zoneScenery from '../../utils/zoneScenery'
 import zoneSpan from '../../utils/zoneSpan'
@@ -24,6 +26,9 @@ import MapSquare from '../MapSquare'
 import MapStation from '../MapStation'
 import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
+import MapTunnel from '../MapTunnel'
+import MapTunnelMask from '../MapTunnelMask'
+import MapTunnelPortals from '../MapTunnelPortals'
 import './villageMap.css'
 
 export interface VillageMapProps {
@@ -51,6 +56,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
   const zoneCount = config.zones.length
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
+  const tuckedIn = useTuckedIn(train, config)
   const stop = describeStatus(train, config, power).nextStopZone
   const lightsOn =
     config.lights_function !== null &&
@@ -69,12 +75,18 @@ export default function VillageMap({ train, config }: VillageMapProps) {
     current: train.zone === number,
     next: stop === number && train.zone !== number,
   }))
+  const tunnels = zones
+    .filter(({ kind }) => kind === 'tunnel')
+    .map(({ center }) => center)
 
   return (
     <figure
       className="village-map"
       data-shape={geometry.vertical ? 'tall' : 'wide'}
       data-show={showOn ? 'on' : 'off'}
+      data-power={
+        power === 'off' || power === 'emergency_stop' ? 'off' : undefined
+      }
     >
       <svg
         viewBox={`0 0 ${geometry.width} ${geometry.height}`}
@@ -97,6 +109,10 @@ export default function VillageMap({ train, config }: VillageMapProps) {
         <MapSquare geometry={geometry} />
         <MapLamps zoneCount={zoneCount} geometry={geometry} />
         <MapTrack geometry={geometry} />
+        <MapTunnelMask centers={tunnels} geometry={geometry} />
+        {tunnels.map((center) => (
+          <MapTunnel key={center} center={center} geometry={geometry} />
+        ))}
         {zones
           .filter(({ zone }) => zone.station)
           .map(({ number, scenery }) => (
@@ -116,13 +132,13 @@ export default function VillageMap({ train, config }: VillageMapProps) {
             lit={current}
           />
         ))}
-        {zones.map(({ zone, number, scenery, current, next }) => (
+        {zones.map(({ zone, number, kind, scenery, current, next }) => (
           <MapPlaque
             key={number}
             name={zone.name}
-            x={scenery.plaque.x}
-            y={scenery.plaque.y}
-            hanging={scenery.plaque.hanging}
+            {...(kind === 'tunnel'
+              ? { ...scenery.building, hanging: false }
+              : scenery.plaque)}
             current={current}
             next={next}
           />
@@ -143,9 +159,24 @@ export default function VillageMap({ train, config }: VillageMapProps) {
           lightsOn={lightsOn}
           moving={isMoving(train)}
           stalled={train.state === 'stalled'}
+          masked={tunnels.length > 0}
+          pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
           sound={trainSound(train, config) ?? (celebrating ? 'whistle' : null)}
         />
-        <MapBanner geometry={geometry} shown={celebrating} />
+        {tunnels.map((center) => (
+          <MapTunnelPortals key={center} center={center} geometry={geometry} />
+        ))}
+        <MapBanner
+          geometry={geometry}
+          text={
+            tuckedIn && train.zone !== null
+              ? tuckedInText(config, train.zone)
+              : celebrating
+                ? 'All aboard'
+                : null
+          }
+          sleepy={tuckedIn}
+        />
         {lost && (
           <g className="map-lost">
             <rect

@@ -20,6 +20,7 @@ import {
   monitorQueryStore,
 } from '../../store'
 import busRate from '../../utils/busRate'
+import collapseRepeats from '../../utils/collapseRepeats'
 import filterLog, { type LogScope } from '../../utils/filterLog'
 import type { MessageFamily } from '../../utils/messageFamily'
 import FamilyFilter from './FamilyFilter'
@@ -40,7 +41,8 @@ export default function MonitorPage() {
   const [families, setFamilies] = useState<Set<MessageFamily>>(new Set())
   const source = paused ?? log
   const rows = useMemo(
-    () => filterLog(source, scope, query, ROWS_SHOWN, families),
+    () =>
+      collapseRepeats(filterLog(source, scope, query, ROWS_SHOWN, families)),
     [source, scope, query, families]
   )
   const pausedAt = paused?.at(-1)?.id ?? 0
@@ -131,8 +133,12 @@ export default function MonitorPage() {
               </>
             }
           >
-            {rows.map((entry) => (
-              <LogRow key={entry.id} entry={entry} />
+            {rows.map((group) => (
+              <LogRow
+                key={group.entry.id}
+                entry={group.entry}
+                count={group.count}
+              />
             ))}
           </Table>
         </Card>

@@ -1,4 +1,5 @@
 import { Card } from '@esp32-web/ui'
+import type { TrainStatus } from '@loconet-gateway/api'
 
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
@@ -6,35 +7,40 @@ import useHistorySince from '../../hooks/useHistorySince'
 import formatSpan from '../../utils/formatSpan'
 import formatTimeOfDay from '../../utils/formatTimeOfDay'
 import type { Lap } from '../../utils/lapTimes'
+import lastLapMs from '../../utils/lastLapMs'
 
 const LAPS_SHOWN = 8
 
 export interface LapTimesProps {
   laps: Lap[]
-  last: number | null
+  train: TrainStatus
 }
 
 /**
- * Lap times: the last as the gateway measured it, best and average since the history started,
- * and the recent laps as bars labelled with the time they started.
+ * Lap times: best, average and last as the gateway measured them since it started, falling back to
+ * laps this browser timed, and the recent laps as bars labelled with the time they started.
  */
-export default function LapTimes({ laps, last }: LapTimesProps) {
+export default function LapTimes({ laps, train }: LapTimesProps) {
   const since = useHistorySince()
   const clockOffset = useGateway((state) => state.clockOffset) ?? 0
   const durations = laps.map((lap) => lap.duration)
-  const best = durations.length > 0 ? Math.min(...durations) : null
+  const pageBest = durations.length > 0 ? Math.min(...durations) : null
+  const best = train.best_lap_ms ?? pageBest
   const average =
-    durations.length > 0
+    train.average_lap_ms ??
+    (durations.length > 0
       ? durations.reduce((sum, duration) => sum + duration, 0) /
         durations.length
-      : null
+      : null)
+  const last = lastLapMs(train, laps)
+  const fromGateway = train.best_lap_ms != null
   const recent = laps.slice(-LAPS_SHOWN)
   const longest = Math.max(1, ...recent.map((lap) => lap.duration))
 
   return (
     <Card
       title="Laps"
-      description={`From one entry into zone 1 to the next.${since ? ` Best and average since ${since}.` : ''}`}
+      description={`From one entry into zone 1 to the next.${since ? (fromGateway ? ` Recent laps since ${since}.` : ` Figures since ${since}.`) : ''}`}
     >
       <div className="stat-grid lap-summary">
         <Stat label="Best" value={best === null ? '–' : formatSpan(best)} />
@@ -51,7 +57,10 @@ export default function LapTimes({ laps, last }: LapTimesProps) {
       ) : (
         <ol className="lap-bars">
           {recent.map((lap) => (
-            <li key={lap.start} data-best={lap.duration === best || undefined}>
+            <li
+              key={lap.start}
+              data-best={lap.duration === pageBest || undefined}
+            >
               <span className="lap-number mono">
                 {formatTimeOfDay(lap.start + clockOffset)}
               </span>

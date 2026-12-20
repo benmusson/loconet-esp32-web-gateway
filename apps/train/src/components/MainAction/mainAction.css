@@ -57,7 +57,9 @@
 }
 
 .main-action-note {
+  flex-wrap: wrap;
   min-height: 72px;
+  padding: 6px 10px;
   border: 2px dashed var(--ui-border);
   border-radius: var(--ui-radius-xl);
   color: var(--ui-warning);
@@ -67,6 +69,29 @@
 
 .main-action-hint {
   color: var(--ui-muted-foreground);
+}
+
+.main-action-pair {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 10px;
+}
+
+.main-action .main-action-quit {
+  gap: 8px;
+  height: 72px;
+  border-radius: var(--ui-radius-xl);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.main-action .main-action-keep {
+  height: 40px;
+  font-size: 16px;
+}
+
+.main-action .main-action-stop[data-idle] {
+  visibility: hidden;
 }
 
 .main-action .main-action-stop {

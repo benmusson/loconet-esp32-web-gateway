@@ -5,27 +5,148 @@
 }
 
 .home-stage {
-  display: grid;
-  grid-template-areas:
-    "ticket"
-    "map"
-    "dock";
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-}
-
-.home-map {
-  grid-area: map;
 }
 
 .home-ticket {
-  grid-area: ticket;
+  order: -1;
 }
 
 .home-dock {
+  display: contents;
+}
+
+.home-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
-  flex-direction: column;
-  grid-area: dock;
-  gap: 14px;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: 10px max(16px, env(safe-area-inset-left))
+    calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ui-border);
+  background: color-mix(in oklab, var(--ui-card) 94%, transparent);
+  box-shadow: 0 -10px 24px -16px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.home-actions .main-action {
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.home-actions .main-action .main-action-button {
+  height: 60px;
+  font-size: 19px;
+}
+
+.home-actions .main-action .main-action-quit {
+  height: 60px;
+  font-size: 15px;
+}
+
+.home-actions .main-action-pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.home-actions .main-action .main-action-stop {
+  height: 30px;
+  font-size: 14px;
+}
+
+.quick-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.quick-buttons .function-button {
+  width: 64px;
+  min-height: 60px;
+  padding: 6px 4px;
+}
+
+.quick-buttons .function-button-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.quick-buttons .function-button-label {
+  font-size: 12px;
+}
+
+.home-actions:has(.main-action[data-mode="retry"]) .quick-buttons {
+  display: none;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 34%);
+    grid-template-areas:
+      "ticket ticket"
+      "map dock";
+    gap: 10px 14px;
+  }
+
+  .home-ticket {
+    grid-area: ticket;
+  }
+
+  .home-map {
+    grid-area: map;
+  }
+
+  .home-map .village-map svg {
+    max-height: calc(100dvh - 150px);
+  }
+
+  .home-dock {
+    display: flex;
+    flex-direction: column;
+    grid-area: dock;
+    gap: 10px;
+  }
+
+  .home-actions {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .home-actions .quick-buttons {
+    display: none;
+  }
+
+  .home-ticket .status-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 48px;
+    padding: 6px 16px 6px 20px;
+  }
+
+  .home-ticket .status-card-headline {
+    flex: none;
+    max-width: 50%;
+    font-size: 19px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .home-ticket .status-card-times {
+    display: none;
+  }
 }
 
 .home-stage + .train-facts {
@@ -38,7 +159,13 @@
   }
 }
 
-@media (min-width: 641px) and (max-width: 899px) {
+@media (min-width: 641px) {
+  .home-actions .quick-buttons {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 699px) {
   .home-map .village-map[data-shape="tall"] {
     width: min(100%, calc(70vh * 340 / 500));
     margin-inline: auto;
@@ -86,6 +213,7 @@
   .home-map .village-map {
     border: 0;
     border-radius: 0;
+    background: var(--map-snow-far);
     box-shadow: none;
   }
 
@@ -94,6 +222,14 @@
     top: 16px;
     left: 16px;
     width: min(350px, 30%);
+  }
+
+  .home-actions {
+    display: contents;
+  }
+
+  .quick-buttons {
+    display: none;
   }
 
   .home-dock {
@@ -106,21 +242,26 @@
     padding: 12px 18px;
     border-top: 1px solid var(--ui-border);
     background: var(--ui-card);
-    box-shadow: 0 -12px 30px -18px rgb(0 0 0 / 0.6);
   }
 
-  .home-dock .main-action .main-action-button {
+  .home-dock .main-action :is(.main-action-button, .main-action-quit) {
     height: 64px;
   }
 
   .home-dock .function-pad-grid {
     grid-template-columns: none;
-    grid-auto-columns: 100px;
+    grid-auto-columns: 108px;
     grid-auto-flow: column;
+    align-items: stretch;
   }
 
   .home-dock .function-button {
-    min-height: 80px;
+    min-height: 84px;
+  }
+
+  .home-dock .function-button-hint {
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .home-dock .drive {
@@ -145,6 +286,15 @@
 
   :root:is([data-theme="christmas"], [data-theme="dark"]) .home-stage {
     background: #8da2c0;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1024px) {
+  .home-ticket {
+    position: static;
+    order: -1;
+    width: auto;
+    padding: 12px 16px 10px;
   }
 }
 

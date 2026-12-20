@@ -1,7 +1,6 @@
-import trackPoint, { LANDSCAPE, type TrackGeometry } from '../trackPoint'
+import stretchPath from '../stretchPath'
+import { LANDSCAPE, type TrackGeometry } from '../trackPoint'
 import zoneSpan from '../zoneSpan'
-
-const STEPS = 24
 
 /**
  * The SVG path along the track for one zone, with a small gap at each end so neighbouring zones
@@ -18,15 +17,5 @@ export default function zonePath(
   geometry: TrackGeometry = LANDSCAPE
 ): string {
   const { start, end } = zoneSpan(zone, zoneCount)
-  const from = start + gap
-  const length = end - gap - from
-  const points = Array.from({ length: STEPS + 1 }, (_, step) =>
-    trackPoint(from + (length * step) / STEPS, geometry)
-  )
-  return points
-    .map(
-      (point, index) =>
-        `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`
-    )
-    .join(' ')
+  return stretchPath(start + gap, end - gap, geometry)
 }

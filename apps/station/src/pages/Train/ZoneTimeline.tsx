@@ -3,9 +3,9 @@ import type { TrainZone } from '@loconet-gateway/api'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
-import useHistorySince from '../../hooks/useHistorySince'
 import formatClock from '../../utils/formatClock'
 import formatSpan from '../../utils/formatSpan'
+import formatTimeOfDay from '../../utils/formatTimeOfDay'
 import tripVerdict from '../../utils/tripVerdict'
 import type { ZoneStat } from '../../utils/zoneStats'
 import type { ZoneVisit } from '../../utils/zoneVisits'
@@ -42,13 +42,18 @@ export default function ZoneTimeline({
   zones,
 }: ZoneTimelineProps) {
   const clockOffset = useGateway((state) => state.clockOffset) ?? 0
-  const since = useHistorySince()
   const shown = visits.slice(-VISITS_SHOWN).reverse()
+  const oldest = shown.at(-1)
+  const since = oldest ? formatTimeOfDay(oldest.at + clockOffset) : null
 
   return (
     <Section
-      title="Timeline"
-      description={`Zones entered${since ? ` since ${since}` : ''}, newest first.`}
+      title="Recent trips"
+      description={
+        since
+          ? `Zones entered since ${since}, newest first.`
+          : 'Zones entered, newest first.'
+      }
     >
       {shown.length === 0 ? (
         <EmptyPanel icon="clock" title="No zone entries yet">

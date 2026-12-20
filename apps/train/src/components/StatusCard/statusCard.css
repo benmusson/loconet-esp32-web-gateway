@@ -2,10 +2,10 @@
   --tone: var(--ui-muted-foreground);
   position: relative;
   display: grid;
-  grid-template-rows: auto 26px 26px 18px;
+  grid-template-rows: 62px 26px 26px 18px;
   align-content: center;
   gap: 4px;
-  height: 152px;
+  height: 176px;
   padding: 16px 20px 14px 24px;
   overflow: hidden;
   border: 1px solid var(--ui-border);
@@ -42,21 +42,25 @@
 }
 
 .status-card-headline {
+  display: -webkit-box;
+  align-self: end;
   overflow: hidden;
-  font-size: clamp(22px, 5.6vw, 30px);
+  font-size: 27px;
   font-weight: 750;
-  line-height: 1.2;
+  line-height: 1.12;
   letter-spacing: -0.015em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .status-card[data-length="long"] .status-card-headline {
-  font-size: clamp(19px, 5vw, 26px);
+  font-size: 25px;
 }
 
 .status-card[data-length="longest"] .status-card-headline {
-  font-size: clamp(16px, 4.4vw, 22px);
+  font-size: 22px;
 }
 
 .status-card[data-tone="problem"] .status-card-headline {
@@ -111,16 +115,28 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1024px) {
   .status-card {
-    grid-template-rows: auto 24px 24px;
-    height: 118px;
+    grid-template-rows: 50px 24px 24px;
+    height: 134px;
     padding: 12px 16px 12px 20px;
   }
 
   .status-card-line {
     font-size: 16px;
     line-height: 24px;
+  }
+
+  .status-card-headline {
+    font-size: 22px;
+  }
+
+  .status-card[data-length="long"] .status-card-headline {
+    font-size: 21px;
+  }
+
+  .status-card[data-length="longest"] .status-card-headline {
+    font-size: 19px;
   }
 
   .status-card-facts {

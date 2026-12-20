@@ -1,27 +1,47 @@
-let unsaved: string | null = null
+import type { TrainConfig } from '@loconet-gateway/api'
+
+import readStoredDraft from '../utils/readStoredDraft'
+
+const DRAFT_KEY = 'loconet-train-settings-draft'
+
+let saveDraft: (() => Promise<boolean>) | null = null
 
 /**
- * Say that the page has unsaved changes, so leaving it asks first; null when everything is saved.
- * @param question The question to ask before leaving, or null.
+ * Keep the settings being edited in session storage, so leaving the page by any route loses
+ * nothing; null clears it once the changes are saved or discarded.
+ * @param config The draft, or null.
  */
-export function setUnsaved(question: string | null) {
-  unsaved = question
+export function storeDraft(config: TrainConfig | null) {
+  if (config === null) sessionStorage.removeItem(DRAFT_KEY)
+  else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(config))
 }
 
 /**
- * Whether it is fine to leave the page: true when nothing is unsaved or the user agrees to lose
- * the changes. Agreeing clears the unsaved state.
+ * The settings draft kept from earlier in this visit, or null.
  */
-export function confirmLeave(): boolean {
-  if (unsaved === null) return true
-  const leave = window.confirm(unsaved)
-  if (leave) unsaved = null
-  return leave
+export function storedDraft(): TrainConfig | null {
+  return readStoredDraft(sessionStorage.getItem(DRAFT_KEY))
 }
 
 /**
- * Whether there are unsaved changes now.
+ * Whether the settings have unsaved changes.
  */
 export function hasUnsaved(): boolean {
-  return unsaved !== null
+  return storedDraft() !== null
+}
+
+/**
+ * Register how the settings page saves its draft, for the leave sheet's Save button.
+ * @param save Saves and resolves true, or resolves false when fields need fixing.
+ */
+export function setDraftSaver(save: (() => Promise<boolean>) | null) {
+  saveDraft = save
+}
+
+/**
+ * Save the settings draft from outside the settings page.
+ * @returns True once saved, false when there is nothing to save with or fields need fixing.
+ */
+export async function saveStoredDraft(): Promise<boolean> {
+  return saveDraft ? saveDraft() : false
 }

@@ -3,6 +3,7 @@ import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
 import MainAction from '../../components/MainAction'
+import QuickButtons from '../../components/QuickButtons'
 import StatusCard from '../../components/StatusCard'
 import TrainFacts from '../../components/TrainFacts'
 import VillageMap from '../../components/VillageMap'
@@ -18,7 +19,8 @@ export interface HomePageProps {
 /**
  * The show. On wide screens the village fills the window like a diorama, with the ticket over the
  * sky and the controls docked over the snow below; on phones the ticket, the village and the
- * controls stack. Guest mode leaves out driving by hand.
+ * controls stack, with the main action, the bell and the lights kept in a bar along the bottom.
+ * Guest mode leaves out driving by hand.
  */
 export default function HomePage({ setupSkipped }: HomePageProps) {
   const train = useTrain((state) => state.train)
@@ -75,7 +77,10 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
           <StatusCard train={train} config={config} />
         </div>
         <div className="home-dock">
-          <MainAction train={train} config={config} />
+          <div className="home-actions">
+            <MainAction train={train} config={config} />
+            <QuickButtons train={train} config={config} />
+          </div>
           <FunctionPad train={train} config={config} />
           {!config.guest_mode && <DriveByHand train={train} config={config} />}
         </div>

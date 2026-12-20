@@ -151,3 +151,59 @@
     grid-column: 2;
   }
 }
+
+.setup-picture {
+  display: block;
+  width: min(100%, 360px);
+  margin: 0 auto 14px;
+}
+
+.setup-picture-rail {
+  stroke: var(--ui-muted-foreground);
+  stroke-width: 2;
+}
+
+.setup-picture-sleepers {
+  stroke: color-mix(in oklab, var(--ui-muted-foreground) 50%, transparent);
+  stroke-width: 12;
+  stroke-dasharray: 4 8;
+}
+
+.setup-picture-train rect {
+  fill: color-mix(in oklab, var(--ui-primary) 70%, var(--ui-card));
+}
+
+.setup-picture-train .setup-picture-loco {
+  fill: #1f4a35;
+}
+
+.setup-picture-wheel {
+  fill: var(--ui-foreground);
+}
+
+.setup-picture-lamp {
+  fill: #ffd166;
+}
+
+.setup-picture-beam {
+  fill: color-mix(in oklab, #ffd166 35%, transparent);
+}
+
+.setup-picture-arrow {
+  fill: none;
+  stroke: var(--ui-muted-foreground);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.setup-spotted {
+  margin: 12px 0 0;
+  color: var(--ui-muted-foreground);
+}
+
+.setup-advanced-fields {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}

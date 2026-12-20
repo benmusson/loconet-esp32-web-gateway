@@ -1,10 +1,9 @@
-import { Button, Slider, useAsyncAction } from '@esp32-web/ui'
+import { Button, Slider } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useRef, useState } from 'react'
 
 import useManualSpeed from '../../hooks/useManualSpeed'
-import { startShow } from '../../store'
 import speedWords from '../../utils/speedWords'
 import './driveByHand.css'
 
@@ -26,13 +25,14 @@ function showRunning(train: TrainStatus): boolean {
 /**
  * Driving by hand: a big throttle with Slower, Stop and Faster, folded away until opened. During
  * the show the controls wait for "Take over", so nobody stops the show by accident. It opens by
- * itself while someone drives, closes on Escape or a tap outside, and offers the way back.
+ * itself while someone drives and closes on Escape or a tap outside.
  */
 export default function DriveByHand({ train, config }: DriveByHandProps) {
   const manual = useManualSpeed(config.speed_limit)
-  const back = useAsyncAction()
   const [open, setOpen] = useState(false)
   const [takenOver, setTakenOver] = useState(false)
+  const [interrupted, setInterrupted] = useState(false)
+  const wasRunning = useRef(showRunning(train))
   const panel = useRef<HTMLDetailsElement>(null)
   const driving = train.mode === 'manual' && train.speed > 0
   const locked = showRunning(train) && !takenOver
@@ -42,6 +42,9 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
 
   useEffect(() => {
     if (!showRunning(train)) setTakenOver(false)
+    if (train.mode === 'attract') setInterrupted(false)
+    else if (wasRunning.current && train.speed > 0) setInterrupted(true)
+    wasRunning.current = showRunning(train)
   }, [train])
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
     >
       <summary>
         <span>Drive by hand</span>
-        {train.mode === 'manual' && (
+        {interrupted && train.mode === 'manual' && (
           <span className="drive-badge">Show paused</span>
         )}
       </summary>
@@ -77,8 +80,8 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
         <p className="drive-note">
           {locked
             ? 'The show is running. Take over to drive the train yourself.'
-            : train.mode === 'manual'
-              ? 'The show is paused while you drive.'
+            : interrupted
+              ? 'The show is paused while you drive. Start the show to carry on.'
               : 'Driving by hand pauses the show.'}
         </p>
         {locked ? (
@@ -133,19 +136,7 @@ export default function DriveByHand({ train, config }: DriveByHandProps) {
             Faster
           </Button>
         </div>
-        {train.mode === 'manual' && (
-          <Button
-            size="lg"
-            variant="primary"
-            icon="sparkles"
-            block
-            disabled={back.busy}
-            onClick={() => back.run(startShow)}
-          >
-            Back to the show
-          </Button>
-        )}
-        <ErrorText error={manual.error ?? back.error} />
+        <ErrorText error={manual.error} />
       </div>
     </details>
   )

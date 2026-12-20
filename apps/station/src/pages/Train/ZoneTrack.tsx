@@ -16,13 +16,19 @@ export interface ZoneTrackProps {
   train: TrainStatus
   zones: TrainZone[]
   stats: ZoneStat[]
+  fromGateway: boolean
 }
 
 /**
  * The zones in the order the train passes them, marking where it is and where it goes next, each
  * with its sensor, recent hits and the time it takes to get there.
  */
-export default function ZoneTrack({ train, zones, stats }: ZoneTrackProps) {
+export default function ZoneTrack({
+  train,
+  zones,
+  stats,
+  fromGateway,
+}: ZoneTrackProps) {
   const hits = useGateway((state) => state.sensorHits)
   const sensors = useGateway((state) => state.sensors)
   const now = useGatewayNow()
@@ -32,7 +38,7 @@ export default function ZoneTrack({ train, zones, stats }: ZoneTrackProps) {
   return (
     <Section
       title="Zones"
-      description={`In the order the train passes them. Took is the time from the zone before${since ? `; figures since ${since}` : ''}.`}
+      description={`In the order the train passes them. Took is the time from the zone before${!fromGateway && since ? `; figures since ${since}` : ''}.`}
     >
       <ol
         className="zone-track"
@@ -89,7 +95,7 @@ export default function ZoneTrack({ train, zones, stats }: ZoneTrackProps) {
                   </div>
                 </dl>
                 <div className="zone-hits">
-                  <span className="zone-hits-label">Sensor hits</span>
+                  <span className="zone-hits-label">Recent sensor hits</span>
                   {times.length === 0 ? (
                     <span className="muted">
                       {since ? `none since ${since}` : 'none yet'}

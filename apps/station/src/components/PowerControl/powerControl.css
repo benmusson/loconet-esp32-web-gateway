@@ -26,7 +26,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: 0.15s var(--ui-ease);
 }
 
 .power-toggle:hover {
@@ -49,7 +48,6 @@
   border-radius: 50%;
   background: var(--lamp);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent);
-  transition: 0.2s var(--ui-ease);
 }
 
 .power-control[data-state="on"] .power-lamp {

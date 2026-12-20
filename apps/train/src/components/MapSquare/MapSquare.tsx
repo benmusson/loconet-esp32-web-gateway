@@ -6,9 +6,11 @@ const SINGERS: [number, string, 'hat' | 'bonnet'][] = [
   [-16, 'map-person-2', 'hat'],
 ]
 
+const SKATERS = ['map-person-0', 'map-person-1', 'map-person-2']
+
 /**
  * The village square inside the loop: cobbles, a tall Christmas tree with twinkling lights, a
- * gas lamp, carolers in top hats and bonnets, and skaters on a little frozen pond.
+ * gas lamp, carolers in top hats and bonnets, and skaters looping round a little frozen pond.
  */
 export default function MapSquare({ geometry }: { geometry: TrackGeometry }) {
   const rink = geometry.vertical ? { x: 0, y: 62 } : { x: -66, y: 8 }
@@ -30,12 +32,14 @@ export default function MapSquare({ geometry }: { geometry: TrackGeometry }) {
       <g transform={`translate(${rink.x} ${rink.y})`}>
         <ellipse className="map-pond" cx="0" cy="0" rx="22" ry="10" />
         <path className="map-pond-shine" d="M-13 -2q8-4 16-3" />
-        <g className="map-skater">
-          <circle cx="-6" cy="1" r="2.2" className="map-person-1" />
-        </g>
-        <g className="map-skater map-skater-late">
-          <circle cx="7" cy="2" r="2.2" className="map-person-2" />
-        </g>
+        {SKATERS.map((colour, index) => (
+          <circle
+            key={colour}
+            r="2.2"
+            className={`map-skater ${colour}`}
+            style={{ animationDelay: `${index * -2.6}s` }}
+          />
+        ))}
       </g>
       <ellipse className="map-cobbles" cx="0" cy="10" rx="54" ry="20" />
       <ellipse className="map-railing" cx="0" cy="10" rx="58" ry="23" />

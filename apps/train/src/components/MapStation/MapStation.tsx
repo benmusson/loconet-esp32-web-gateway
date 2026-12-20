@@ -10,7 +10,7 @@ const PEOPLE = [-11, -4, 4]
 
 /**
  * A station platform beside the track, with a canopy, a lamp and a few people in coats and hats
- * who board while the train stands there. The next stop pulses gently.
+ * who turn up one by one while the train is on its way and board while it stands there. The next stop pulses gently.
  */
 export default function MapStation({
   x,
@@ -60,7 +60,7 @@ export default function MapStation({
         <g key={offset} transform={`translate(${offset} 1)`}>
           <g
             className="map-person"
-            style={{ animationDelay: `${index * 0.35}s` }}
+            style={{ animationDelay: `${index * 1.4}s` }}
           >
             <circle r="2.5" className={`map-person-coat map-person-${index}`} />
             <circle r="1.2" className="map-person-hat" />

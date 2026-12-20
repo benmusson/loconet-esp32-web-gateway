@@ -61,30 +61,32 @@ export default function Sensors() {
       ) : list.length === 0 ? (
         <p className="muted">No sensors match.</p>
       ) : (
-        <div className="sensor-grid">
-          {list.map((sensor) => {
-            const zone = zones.get(sensor.address)
-            return (
-              <div
-                key={sensor.address}
-                className="sensor-tile"
-                data-on={sensor.state === 'on' || undefined}
-                title={`${sensor.source === 'aux' ? 'Aux' : 'Switch'} input`}
-              >
-                <div className="sensor-head">
-                  <span className="sensor-lamp" aria-hidden />
-                  <span className="tile-address">{sensor.address}</span>
-                  <span className="sensor-state">
-                    {sensor.state === 'on' ? 'On' : 'Off'}
+        <div className="sensor-wrap">
+          <div className="sensor-grid">
+            {list.map((sensor) => {
+              const zone = zones.get(sensor.address)
+              return (
+                <div
+                  key={sensor.address}
+                  className="sensor-tile"
+                  data-on={sensor.state === 'on' || undefined}
+                  title={`${sensor.source === 'aux' ? 'Aux' : 'Switch'} input`}
+                >
+                  <div className="sensor-head">
+                    <span className="sensor-lamp" aria-hidden />
+                    <span className="tile-address">{sensor.address}</span>
+                    <span className="sensor-state">
+                      {sensor.state === 'on' ? 'On' : 'Off'}
+                    </span>
+                  </div>
+                  {zone && <span className="sensor-zone">{zone.name}</span>}
+                  <span className="tile-age">
+                    {formatAge(sensor.updated_ms, now)}
                   </span>
                 </div>
-                {zone && <span className="sensor-zone">{zone.name}</span>}
-                <span className="tile-age">
-                  {formatAge(sensor.updated_ms, now)}
-                </span>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       )}
     </Section>

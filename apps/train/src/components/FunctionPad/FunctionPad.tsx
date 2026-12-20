@@ -1,9 +1,7 @@
-import { type Coalescer, coalesce, errorMessage } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
-import { useRef, useState } from 'react'
 
-import { driveTrain } from '../../store'
+import useFunctionChange from '../../hooks/useFunctionChange'
 import trainButtons from '../../utils/trainButtons'
 import FunctionButton from '../FunctionButton'
 import './functionPad.css'
@@ -14,32 +12,12 @@ export interface FunctionPadProps {
 }
 
 /**
- * The lights and the configured function buttons. Momentary buttons act while held. Each
- * button's changes go to the gateway one at a time, so a release never overtakes its press.
+ * The lights and the configured function buttons. Momentary buttons act while held.
  */
 export default function FunctionPad({ train, config }: FunctionPadProps) {
-  const [error, setError] = useState<string | null>(null)
-  const senders = useRef(new Map<number, Coalescer<boolean>>())
+  const { change, error } = useFunctionChange()
   const buttons = trainButtons(config)
   if (buttons.length === 0) return null
-
-  const sender = (number: number) => {
-    let found = senders.current.get(number)
-    if (!found) {
-      found = coalesce((on: boolean) =>
-        driveTrain({ functions: { [String(number)]: on } })
-      )
-      senders.current.set(number, found)
-    }
-    return found
-  }
-
-  const change = (number: number, on: boolean) => {
-    setError(null)
-    sender(number)
-      .push(on)
-      .catch((thrown) => setError(errorMessage(thrown)))
-  }
 
   return (
     <section className="function-pad" aria-label="Train buttons">

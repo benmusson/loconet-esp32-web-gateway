@@ -94,7 +94,7 @@
   font-size: 12px;
 }
 
-.palette-tip code {
+.palette-tip :is(code, kbd) {
   padding: 0 4px;
   border-radius: var(--ui-radius-sm);
   background: var(--ui-muted);

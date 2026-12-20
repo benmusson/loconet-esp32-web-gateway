@@ -4,7 +4,9 @@ import { type ComponentType, useState } from 'react'
 
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
+import useTrain from '../../hooks/useTrain'
 import { saveSettings, startShow } from '../../store'
+import learnedLapComplete from '../../utils/learnedLapComplete'
 import type { LearnedSpot } from '../../utils/learnSpots'
 import nextStep, { WIZARD_STEPS, type WizardStep } from '../../utils/nextStep'
 import previousStep from '../../utils/previousStep'
@@ -33,9 +35,6 @@ const steps: Record<
   done: { title: 'All set', View: SetupDone },
 }
 
-const SKIP_LAP =
-  'Skip the learning lap? You will need to type in the track spot numbers yourself.'
-
 export interface SetupPageProps {
   onSkip: () => void
   onDone: () => void
@@ -52,7 +51,9 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
   const [learned, setLearned] = useState<LearnedSpot[]>([])
   const [checked, setChecked] = useState(false)
   const finish = useAsyncAction()
+  const seen = useTrain((state) => state.spotsSeen)
   if (!draft) return null
+  const lapDone = learnedLapComplete(learned, seen)
 
   const errors = checked ? stepErrors(step, draft) : {}
   const { title, View } = steps[step]
@@ -69,8 +70,7 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
     setChecked(true)
     if (Object.keys(stepErrors(step, draft)).length > 0) return
     if (step === 'lap') {
-      if (learned.length < 2 && !window.confirm(SKIP_LAP)) return
-      if (learned.length >= 2) {
+      if (lapDone) {
         setDraft({
           ...draft,
           zones: zonesFromSpots(
@@ -166,7 +166,9 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
               ? "Let's start"
               : step === 'times'
                 ? 'Save'
-                : 'Continue'}
+                : step === 'lap' && !lapDone
+                  ? 'Skip the lap'
+                  : 'Continue'}
           </Button>
         </div>
       )}

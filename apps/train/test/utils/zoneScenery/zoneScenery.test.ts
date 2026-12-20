@@ -28,7 +28,9 @@ describe('zoneScenery', () => {
     for (const geometry of [LANDSCAPE, PORTRAIT]) {
       for (let zone = 1; zone <= 8; zone++) {
         const { building, plaque, arrival } = zoneScenery(zone, 8, geometry)
-        expect(arrival.x).toBeCloseTo(building.x)
+        expect(Math.abs(arrival.x - building.x)).toBeLessThan(40)
+        expect(arrival.x).toBeGreaterThanOrEqual(36)
+        expect(arrival.x).toBeLessThanOrEqual(geometry.width - 36)
         expect(Math.sign(arrival.y - building.y)).not.toBe(
           Math.sign(plaque.y - building.y)
         )

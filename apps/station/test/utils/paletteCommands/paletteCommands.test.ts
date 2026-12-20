@@ -41,12 +41,28 @@ describe('paletteCommands', () => {
 })
 
 describe('paletteCommands for locos', () => {
-  it('lists recent locos first when nothing is typed', () => {
-    const commands = paletteCommands('', pages, [7, 3])
-    expect(commands.slice(0, 2).map((command) => command.label)).toEqual([
+  it('lists driven, train and recent locos first when nothing is typed', () => {
+    const commands = paletteCommands('', pages, {
+      driven: [3],
+      trainLoco: 2,
+      recent: [7, 3, 2],
+    })
+    expect(commands.slice(0, 3).map((command) => command.label)).toEqual([
+      'Release loco 3',
+      'Drive loco 2',
       'Drive loco 7',
-      'Drive loco 3',
     ])
+  })
+  it('leaves out commands that would change nothing', () => {
+    const shown = labels('')
+    expect(shown).toContain('Track power on')
+    const commands = paletteCommands('', pages, {
+      power: 'on',
+      train: { start: false, park: true, stop: true },
+    }).map((command) => command.label)
+    expect(commands).not.toContain('Track power on')
+    expect(commands).not.toContain('Start the Christmas train')
+    expect(commands).toContain('Track power off')
   })
   it('switches a function and releases a loco', () => {
     expect(paletteCommands('f0 3', pages)[0].action).toEqual({

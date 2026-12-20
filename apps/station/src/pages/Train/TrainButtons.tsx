@@ -13,7 +13,8 @@ export interface TrainButtonsProps {
 
 /**
  * The train buttons that fit its state: Start when stopped or stalled, Park and Stop while attract
- * mode runs, Stop alone while it parks or is driven by hand.
+ * mode runs, Stop alone while it parks or is driven by hand. After a power cut the problem notice
+ * offers Restart next to Turn on instead.
  */
 export default function TrainButtons({
   train,
@@ -24,7 +25,7 @@ export default function TrainButtons({
   const size = compact ? 'sm' : 'md'
   return (
     <>
-      {actions.start && (
+      {actions.start && train.problem !== 'power_off' && (
         <Button
           size={size}
           variant="primary"

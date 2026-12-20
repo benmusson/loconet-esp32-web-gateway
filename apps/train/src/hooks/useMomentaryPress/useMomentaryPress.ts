@@ -2,6 +2,7 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { useEffect, useRef } from 'react'
 
 export const HOLD_LIMIT_MS = 10_000
+export const MIN_PRESS_MS = 800
 
 function isPressKey(event: KeyboardEvent) {
   return event.key === ' ' || event.key === 'Enter'
@@ -9,29 +10,40 @@ function isPressKey(event: KeyboardEvent) {
 
 /**
  * Handlers for a button that is on only while held, by finger, mouse or keyboard (Space or
- * Enter). `onChange` is called once when the press starts and once when it ends. The press ends
- * however the finger or pointer leaves, when the page is hidden, and after ten seconds at most.
+ * Enter). `onChange` is called once when the press starts and once when it ends. A quick tap
+ * still lasts 800 ms, so a bell rings out. The press ends however the finger or pointer leaves,
+ * when the page is hidden, and after ten seconds at most.
  * @param onChange Called with true when pressed and false when released.
  */
 export default function useMomentaryPress(onChange: (on: boolean) => void) {
   const changed = useRef(onChange)
   changed.current = onChange
-  const press = useRef<{
-    held: boolean
-    limit: ReturnType<typeof setTimeout> | undefined
-    set: (on: boolean) => void
-  } | null>(null)
+  const press = useRef<{ set: (on: boolean) => void } | null>(null)
 
   if (press.current === null) {
     const state = {
       held: false,
+      pressedAt: 0,
       limit: undefined as ReturnType<typeof setTimeout> | undefined,
-      set: (on: boolean) => {
+      letGo: undefined as ReturnType<typeof setTimeout> | undefined,
+      change: (on: boolean) => {
         if (state.held === on) return
         state.held = on
         clearTimeout(state.limit)
-        if (on) state.limit = setTimeout(() => state.set(false), HOLD_LIMIT_MS)
+        if (on) {
+          state.pressedAt = Date.now()
+          state.limit = setTimeout(() => state.change(false), HOLD_LIMIT_MS)
+        }
         changed.current(on)
+      },
+      set: (on: boolean) => {
+        clearTimeout(state.letGo)
+        const tooSoon = MIN_PRESS_MS - (Date.now() - state.pressedAt)
+        if (!on && state.held && tooSoon > 0) {
+          state.letGo = setTimeout(() => state.change(false), tooSoon)
+          return
+        }
+        state.change(on)
       },
     }
     press.current = state

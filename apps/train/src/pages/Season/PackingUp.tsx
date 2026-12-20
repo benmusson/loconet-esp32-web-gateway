@@ -6,7 +6,7 @@ import { useState } from 'react'
 import useTrain from '../../hooks/useTrain'
 import { finishShow, saveSettings } from '../../store'
 import backupFile from '../../utils/backupFile'
-import isMoving from '../../utils/isMoving'
+import isParked from '../../utils/isParked'
 import packedUp from '../../utils/packedUp'
 
 function download(config: TrainConfig) {
@@ -29,14 +29,16 @@ export default function PackingUp({ config }: { config: TrainConfig }) {
   const train = useTrain((state) => state.train)
   const [backedUp, setBackedUp] = useState(false)
   const { busy, error, run } = useAsyncAction()
-  const parked = train !== null && !isMoving(train) && !train.finishing
+  const parked = train !== null && isParked(train, config)
   const steps = [
     {
       done: parked,
       title: 'Park the train at a station',
       detail: train?.finishing
         ? 'On its way to the station now.'
-        : 'It finishes the lap at the next station and stops.',
+        : parked
+          ? 'Parked and resting.'
+          : 'It finishes the lap at the next station and stops.',
       action: (
         <Button
           icon="flag"

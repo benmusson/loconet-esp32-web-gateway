@@ -1,6 +1,5 @@
 import type { TrainConfig } from '@loconet-gateway/api'
-import { useEffect, useRef } from 'react'
-
+import { type CSSProperties, useEffect, useRef } from 'react'
 import useReducedMotion from '../../hooks/useReducedMotion'
 import { trainStore } from '../../store'
 import chaseFraction from '../../utils/chaseFraction'
@@ -13,6 +12,7 @@ import type { TrainSound } from '../../utils/trainSound'
 import zoneProgress from '../../utils/zoneProgress'
 import zoneSpan from '../../utils/zoneSpan'
 import zoneTravelMs from '../../utils/zoneTravelMs'
+import { TUNNEL_MASK_ID } from '../MapTunnelMask'
 
 const CARS = [0, 29, 56, 89]
 
@@ -39,6 +39,12 @@ function targetFraction(config: TrainConfig, reduced: boolean): number | null {
   return span.start + (span.end - span.start) * progress
 }
 
+function isHalted(): boolean {
+  const { train, power } = trainStore.getState()
+  const powerGone = power.state === 'off' || power.state === 'emergency_stop'
+  return powerGone || train?.state === 'stalled'
+}
+
 function place(
   element: SVGGElement | null,
   fraction: number,
@@ -53,9 +59,10 @@ function place(
 
 /**
  * The train on the map: a steam engine with its tender and two carriages, gliding along the track
- * between sensor reports, with a soft headlamp when the lights are on, steam while it moves, and
- * rings or a puff while the bell or whistle is held. Drawn outside React's
- * render loop so the animation stays smooth and cheap.
+ * between sensor reports and standing still where it was when the power goes or it stalls, with
+ * a soft headlamp when the lights are on, steam while it moves (more of it the faster it goes),
+ * and rings or a puff while the bell or whistle is held. Drawn outside React's render loop so the
+ * animation stays smooth and cheap. It disappears inside tunnels.
  */
 export default function MapTrain({
   config,
@@ -64,6 +71,8 @@ export default function MapTrain({
   moving,
   stalled,
   sound,
+  pace,
+  masked,
 }: {
   config: TrainConfig
   geometry: TrackGeometry
@@ -71,6 +80,8 @@ export default function MapTrain({
   moving: boolean
   stalled: boolean
   sound: TrainSound | null
+  pace: number
+  masked: boolean
 }) {
   const group = useRef<SVGGElement>(null)
   const parts = useRef<(SVGGElement | null)[]>([])
@@ -92,7 +103,9 @@ export default function MapTrain({
         shown =
           shown === null || reduced
             ? target
-            : chaseFraction(shown, target, time - last)
+            : isHalted()
+              ? shown
+              : chaseFraction(shown, target, time - last)
         CARS.forEach((offset, index) => {
           place(
             parts.current[index],
@@ -120,6 +133,7 @@ export default function MapTrain({
       data-lights={lightsOn || undefined}
       data-moving={moving || undefined}
       data-stalled={stalled || undefined}
+      mask={masked ? `url(#${TUNNEL_MASK_ID})` : undefined}
       visibility="hidden"
       aria-hidden
     >
@@ -213,7 +227,11 @@ export default function MapTrain({
         />
         <circle className="map-loco-lamp" cx="20.5" cy="0" r="2" />
       </g>
-      <g ref={smoke} className="map-smoke">
+      <g
+        ref={smoke}
+        className="map-smoke"
+        style={{ '--steam': (0.7 + pace * 0.8).toFixed(2) } as CSSProperties}
+      >
         <circle className="map-puff" r="3" />
         <circle className="map-puff map-puff-2" r="3" />
         <circle className="map-puff map-puff-3" r="3" />

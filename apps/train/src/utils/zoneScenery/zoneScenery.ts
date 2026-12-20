@@ -15,12 +15,13 @@ const PLAQUE_BELOW = 23
 const PLATFORM_DISTANCE = 17
 const ARRIVAL_ABOVE = 36
 const ARRIVAL_MARGIN = 14
+const ARRIVAL_HALF_WIDTH = 36
 
 /**
  * Where a zone's building, nameplate, platform and arrival sign go: the building outside the loop
  * beside the middle of the zone's stretch of track; the nameplate between building and track
  * where the track runs across, or under the building where it runs up and down; the arrival sign
- * just above the building, or below it where the nameplate is above.
+ * just above the building, or below it where the nameplate is above, and never past the edge.
  * @param zone The zone number, counted from 1.
  * @param zoneCount How many zones the loop has.
  * @param geometry The track's shape; wide unless given.
@@ -41,7 +42,10 @@ export default function zoneScenery(
   const platform = offsetPoint(center, PLATFORM_DISTANCE, geometry)
   const below = building.y > point.y && across > 0.7
   const arrival = {
-    x: building.x,
+    x: Math.min(
+      geometry.width - ARRIVAL_HALF_WIDTH,
+      Math.max(ARRIVAL_HALF_WIDTH, building.x)
+    ),
     y: below
       ? Math.min(geometry.height - ARRIVAL_MARGIN, building.y + ARRIVAL_ABOVE)
       : Math.max(ARRIVAL_MARGIN, building.y - ARRIVAL_ABOVE),

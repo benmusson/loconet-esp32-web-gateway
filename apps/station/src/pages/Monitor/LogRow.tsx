@@ -58,9 +58,10 @@ function PacketBytes({ bytes }: { bytes: string }) {
 }
 
 /**
- * One packet in the monitor: coloured by message family and marked when the gateway sent it.
+ * One packet in the monitor, or a run of the same packet with its count: coloured by message family
+ * and marked when the gateway sent it.
  */
-function LogRow({ entry }: { entry: LogEntry }) {
+function LogRow({ entry, count }: { entry: LogEntry; count: number }) {
   const { packet } = entry
   const failed = entry.transmit !== null && entry.transmit !== 'ok'
   return (
@@ -74,6 +75,11 @@ function LogRow({ entry }: { entry: LogEntry }) {
         <span className="monitor-name">{packet.name}</span>
         <span className="monitor-opcode">{formatOpcode(packet.opcode)}</span>
         <TransmitMark entry={entry} />
+        {count > 1 && (
+          <span className="monitor-count" title={`${count} in a row`}>
+            ×{count}
+          </span>
+        )}
       </td>
       <td data-wrap className="monitor-fields">
         {fieldEntries(packet.fields).map(([name, text]) => (

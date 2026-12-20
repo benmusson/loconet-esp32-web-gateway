@@ -27,7 +27,10 @@ function Window({
   )
 }
 
-const drawings: Record<Exclude<BuildingKind, 'bridge'>, () => ReactNode> = {
+const drawings: Record<
+  Exclude<BuildingKind, 'bridge' | 'tunnel'>,
+  () => ReactNode
+> = {
   cottage: () => (
     <>
       <rect className="map-chimney" x="4" y="-17" width="3.5" height="7" />
@@ -382,23 +385,6 @@ const drawings: Record<Exclude<BuildingKind, 'bridge'>, () => ReactNode> = {
       </g>
     </>
   ),
-  tunnel: () => (
-    <>
-      <path
-        className="map-hill"
-        d="M-22 10C-16 -10 -6 -18 2 -18S18 -8 22 10Z"
-      />
-      <path
-        className="map-hill-snow"
-        d="M-14 -6C-8 -14 -2 -18 2 -18S12 -14 16 -6C10 -10 6 -8 2 -11S-8 -10 -14 -6Z"
-      />
-      <path className="map-portal" d="M-7 10V2a7 7 0 0 1 14 0v8Z" />
-      <path
-        className="map-portal-hole"
-        d="M-4.5 10V2.5a4.5 4.5 0 0 1 9 0V10Z"
-      />
-    </>
-  ),
 }
 
 export interface MapBuildingProps {
@@ -411,10 +397,11 @@ export interface MapBuildingProps {
 /**
  * A little Victorian building beside the line, drawn to match the zone's name: station house,
  * church, shop, bakery, toy shop, inn, cottage, townhouse, clock tower, mill, a grove with a
- * shed, a skating pond or a tunnel. Windows glow warm and spill light on the snow; chimneys smoke.
+ * shed or a skating pond. Windows glow warm and spill light on the snow; chimneys smoke. Bridges
+ * and tunnels are part of the track instead.
  */
 export default function MapBuilding({ kind, x, y, lit }: MapBuildingProps) {
-  if (kind === 'bridge') return null
+  if (kind === 'bridge' || kind === 'tunnel') return null
   return (
     <g
       className="map-building"

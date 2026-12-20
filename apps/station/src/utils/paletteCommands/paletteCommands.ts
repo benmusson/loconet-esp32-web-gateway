@@ -1,5 +1,7 @@
-import type { SwitchDirection } from '@loconet-gateway/api'
+import type { Power, SwitchDirection } from '@loconet-gateway/api'
 import type { PowerCommand } from '@loconet-gateway/common'
+
+import type { TrainActions } from '../trainActions'
 
 export type PaletteAction =
   | { kind: 'page'; page: string }
@@ -22,13 +24,45 @@ export interface PalettePage {
   label: string
 }
 
-function recentCommands(recent: readonly number[]): PaletteCommand[] {
-  return recent.map((address) => ({
-    id: `drive-${address}`,
-    label: `Drive loco ${address}`,
-    hint: 'recent',
-    action: { kind: 'drive', address },
-  }))
+export interface PaletteContext {
+  power?: Power['state']
+  train?: TrainActions
+  driven?: readonly number[]
+  trainLoco?: number | null
+  recent?: readonly number[]
+}
+
+function locoShortcuts(context: PaletteContext): PaletteCommand[] {
+  const driven = context.driven ?? []
+  const drive = [
+    ...(context.trainLoco == null ? [] : [context.trainLoco]),
+    ...(context.recent ?? []),
+  ].filter(
+    (address, index, all) =>
+      !driven.includes(address) && all.indexOf(address) === index
+  )
+  return [
+    ...driven.map((address) => ({
+      id: `release-${address}`,
+      label: `Release loco ${address}`,
+      hint: 'driven',
+      action: { kind: 'release' as const, address },
+    })),
+    ...drive.map((address) => ({
+      id: `drive-${address}`,
+      label: `Drive loco ${address}`,
+      hint: address === context.trainLoco ? 'train' : 'recent',
+      action: { kind: 'drive' as const, address },
+    })),
+  ]
+}
+
+function isUseful(command: PaletteCommand, context: PaletteContext): boolean {
+  const { action } = command
+  if (action.kind === 'power') return context.power !== action.command
+  if (action.kind !== 'train' || !context.train) return true
+  const fits = { start: 'start', finish: 'park', stop: 'stop' } as const
+  return context.train[fits[action.command]]
 }
 
 const fixed: PaletteCommand[] = [
@@ -150,16 +184,18 @@ function addressCommands(words: string[]): PaletteCommand[] {
  * The commands that match what was typed in the command palette: an address offers to drive that
  * loco or set that switch, `throw 12` or `close 12` set a switch, `f0 3` switches a function and
  * `release 3` lets a loco go, and other words match pages and actions such as track power and the
- * train. With nothing typed, recent locos come first.
+ * train. Commands that would change nothing, such as turning power on while it is on, are left
+ * out. With nothing typed, the locos driven here come first, then the train's and recent ones.
  * @param query What was typed.
  * @param pages The pages to offer, in navigation order.
- * @param recent Recent loco addresses, most recent first.
+ * @param context The power and train state and the locos to put first.
  */
 export default function paletteCommands(
   query: string,
   pages: readonly PalettePage[],
-  recent: readonly number[] = []
+  context: PaletteContext = {}
 ): PaletteCommand[] {
+  const useful = fixed.filter((command) => isUseful(command, context))
   const needle = query.trim().toLowerCase()
   const words = needle.split(/\s+/).filter(Boolean)
   const pageCommands: PaletteCommand[] = pages.map((page, index) => ({
@@ -168,12 +204,12 @@ export default function paletteCommands(
     hint: `alt ${index + 1}`,
     action: { kind: 'page', page: page.id },
   }))
-  if (!needle) return [...recentCommands(recent), ...pageCommands, ...fixed]
+  if (!needle) return [...locoShortcuts(context), ...pageCommands, ...useful]
   const matching = [
     ...pageCommands.filter((command) =>
       command.label.toLowerCase().includes(needle)
     ),
-    ...fixed.filter((command) =>
+    ...useful.filter((command) =>
       `${command.label} ${command.hint}`.toLowerCase().includes(needle)
     ),
   ]

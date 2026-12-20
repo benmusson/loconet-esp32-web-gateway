@@ -65,3 +65,7 @@
   line-height: 18px;
   text-overflow: ellipsis;
 }
+
+.app[data-layout="rail"] .side-nav a:hover:not([aria-current="page"]) {
+  background: transparent;
+}

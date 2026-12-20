@@ -45,24 +45,19 @@
 }
 
 .stat-value {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--tone);
   font-size: 22px;
   font-weight: 650;
   line-height: 28px;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .stat-detail {
-  overflow: hidden;
   color: var(--ui-muted-foreground);
   font-size: 12px;
   line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .stat-meter {

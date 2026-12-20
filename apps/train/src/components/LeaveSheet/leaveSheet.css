@@ -1,0 +1,50 @@
+.leave-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: end center;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: rgb(0 0 0 / 0.45);
+}
+
+.leave-sheet {
+  width: min(440px, 100%);
+  padding: 20px;
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-card);
+  color: var(--ui-foreground);
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.35);
+}
+
+.leave-sheet h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.leave-sheet p {
+  margin: 0 0 16px;
+  color: var(--ui-muted-foreground);
+}
+
+.leave-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leave-sheet-actions > :first-child {
+  flex: 1 1 100%;
+}
+
+.leave-sheet-actions > :not(:first-child) {
+  flex: 1 1 0;
+}
+
+@media (min-width: 600px) {
+  .leave-sheet-backdrop {
+    place-items: center;
+  }
+}

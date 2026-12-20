@@ -1,44 +1,52 @@
-import { Button, hashFor } from '@esp32-web/ui'
+import { Button, hashFor, useAsyncAction } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
+import { gateway } from '@loconet-gateway/common'
 
 import StationIcon from '../../components/StationIcon'
-import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import type { TrainDriver } from '../../hooks/useTrainDriver'
 import useTrainTimings from '../../hooks/useTrainTimings'
 import { monitorQueryStore } from '../../store'
-import stallText from '../../utils/stallText'
-import './stallNotice.css'
+import problemLook from '../../utils/problemLook'
+import './problemNotice.css'
 
-export interface StallNoticeProps {
+export interface ProblemNoticeProps {
   train: TrainStatus
   zones: TrainZone[]
+  address: number | null
+  driver: TrainDriver
 }
 
 /**
- * While the train is stalled: where and for how long, the gateway's reason, and a link to the
- * monitor filtered to the sensor the train did not reach.
+ * What went wrong with the train, worded from the cause the gateway reports, with the way out
+ * that fits: Turn on and Restart after a power cut, or the monitor filtered to the sensor the
+ * train did not reach after a stall.
  */
-export default function StallNotice({ train, zones }: StallNoticeProps) {
+export default function ProblemNotice({
+  train,
+  zones,
+  address,
+  driver,
+}: ProblemNoticeProps) {
   const { visits } = useTrainTimings(zones)
   const now = useGatewayNow()
-  const power = useGateway((state) => state.power.state)
-  const powerOff = power === 'off' || power === 'emergency_stop'
-  if (train.state !== 'stalled') return null
+  const power = useAsyncAction()
+  const problem =
+    train.problem ?? (train.state === 'stalled' ? 'stalled' : null)
+  if (!problem) return null
   const from = train.zone === null ? null : (zones[train.zone - 1] ?? null)
   const to =
     train.next_zone === null ? null : (zones[train.next_zone - 1] ?? null)
-  const last = visits.at(-1)
-  const stalledFor =
-    last && now !== null && last.zone === train.zone ? now - last.at : null
-
-  const reason = train.message ?? 'It did not reach the next zone in time.'
-  const sentence = /[.!?]$/.test(reason) ? reason : `${reason}.`
-  const check = powerOff
-    ? 'Track power is off, so the train cannot move. Turn power on, then restart it.'
-    : to
-      ? `Check that sensor ${to.sensor} reports when the train passes.`
-      : ''
-  const advice = `${sentence} ${check}`.trim()
+  const entered =
+    (train.zone === null ? null : train.zones?.[train.zone - 1]?.entered_ms) ??
+    visits.findLast((visit) => visit.zone === train.zone)?.at ??
+    null
+  const look = problemLook(problem, {
+    from: from?.name ?? null,
+    to: to?.name ?? null,
+    stalledFor: entered !== null && now !== null ? now - entered : null,
+    address,
+  })
 
   const openMonitor = () => {
     if (to) monitorQueryStore.dispatch(`address=${to.sensor} `)
@@ -46,18 +54,44 @@ export default function StallNotice({ train, zones }: StallNoticeProps) {
   }
 
   return (
-    <div className="stall-notice" role="alert">
+    <div
+      className="problem-notice"
+      data-tone={problem === 'zone_skipped' ? 'info' : 'danger'}
+      role="alert"
+    >
       <StationIcon name="circleAlert" size={18} />
-      <div className="stall-notice-text">
-        <strong>
-          {stallText(from?.name ?? null, to?.name ?? null, stalledFor)}
-        </strong>
-        <span>{advice}</span>
+      <div className="problem-notice-text">
+        <strong>{look.title}</strong>
+        <span>{look.detail}</span>
       </div>
-      <Button size="sm" onClick={openMonitor}>
-        <StationIcon name="activity" size={14} />
-        {to ? `Sensor ${to.sensor} in the monitor` : 'Open the monitor'}
-      </Button>
+      <div className="problem-notice-actions">
+        {look.turnOn && (
+          <Button
+            size="sm"
+            icon="power"
+            disabled={power.busy}
+            onClick={() => power.run(() => gateway.setPower('on'))}
+          >
+            Turn on
+          </Button>
+        )}
+        {look.turnOn && (
+          <Button
+            size="sm"
+            icon="play"
+            disabled={driver.busy}
+            onClick={driver.start}
+          >
+            Restart
+          </Button>
+        )}
+        {look.checkSensor && to && (
+          <Button size="sm" onClick={openMonitor}>
+            <StationIcon name="activity" size={14} />
+            Sensor {to.sensor} in the monitor
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

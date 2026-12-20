@@ -19,6 +19,7 @@ import { useCallback, useState } from 'react'
 import useGateway from '../../hooks/useGateway'
 import useMediaQuery from '../../hooks/useMediaQuery'
 import usePageShortcuts from '../../hooks/usePageShortcuts'
+import usePowerShortcut from '../../hooks/usePowerShortcut'
 import usePrefetch from '../../hooks/usePrefetch'
 import useShortcut from '../../hooks/useShortcut'
 import { gatewayStore } from '../../store'
@@ -62,6 +63,7 @@ export default function App() {
   usePrefetch()
   useShortcut('k', openPalette)
   usePageShortcuts(pageIds)
+  usePowerShortcut()
 
   const mark = (
     <span className="app-mark christmas-mark">

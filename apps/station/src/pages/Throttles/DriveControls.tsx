@@ -3,6 +3,7 @@ import type { Throttle } from '@loconet-gateway/api'
 import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
 
 import FunctionGrid from '../../components/FunctionGrid'
+import useLiveThrottle from '../../hooks/useLiveThrottle'
 import useThrottleDriver from '../../hooks/useThrottleDriver'
 import useTrainFunctionNames from '../../hooks/useTrainFunctionNames'
 import functionChange from '../../utils/functionChange'
@@ -11,7 +12,12 @@ import SpeedGauge from './SpeedGauge'
 /**
  * Speed, direction, stop and function controls for a loco the gateway drives.
  */
-export default function DriveControls({ throttle }: { throttle: Throttle }) {
+export default function DriveControls({
+  throttle: stored,
+}: {
+  throttle: Throttle
+}) {
+  const throttle = useLiveThrottle(stored)
   const driver = useThrottleDriver(throttle)
   const stopped = throttle.emergency_stop && driver.speed === 0
   const names = useTrainFunctionNames(throttle.address)
@@ -20,9 +26,11 @@ export default function DriveControls({ throttle }: { throttle: Throttle }) {
     <div className="drive-layout">
       <div className="drive-main">
         <SpeedGauge
+          address={throttle.address}
           speed={driver.speed}
           direction={throttle.direction}
           stopped={stopped}
+          onSpeed={driver.setSpeed}
         />
         <div className="speed-row">
           <Button

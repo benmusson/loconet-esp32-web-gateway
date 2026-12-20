@@ -1,0 +1,23 @@
+import type { TrainConfig } from '@loconet-gateway/api'
+
+/**
+ * A settings draft kept in session storage, or null when there is none or it is not a draft.
+ * @param text The stored text, or null.
+ */
+export default function readStoredDraft(
+  text: string | null
+): TrainConfig | null {
+  if (text === null) return null
+  try {
+    const value = JSON.parse(text) as Partial<TrainConfig> | null
+    const looksRight =
+      typeof value === 'object' &&
+      value !== null &&
+      Array.isArray(value.zones) &&
+      Array.isArray(value.functions) &&
+      typeof value.schedule === 'object'
+    return looksRight ? (value as TrainConfig) : null
+  } catch {
+    return null
+  }
+}

@@ -1,16 +1,20 @@
 import { Badge, LinkButton } from '@esp32-web/ui'
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import type { TrainConfig, TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { ErrorText, formatDuration, SPEED_MAX } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import useZoneLabel from '../../hooks/useZoneLabel'
+import formatShowTime from '../../utils/formatShowTime'
 import formatSpan from '../../utils/formatSpan'
 import type { Lap } from '../../utils/lapTimes'
 import lastLapMs from '../../utils/lastLapMs'
 import trainStateLook from '../../utils/trainStateLook'
+import ProblemNotice from './ProblemNotice'
 import TrainButtons from './TrainButtons'
+
+const NO_ZONES: TrainZone[] = []
 
 export interface TrainOverviewProps {
   train: TrainStatus
@@ -25,11 +29,13 @@ function zoneName(config: TrainConfig | null, zone: number | null) {
 
 function showText(config: TrainConfig | null) {
   if (!config?.schedule.enabled) return 'Not scheduled'
-  return `${config.schedule.start} to ${config.schedule.end}`
+  return `${formatShowTime(config.schedule.start)} to ${formatShowTime(config.schedule.end)}`
 }
 
 function showDetail(train: TrainStatus, zone: string) {
-  const now = train.time ? `Now ${train.time} ${zone}`.trim() : 'Time not set'
+  const now = train.time
+    ? `Now ${formatShowTime(train.time)} ${zone}`.trim()
+    : 'Time not set'
   if (!train.show.scheduled) return now
   return `${now} · ${train.show.active ? 'show on' : 'outside the show'}`
 }
@@ -59,7 +65,9 @@ export default function TrainOverview({
               {look.label}
             </Badge>
             <Badge tone="outline">
-              {train.mode === 'attract' ? 'Attract mode' : 'Manual'}
+              {train.mode === 'attract'
+                ? 'Show (attract mode)'
+                : 'Drive by hand (manual)'}
             </Badge>
             {train.finishing && (
               <Badge tone="warning" dot>
@@ -68,7 +76,7 @@ export default function TrainOverview({
             )}
             {config && <Badge tone="outline">Loco {config.address}</Badge>}
           </div>
-          {train.message && train.state !== 'stalled' && (
+          {train.message && !train.problem && train.state !== 'stalled' && (
             <p className="train-message">{train.message}</p>
           )}
         </div>
@@ -80,6 +88,12 @@ export default function TrainOverview({
         </div>
       </div>
       <ErrorText error={driver.error} />
+      <ProblemNotice
+        train={train}
+        zones={config?.zones ?? NO_ZONES}
+        address={config?.address ?? null}
+        driver={driver}
+      />
       <div className="stat-grid">
         <Stat
           label="Speed"
@@ -126,10 +140,16 @@ export default function TrainOverview({
           }
         />
         <Stat
-          label="Running for"
+          label={moving ? 'Running for' : 'Last run'}
           icon="clock"
-          value={formatDuration(train.running_ms)}
-          detail={moving ? 'Since it started' : 'Not running'}
+          value={moving ? formatDuration(train.running_ms) : 'Stopped'}
+          detail={
+            moving
+              ? 'Since it started'
+              : train.running_ms > 0
+                ? `Ran for ${formatDuration(train.running_ms)}`
+                : 'Not run yet'
+          }
         />
         <Stat
           label="Show"

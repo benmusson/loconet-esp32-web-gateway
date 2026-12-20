@@ -22,7 +22,7 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
 
   return (
     <Card
-      title="Drive by hand"
+      title="Drive by hand (manual)"
       description="Setting a speed ends attract mode. Functions leave the mode as it is."
     >
       <div className="train-speed">

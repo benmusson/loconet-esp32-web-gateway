@@ -1,4 +1,9 @@
-import type { Power, TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import type {
+  Power,
+  TrainConfig,
+  TrainProblem,
+  TrainStatus,
+} from '@loconet-gateway/api'
 
 import nextStation from '../nextStation'
 import parkingStation from '../parkingStation'
@@ -6,7 +11,7 @@ import showStartText from '../showStartText'
 import zoneName from '../zoneName'
 
 export type StatusTone = 'idle' | 'moving' | 'waiting' | 'problem'
-export type StatusProblem = 'power' | 'stall' | null
+export type StatusProblem = 'power' | 'stall' | 'help' | null
 
 export interface StatusDescription {
   headline: string
@@ -27,13 +32,32 @@ function stoppedHeadline(
   }
   const zone = train.zone === null ? null : config.zones[train.zone - 1]
   if (zone?.station) return `Parked at ${zone.name}`
+  if (zone) return `Stopped near ${zoneName(config, train.zone ?? 0)}`
   return 'Ready for the show'
+}
+
+const HELP: Partial<
+  Record<NonNullable<TrainProblem>, { headline: string; detail: string }>
+> = {
+  not_found: {
+    headline: "We can't find the train",
+    detail: "Check it's on the rails, then tap Try again.",
+  },
+  no_control: {
+    headline: "The train won't answer",
+    detail: 'Check its number in Settings.',
+  },
+  taken_over: {
+    headline: 'Someone else took the controls',
+    detail: 'Start the show to take them back.',
+  },
 }
 
 /**
  * The train's state in plain words for the ticket, telling one story: where the train is now in
  * the headline (`Passing Church`, `Waiting at Station`), the next station it will stop at, and a
- * tone for colouring. Track power that is off and a stalled train come first, with what to do.
+ * tone for colouring. Track power that is off and a stalled train come first, with what to do, worded from the
+ * gateway's `problem` rather than its message.
  * @param train The train status.
  * @param config The train configuration, for zone names, stations and the schedule.
  * @param power The track power state; `unknown` is ignored.
@@ -50,14 +74,32 @@ export default function describeStatus(
     train.zone !== null && (config.zones[train.zone - 1]?.station ?? false)
   const stopZone =
     train.mode === 'attract' ? nextStation(config, train.zone) : null
-  const quiet = { nextStop: null, nextStopZone: null, problem: null }
+  const quiet = {
+    nextStop: null,
+    nextStopZone: null,
+    problem: null,
+    detail: null,
+  }
   const ahead = {
     nextStop: stopZone === null ? null : zoneName(config, stopZone),
     nextStopZone: stopZone,
     problem: null,
+    detail: null,
   }
 
-  if (power === 'off' || power === 'emergency_stop') {
+  const powerOff = power === 'off' || power === 'emergency_stop'
+  if (train.problem === 'power_off' && train.state === 'stalled') {
+    return {
+      ...quiet,
+      headline: 'The power went off',
+      detail: powerOff
+        ? 'Turn it on, then tap Try again.'
+        : 'It is back on. Tap Try again.',
+      tone: 'problem',
+      problem: 'power',
+    }
+  }
+  if (powerOff) {
     return {
       ...quiet,
       headline:
@@ -66,6 +108,10 @@ export default function describeStatus(
       tone: 'problem',
       problem: 'power',
     }
+  }
+  const help = train.problem === null ? undefined : HELP[train.problem]
+  if (help && (train.state === 'stalled' || train.state === 'stopped')) {
+    return { ...quiet, ...help, tone: 'problem', problem: 'help' }
   }
   if (train.state === 'stalled') {
     const next =
@@ -93,44 +139,41 @@ export default function describeStatus(
       tone: 'moving',
     }
   }
-  const detail = train.message
   switch (train.state) {
     case 'starting':
-      return { ...ahead, headline: 'All aboard', detail, tone: 'moving' }
+      return { ...ahead, headline: 'All aboard', tone: 'moving' }
     case 'locating':
-      return { ...quiet, headline: 'Finding the train', detail, tone: 'moving' }
+      return { ...quiet, headline: 'Finding the train', tone: 'moving' }
     case 'approaching':
       return {
         ...quiet,
         nextStopZone: train.zone,
         headline: here ? `Arriving at ${here}` : 'Arriving',
-        detail: detail ?? 'Stopping for passengers',
+        detail: 'Stopping for passengers',
         tone: 'moving',
       }
     case 'dwelling':
       return {
         ...ahead,
         headline: here ? `Waiting at ${here}` : 'Waiting at the station',
-        detail,
         tone: 'waiting',
       }
     case 'running': {
       if (train.mode === 'manual') {
-        return { ...quiet, headline: 'Driving by hand', detail, tone: 'moving' }
+        return { ...quiet, headline: 'Driving by hand', tone: 'moving' }
       }
       const where = here
         ? `${atStation ? 'Leaving' : 'Passing'} ${here}`
         : 'On the move'
-      return { ...ahead, headline: where, detail, tone: 'moving' }
+      return { ...ahead, headline: where, tone: 'moving' }
     }
     case 'stopped':
       if (train.mode === 'manual' && train.speed > 0) {
-        return { ...quiet, headline: 'Driving by hand', detail, tone: 'moving' }
+        return { ...quiet, headline: 'Driving by hand', tone: 'moving' }
       }
       return {
         ...quiet,
         headline: stoppedHeadline(train, config, locale),
-        detail,
         tone: 'idle',
       }
   }

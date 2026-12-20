@@ -227,6 +227,14 @@
 
 .speed-gauge {
   position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
   width: 200px;
   margin: 0 auto -6px;
 }

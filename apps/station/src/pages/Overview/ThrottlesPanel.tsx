@@ -3,11 +3,13 @@ import type { Throttle } from '@loconet-gateway/api'
 import { SPEED_MAX, sortedBy } from '@loconet-gateway/common'
 
 import useGateway from '../../hooks/useGateway'
+import useLiveThrottle from '../../hooks/useLiveThrottle'
 import useThrottleDriver from '../../hooks/useThrottleDriver'
 import AcquireForm from '../Throttles/AcquireForm'
 import QuickAcquire from '../Throttles/QuickAcquire'
 
-function ThrottleRow({ throttle }: { throttle: Throttle }) {
+function ThrottleRow({ throttle: stored }: { throttle: Throttle }) {
+  const throttle = useLiveThrottle(stored)
   const driver = useThrottleDriver(throttle)
   const driving = throttle.state === 'in_use'
   return (

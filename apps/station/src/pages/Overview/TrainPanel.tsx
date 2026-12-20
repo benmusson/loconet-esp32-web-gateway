@@ -11,7 +11,7 @@ import { trainSettingsResource } from '../../store'
 import formatSpan from '../../utils/formatSpan'
 import lastLapMs from '../../utils/lastLapMs'
 import trainStateLook from '../../utils/trainStateLook'
-import StallNotice from '../Train/StallNotice'
+import ProblemNotice from '../Train/ProblemNotice'
 import TrainButtons from '../Train/TrainButtons'
 
 const NO_ZONES: TrainZone[] = []
@@ -24,9 +24,11 @@ function zoneName(zones: TrainZone[], zone: number | null) {
 function TrainSummary({
   train,
   zones,
+  address,
 }: {
   train: TrainStatus
   zones: TrainZone[]
+  address: number | null
 }) {
   const driver = useTrainDriver(train)
   const { laps } = useTrainTimings(zones)
@@ -43,7 +45,9 @@ function TrainSummary({
           {look.label}
         </Badge>
         <Badge tone="outline">
-          {train.mode === 'attract' ? 'Attract mode' : 'Manual'}
+          {train.mode === 'attract'
+            ? 'Show (attract mode)'
+            : 'Drive by hand (manual)'}
         </Badge>
         {train.finishing && <Badge tone="warning">Parking</Badge>}
       </div>
@@ -54,8 +58,13 @@ function TrainSummary({
           {train.next_zone === null ? 'None' : zoneName(zones, train.next_zone)}
         </span>
       </div>
-      {train.state === 'stalled' ? (
-        <StallNotice train={train} zones={zones} />
+      {train.problem || train.state === 'stalled' ? (
+        <ProblemNotice
+          train={train}
+          zones={zones}
+          address={address}
+          driver={driver}
+        />
       ) : (
         train.message && <p className="mini-train-message">{train.message}</p>
       )}
@@ -117,8 +126,13 @@ function TrainSummary({
  */
 export default function TrainPanel() {
   const train = useGateway((state) => state.train)
-  const zones =
-    useResource(trainSettingsResource).data?.config.zones ?? NO_ZONES
+  const config = useResource(trainSettingsResource).data?.config
   if (!train) return <p className="muted">No train reported.</p>
-  return <TrainSummary train={train} zones={zones} />
+  return (
+    <TrainSummary
+      train={train}
+      zones={config?.zones ?? NO_ZONES}
+      address={config?.address ?? null}
+    />
+  )
 }

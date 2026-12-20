@@ -45,8 +45,7 @@
   transition: 0.12s var(--ui-ease);
 }
 
-.function-key:first-child,
-.function-key[data-named] {
+.function-key[data-wide] {
   grid-column: span 2;
 }
 

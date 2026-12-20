@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { LANDSCAPE, PORTRAIT, type TrackGeometry } from '../../utils/trackPoint'
 
-const query = '(max-width: 899px) and (orientation: portrait)'
+const query = '(max-width: 699px) and (orientation: portrait)'
 
 /**
- * The track shape that suits the screen: tall on upright phones and tablets, so the village
+ * The track shape that suits the screen: tall on upright phones, so the village
  * fills the width and much of the height, and wide everywhere else.
  */
 export default function useMapGeometry(): TrackGeometry {

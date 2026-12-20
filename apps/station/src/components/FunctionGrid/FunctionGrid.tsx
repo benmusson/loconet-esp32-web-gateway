@@ -49,6 +49,7 @@ export default function FunctionGrid({
                 className="function-key"
                 aria-pressed={on}
                 data-named={names?.has(number) || undefined}
+                data-wide={number === 0 || names?.has(number) || undefined}
                 onClick={() => onToggle(number, !on)}
               >
                 F{number}

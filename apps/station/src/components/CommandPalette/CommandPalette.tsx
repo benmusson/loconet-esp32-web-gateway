@@ -1,12 +1,13 @@
-import { errorMessage, useStore } from '@esp32-web/ui'
+import { errorMessage, useResource, useStore } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
 import useGateway from '../../hooks/useGateway'
-import { recentLocosStore, showToast } from '../../store'
+import { recentLocosStore, showToast, trainSettingsResource } from '../../store'
 import paletteCommands, {
   type PaletteCommand,
 } from '../../utils/paletteCommands'
+import trainActions from '../../utils/trainActions'
 import { pageIds, pageLabels } from '../App/pages'
 import StationIcon from '../StationIcon'
 import runPaletteAction from './runPaletteAction'
@@ -31,8 +32,18 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [error, setError] = useState<string | null>(null)
   const recent = useStore(recentLocosStore, (state) => state)
   const throttles = useGateway((state) => state.throttles)
-  const offered = recent.filter((address) => !throttles[address])
-  const commands = paletteCommands(query, pages, offered)
+  const power = useGateway((state) => state.power.state)
+  const train = useGateway((state) => state.train)
+  const trainLoco =
+    useResource(trainSettingsResource).data?.config.address ?? null
+  const context = {
+    power,
+    train: train ? trainActions(train) : undefined,
+    driven: Object.keys(throttles).map(Number),
+    trainLoco,
+    recent,
+  }
+  const commands = paletteCommands(query, pages, context)
 
   useEffect(() => {
     const element = dialog.current
@@ -51,7 +62,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     try {
       const result = await runPaletteAction(command.action)
       onClose()
-      showToast({ ...result, tone: 'info' })
+      if (command.action.kind !== 'page') showToast({ ...result, tone: 'info' })
     } catch (thrown) {
       setError(errorMessage(thrown))
     }
@@ -71,7 +82,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       run(
         typed === query
           ? commands[active]
-          : paletteCommands(typed, pages, offered)[0]
+          : paletteCommands(typed, pages, context)[0]
       )
     }
   }
@@ -105,7 +116,9 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       {!query && (
         <p className="palette-tip">
           Try <code>3</code>, <code>throw 12</code>, <code>f0 3</code> or{' '}
-          <code>release 3</code>.
+          <code>release 3</code>. Keys: <kbd>Alt</kbd> and a number opens a
+          page, <kbd>P</kbd> switches track power; on a focused speed dial the
+          arrow keys change speed and <kbd>Space</kbd> stops.
         </p>
       )}
       <ul className="palette-list">

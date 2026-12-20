@@ -59,7 +59,9 @@ export default function StatusCard({ train, config }: StatusCardProps) {
       {seconds !== null ? (
         <p className="status-card-line status-card-countdown">
           <span className="visually-hidden">
-            {seconds > 0 ? `Leaving in ${seconds} seconds` : 'Leaving now'}
+            {seconds > 0
+              ? `Leaving in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
+              : 'Leaving now'}
           </span>
           <span className="status-card-countdown-face" aria-hidden>
             <Icon name="clock" size={17} />

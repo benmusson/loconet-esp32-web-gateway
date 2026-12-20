@@ -210,3 +210,49 @@
 :root[data-theme="christmas"] .train-app .drive {
   border-color: color-mix(in oklab, var(--brass) 40%, transparent);
 }
+
+:root[data-theme="light"] .train-app .home-dock {
+  background: #fbf8f2;
+  color: #1d2230;
+}
+
+:root[data-theme="light"] .train-app .function-button {
+  background: #ffffff;
+  color: #1d2230;
+}
+
+:root[data-theme="light"] .train-app .function-button-icon {
+  background: #efe9df;
+  color: #4a4f5c;
+}
+
+:root[data-theme="light"] .train-app .function-button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--glow) 12%, #ffffff);
+}
+
+:root[data-theme="light"]
+  .train-app
+  .function-button[aria-pressed="true"]
+  .function-button-icon {
+  background: var(--glow);
+  color: #ffffff;
+}
+
+.train-app .ui-switch-track {
+  background: color-mix(in oklab, var(--ui-foreground) 22%, transparent);
+}
+
+.train-app .ui-switch-thumb {
+  background: #fbf8f2;
+}
+
+.train-app .ui-switch[aria-checked="true"] .ui-switch-track {
+  background: var(--ui-success);
+}
+
+:root[data-theme="christmas"]
+  .train-app
+  .ui-switch[aria-checked="true"]
+  .ui-switch-track {
+  background: #d9a93c;
+}

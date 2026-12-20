@@ -352,7 +352,6 @@
   );
 }
 
-:root[data-theme="christmas"] .app-sidebar,
 :root[data-theme="christmas"] .app-footer {
   position: relative;
   z-index: 1;

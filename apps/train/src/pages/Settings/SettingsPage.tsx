@@ -11,7 +11,12 @@ import TrainEditor from '../../components/TrainEditor'
 import UnsavedBar from '../../components/UnsavedBar'
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
-import { saveSettings, setUnsaved } from '../../store'
+import {
+  saveSettings,
+  setDraftSaver,
+  storeDraft,
+  storedDraft,
+} from '../../store'
 import isSameConfig from '../../utils/isSameConfig'
 import sectionForError, {
   type SettingsSection,
@@ -35,7 +40,7 @@ const sections: { value: SettingsSection; label: string }[] = [
  */
 export default function SettingsPage() {
   const settings = useSettings()
-  const [draft, setDraft] = useConfigDraft()
+  const [draft, setDraft] = useConfigDraft(storedDraft())
   const [section, setSection] = useState<SettingsSection>(() => lastSection)
   const [tried, setTried] = useState(false)
   const save = useAsyncAction()
@@ -45,10 +50,9 @@ export default function SettingsPage() {
     draft !== null && saved !== undefined && !isSameConfig(draft, saved)
 
   useEffect(() => {
-    setUnsaved(dirty ? 'Leave without saving your changes?' : null)
-  }, [dirty])
-
-  useEffect(() => () => setUnsaved(null), [])
+    if (draft === null || saved === undefined) return
+    storeDraft(isSameConfig(draft, saved) ? null : draft)
+  }, [draft, saved])
 
   if (!draft || !saved) return null
   if (saved.guest_mode) return <GuestLock config={saved} />
@@ -60,17 +64,21 @@ export default function SettingsPage() {
     setSection(next)
   }
 
-  const submit = () => {
+  const submit = async () => {
     setTried(true)
     if (problems.length > 0) {
       choose(sectionForError(problems[0]))
-      return
+      return false
     }
-    save.run(async () => {
+    const done = await save.run(async () => {
       await saveSettings(draft)
+      storeDraft(null)
       setTried(false)
+      return true
     })
+    return done === true
   }
+  setDraftSaver(submit)
 
   return (
     <div className="settings">
@@ -133,6 +141,7 @@ export default function SettingsPage() {
         busy={save.busy}
         onSave={submit}
         onDiscard={() => {
+          storeDraft(null)
           setDraft(saved)
           setTried(false)
         }}

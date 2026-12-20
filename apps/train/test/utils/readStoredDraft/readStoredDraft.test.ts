@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest'
+import { trainConfig } from '../../../../common/test/fixtures'
+import readStoredDraft from '../../../src/utils/readStoredDraft'
+
+describe('readStoredDraft', () => {
+  it('reads a stored draft back', () => {
+    const config = trainConfig({ cruise_speed: 33 })
+    expect(readStoredDraft(JSON.stringify(config))).toEqual(config)
+  })
+  it('ignores nothing, broken text and other values', () => {
+    expect(readStoredDraft(null)).toBeNull()
+    expect(readStoredDraft('{oops')).toBeNull()
+    expect(readStoredDraft('{"zones": 3}')).toBeNull()
+  })
+})

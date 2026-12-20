@@ -61,11 +61,8 @@
 }
 
 .tile-age {
-  overflow: hidden;
   color: var(--ui-muted-foreground);
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .turnout-glyph {
@@ -87,10 +84,26 @@
   stroke-width: 4;
 }
 
+.sensor-wrap {
+  container-type: inline-size;
+}
+
 .sensor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+@container (min-width: 460px) {
+  .sensor-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 960px) {
+  .sensor-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }
 
 .sensor-tile {

@@ -1,4 +1,4 @@
-import { Button, useAsyncAction } from '@esp32-web/ui'
+import { Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import { gateway, type PowerCommand } from '@loconet-gateway/common'
 
 import useGateway from '../../hooks/useGateway'
@@ -36,6 +36,7 @@ export default function PowerControl({ variant }: PowerControlProps) {
         title={rail ? `${look.label}. ${look.action}.` : undefined}
         onClick={() => send(look.command)}
       >
+        {variant === 'header' && <Icon name="power" size={14} />}
         <span className="power-lamp" aria-hidden />
         {!rail && (
           <span className="power-text">

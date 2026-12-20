@@ -100,7 +100,29 @@ describe('describeStatus', () => {
   })
   it('says where the train is parked', () => {
     expect(headline({ state: 'stopped', zone: 4 })).toBe('Parked at Market')
-    expect(headline({ state: 'stopped', zone: 2 })).toBe('Ready for the show')
+    expect(headline({ state: 'stopped', zone: 2 })).toBe('Stopped near Church')
+    expect(headline({ state: 'stopped' })).toBe('Ready for the show')
+  })
+  it('words problems itself and drops stale messages', () => {
+    const lost = train({ state: 'stalled', problem: 'not_found', message: 'x' })
+    expect(describeStatus(lost, config)).toMatchObject({
+      headline: "We can't find the train",
+      problem: 'help',
+    })
+    expect(
+      describeStatus(train({ message: 'Stopped: old news' }), config).detail
+    ).toBeNull()
+  })
+  it('says the power went off mid show, and when it is back', () => {
+    const halted = train({ state: 'stalled', problem: 'power_off' })
+    expect(describeStatus(halted, config, 'off')).toMatchObject({
+      headline: 'The power went off',
+      detail: 'Turn it on, then tap Try again.',
+      problem: 'power',
+    })
+    expect(describeStatus(halted, config, 'on').detail).toBe(
+      'It is back on. Tap Try again.'
+    )
   })
   it('reports manual driving, starting and finding the train', () => {
     expect(headline({ state: 'running', mode: 'manual', speed: 20 })).toBe(
