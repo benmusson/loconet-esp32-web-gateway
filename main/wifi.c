@@ -29,6 +29,11 @@ static SemaphoreHandle_t s_lock;
 static wifi_status_t s_status;
 static char s_sta_pass[WIFI_PASS_MAX];
 static int s_sta_fails;
+/* Set when new settings were saved over HTTP and haven't connected yet; if they fail,
+ * the previous network is restored so a remote user isn't locked out. */
+static bool s_trial;
+static char s_prev_ssid[WIFI_SSID_MAX];
+static char s_prev_pass[WIFI_PASS_MAX];
 
 static void nvs_get_str_or(nvs_handle_t h, const char *key, char *out, size_t len, const char *fallback) {
     size_t n = len;
@@ -43,6 +48,11 @@ static void load_config(void) {
         nvs_get_str_or(h, "ssid", s_status.sta_ssid, sizeof(s_status.sta_ssid), "");
         nvs_get_str_or(h, "pass", s_sta_pass, sizeof(s_sta_pass), "");
         nvs_get_str_or(h, "host", s_status.hostname, sizeof(s_status.hostname), WIFI_DEFAULT_HOSTNAME);
+        nvs_get_str_or(h, "ssid_prev", s_prev_ssid, sizeof(s_prev_ssid), "");
+        nvs_get_str_or(h, "pass_prev", s_prev_pass, sizeof(s_prev_pass), "");
+        uint8_t trial = 0;
+        nvs_get_u8(h, "trial", &trial);
+        s_trial = trial && s_prev_ssid[0] != '\0';
         nvs_close(h);
     } else {
         s_status.sta_ssid[0] = '\0';
@@ -96,6 +106,30 @@ static void restart_cb(void *arg) {
     esp_restart();
 }
 
+static void set_trial(bool trial) {
+    nvs_handle_t h;
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "trial", trial ? 1 : 0);
+    nvs_commit(h);
+    nvs_close(h);
+    s_trial = trial;
+}
+
+/* New settings never connected: put the previous network back and restart. */
+static void revert_to_previous(void) {
+    nvs_handle_t h;
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_str(h, "ssid", s_prev_ssid);
+    nvs_set_str(h, "pass", s_prev_pass);
+    nvs_set_u8(h, "trial", 0);
+    nvs_commit(h);
+    nvs_close(h);
+    s_trial = false;
+    ESP_LOGE(TAG, "Couldn't join \"%s\"; restoring previous network \"%s\" and restarting",
+             s_status.sta_ssid, s_prev_ssid);
+    esp_timer_start_once(s_restart_timer, 500 * 1000);
+}
+
 static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     switch (id) {
     case WIFI_EVENT_STA_START:
@@ -108,8 +142,14 @@ static void on_wifi_event(void *arg, esp_event_base_t base, int32_t id, void *da
         s_status.sta_connected = false;
         s_status.sta_ip[0] = '\0';
         s_sta_fails++;
-        if (s_sta_fails >= STA_FAILS_BEFORE_AP) start_ap();
+        const bool revert = s_trial && s_sta_fails >= STA_FAILS_BEFORE_AP;
+        if (s_sta_fails >= STA_FAILS_BEFORE_AP && !revert) start_ap();
         xSemaphoreGive(s_lock);
+
+        if (revert) {
+            revert_to_previous();
+            break;
+        }
 
         int delay_ms = s_sta_fails * 1000;
         if (delay_ms > RETRY_MAX_DELAY_MS) delay_ms = RETRY_MAX_DELAY_MS;
@@ -139,6 +179,10 @@ static void on_ip_event(void *arg, esp_event_base_t base, int32_t id, void *data
     snprintf(s_status.sta_ip, sizeof(s_status.sta_ip), IPSTR, IP2STR(&e->ip_info.ip));
     stop_ap();
     xSemaphoreGive(s_lock);
+    if (s_trial) {
+        set_trial(false);
+        ESP_LOGI(TAG, "New Wi-Fi settings confirmed");
+    }
 
     ESP_LOGI(TAG, "Connected to \"%s\", open http://%s/ or http://%s.local/",
              s_status.sta_ssid, s_status.sta_ip, s_status.hostname);
@@ -217,7 +261,19 @@ esp_err_t wifi_save_config(const char *ssid, const char *password, const char *h
     esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h);
     if (err != ESP_OK) return err;
 
-    err = nvs_set_str(h, "ssid", ssid);
+    /* Keep the current (working) network so a failed change can be undone automatically. */
+    if (s_status.sta_ssid[0] != '\0' && strcmp(ssid, s_status.sta_ssid) != 0) {
+        err = nvs_set_str(h, "ssid_prev", s_status.sta_ssid);
+        if (err == ESP_OK) err = nvs_set_str(h, "pass_prev", s_sta_pass);
+        if (err == ESP_OK) err = nvs_set_u8(h, "trial", 1);
+    } else if (password && s_status.sta_ssid[0] != '\0') {
+        /* Same network, new password: keep the old password as the fallback. */
+        err = nvs_set_str(h, "ssid_prev", s_status.sta_ssid);
+        if (err == ESP_OK) err = nvs_set_str(h, "pass_prev", s_sta_pass);
+        if (err == ESP_OK) err = nvs_set_u8(h, "trial", 1);
+    }
+
+    if (err == ESP_OK) err = nvs_set_str(h, "ssid", ssid);
     if (err == ESP_OK && password) err = nvs_set_str(h, "pass", password);
     if (err == ESP_OK && hostname) err = nvs_set_str(h, "host", hostname);
     if (err == ESP_OK) err = nvs_commit(h);

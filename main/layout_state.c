@@ -272,6 +272,14 @@ void layout_state_handle(const LocoNetMessageRaw *msg, int64_t now_ms) {
     }
 }
 
+bool layout_state_slot_known(int slot) {
+    if (slot < 0 || slot > LOCONET_SLOT_MAX) return false;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    bool known = s_slots[slot].known;
+    xSemaphoreGive(s_lock);
+    return known;
+}
+
 layout_power_t layout_state_power(void) {
     xSemaphoreTake(s_lock, portMAX_DELAY);
     layout_power_t p = s_power;

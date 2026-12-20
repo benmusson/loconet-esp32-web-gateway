@@ -9,10 +9,13 @@ Built on [`loconet-esp32`](https://github.com/benmusson/loconet-esp32) (git subm
 
 - Milestone 1: Wi-Fi with setup access point, mDNS, status LEDs, live LocoNet packet stream
   over WebSocket, built-in monitor page.
-- Milestone 2 (current): layout state cache (track power, slots, switches, sensors) built from
+- Milestone 2: layout state cache (track power, slots, switches, sensors) built from
   bus traffic, read-only REST endpoints, state-change events, OpenAPI spec and `/docs` page.
+- Milestone 3 (current): LocoNet transmit with collision detection, throttles (acquire, steal,
+  drive, F0-F28, release), switch and track power control, OTA updates with automatic
+  rollback, HTTP log and crash-dump access.
 
-Planned: throttle control, React UI, OTA updates.
+Planned: React UI (embedded in the app image, so OTA updates it too).
 
 Everything is served from the device; nothing loads from a CDN, so all pages work in setup mode.
 
@@ -28,7 +31,8 @@ idf.py build
 idf.py -p COM4 -b 460800 flash monitor
 ```
 
-Use 460800 baud: the board's CP2102 corrupts data at 921600.
+Use 460800 baud: the board's CP2102 corrupts data at 921600. After the first serial flash,
+use OTA (see Remote maintenance).
 DIP switch 8 (GPIO2, a strapping pin) must be ON to flash.
 
 ## First-time setup
@@ -49,11 +53,18 @@ Full description: `GET /openapi.json` (OpenAPI 3.1), browsable at `/docs`.
 |---|---|---|
 | GET | `/api/status` | Firmware, uptime, Wi-Fi, LocoNet counters, track power |
 | GET / PUT | `/api/config/wifi` | Saved SSID and hostname; PUT `{"ssid", "password"?, "hostname"?}` saves and restarts |
-| GET | `/api/power` | Track power: `on`, `off`, `estop` or `unknown` |
+| GET / PUT | `/api/power` | Track power: `on`, `off`, `estop` (or `unknown` when reading) |
 | GET | `/api/slots`, `/api/slots/{slot}` | Loco slots seen on the bus (`?state=active` for in-use/common) |
-| GET | `/api/switches`, `/api/switches/{address}` | Switch positions seen on the bus |
+| POST | `/api/slots/refresh` | Ask the command station for every slot's data |
+| GET / POST | `/api/switches`, `/api/switches/{address}` | Switch positions; POST `{"position": "closed" \| "thrown"}` |
 | GET | `/api/sensors`, `/api/sensors/{address}` | Sensor states seen on the bus |
-| WS | `/api/events` | Every LocoNet packet, plus `power`/`slot`/`switch`/`sensor` change events |
+| GET / POST | `/api/throttles` | Throttles held by the gateway; POST `{"address", "steal"?}` acquires a loco |
+| GET / PATCH / DELETE | `/api/throttles/{address}` | PATCH `{"speed": 0..126, "direction", "emergency_stop", "functions"}`; DELETE releases |
+| POST | `/api/system/ota` | Install firmware (body: the `.bin`) |
+| POST | `/api/system/reboot` | Restart |
+| GET | `/api/system/log` | Recent console log (text) |
+| GET / DELETE | `/api/system/coredump` | Last crash dump (ELF core) |
+| WS | `/api/events` | Every LocoNet packet (`rx`/`tx`), plus `power`/`slot`/`switch`/`sensor`/`throttle` events |
 
 Layout state is passive: items appear once they've been seen on the bus. Timestamps are
 milliseconds since boot.
@@ -66,6 +77,54 @@ Example events:
 {"type":"sensor","ts":56891,"address":8,"state":"occupied","updated_ms":56891}
 ```
 
+Example: drive loco 3.
+
+```powershell
+$gw = "http://loconet-gw.local"
+Invoke-RestMethod -Method Post  "$gw/api/throttles"   -ContentType application/json -Body '{"address": 3}'
+Invoke-RestMethod -Method Patch "$gw/api/throttles/3" -ContentType application/json -Body '{"speed": 20, "direction": "forward", "functions": {"0": true}}'
+Invoke-RestMethod -Method Delete "$gw/api/throttles/3"
+```
+
+## Remote maintenance (no serial cable)
+
+Once flashed over serial, the gateway can be updated and debugged entirely over HTTP.
+
+**Update firmware:**
+
+```powershell
+idf.py build
+curl.exe -X POST --data-binary "@build/loconet-esp32-web-gateway.bin" http://loconet-gw.local/api/system/ota
+```
+
+The gateway restarts into the new image (in the other OTA slot). `GET /api/status` shows
+`system.partition` and `system.ota_state`: `pending_verify` at first, then `valid` once the new
+image has stayed on Wi-Fi for 15 s. If it crashes, hangs (task watchdog), or can't get on Wi-Fi
+within 2 minutes, the bootloader rolls back to the previous image automatically. Uploads for a
+different project are rejected.
+
+**Logs:** `GET /api/system/log` returns the console output since boot.
+
+**Crashes:** after a crash, `GET /api/status` shows `system.reset_reason` (e.g. `panic`) and
+`system.coredump: true`. Download and decode it with the ELF of the *exact* build that crashed,
+so keep `build/loconet-esp32-web-gateway.elf` for every image you install:
+
+```powershell
+curl.exe -o coredump.elf http://loconet-gw.local/api/system/coredump
+idf.py coredump-info --core coredump.elf
+curl.exe -X DELETE http://loconet-gw.local/api/system/coredump
+```
+
+**Wi-Fi changes:** if settings saved with `PUT /api/config/wifi` can't connect after 5 attempts,
+the gateway restores the previous network and restarts, so a typo can't lock you out.
+
+**Testing rollback:** `idf.py -B build-crash -DGATEWAY_TEST_CRASH_ON_BOOT=1 build` makes an image
+that crashes 3 s after boot. Uploading it should leave the gateway back on the previous image with
+a core dump stored.
+
+Changes to the bootloader, partition table or `sdkconfig` options that affect the bootloader
+still need a serial flash.
+
 ## Status LEDs
 
 | LED | Meaning |
@@ -76,4 +135,5 @@ Example events:
 
 ## Flash layout (16 MB)
 
-`nvs` 16 KB, `otadata`, `phy_init`, two 4 MB OTA app slots, and about 8 MB of LittleFS (`www`) for the web UI.
+`nvs` 16 KB, `otadata`, `phy_init`, two 4 MB OTA app slots, a spare ~8 MB data partition (`www`),
+and a 64 KB `coredump` partition.
