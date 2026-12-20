@@ -23,6 +23,8 @@ page works in setup mode with no internet connection.
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
 | `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
+| `apps/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
+| `apps/e2e/` | Smoothness tests for both apps on emulated iPhones, iPads, an Android phone and a desktop |
 | `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1 and an ESP-IDF route table |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state and JSON code, and the API contract fixtures |
@@ -154,6 +156,29 @@ To work on the UI against a running gateway:
 $env:GATEWAY = "http://loconet-gw.local"
 npm run dev -w @loconet-gateway/train
 ```
+
+Or against the simulated gateway, which takes `--fresh` (never set up), `--unknown` (train position
+unknown), `--stalled`, `--stall-soon`, `--guest`, `--no-functions` and `--busy` (sensor reports from
+other devices four times a second):
+
+```powershell
+npm start -w @loconet-gateway/sim -- --fresh
+$env:GATEWAY = "http://localhost:5300"
+npm run dev -w @loconet-gateway/train
+```
+
+`npm run smooth` builds both apps and measures how smoothly they scroll, change pages, sit idle and
+cope with the phone's URL bar coming and going, on an iPhone, an iPad both ways round, a
+CPU-throttled Android phone and a desktop. It fails when a measurement goes over its budget in
+`apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers; `results.json` the detail,
+and `artifacts/` the frames, videos and traces of anything that failed. Install the browsers once
+with `npx playwright install chromium webkit`. What the tests found in the train app's pages is in
+`apps/e2e/FINDINGS.md`; the checks those findings put over budget are listed in
+`apps/e2e/src/report/knownIssues.ts` and reported without failing the run.
+
+WebKit on Windows and Linux paints in software, so its frame times are held to a multiple of a
+plain page's measured on the same machine rather than to 60 fps, and Playwright cannot swipe in
+mobile WebKit, so pages there scroll from script one step per frame.
 
 The host tests build the firmware's state machines and JSON encoders with gcc and run them. The contract
 check then validates the encoders' output against the API schemas:
