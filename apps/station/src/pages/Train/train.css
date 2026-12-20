@@ -137,13 +137,20 @@
     color-mix(in oklab, var(--station-accent) 25%, transparent);
 }
 
-.zone-node[data-next] .zone-dot {
+.zone-node[data-next] .zone-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--ui-info) 25%, transparent);
+  opacity: 0;
   animation: zone-next 1.6s var(--ui-ease) infinite;
+  pointer-events: none;
 }
 
 @keyframes zone-next {
   50% {
-    box-shadow: 0 0 0 6px color-mix(in oklab, var(--ui-info) 25%, transparent);
+    opacity: 1;
   }
 }
 
@@ -476,7 +483,7 @@ td[data-pace="leisurely"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zone-node[data-next] .zone-dot {
+  .zone-node[data-next] .zone-dot::after {
     animation: none;
   }
 }

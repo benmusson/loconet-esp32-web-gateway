@@ -1,4 +1,12 @@
-import { hashFor, Icon, useHashRoute, useTheme } from '@esp32-web/ui'
+import {
+  hashFor,
+  Icon,
+  Preloaded,
+  preloadable,
+  useHashRoute,
+  useTheme,
+  whenIdle,
+} from '@esp32-web/ui'
 import {
   ChristmasLights,
   EXTRA_THEMES,
@@ -7,7 +15,14 @@ import {
   Snowfall,
   ThemePicker,
 } from '@loconet-gateway/common'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
@@ -24,8 +39,8 @@ import shouldBlockLeave from '../../utils/shouldBlockLeave'
 import LeaveSheet from '../LeaveSheet'
 import './app.css'
 
-const SeasonPage = lazy(() => import('../../pages/Season'))
-const SetupPage = lazy(() => import('../../pages/Setup'))
+const seasonPage = preloadable(() => import('../../pages/Season'))
+const setupPage = preloadable(() => import('../../pages/Setup'))
 
 export const THEME_KEY = 'loconet-train-theme'
 export const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
@@ -59,6 +74,8 @@ export default function App() {
   const guest = settings.data?.config.guest_mode ?? false
   const christmas = theme === 'christmas'
 
+  const shownRoute = useRef(route)
+
   useEffect(() => {
     if (asked === route) return
     if (shouldBlockLeave(route, asked, hasUnsaved())) {
@@ -67,8 +84,22 @@ export default function App() {
       return
     }
     setRoute(asked)
-    window.scrollTo(0, 0)
   }, [asked, route])
+
+  useLayoutEffect(() => {
+    if (shownRoute.current === route) return
+    shownRoute.current = route
+    window.scrollTo(0, 0)
+  }, [route])
+
+  useEffect(
+    () =>
+      whenIdle(() => {
+        seasonPage.preload()
+        setupPage.preload()
+      }),
+    []
+  )
 
   const stay = useCallback(() => setLeavingFor(null), [])
 
@@ -181,23 +212,22 @@ export default function App() {
             Back to the station
           </a>
         )}
-        {route === 'home' && <HomePage setupSkipped={skipped} />}
-        {route === 'settings' && <SettingsPage />}
-        {route === 'season' && (
-          <Suspense>
-            <SeasonPage />
-          </Suspense>
-        )}
-        {route === 'setup' && (
-          <Suspense>
-            <SetupPage
-              onSkip={skip}
-              onDone={() => {
-                location.hash = hashFor('home')
+        <Suspense>
+          {route === 'home' && <HomePage setupSkipped={skipped} />}
+          {route === 'settings' && <SettingsPage />}
+          {route === 'season' && <Preloaded view={seasonPage} props={{}} />}
+          {route === 'setup' && (
+            <Preloaded
+              view={setupPage}
+              props={{
+                onSkip: skip,
+                onDone: () => {
+                  location.hash = hashFor('home')
+                },
               }}
             />
-          </Suspense>
-        )}
+          )}
+        </Suspense>
       </main>
       {leavingFor !== null && (
         <LeaveSheet

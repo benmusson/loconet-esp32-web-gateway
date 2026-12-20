@@ -59,11 +59,7 @@
 
 :root[data-theme="christmas"] .train-app .christmas-header {
   border-bottom: 2px solid var(--brass);
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, #173a29 92%, transparent),
-    color-mix(in oklab, #10291d 88%, transparent)
-  );
+  background: linear-gradient(180deg, #173a29, #10291d);
 }
 
 :root[data-theme="christmas"] .train-app .christmas-mark {

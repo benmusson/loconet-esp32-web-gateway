@@ -106,7 +106,7 @@
   background: linear-gradient(
     90deg,
     color-mix(in oklab, var(--xmas-red) 45%, var(--ui-background)),
-    color-mix(in oklab, var(--ui-background) 88%, transparent) 60%
+    var(--ui-background) 60%
   );
 }
 

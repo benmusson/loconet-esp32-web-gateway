@@ -278,8 +278,7 @@
   padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0
     max(12px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--ui-border);
-  background: color-mix(in oklab, var(--ui-background) 88%, transparent);
-  backdrop-filter: blur(10px) saturate(1.4);
+  background: var(--ui-background);
 }
 
 .app-header .app-name {
@@ -319,8 +318,7 @@
   padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
     max(6px, env(safe-area-inset-left));
   border-top: 1px solid var(--ui-border);
-  background: color-mix(in oklab, var(--ui-background) 90%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
+  background: var(--ui-background);
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
 }
 

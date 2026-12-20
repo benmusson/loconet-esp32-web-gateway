@@ -7,6 +7,28 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        const stored = localStorage.getItem("loconet-station-theme");
+        const preference = ["light", "dark", "christmas"].includes(stored)
+          ? stored
+          : "system";
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          preference === "system" ? (dark ? "dark" : "light") : preference;
+      })();
+    </script>
+    <style>
+      :root {
+        background: oklch(0.985 0 0);
+      }
+      :root[data-theme="dark"] {
+        background: oklch(0.16 0 0);
+      }
+      :root[data-theme="christmas"] {
+        background: oklch(0.21 0.045 155);
+      }
+    </style>
     <title>Command Station</title>
     <link
       rel="icon"

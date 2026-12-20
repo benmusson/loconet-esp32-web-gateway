@@ -16,8 +16,7 @@
   padding: 8px max(14px, env(safe-area-inset-right)) 8px
     max(14px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--ui-border);
-  background: color-mix(in oklab, var(--ui-background) 88%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--ui-background);
 }
 
 .app-brand,

@@ -2,6 +2,10 @@
   gap: 12px;
 }
 
+.monitor-list-top {
+  margin-top: -12px;
+}
+
 .monitor-head {
   display: flex;
   flex-wrap: wrap;
@@ -36,8 +40,7 @@
   margin: 0 -8px;
   padding: 8px;
   border-radius: var(--ui-radius-lg);
-  background: color-mix(in oklab, var(--ui-background) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--ui-background);
 }
 
 .search-field {
@@ -146,8 +149,9 @@
   overflow: hidden;
 }
 
-.monitor-table {
-  max-height: max(360px, calc(100dvh - 300px));
+.monitor-table.ui-table {
+  overflow: visible;
+  overflow-anchor: none;
 }
 
 .monitor-table th {
