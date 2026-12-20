@@ -165,3 +165,9 @@ still need a serial flash.
 
 `nvs` 16 KB, `otadata`, `phy_init`, two 4 MB OTA app slots, a spare ~8 MB data partition (`www`),
 and a 64 KB `coredump` partition.
+
+## Hardware
+
+`hardware/docs` holds the ESP32 LocoNet/RS485 board v1 design files: schematic, Gerber files, bill of materials,
+pick-and-place file, STEP model and photos. `hardware/drivers` holds the Windows driver for the board's CP210x
+USB serial chip, with Silicon Labs' licence agreement.
