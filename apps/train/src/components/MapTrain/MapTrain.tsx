@@ -4,6 +4,7 @@ import useReducedMotion from '../../hooks/useReducedMotion'
 import { trainStore } from '../../store'
 import chaseFraction from '../../utils/chaseFraction'
 import isMoving from '../../utils/isMoving'
+import isPowered from '../../utils/isPowered'
 import trackPoint, {
   type TrackGeometry,
   trackLength,
@@ -41,8 +42,7 @@ function targetFraction(config: TrainConfig, reduced: boolean): number | null {
 
 function isHalted(): boolean {
   const { train, power } = trainStore.getState()
-  const powerGone = power.state === 'off' || power.state === 'emergency_stop'
-  return powerGone || train?.state === 'stalled'
+  return !isPowered(power.state) || train?.state === 'stalled'
 }
 
 function place(

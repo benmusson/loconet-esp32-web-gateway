@@ -86,7 +86,7 @@ const fixed: PaletteCommand[] = [
   },
   {
     id: 'train-start',
-    label: 'Start the Christmas train',
+    label: 'Start the Christmas Train',
     hint: 'train start',
     action: { kind: 'train', command: 'start' },
   },
@@ -98,7 +98,7 @@ const fixed: PaletteCommand[] = [
   },
   {
     id: 'train-stop',
-    label: 'Stop the Christmas train',
+    label: 'Stop the Christmas Train',
     hint: 'train stop',
     action: { kind: 'train', command: 'stop' },
   },
@@ -201,7 +201,7 @@ export default function paletteCommands(
   const pageCommands: PaletteCommand[] = pages.map((page, index) => ({
     id: `page-${page.id}`,
     label: `Go to ${page.label}`,
-    hint: `alt ${index + 1}`,
+    hint: `Alt ${index + 1}`,
     action: { kind: 'page', page: page.id },
   }))
   if (!needle) return [...locoShortcuts(context), ...pageCommands, ...useful]

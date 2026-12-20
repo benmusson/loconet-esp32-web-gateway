@@ -1,11 +1,12 @@
 import { Badge, LinkButton } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { ErrorText, formatDuration, SPEED_MAX } from '@loconet-gateway/common'
+import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import useZoneLabel from '../../hooks/useZoneLabel'
+import formatElapsed from '../../utils/formatElapsed'
 import formatShowTime from '../../utils/formatShowTime'
 import formatSpan from '../../utils/formatSpan'
 import type { Lap } from '../../utils/lapTimes'
@@ -59,7 +60,7 @@ export default function TrainOverview({
     <section className="train-hero" data-state={train.state}>
       <div className="train-hero-head">
         <div className="train-hero-heading">
-          <h1 className="train-hero-title christmas-gold">Christmas train</h1>
+          <h1 className="train-hero-title christmas-gold">Christmas Train</h1>
           <div className="train-hero-badges">
             <Badge tone={look.tone} dot>
               {look.label}
@@ -82,7 +83,12 @@ export default function TrainOverview({
         </div>
         <div className="train-hero-actions">
           <TrainButtons train={train} driver={driver} />
-          <LinkButton href="/" variant="ghost" iconEnd="chevronRight">
+          <LinkButton
+            href="/"
+            variant="ghost"
+            iconEnd="chevronRight"
+            className="train-app-link"
+          >
             Train app
           </LinkButton>
         </div>
@@ -123,7 +129,7 @@ export default function TrainOverview({
           }
           detail={
             train.departs_in_ms !== null
-              ? `Leaves in ${formatDuration(train.departs_in_ms)}`
+              ? `Leaves in ${formatElapsed(train.departs_in_ms)}`
               : train.next_zone === null
                 ? 'Not moving'
                 : `Zone ${train.next_zone}`
@@ -142,12 +148,12 @@ export default function TrainOverview({
         <Stat
           label={moving ? 'Running for' : 'Last run'}
           icon="clock"
-          value={moving ? formatDuration(train.running_ms) : 'Stopped'}
+          value={moving ? formatElapsed(train.running_ms) : 'Stopped'}
           detail={
             moving
               ? 'Since it started'
               : train.running_ms > 0
-                ? `Ran for ${formatDuration(train.running_ms)}`
+                ? `Ran for ${formatElapsed(train.running_ms)}`
                 : 'Not run yet'
           }
         />

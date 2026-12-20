@@ -2,6 +2,8 @@ import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 
 import useFunctionChange from '../../hooks/useFunctionChange'
+import useTrain from '../../hooks/useTrain'
+import isPowered from '../../utils/isPowered'
 import trainButtons from '../../utils/trainButtons'
 import FunctionButton from '../FunctionButton'
 import './functionPad.css'
@@ -16,6 +18,7 @@ export interface FunctionPadProps {
  */
 export default function FunctionPad({ train, config }: FunctionPadProps) {
   const { change, error } = useFunctionChange()
+  const powered = useTrain((state) => isPowered(state.power.state))
   const buttons = trainButtons(config)
   if (buttons.length === 0) return null
 
@@ -31,6 +34,7 @@ export default function FunctionPad({ train, config }: FunctionPadProps) {
             button={button}
             on={train.functions[button.number] ?? false}
             onChange={(on) => change(button.number, on)}
+            unavailable={!powered}
           />
         ))}
       </div>

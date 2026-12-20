@@ -15,7 +15,7 @@ import './train.css'
 const NO_ZONES: TrainZone[] = []
 
 /**
- * The Christmas train for power users: live state, its zones with timings and sensor hits, laps,
+ * The Christmas Train for power users: live state, its zones with timings and sensor hits, laps,
  * and its raw controls.
  */
 export default function TrainPage() {

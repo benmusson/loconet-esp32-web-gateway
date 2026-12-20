@@ -3,6 +3,7 @@ import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { gateway } from '@loconet-gateway/common'
 
 import StationIcon from '../../components/StationIcon'
+import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import type { TrainDriver } from '../../hooks/useTrainDriver'
 import useTrainTimings from '../../hooks/useTrainTimings'
@@ -31,6 +32,7 @@ export default function ProblemNotice({
   const { visits } = useTrainTimings(zones)
   const now = useGatewayNow()
   const power = useAsyncAction()
+  const powerOn = useGateway((state) => state.power.state === 'on')
   const problem =
     train.problem ?? (train.state === 'stalled' ? 'stalled' : null)
   if (!problem) return null
@@ -46,6 +48,7 @@ export default function ProblemNotice({
     to: to?.name ?? null,
     stalledFor: entered !== null && now !== null ? now - entered : null,
     address,
+    powerOn,
   })
 
   const openMonitor = () => {
@@ -56,7 +59,11 @@ export default function ProblemNotice({
   return (
     <div
       className="problem-notice"
-      data-tone={problem === 'zone_skipped' ? 'info' : 'danger'}
+      data-tone={
+        problem === 'zone_skipped' || (problem === 'power_off' && powerOn)
+          ? 'info'
+          : 'danger'
+      }
       role="alert"
     >
       <StationIcon name="circleAlert" size={18} />
@@ -75,7 +82,7 @@ export default function ProblemNotice({
             Turn on
           </Button>
         )}
-        {look.turnOn && (
+        {look.restart && (
           <Button
             size="sm"
             icon="play"

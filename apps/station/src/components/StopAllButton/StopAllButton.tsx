@@ -4,7 +4,8 @@ import { gateway } from '@loconet-gateway/common'
 import './stopAllButton.css'
 
 /**
- * A round red button in the middle of the phone's bottom bar that stops every loco at once.
+ * A round red button in the middle of the phone's bottom bar, labelled below like the tabs, that
+ * stops every loco at once.
  */
 export default function StopAllButton() {
   const { busy, error, run } = useAsyncAction()
@@ -17,8 +18,10 @@ export default function StopAllButton() {
       aria-label="Stop all locos"
       onClick={() => run(() => gateway.setPower('emergency_stop'))}
     >
-      <Icon name="octagonX" size={20} />
-      <span>Stop all</span>
+      <span className="stop-all-dot">
+        <Icon name="octagonX" size={18} />
+      </span>
+      <span className="stop-all-label">Stop all</span>
     </button>
   )
 }

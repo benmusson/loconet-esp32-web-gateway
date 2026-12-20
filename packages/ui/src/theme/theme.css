@@ -61,7 +61,13 @@
 }
 
 html {
-  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(
+      in oklab,
+      var(--ui-muted-foreground) 45%,
+      transparent
+    )
+    transparent;
 }
 
 html,
@@ -100,4 +106,10 @@ kbd {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+:root.theme-switching :not(#theme-switching-override),
+:root.theme-switching :not(#theme-switching-override)::before,
+:root.theme-switching :not(#theme-switching-override)::after {
+  transition: none;
 }

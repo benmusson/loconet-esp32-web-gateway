@@ -1,6 +1,5 @@
 import { Badge, useResource } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { formatDuration } from '@loconet-gateway/common'
 import { useState } from 'react'
 
 import StationIcon from '../../components/StationIcon'
@@ -8,6 +7,7 @@ import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import useTrainTimings from '../../hooks/useTrainTimings'
 import { trainSettingsResource } from '../../store'
+import formatElapsed from '../../utils/formatElapsed'
 import formatSpan from '../../utils/formatSpan'
 import lastLapMs from '../../utils/lastLapMs'
 import trainStateLook from '../../utils/trainStateLook'
@@ -110,7 +110,7 @@ function TrainSummary({
         </div>
         <div>
           <dt>Running</dt>
-          <dd>{formatDuration(train.running_ms)}</dd>
+          <dd>{formatElapsed(train.running_ms)}</dd>
         </div>
       </dl>
       <div className="mini-actions">
@@ -121,7 +121,7 @@ function TrainSummary({
 }
 
 /**
- * The Christmas train in brief: where it is and goes next, its zones, its figures, and start,
+ * The Christmas Train in brief: where it is and goes next, its zones, its figures, and start,
  * park and stop.
  */
 export default function TrainPanel() {

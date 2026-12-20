@@ -70,10 +70,22 @@
     color 0.15s var(--ui-ease);
 }
 
-.app-link:hover,
+.app-link:hover {
+  color: var(--ui-foreground);
+}
+
 .app-link[aria-current="page"] {
   background: var(--ui-muted);
   color: var(--ui-foreground);
+}
+
+.app-link:focus {
+  outline: none;
+}
+
+.app-link:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 2px;
 }
 
 .app-main {
@@ -147,6 +159,12 @@
   letter-spacing: -0.01em;
 }
 
+.page-intro,
+.setup-intro,
+.muted {
+  text-wrap: pretty;
+}
+
 .page-intro {
   margin: 0;
   color: var(--ui-muted-foreground);
@@ -197,4 +215,31 @@
   .app-narrow-only {
     display: none;
   }
+}
+
+:is(.zone-row-timing, .season-restore-box, .setup-advanced) > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+
+:is(.zone-row-timing, .season-restore-box, .setup-advanced)
+  > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.zone-row-timing, .season-restore-box, .setup-advanced) > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+  transition: rotate 0.15s var(--ui-ease);
+}
+
+:is(.zone-row-timing, .season-restore-box, .setup-advanced)[open]
+  > summary::before {
+  rotate: 45deg;
 }

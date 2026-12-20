@@ -45,7 +45,10 @@ export default function ApiPage() {
   if (!document && error) {
     return (
       <div className="page">
-        <PageHeader title="API" />
+        <PageHeader
+          title="API"
+          description="The gateway's HTTP and WebSocket API, from its OpenAPI description."
+        />
         <EmptyPanel
           icon="code"
           title="The API description isn't available from this gateway"
@@ -60,8 +63,9 @@ export default function ApiPage() {
             </Button>
           }
         >
-          The page reads it from <code>/openapi.json</code>, which this gateway
-          did not serve ({error}). Firmware builds include it.
+          This page reads <code>/openapi.json</code>, and this gateway didn't
+          serve it ({error}). The simulator doesn't provide{' '}
+          <code>/openapi.json</code>; firmware builds do.
         </EmptyPanel>
       </div>
     )
@@ -76,7 +80,10 @@ export default function ApiPage() {
   return (
     <div className="page api-page">
       <header className="api-intro">
-        <PageHeader title="API" />
+        <PageHeader
+          title="API"
+          description="The gateway's HTTP and WebSocket API, from its OpenAPI description."
+        />
         <h2>
           {info.title} <span className="api-version">{info.version}</span>
         </h2>

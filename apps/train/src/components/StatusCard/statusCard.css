@@ -2,11 +2,10 @@
   --tone: var(--ui-muted-foreground);
   position: relative;
   display: grid;
-  grid-template-rows: 62px 26px 26px 18px;
   align-content: center;
   gap: 4px;
   height: 176px;
-  padding: 16px 20px 14px 24px;
+  padding: 16px 20px 16px 24px;
   overflow: hidden;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-xl);
@@ -43,7 +42,6 @@
 
 .status-card-headline {
   display: -webkit-box;
-  align-self: end;
   overflow: hidden;
   font-size: 27px;
   font-weight: 750;
@@ -117,7 +115,6 @@
 
 @media (max-width: 1024px) {
   .status-card {
-    grid-template-rows: 50px 24px 24px;
     height: 134px;
     padding: 12px 16px 12px 20px;
   }

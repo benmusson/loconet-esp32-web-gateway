@@ -7,6 +7,7 @@ export interface ProblemContext {
   to: string | null
   stalledFor: number | null
   address: number | null
+  powerOn: boolean
 }
 
 export interface ProblemLook {
@@ -14,6 +15,7 @@ export interface ProblemLook {
   detail: string
   checkSensor: boolean
   turnOn: boolean
+  restart: boolean
 }
 
 /**
@@ -29,12 +31,21 @@ export default function problemLook(
   const loco = context.address === null ? 'the loco' : `loco ${context.address}`
   switch (problem) {
     case 'power_off':
-      return {
-        title: 'Stopped because track power went off',
-        detail: 'Turn power on, then restart the train.',
-        checkSensor: false,
-        turnOn: true,
-      }
+      return context.powerOn
+        ? {
+            title: 'Power is back. Restart the train.',
+            detail: 'It stopped when track power went off.',
+            checkSensor: false,
+            turnOn: false,
+            restart: true,
+          }
+        : {
+            title: 'Stopped because track power went off',
+            detail: 'Turn power on, then restart the train.',
+            checkSensor: false,
+            turnOn: true,
+            restart: true,
+          }
     case 'stalled':
       return {
         title: stallText(context.from, context.to, context.stalledFor),
@@ -43,6 +54,7 @@ export default function problemLook(
           : 'It did not reach the next zone in time.',
         checkSensor: true,
         turnOn: false,
+        restart: false,
       }
     case 'not_found':
       return {
@@ -51,6 +63,7 @@ export default function problemLook(
           'It ran at cruise speed but no zone reported it. Check that it is on the track and the zone sensors report.',
         checkSensor: false,
         turnOn: false,
+        restart: false,
       }
     case 'no_control':
       return {
@@ -58,6 +71,7 @@ export default function problemLook(
         detail: 'The command station refused it or has no free slot.',
         checkSensor: false,
         turnOn: false,
+        restart: false,
       }
     case 'taken_over':
       return {
@@ -65,6 +79,7 @@ export default function problemLook(
         detail: 'Restart the train to take it back.',
         checkSensor: false,
         turnOn: false,
+        restart: false,
       }
     case 'zone_skipped':
       return {
@@ -73,6 +88,7 @@ export default function problemLook(
           'Its sensor did not report as the train passed. The train keeps going.',
         checkSensor: true,
         turnOn: false,
+        restart: false,
       }
   }
 }

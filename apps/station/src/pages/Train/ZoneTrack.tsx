@@ -75,9 +75,10 @@ export default function ZoneTrack({
                     aria-hidden
                   />
                   Sensor {zone.sensor}
-                  {here && <strong className="zone-flag">Train here</strong>}
-                  {next && <strong className="zone-flag">Next</strong>}
                 </div>
+                <strong className="zone-flag">
+                  {here ? 'Train here' : next ? 'Next' : ''}
+                </strong>
                 <dl className="zone-figures">
                   <div>
                     <dt>Took</dt>

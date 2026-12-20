@@ -9,6 +9,6 @@ describe('formatSpan', () => {
     expect(formatSpan(42_400)).toBe('42 s')
   })
   it('shows minutes and seconds from a minute', () => {
-    expect(formatSpan(185_000)).toBe('3:05')
+    expect(formatSpan(185_000)).toBe('3 min 5 s')
   })
 })

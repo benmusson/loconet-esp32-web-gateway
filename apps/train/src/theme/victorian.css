@@ -13,20 +13,6 @@
   --ui-primary-foreground: #fff8ec;
 }
 
-:root[data-theme="light"] .train-app .village-map {
-  position: relative;
-}
-
-:root[data-theme="light"] .train-app .village-map::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  height: 10px;
-  background: var(--garland);
-  pointer-events: none;
-}
-
 :root[data-theme="christmas"] .train-app {
   --brass: #c9a24a;
   --brass-dark: #8a6a24;
@@ -59,6 +45,7 @@
     .ui-card-title,
     .setup-header h1,
     .status-card-headline,
+    .tonight-title,
     .season-card h2
   ) {
   font-family: var(--serif);
@@ -108,23 +95,13 @@
     0 18px 40px -18px rgb(0 0 0 / 0.7);
 }
 
-:root[data-theme="christmas"] .train-app .village-map::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  height: 10px;
-  background: var(--garland);
-  pointer-events: none;
-}
-
 :root[data-theme="christmas"] .train-app .map-zone-label {
   font-family: var(--serif);
   font-size: 14px;
   font-weight: 700;
 }
 
-:root[data-theme="christmas"] .train-app .status-card {
+:root[data-theme="christmas"] .train-app :is(.status-card, .tonight) {
   --ui-muted-foreground: #6b5d4f;
   --ui-warning: #8a5a00;
   --ui-success: #2f6b4a;

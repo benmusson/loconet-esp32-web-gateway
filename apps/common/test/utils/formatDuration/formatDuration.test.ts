@@ -3,10 +3,18 @@ import { describe, expect, it } from 'vitest'
 import formatDuration from '../../../src/utils/formatDuration'
 
 describe('formatDuration', () => {
-  it('shows the two largest units', () => {
-    expect(formatDuration(12_000)).toBe('12s')
-    expect(formatDuration(250_000)).toBe('4m 10s')
-    expect(formatDuration(7_500_000)).toBe('2h 5m')
-    expect(formatDuration(273_600_000)).toBe('3d 4h')
+  it('shows the two largest units in words', () => {
+    expect(formatDuration(59_000)).toBe('59 s')
+    expect(formatDuration(70_000)).toBe('1 min 10 s')
+    expect(formatDuration(1_291_000)).toBe('21 min 31 s')
+    expect(formatDuration(7_500_000)).toBe('2 h 5 min')
+    expect(formatDuration(273_600_000)).toBe('3 d 4 h')
+  })
+  it('leaves out a second unit of zero', () => {
+    expect(formatDuration(120_000)).toBe('2 min')
+    expect(formatDuration(3_600_000)).toBe('1 h')
+  })
+  it('rounds to the nearest second', () => {
+    expect(formatDuration(58_890)).toBe('59 s')
   })
 })

@@ -13,6 +13,6 @@ describe('quickLocos', () => {
   })
   it('leaves out locos this gateway already drives', () => {
     const locos = quickLocos([3], 2, {}, { 3: throttle({ address: 3 }) })
-    expect(locos).toEqual([{ address: 2, note: 'Christmas train' }])
+    expect(locos).toEqual([{ address: 2, note: 'Christmas Train' }])
   })
 })

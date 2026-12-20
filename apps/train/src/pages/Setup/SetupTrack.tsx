@@ -52,7 +52,7 @@ export default function SetupTrack({
             </Button>
           </div>
         )}
-        <TrainSpotted />
+        <TrainSpotted config={config} />
         <details className="setup-advanced">
           <summary>Advanced</summary>
           <div className="setup-advanced-fields">

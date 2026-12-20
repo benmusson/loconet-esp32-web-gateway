@@ -198,8 +198,22 @@
 }
 
 .zone-flag {
+  min-height: 18px;
   color: var(--node);
+  font-size: 12px;
   font-weight: 600;
+  line-height: 18px;
+}
+
+@media (min-width: 1100px) {
+  .zone-name {
+    align-content: flex-start;
+    min-height: 40px;
+  }
+
+  .zone-hits {
+    align-content: flex-start;
+  }
 }
 
 .zone-lamp {
@@ -519,5 +533,16 @@ tr[data-lap] .timeline-number {
 @media (min-width: 720px) and (max-width: 1399px) {
   .train-hero .stat-grid:has(> :nth-child(6)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .timeline-ms,
+  .timeline-versus {
+    display: none;
+  }
+
+  .train-hero-actions .train-app-link {
+    display: none;
   }
 }

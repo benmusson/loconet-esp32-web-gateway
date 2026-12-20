@@ -1,7 +1,7 @@
-import { formatDuration } from '@loconet-gateway/common'
+import formatElapsed from '../formatElapsed'
 
 /**
- * Where the train stalled and for how long, such as `Stalled between Bridge and Toy Shop for 42s`.
+ * Where the train stalled and for how long, such as `Stalled between Bridge and Toy Shop for 42 s`.
  * @param from The name of the last zone the train entered, or null when unknown.
  * @param to The name of the zone it was heading for, or null when unknown.
  * @param stalledFor How long since it entered the last zone, in ms, or null when unknown.
@@ -13,6 +13,6 @@ export default function stallText(
 ): string {
   const where =
     from && to ? ` between ${from} and ${to}` : from ? ` after ${from}` : ''
-  const time = stalledFor === null ? '' : ` for ${formatDuration(stalledFor)}`
+  const time = stalledFor === null ? '' : ` for ${formatElapsed(stalledFor)}`
   return `Stalled${where}${time}`
 }

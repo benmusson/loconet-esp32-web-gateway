@@ -410,3 +410,9 @@
     font-size: 0;
   }
 }
+
+:is(.palette-list, .ui-table, .system-log, .app-sidebar) {
+  scrollbar-color: color-mix(in oklab, var(--ui-foreground) 25%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}

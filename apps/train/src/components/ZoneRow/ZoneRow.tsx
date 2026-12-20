@@ -33,6 +33,9 @@ export default function ZoneRow({
           {number}
         </span>
         <div className="zone-row-name">
+          <span className="zone-row-caption" aria-hidden>
+            Name
+          </span>
           <Input
             value={zone.name}
             maxLength={23}

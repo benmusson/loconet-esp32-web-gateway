@@ -11,7 +11,7 @@ import TrainPanel from './TrainPanel'
 import './overview.css'
 
 /**
- * Everything live on one screen: the Christmas train first, then throttles, sensors, switches,
+ * Everything live on one screen: the Christmas Train first, then throttles, sensors, switches,
  * the gateway's health and bus traffic.
  */
 export default function OverviewPage() {
@@ -27,7 +27,7 @@ export default function OverviewPage() {
       <PageHeader title="Overview" />
       <LayoutSummary />
       <div className="panel-grid">
-        <Panel title="Christmas train" icon="train" page="train" span="wide">
+        <Panel title="Christmas Train" icon="train" page="train" span="wide">
           <TrainPanel />
         </Panel>
         <Panel

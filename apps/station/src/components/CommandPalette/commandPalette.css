@@ -1,6 +1,6 @@
 .palette {
   width: min(560px, calc(100vw - 24px));
-  max-height: min(480px, calc(100dvh - 120px));
+  max-height: calc(100dvh - 24px);
   margin: 12vh auto auto;
   padding: 0;
   overflow: hidden;
@@ -51,6 +51,7 @@
 }
 
 .palette-list {
+  max-height: calc(38px * 8 + 12px);
   margin: 0;
   padding: 6px;
   overflow-y: auto;

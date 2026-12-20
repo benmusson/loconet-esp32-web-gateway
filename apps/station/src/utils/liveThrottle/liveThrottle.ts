@@ -1,7 +1,7 @@
 import type { Throttle, TrainStatus } from '@loconet-gateway/api'
 
 /**
- * A throttle as it is driven now: while the Christmas train runs its own loco, the train's speed
+ * A throttle as it is driven now: while the Christmas Train runs its own loco, the train's speed
  * and functions are the live ones.
  * @param throttle The throttle as the store has it.
  * @param train The train's status, or null.

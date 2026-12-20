@@ -11,9 +11,9 @@ const QUICK_LIMIT = 8
 
 /**
  * Locos to offer for driving in one tap, each once and none already driven here: recent ones
- * first, then the Christmas train, then locos with a slot on the command station.
+ * first, then the Christmas Train, then locos with a slot on the command station.
  * @param recent Recent addresses, most recent first.
- * @param train The Christmas train's address, or null when unknown.
+ * @param train The Christmas Train's address, or null when unknown.
  * @param slots The command station's slots.
  * @param throttles The throttles this gateway has.
  */
@@ -25,7 +25,7 @@ export default function quickLocos(
 ): QuickLoco[] {
   const candidates: QuickLoco[] = [
     ...recent.map((address) => ({ address, note: 'Recent' })),
-    ...(train === null ? [] : [{ address: train, note: 'Christmas train' }]),
+    ...(train === null ? [] : [{ address: train, note: 'Christmas Train' }]),
     ...Object.values(slots)
       .filter(isLocoSlot)
       .map((slot) => ({ address: slot.address, note: `Slot ${slot.slot}` })),

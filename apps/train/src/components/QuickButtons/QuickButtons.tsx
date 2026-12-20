@@ -1,6 +1,8 @@
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
 import useFunctionChange from '../../hooks/useFunctionChange'
+import useTrain from '../../hooks/useTrain'
+import isPowered from '../../utils/isPowered'
 import quickButtons from '../../utils/quickButtons'
 import FunctionButton from '../FunctionButton'
 
@@ -14,6 +16,7 @@ export interface QuickButtonsProps {
  */
 export default function QuickButtons({ train, config }: QuickButtonsProps) {
   const { change } = useFunctionChange()
+  const powered = useTrain((state) => isPowered(state.power.state))
   const buttons = quickButtons(config)
   if (buttons.length === 0) return null
   return (
@@ -24,6 +27,7 @@ export default function QuickButtons({ train, config }: QuickButtonsProps) {
           button={button}
           on={train.functions[button.number] ?? false}
           onChange={(on) => change(button.number, on)}
+          unavailable={!powered}
           quick
         />
       ))}

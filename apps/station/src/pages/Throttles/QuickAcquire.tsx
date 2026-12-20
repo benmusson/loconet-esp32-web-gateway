@@ -6,7 +6,7 @@ import { acquire, recentLocosStore, trainSettingsResource } from '../../store'
 import quickLocos from '../../utils/quickLocos'
 
 /**
- * Buttons to drive a loco in one tap: recent ones, the Christmas train and locos on the layout.
+ * Buttons to drive a loco in one tap: recent ones, the Christmas Train and locos on the layout.
  */
 export default function QuickAcquire() {
   const recent = useStore(recentLocosStore, (state) => state)

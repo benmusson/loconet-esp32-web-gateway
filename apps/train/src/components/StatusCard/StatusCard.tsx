@@ -42,20 +42,16 @@ export default function StatusCard({ train, config }: StatusCardProps) {
       <p className="status-card-headline" aria-live="polite">
         {status.headline}
       </p>
-      <p className="status-card-line">
-        {status.problem ? (
-          status.detail
-        ) : status.nextStop ? (
-          <>
-            <Icon name="flag" size={17} />
-            <span>
-              Next stop <strong>{status.nextStop}</strong>
-            </span>
-          </>
-        ) : (
-          (status.detail ?? '')
-        )}
-      </p>
+      {status.problem || !status.nextStop ? (
+        status.detail && <p className="status-card-line">{status.detail}</p>
+      ) : (
+        <p className="status-card-line">
+          <Icon name="flag" size={17} />
+          <span>
+            Next stop <strong>{status.nextStop}</strong>
+          </span>
+        </p>
+      )}
       {seconds !== null ? (
         <p className="status-card-line status-card-countdown">
           <span className="visually-hidden">

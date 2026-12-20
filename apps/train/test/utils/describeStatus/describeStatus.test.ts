@@ -99,7 +99,16 @@ describe('describeStatus', () => {
     )
   })
   it('says where the train is parked', () => {
-    expect(headline({ state: 'stopped', zone: 4 })).toBe('Parked at Market')
+    expect(headline({ state: 'stopped', zone: 4 })).toBe(
+      'All tucked in at Market'
+    )
+    expect(
+      headline({
+        state: 'stopped',
+        zone: 4,
+        show: { scheduled: true, active: true },
+      })
+    ).toBe('Parked at Market')
     expect(headline({ state: 'stopped', zone: 2 })).toBe('Stopped near Church')
     expect(headline({ state: 'stopped' })).toBe('Ready for the show')
   })

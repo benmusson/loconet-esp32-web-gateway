@@ -19,7 +19,7 @@ export interface TrainDriver {
 }
 
 /**
- * Drive the Christmas train through its own endpoints. Speed changes are coalesced like a
+ * Drive the Christmas Train through its own endpoints. Speed changes are coalesced like a
  * throttle's, and every response updates the store.
  * @param train The train as the store has it.
  */

@@ -14,7 +14,7 @@
   position: sticky;
   top: 72px;
   z-index: 4;
-  padding: 6px;
+  padding: 6px 0;
   border-radius: var(--ui-radius-lg);
   background: color-mix(in oklab, var(--ui-background) 85%, transparent);
   backdrop-filter: blur(8px);

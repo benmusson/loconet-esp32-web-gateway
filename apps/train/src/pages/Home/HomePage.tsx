@@ -1,12 +1,13 @@
 import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
-
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
 import MainAction from '../../components/MainAction'
 import QuickButtons from '../../components/QuickButtons'
 import StatusCard from '../../components/StatusCard'
+import TonightCard from '../../components/TonightCard'
 import TrainFacts from '../../components/TrainFacts'
 import VillageMap from '../../components/VillageMap'
+import useInView from '../../hooks/useInView'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import { settingsResource } from '../../store'
@@ -17,10 +18,10 @@ export interface HomePageProps {
 }
 
 /**
- * The show. On wide screens the village fills the window like a diorama, with the ticket over the
- * sky and the controls docked over the snow below; on phones the ticket, the village and the
- * controls stack, with the main action, the bell and the lights kept in a bar along the bottom.
- * Guest mode leaves out driving by hand.
+ * The show. On wide screens the village fills the window like a diorama, with the ticket and
+ * tonight's timetable beside it and the controls docked below; on phones the ticket, the village
+ * and the controls stack, with the main action, the lights and the bell kept in a bar along the
+ * bottom until the full row of buttons comes into view. Guest mode leaves out driving by hand.
  */
 export default function HomePage({ setupSkipped }: HomePageProps) {
   const train = useTrain((state) => state.train)
@@ -28,6 +29,7 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
   const settings = useSettings()
   const config = settings.data?.config
   const slow = useDelayedFlag(!train || !config, 250)
+  const [pad, padInView] = useInView<HTMLDivElement>()
 
   if (!train || !config) {
     if (settings.error && !config) {
@@ -75,13 +77,19 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
         </div>
         <div className="home-ticket">
           <StatusCard train={train} config={config} />
+          <TonightCard train={train} config={config} />
         </div>
         <div className="home-dock">
-          <div className="home-actions">
+          <div
+            className="home-actions"
+            data-pad-in-view={padInView || undefined}
+          >
             <MainAction train={train} config={config} />
             <QuickButtons train={train} config={config} />
           </div>
-          <FunctionPad train={train} config={config} />
+          <div className="home-pad" ref={pad}>
+            <FunctionPad train={train} config={config} />
+          </div>
           {!config.guest_mode && <DriveByHand train={train} config={config} />}
         </div>
       </div>

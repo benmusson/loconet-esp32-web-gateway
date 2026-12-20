@@ -4,7 +4,8 @@ import functionIcon from '../functionIcon'
 import trainButtons from '../trainButtons'
 
 /**
- * The buttons worth keeping at hand on a phone: the bell and the lights, when the train has them.
+ * The buttons worth keeping at hand on a phone: the lights and the bell, in the order
+ * of the full row, when the train has them.
  * @param config The train configuration.
  */
 export default function quickButtons(config: TrainConfig): TrainFunction[] {
@@ -13,5 +14,5 @@ export default function quickButtons(config: TrainConfig): TrainFunction[] {
   const lights = buttons.find(
     (button) => button.number === config.lights_function
   )
-  return [bell, lights].filter((button) => button !== undefined)
+  return [lights, bell].filter((button) => button !== undefined)
 }

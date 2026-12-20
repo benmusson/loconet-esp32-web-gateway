@@ -4,6 +4,7 @@ import { ErrorText } from '@loconet-gateway/common'
 
 import useTrain from '../../hooks/useTrain'
 import { finishShow, startShow, stopTrain, turnPowerOn } from '../../store'
+import isPowered from '../../utils/isPowered'
 import parkingStation from '../../utils/parkingStation'
 import zoneName from '../../utils/zoneName'
 import './mainAction.css'
@@ -30,7 +31,7 @@ function actionMode(train: TrainStatus, powerOff: boolean): Mode {
 export default function MainAction({ train, config }: MainActionProps) {
   const { busy, error, run } = useAsyncAction()
   const power = useTrain((state) => state.power.state)
-  const powerOff = power === 'off' || power === 'emergency_stop'
+  const powerOff = !isPowered(power)
   const mode = actionMode(train, powerOff)
   const station = parkingStation(config, train)
   const parkAt = station === null ? null : zoneName(config, station)
@@ -38,7 +39,6 @@ export default function MainAction({ train, config }: MainActionProps) {
     mode === 'finish' ||
     mode === 'finishing' ||
     (train.mode === 'manual' && train.speed > 0)
-  const keepsStopRoom = canStopNow || train.mode === 'manual'
 
   return (
     <div className="main-action" data-mode={mode}>
@@ -68,31 +68,31 @@ export default function MainAction({ train, config }: MainActionProps) {
           Turn the power on
         </Button>
       )}
-      {mode === 'retry' && powerOff && (
-        <Button
-          className="main-action-button"
-          variant="primary"
-          size="lg"
-          block
-          disabled={busy}
-          onClick={() => run(turnPowerOn)}
-        >
-          <Icon name="power" size={24} />
-          Turn the power on
-        </Button>
-      )}
       {mode === 'retry' && (
         <div className="main-action-pair">
-          <Button
-            className="main-action-button"
-            variant={powerOff ? 'secondary' : 'primary'}
-            size="lg"
-            disabled={busy || powerOff}
-            onClick={() => run(startShow)}
-          >
-            <Icon name="refresh" size={24} />
-            Try again
-          </Button>
+          {powerOff ? (
+            <Button
+              className="main-action-button"
+              variant="primary"
+              size="lg"
+              disabled={busy}
+              onClick={() => run(turnPowerOn)}
+            >
+              <Icon name="power" size={24} />
+              Power on
+            </Button>
+          ) : (
+            <Button
+              className="main-action-button"
+              variant="primary"
+              size="lg"
+              disabled={busy}
+              onClick={() => run(startShow)}
+            >
+              <Icon name="refresh" size={24} />
+              Try again
+            </Button>
+          )}
           <Button
             className="main-action-quit"
             variant="outline"
@@ -131,20 +131,18 @@ export default function MainAction({ train, config }: MainActionProps) {
           </Button>
         </div>
       )}
-      {keepsStopRoom && (
-        <Button
-          className="main-action-stop"
-          variant="ghost"
-          icon="octagonX"
-          disabled={busy || !canStopNow}
-          data-idle={canStopNow ? undefined : true}
-          aria-hidden={canStopNow ? undefined : true}
-          tabIndex={canStopNow ? undefined : -1}
-          onClick={() => run(stopTrain)}
-        >
-          Stop now
-        </Button>
-      )}
+      <Button
+        className="main-action-stop"
+        variant="ghost"
+        icon="octagonX"
+        disabled={busy || !canStopNow}
+        data-idle={canStopNow ? undefined : true}
+        aria-hidden={canStopNow ? undefined : true}
+        tabIndex={canStopNow ? undefined : -1}
+        onClick={() => run(stopTrain)}
+      >
+        Stop now
+      </Button>
       <ErrorText error={error} />
     </div>
   )

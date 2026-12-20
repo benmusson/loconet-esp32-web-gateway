@@ -17,9 +17,9 @@ const powerWords: Record<PowerCommand, string> = {
 }
 
 const trainWords = {
-  start: 'Started the Christmas train',
+  start: 'Started the Christmas Train',
   finish: 'The train parks at the next station',
-  stop: 'Stopped the Christmas train',
+  stop: 'Stopped the Christmas Train',
 }
 
 /**

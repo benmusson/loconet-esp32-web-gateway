@@ -39,6 +39,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+.zone-row-name,
 .zone-row-sensor {
   display: flex;
   flex-direction: column;
@@ -67,25 +68,6 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  list-style: none;
-}
-
-.zone-row-timing > summary::-webkit-details-marker {
-  display: none;
-}
-
-.zone-row-timing > summary::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  rotate: -45deg;
-  transition: rotate 0.15s var(--ui-ease);
-}
-
-.zone-row-timing[open] > summary::before {
-  rotate: 45deg;
 }
 
 .zone-row-timing > summary:hover {
@@ -103,6 +85,10 @@
   gap: 8px;
 }
 
+.zone-row-main .ui-switch {
+  min-height: 36px;
+}
+
 @media (max-width: 480px) {
   .zone-row-main {
     grid-template-columns: 32px minmax(0, 1fr) 76px;
@@ -110,6 +96,7 @@
 
   .zone-row-main .ui-switch {
     grid-column: 2 / -1;
+    justify-self: start;
   }
 }
 

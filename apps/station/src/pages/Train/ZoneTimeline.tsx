@@ -70,14 +70,19 @@ export default function ZoneTimeline({
                 <th>Time</th>
                 <th>Zone</th>
                 <th data-align="end">Took</th>
-                <th data-align="end">Versus average</th>
+                <th data-align="end" className="timeline-versus">
+                  Versus average
+                </th>
               </>
             }
           >
             {shown.map((visit) => (
               <tr key={visit.at} data-lap={visit.zone === 1 || undefined}>
                 <td className="mono muted">
-                  {formatClock(visit.at + clockOffset)}
+                  {formatClock(visit.at + clockOffset).slice(0, 8)}
+                  <span className="timeline-ms">
+                    {formatClock(visit.at + clockOffset).slice(8)}
+                  </span>
                 </td>
                 <td>
                   <span className="timeline-zone">
@@ -88,7 +93,7 @@ export default function ZoneTimeline({
                 <td data-align="end" className="mono">
                   {visit.gap === null ? '–' : formatSpan(visit.gap)}
                 </td>
-                <td data-align="end" className="mono">
+                <td data-align="end" className="mono timeline-versus">
                   {visit.gap !== null && (
                     <Difference
                       gap={visit.gap}

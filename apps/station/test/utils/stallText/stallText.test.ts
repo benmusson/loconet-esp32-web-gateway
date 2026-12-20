@@ -4,7 +4,7 @@ import stallText from '../../../src/utils/stallText'
 describe('stallText', () => {
   it('names both zones and the time', () => {
     expect(stallText('Bridge', 'Toy Shop', 42_000)).toBe(
-      'Stalled between Bridge and Toy Shop for 42s'
+      'Stalled between Bridge and Toy Shop for 42 s'
     )
   })
   it('says what it knows', () => {

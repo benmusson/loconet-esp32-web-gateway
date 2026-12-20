@@ -5,7 +5,7 @@ import { trainSettingsResource } from '../../store'
 import trainButtons from '../../utils/trainButtons'
 
 /**
- * The names of the Christmas train's functions, such as Lights and Bell, when the loco is the
+ * The names of the Christmas Train's functions, such as Lights and Bell, when the loco is the
  * train's; otherwise none.
  * @param address The loco address.
  */

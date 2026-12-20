@@ -13,8 +13,8 @@ describe('quickButtons', () => {
       ],
     })
     expect(quickButtons(config).map((button) => button.label)).toEqual([
-      'Bell',
       'Lights',
+      'Bell',
     ])
   })
   it('leaves out what the train does not have', () => {

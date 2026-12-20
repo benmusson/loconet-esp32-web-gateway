@@ -1,5 +1,5 @@
 import { Badge, Card, DescriptionList, Section } from '@esp32-web/ui'
-import { formatAge, formatDuration, humanize } from '@loconet-gateway/common'
+import { formatAge, humanize } from '@loconet-gateway/common'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import Stat from '../../components/Stat'
@@ -8,6 +8,8 @@ import useGatewayNow from '../../hooks/useGatewayNow'
 import useZoneLabel from '../../hooks/useZoneLabel'
 import busErrors from '../../utils/busErrors'
 import formatBytes from '../../utils/formatBytes'
+import formatDateTime from '../../utils/formatDateTime'
+import formatElapsed from '../../utils/formatElapsed'
 import signalQuality from '../../utils/signalQuality'
 
 /**
@@ -38,7 +40,7 @@ export default function StatusOverview() {
         <Stat
           label="Running for"
           icon="clock"
-          value={formatDuration(system.uptime_ms)}
+          value={formatElapsed(system.uptime_ms)}
           detail={`Last restart: ${humanize(system.reset_reason).toLowerCase()}`}
         />
         <Stat
@@ -86,7 +88,7 @@ export default function StatusOverview() {
           <DescriptionList
             items={[
               ['Firmware', firmware.version],
-              ['Built', firmware.built],
+              ['Built', formatDateTime(firmware.built)],
               ['ESP-IDF', firmware.idf],
               [
                 'App partition',
@@ -102,7 +104,7 @@ export default function StatusOverview() {
               [
                 'Local time',
                 system.time
-                  ? `${system.time.replace('T', ' ')} ${zone}`.trim()
+                  ? `${formatDateTime(system.time)} ${zone}`.trim()
                   : 'Not set yet',
               ],
             ]}

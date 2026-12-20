@@ -167,8 +167,16 @@ export default function App() {
       </header>
       <main className="app-main christmas-above-snow" data-route={route}>
         <OfflineNotice connection={connection} synced={synced} />
-        {route !== 'home' && route !== 'setup' && (
-          <a className="app-back" href={hashFor('home')}>
+        {route !== 'home' && (
+          <a
+            className="app-back"
+            href={hashFor('home')}
+            onClick={(event) => {
+              if (route !== 'setup' || !needsSetup) return
+              event.preventDefault()
+              skip()
+            }}
+          >
             <Icon name="chevronLeft" size={18} />
             Back to the show
           </a>

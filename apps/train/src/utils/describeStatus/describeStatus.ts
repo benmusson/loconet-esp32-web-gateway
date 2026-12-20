@@ -4,7 +4,7 @@ import type {
   TrainProblem,
   TrainStatus,
 } from '@loconet-gateway/api'
-
+import isPowered from '../isPowered'
 import nextStation from '../nextStation'
 import parkingStation from '../parkingStation'
 import showStartText from '../showStartText'
@@ -22,18 +22,30 @@ export interface StatusDescription {
   problem: StatusProblem
 }
 
-function stoppedHeadline(
+function stoppedStory(
   train: TrainStatus,
   config: TrainConfig,
   locale?: string
-): string {
-  if (train.show.scheduled && !train.show.active) {
-    return showStartText(config.schedule, train.time, locale)
-  }
+): { headline: string; detail: string | null } {
+  const waitingForShow = train.show.scheduled && !train.show.active
+  const showStarts = showStartText(config.schedule, train.time, locale)
   const zone = train.zone === null ? null : config.zones[train.zone - 1]
-  if (zone?.station) return `Parked at ${zone.name}`
-  if (zone) return `Stopped near ${zoneName(config, train.zone ?? 0)}`
-  return 'Ready for the show'
+  if (zone?.station) {
+    return train.show.active
+      ? { headline: `Parked at ${zone.name}`, detail: null }
+      : {
+          headline: `All tucked in at ${zone.name}`,
+          detail: waitingForShow ? showStarts : null,
+        }
+  }
+  if (waitingForShow) return { headline: showStarts, detail: null }
+  if (zone) {
+    return {
+      headline: `Stopped near ${zoneName(config, train.zone ?? 0)}`,
+      detail: null,
+    }
+  }
+  return { headline: 'Ready for the show', detail: null }
 }
 
 const HELP: Partial<
@@ -87,7 +99,7 @@ export default function describeStatus(
     detail: null,
   }
 
-  const powerOff = power === 'off' || power === 'emergency_stop'
+  const powerOff = !isPowered(power)
   if (train.problem === 'power_off' && train.state === 'stalled') {
     return {
       ...quiet,
@@ -173,7 +185,7 @@ export default function describeStatus(
       }
       return {
         ...quiet,
-        headline: stoppedHeadline(train, config, locale),
+        ...stoppedStory(train, config, locale),
         tone: 'idle',
       }
   }

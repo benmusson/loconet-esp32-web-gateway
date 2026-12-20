@@ -58,22 +58,43 @@ one on its own.
 One train runs a loop divided into zones, each with a block detector that reports through OPC_INPUT_REP. The
 zones are passed in order. The gateway itself runs the train, so it keeps going with no phone or browser open:
 
-- Attract mode: the train runs at cruise speed, slows into each station zone, stops for its dwell time, then
-  leaves for the next station.
+- Attract mode: the train runs at cruise speed, slows into each station zone, stops for its dwell time
+  (20 s by default), then leaves for the next station.
+- Finish at the next station: the train runs on to the next station, parks there and turns its lights off.
+  The daily show ends the same way.
 - Stall detection: if the train doesn't reach the next zone within that zone's timeout, the gateway stops it
-  and says where. If it doesn't know where the train is, it runs at cruise speed until a zone reports it.
+  and says where. If track power goes off, it stops the train and says so instead. If it doesn't know where
+  the train is, it runs at cruise speed until a zone reports it.
 - Show schedule: attract mode starts and ends at set times each day, with the lights on, using network time.
-- Driving by hand ends attract mode; stall detection stays on while the train moves.
+- Statistics: trip times per zone and the last, best and average lap, kept on the gateway.
+- Driving by hand ends attract mode; stall detection stays on while the train moves. Function buttons alone
+  leave the show running.
+
+The app at `/` shows a Victorian village at night with the train moving between its stops, the status in
+plain words, Start the show, Finish at the next station, and the train's buttons (Lights, Bell). It works on a
+phone, a tablet and a desktop. Setup learns the track spots on a first lap, so nobody types sensor numbers.
+The Season page covers getting ready each winter (a test lap that checks every track spot, restoring last
+year's settings) and packing up (park the train, turn the daily show off, download a backup). Guest mode hides
+everything but the show.
 
 Zones, the loco address, speeds, function buttons, the schedule and guest mode are set in the app and kept on
 the gateway (`PUT /api/train/settings`).
 
 ## Command Station app
 
+The app at `/station/` is for people who want everything on the bus. On a desktop it has a sidebar and a
+command palette (Ctrl+K or Cmd+K): type `12` to throw or close switch 12 or drive loco 12, `f0 3` for a
+function, `release 3`, or a page name. Alt+1 to Alt+7 jump between pages, P switches track power, and the
+arrow keys and Space drive the focused throttle.
+
+- Overview: track power, the Christmas Train with its zones, throttles, sensors, switches and bus traffic.
 - Throttles: acquire a loco by address, or take over one held elsewhere. Speed, direction, stop and
-  emergency stop, F0 to F28, release. Locos in use on the layout are listed below.
-- Layout: switches, sensors and command station slots.
-- Monitor: every packet on the bus, decoded, with a filter. Messages the gateway failed to send are marked.
+  emergency stop, F0 to F28 (named for the train's loco), release.
+- Train: the train's state and its cause when stopped, zone trip times against their average, laps, a
+  diagnosis of stalls with a link to the sensor's traffic, and the train's controls.
+- Layout: switches, sensors (named by zone) and command station slots.
+- Monitor: every packet on the bus, decoded and colour-coded by kind, with repeats folded and a filter.
+  Messages the gateway failed to send are marked.
 - System: status, Wi-Fi settings, firmware update, restart, log and crash dump.
 - API: the OpenAPI document, rendered.
 

@@ -61,7 +61,7 @@ describe('paletteCommands for locos', () => {
       train: { start: false, park: true, stop: true },
     }).map((command) => command.label)
     expect(commands).not.toContain('Track power on')
-    expect(commands).not.toContain('Start the Christmas train')
+    expect(commands).not.toContain('Start the Christmas Train')
     expect(commands).toContain('Track power off')
   })
   it('switches a function and releases a loco', () => {

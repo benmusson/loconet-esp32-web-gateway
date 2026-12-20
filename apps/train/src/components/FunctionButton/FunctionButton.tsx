@@ -10,11 +10,13 @@ export interface FunctionButtonProps {
   on: boolean
   onChange: (on: boolean) => void
   quick?: boolean
+  unavailable?: boolean
 }
 
 /**
  * One big function button with an icon: a toggle that glows while on, or for momentary
- * functions a button that acts while held, with a little bounce. A quick button is the
+ * functions a button that acts while held, with a little bounce. Without track power it shows as
+ * unavailable. A quick button is the
  * small version, without the hint, for the phone's action bar.
  */
 export default function FunctionButton({
@@ -22,6 +24,7 @@ export default function FunctionButton({
   on,
   onChange,
   quick = false,
+  unavailable = false,
 }: FunctionButtonProps) {
   const press = useMomentaryPress(onChange)
   const content = (
@@ -32,7 +35,13 @@ export default function FunctionButton({
       <span className="function-button-label">{button.label}</span>
       {!quick && (
         <span className="function-button-hint">
-          {button.momentary ? holdHint(button.label) : on ? 'On' : 'Off'}
+          {unavailable
+            ? 'No power'
+            : button.momentary
+              ? holdHint(button.label)
+              : on
+                ? 'On'
+                : 'Off'}
         </span>
       )}
     </>
@@ -44,7 +53,8 @@ export default function FunctionButton({
         className="function-button"
         data-quick={quick || undefined}
         data-momentary
-        aria-pressed={on}
+        aria-pressed={on && !unavailable}
+        disabled={unavailable}
         {...press}
       >
         {content}
@@ -56,7 +66,8 @@ export default function FunctionButton({
       type="button"
       className="function-button"
       data-quick={quick || undefined}
-      aria-pressed={on}
+      aria-pressed={on && !unavailable}
+      disabled={unavailable}
       onClick={() => onChange(!on)}
     >
       {content}
