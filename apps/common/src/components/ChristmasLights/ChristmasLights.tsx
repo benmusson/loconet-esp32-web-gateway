@@ -1,3 +1,6 @@
+import { useRef } from 'react'
+
+import useTwinkle from '../../hooks/useTwinkle'
 import './christmasLights.css'
 
 /**
@@ -5,5 +8,14 @@ import './christmasLights.css'
  * header. Purely decorative; it holds still when the user asks for reduced motion.
  */
 export default function ChristmasLights() {
-  return <div className="christmas-lights" aria-hidden />
+  const first = useRef<HTMLSpanElement>(null)
+  const second = useRef<HTMLSpanElement>(null)
+  useTwinkle(first, 0)
+  useTwinkle(second, 0.5)
+  return (
+    <div className="christmas-lights" aria-hidden>
+      <span ref={first} className="christmas-lights-red-green" />
+      <span ref={second} className="christmas-lights-gold-blue" />
+    </div>
+  )
 }

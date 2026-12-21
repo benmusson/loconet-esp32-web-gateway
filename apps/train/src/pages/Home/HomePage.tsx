@@ -2,6 +2,7 @@ import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
 import DepartureBoard from '../../components/DepartureBoard'
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
+import HomeSkeleton from '../../components/HomeSkeleton'
 import MainAction from '../../components/MainAction'
 import QuickButtons from '../../components/QuickButtons'
 import StatusCard from '../../components/StatusCard'
@@ -48,14 +49,11 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
         </Alert>
       )
     }
-    return slow ? (
-      <div className="home-waiting" role="status">
-        <span className="home-waiting-dot" />
-        {connection === 'closed'
-          ? 'Looking for the train'
-          : 'Connecting to the train'}
-      </div>
-    ) : null
+    const waiting =
+      connection === 'closed'
+        ? 'Looking for the train'
+        : 'Connecting to the train'
+    return <HomeSkeleton message={slow ? waiting : null} />
   }
 
   return (

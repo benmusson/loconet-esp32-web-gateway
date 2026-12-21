@@ -30,7 +30,7 @@
     calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--ui-border);
   background: var(--ui-card);
-  box-shadow: 0 -10px 24px -16px rgb(0 0 0 / 0.5);
+  box-shadow: 0 -4px 8px -6px rgb(0 0 0 / 0.4);
 }
 
 .home-actions .main-action {
@@ -62,6 +62,9 @@
 .quick-buttons {
   display: flex;
   gap: 8px;
+  transition:
+    opacity 0.2s var(--ui-ease),
+    visibility 0.2s;
 }
 
 .quick-buttons .function-button {
@@ -79,7 +82,11 @@
   font-size: 12px;
 }
 
-.home-actions[data-pad-in-view] .quick-buttons,
+.home-actions[data-pad-in-view] .quick-buttons {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .home-actions:has(.main-action[data-mode="retry"]) .quick-buttons {
   display: none;
 }
@@ -111,8 +118,8 @@
     grid-area: board;
   }
 
-  .home-map .village-map svg {
-    max-height: calc(100dvh - 106px);
+  .home-map .map-drawing {
+    max-height: calc(var(--stable-height, 100svh) - 106px);
   }
 
   .home-dock {
@@ -213,7 +220,7 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    height: calc(100dvh - 64px);
+    height: calc(var(--stable-height, 100svh) - 64px);
     overflow: hidden;
     background: #e2ebf2;
   }
@@ -224,7 +231,7 @@
   }
 
   .home-map .village-map,
-  .home-map .village-map svg {
+  .home-map .map-drawing {
     height: 100%;
   }
 
@@ -258,7 +265,7 @@
     gap: 14px;
     padding: 12px 18px;
     border-top: 1px solid var(--ui-border);
-    background: var(--ui-card);
+    background: var(--ui-background);
   }
 
   .home-dock .main-action :is(.main-action-button, .main-action-quit) {
@@ -298,7 +305,7 @@
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-xl);
     background: var(--ui-card);
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+    box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.6);
   }
 
   .home-stage + .train-facts {
@@ -342,38 +349,5 @@
 
   .home-dock {
     grid-area: dock;
-  }
-}
-
-.home-waiting {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 15vh 0;
-  color: var(--ui-muted-foreground);
-  font-size: 19px;
-}
-
-.home-waiting-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--ui-warning);
-  animation: home-blink 1s ease-in-out infinite alternate;
-}
-
-@keyframes home-blink {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-waiting-dot {
-    animation: none;
   }
 }

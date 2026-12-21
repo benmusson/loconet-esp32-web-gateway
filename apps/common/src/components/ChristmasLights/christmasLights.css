@@ -7,15 +7,13 @@
   pointer-events: none;
 }
 
-.christmas-lights::before,
-.christmas-lights::after {
-  content: "";
+.christmas-lights > span {
   position: absolute;
   inset: 0;
   background-size: 112px 14px;
 }
 
-.christmas-lights::before {
+.christmas-lights-red-green {
   background-image:
     radial-gradient(
       ellipse 4px 6px at 14px 8px,
@@ -28,10 +26,9 @@
       transparent
     ),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='14'%3E%3Cpath d='M0 1q28 6 56 0t56 0' fill='none' stroke='%23142b1e' stroke-width='1.5'/%3E%3C/svg%3E");
-  animation: christmas-twinkle 1.6s steps(1) infinite;
 }
 
-.christmas-lights::after {
+.christmas-lights-gold-blue {
   background-image:
     radial-gradient(
       ellipse 4px 6px at 42px 9px,
@@ -43,18 +40,4 @@
       oklch(0.78 0.13 240) 90%,
       transparent
     );
-  animation: christmas-twinkle 1.6s steps(1) infinite 0.8s;
-}
-
-@keyframes christmas-twinkle {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .christmas-lights::before,
-  .christmas-lights::after {
-    animation: none;
-  }
 }

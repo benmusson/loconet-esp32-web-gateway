@@ -37,7 +37,7 @@
     var(--ui-primary)
   );
   box-shadow:
-    0 6px 18px -6px color-mix(in oklab, var(--ui-primary) 70%, transparent),
+    0 3px 8px -4px color-mix(in oklab, var(--ui-primary) 70%, transparent),
     var(--ui-shadow-md);
 }
 

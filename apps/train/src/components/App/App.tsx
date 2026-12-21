@@ -12,7 +12,6 @@ import {
   EXTRA_THEMES,
   GatewayConnection,
   OfflineNotice,
-  Snowfall,
   ThemePicker,
 } from '@loconet-gateway/common'
 import {
@@ -25,6 +24,7 @@ import {
 } from 'react'
 
 import useSettings from '../../hooks/useSettings'
+import useStableHeight from '../../hooks/useStableHeight'
 import useTrain from '../../hooks/useTrain'
 import HomePage from '../../pages/Home'
 import SettingsPage from '../../pages/Settings'
@@ -75,6 +75,7 @@ export default function App() {
   const christmas = theme === 'christmas'
 
   const shownRoute = useRef(route)
+  useStableHeight()
 
   useEffect(() => {
     if (asked === route) return
@@ -131,6 +132,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    settingsResource.load()
+  }, [])
+
+  useEffect(() => {
     if (snapshots > 0) settingsResource.load()
   }, [snapshots])
 
@@ -147,7 +152,6 @@ export default function App() {
   return (
     <div className="app train-app">
       <GatewayConnection store={trainStore} />
-      {christmas && route === 'home' && <Snowfall />}
       <header className="app-header christmas-header">
         <a className="app-brand" href={hashFor('home')}>
           <span className="app-mark christmas-mark">

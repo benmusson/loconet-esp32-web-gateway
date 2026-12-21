@@ -340,6 +340,8 @@ td[data-pace="leisurely"] {
   display: block;
   color: var(--ui-muted-foreground);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .train-speed {

@@ -1,14 +1,14 @@
-import useNow from '../../hooks/useNow'
+import useMinuteClock from '../../hooks/useMinuteClock'
 import formatClock from '../../utils/formatClock'
 
 /**
- * The station clock: the time here, updated every few seconds.
+ * The station clock: the time here, updated as each minute begins.
  */
 export default function StationClock() {
-  const now = useNow(true, 5_000)
+  const now = useMinuteClock()
   return (
-    <time className="station-clock" dateTime={new Date(now).toISOString()}>
-      {formatClock(new Date(now))}
+    <time className="station-clock" dateTime={now.toISOString()}>
+      {formatClock(now)}
     </time>
   )
 }

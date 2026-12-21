@@ -1,0 +1,68 @@
+.map-train {
+  position: absolute;
+  inset: 0;
+}
+
+.map-car,
+.map-steam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.map-car-drawing {
+  position: absolute;
+  overflow: visible;
+}
+
+.map-puff,
+.map-stall-ring,
+.map-sound-ring,
+.map-sound-steam {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.map-puff {
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  background: #f2f2f2;
+  box-shadow: inset 0 0 0 0.6px #c8cdd2;
+}
+
+.map-stall-ring {
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e0483f;
+  opacity: 1;
+}
+
+.map-sound-ring {
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border: 1.6px solid #f2c14e;
+}
+
+.map-sound-steam {
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-sound-ring,
+  .map-sound-steam {
+    opacity: 0.8;
+  }
+}

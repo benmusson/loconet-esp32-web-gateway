@@ -21,6 +21,7 @@
   --map-next: #d99a00;
   --map-night: 0;
   --map-flake: #a9bccb;
+  position: relative;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--ui-border);
@@ -55,10 +56,29 @@
 }
 
 .village-map svg {
+  font-family: var(--ui-font);
+}
+
+.map-drawing {
   display: block;
   width: 100%;
   height: auto;
-  font-family: var(--ui-font);
+}
+
+.map-top-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 
 .map-sky-top {
@@ -136,7 +156,6 @@
 .map-plaque[data-next] .map-plaque-board {
   stroke: var(--map-next);
   stroke-width: 2;
-  animation: map-breathe 1.2s ease-in-out infinite alternate;
 }
 
 .map-drift {
@@ -344,17 +363,10 @@
   fill: #ffe39a;
 }
 
-.map-building .map-window {
-  animation: map-flicker 3.2s ease-in-out infinite alternate;
-}
-
-.map-building:nth-of-type(odd) .map-window {
-  animation-delay: -1.6s;
-}
-
 .map-building[data-lit] .map-window {
   fill: #fff0b8;
-  filter: drop-shadow(0 0 2px #ffcf6b);
+  stroke: #ffcf6b;
+  stroke-width: 0.8;
 }
 
 .map-door {
@@ -434,16 +446,6 @@
   fill: #12100e;
 }
 
-.map-chimney-puff {
-  fill: #e8e8e8;
-  opacity: 0;
-  animation: map-chimney-puff 3.4s ease-out infinite;
-}
-
-.map-chimney-puff-late {
-  animation-delay: -1.7s;
-}
-
 .map-river-water {
   fill: none;
   stroke: var(--map-pond);
@@ -468,10 +470,6 @@
   fill: #f2c14e;
   stroke: #a37a12;
   stroke-width: 0.4;
-}
-
-.map-bauble {
-  animation: map-twinkle 1.6s ease-in-out infinite alternate;
 }
 
 .map-bauble-0 {
@@ -517,12 +515,6 @@
 .map-lamp-glow {
   fill: #ffd66b;
   opacity: 0.35;
-}
-
-.map-flake {
-  fill: var(--map-flake);
-  opacity: 0.85;
-  animation: map-snowfall linear infinite;
 }
 
 .map-track-bed,
@@ -572,21 +564,6 @@
 
 .map-station-bulb {
   fill: #fff4c2;
-}
-
-.map-station-pulse {
-  fill: none;
-  stroke: var(--map-next);
-  stroke-width: 2;
-  opacity: 0;
-}
-
-.map-station[data-next] .map-station-pulse {
-  animation: map-pulse 1.8s ease-out infinite;
-}
-
-.map-person {
-  animation: map-bob 1.4s ease-in-out infinite alternate;
 }
 
 .map-person-0 {
@@ -680,25 +657,6 @@
   fill: #fff1b0;
 }
 
-.map-puff {
-  fill: #f2f2f2;
-  stroke: #c8cdd2;
-  stroke-width: 0.6;
-  opacity: 0;
-}
-
-.map-train[data-moving] .map-puff {
-  animation: map-puff calc(2.2s / var(--steam, 1)) ease-out infinite;
-}
-
-.map-train[data-moving] .map-puff-2 {
-  animation-delay: -0.6s;
-}
-
-.map-train[data-moving] .map-puff-3 {
-  animation-delay: -1.2s;
-}
-
 .map-lost rect {
   fill: #f6efd6;
   stroke: #8a6a24;
@@ -710,15 +668,6 @@
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: middle;
-}
-
-@keyframes map-snowfall {
-  from {
-    transform: translate(0, 0);
-  }
-  to {
-    transform: translate(14px, 236px);
-  }
 }
 
 .village-map[data-running] .map-window,
@@ -759,10 +708,6 @@
   fill: #ffd66b;
 }
 
-.map-arrival[data-active] .map-arrival-lamp {
-  animation: map-twinkle 0.9s ease-in-out infinite alternate;
-}
-
 .map-arrival-text {
   fill: #f6efd6;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -773,181 +718,7 @@
 }
 
 .map-station[data-boarding] .map-person {
-  animation: map-board 2.4s ease-in forwards;
-}
-
-.map-sound-ring,
-.map-sound-steam,
-.map-stall-ring {
   opacity: 0;
-}
-
-.map-stall-ring {
-  fill: none;
-  stroke: #e0483f;
-  stroke-width: 3;
-}
-
-.map-train[data-stalled] .map-stall-ring {
-  opacity: 1;
-  animation: map-breathe 0.9s ease-in-out infinite alternate;
-}
-
-.map-sound-ring {
-  fill: none;
-  stroke: #f2c14e;
-  stroke-width: 1.6;
-}
-
-.map-sound-steam {
-  fill: #ffffff;
-}
-
-.map-sound[data-sound="bell"] .map-sound-ring {
-  animation: map-ring 0.9s ease-out infinite;
-}
-
-.map-sound[data-sound="bell"] .map-sound-ring-late {
-  animation-delay: 0.45s;
-}
-
-.map-sound:is([data-sound="whistle"], [data-sound="puff"]) .map-sound-steam {
-  animation: map-burst 0.8s ease-out infinite;
-}
-
-.map-sound:is([data-sound="whistle"], [data-sound="puff"])
-  .map-sound-steam-late {
-  animation-delay: 0.4s;
-}
-
-@keyframes map-board {
-  0% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@keyframes map-ring {
-  from {
-    opacity: 0.9;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-@keyframes map-burst {
-  from {
-    opacity: 0.95;
-    transform: translate(0, 0) scale(0.6);
-  }
-  to {
-    opacity: 0;
-    transform: translate(2px, -18px) scale(2.4);
-  }
-}
-
-@keyframes map-chimney-puff {
-  0% {
-    opacity: 0.8;
-    transform: translate(0, 0) scale(0.6);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-5px, -16px) scale(2);
-  }
-}
-
-@keyframes map-twinkle {
-  from {
-    opacity: 0.45;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes map-flicker {
-  from {
-    opacity: 0.8;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes map-breathe {
-  from {
-    opacity: 0.55;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes map-pulse {
-  from {
-    opacity: 0.9;
-    transform: scale(0.5);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-
-@keyframes map-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-0.8px);
-  }
-}
-
-@keyframes map-puff {
-  0% {
-    opacity: 0.9;
-    transform: translate(0, 0) scale(0.6);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-4px, calc(-16px * var(--steam, 1)))
-      scale(calc(1.2 + var(--steam, 1)));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-snow,
-  .map-chimney-smoke,
-  .map-smoke .map-puff {
-    display: none;
-  }
-
-  .map-building .map-window,
-  .map-plaque-board,
-  .map-station-pulse,
-  .map-person,
-  .map-bauble,
-  .map-arrival-lamp,
-  .map-sound-ring,
-  .map-sound-steam {
-    animation: none;
-  }
-
-  .map-station[data-boarding] .map-person {
-    opacity: 0;
-  }
-
-  .map-sound[data-sound] :is(.map-sound-ring, .map-sound-steam) {
-    opacity: 0.8;
-  }
 }
 
 .village-map[data-power="off"] .map-lamp-pool,
@@ -955,68 +726,6 @@
 .village-map[data-power="off"] .map-train-beam {
   opacity: 0.12;
   transition: opacity 0.6s var(--ui-ease);
-}
-
-.map-skater {
-  animation: map-skate 7.8s linear infinite;
-}
-
-@keyframes map-skate {
-  0% {
-    translate: 15px 0;
-  }
-  12.5% {
-    translate: 10.6px 4.2px;
-  }
-  25% {
-    translate: 0 6px;
-  }
-  37.5% {
-    translate: -10.6px 4.2px;
-  }
-  50% {
-    translate: -15px 0;
-  }
-  62.5% {
-    translate: -10.6px -4.2px;
-  }
-  75% {
-    translate: 0 -6px;
-  }
-  87.5% {
-    translate: 10.6px -4.2px;
-  }
-  100% {
-    translate: 15px 0;
-  }
-}
-
-.map-station[data-next] .map-person {
-  animation:
-    map-arrive 0.9s ease-out both,
-    map-bob 1.4s ease-in-out 0.9s infinite alternate;
-}
-
-@keyframes map-arrive {
-  from {
-    opacity: 0;
-    translate: -8px 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-skater {
-    animation: none;
-    translate: 10px 2px;
-  }
-
-  .map-station[data-next] .map-person {
-    animation: none;
-  }
 }
 
 .village-map[data-running="on"]

@@ -1,3 +1,4 @@
+import flipIn from '../../utils/flipIn'
 import './splitFlap.css'
 
 /**
@@ -19,7 +20,7 @@ export default function SplitFlap({
   return (
     <span className="split-flap" aria-hidden>
       {tiles.map((tile) => (
-        <span key={tile.id} className="split-flap-tile">
+        <span key={tile.id} ref={flipIn} className="split-flap-tile">
           {tile.letter}
         </span>
       ))}

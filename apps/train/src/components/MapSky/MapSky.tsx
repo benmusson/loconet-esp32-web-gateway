@@ -18,16 +18,9 @@ const DRIFTS: [number, number, number][] = [
   [70, 62, 20],
 ]
 
-const FLAKES = Array.from({ length: 18 }, (_, index) => ({
-  x: (index * 53) % 100,
-  delay: -((index * 7) % 13),
-  duration: 10 + (index % 5) * 2,
-  size: 1 + (index % 3) * 0.5,
-}))
-
 /**
  * The scene behind the village: a night sky with a moon and stars over the rooftops of the town,
- * snowy ground with soft drifts (a bright winter day in the light theme) and falling snow.
+ * snowy ground with soft drifts (a bright winter day in the light theme).
  * Decorative.
  */
 export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
@@ -80,21 +73,6 @@ export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
             cy={(y / 100) * height}
             rx={rx}
             ry={rx * 0.32}
-          />
-        ))}
-      </g>
-      <g className="map-snow">
-        {FLAKES.map((flake) => (
-          <circle
-            key={`flake-${flake.x}`}
-            className="map-flake"
-            cx={(flake.x / 100) * width}
-            cy="-6"
-            r={flake.size}
-            style={{
-              animationDelay: `${flake.delay}s`,
-              animationDuration: `${flake.duration}s`,
-            }}
           />
         ))}
       </g>

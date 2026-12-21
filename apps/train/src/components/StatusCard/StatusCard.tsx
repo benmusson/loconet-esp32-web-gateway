@@ -1,14 +1,11 @@
 import { Icon } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
-import useNow from '../../hooks/useNow'
 import useTrain from '../../hooks/useTrain'
-import countdownFace from '../../utils/countdownFace'
-import departureSeconds from '../../utils/departureSeconds'
 import describeStatus from '../../utils/describeStatus'
 import hoursText, { hoursNowText } from '../../utils/hoursText'
 import tripsText from '../../utils/tripsText'
-import SplitFlap from '../SplitFlap'
+import DepartureCountdown from '../DepartureCountdown'
 import TrainFacts from '../TrainFacts'
 import './statusCard.css'
 
@@ -36,8 +33,6 @@ export default function StatusCard({ train, config }: StatusCardProps) {
     train.state === 'boarding'
       ? (train.timetable[0]?.departs_in_ms ?? null)
       : null
-  const now = useNow(departsInMs !== null)
-  const seconds = departureSeconds(departsInMs, trainAt, now)
   const running = train.mode === 'timetable' && train.state !== 'stopped'
   const hours =
     running && !train.hours.open
@@ -66,29 +61,8 @@ export default function StatusCard({ train, config }: StatusCardProps) {
           </span>
         </p>
       )}
-      {seconds !== null ? (
-        <p className="status-card-line status-card-countdown">
-          <span className="visually-hidden">
-            {seconds > 0
-              ? `Departs in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
-              : 'Departing now'}
-          </span>
-          <span className="status-card-countdown-face" aria-hidden>
-            <Icon name="clock" size={17} />
-            {seconds > 0 ? (
-              <>
-                Departs in{' '}
-                <SplitFlap
-                  text={countdownFace(seconds)}
-                  length={countdownFace(seconds).length}
-                />
-                {seconds < 60 && ' s'}
-              </>
-            ) : (
-              'Departing now'
-            )}
-          </span>
-        </p>
+      {departsInMs !== null ? (
+        <DepartureCountdown departsInMs={departsInMs} receivedAt={trainAt} />
       ) : (
         <p className="status-card-line status-card-times">
           <Icon name="calendar" size={17} />

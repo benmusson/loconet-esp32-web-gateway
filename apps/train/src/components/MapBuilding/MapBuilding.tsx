@@ -2,15 +2,6 @@ import type { ReactNode } from 'react'
 
 import type { BuildingKind } from '../../utils/buildingFor'
 
-function Smoke() {
-  return (
-    <g className="map-chimney-smoke">
-      <circle className="map-chimney-puff" r="2" />
-      <circle className="map-chimney-puff map-chimney-puff-late" r="2" />
-    </g>
-  )
-}
-
 function Window({
   x,
   y,
@@ -34,9 +25,6 @@ const drawings: Record<
   cottage: () => (
     <>
       <rect className="map-chimney" x="4" y="-17" width="3.5" height="7" />
-      <g transform="translate(5.7 -18)">
-        <Smoke />
-      </g>
       <rect className="map-wall" x="-10" y="-4" width="20" height="15" />
       <path className="map-roof" d="M-12.5 -3 0 -16 12.5 -3Z" />
       <path
@@ -75,9 +63,6 @@ const drawings: Record<
   inn: () => (
     <>
       <rect className="map-chimney" x="-9" y="-18" width="3.5" height="8" />
-      <g transform="translate(-7.3 -19)">
-        <Smoke />
-      </g>
       <rect
         className="map-wall map-wall-brick"
         x="-13"
@@ -161,9 +146,6 @@ const drawings: Record<
         width="4"
         height="20"
       />
-      <g transform="translate(9 -27)">
-        <Smoke />
-      </g>
       <rect
         className="map-wall map-wall-brick"
         x="-13"
@@ -257,9 +239,6 @@ const drawings: Record<
   bakery: () => (
     <>
       <rect className="map-chimney" x="5" y="-19" width="3.5" height="7" />
-      <g transform="translate(6.7 -20)">
-        <Smoke />
-      </g>
       <rect className="map-wall" x="-12" y="-9" width="24" height="20" />
       <path className="map-roof" d="M-14 -8 0 -19 14 -8Z" />
       <path
@@ -340,9 +319,6 @@ const drawings: Record<
   townhouse: () => (
     <>
       <rect className="map-chimney" x="-6" y="-24" width="3.5" height="8" />
-      <g transform="translate(-4.3 -25)">
-        <Smoke />
-      </g>
       <rect
         className="map-wall map-wall-brick"
         x="-8"
@@ -377,12 +353,6 @@ const drawings: Record<
       />
       <ellipse className="map-pond" cx="0" cy="2" rx="19" ry="9" />
       <path className="map-pond-shine" d="M-12 0q8-4 16-3" />
-      <g className="map-skater" transform="translate(-6 2)">
-        <circle r="2" className="map-person-1" />
-      </g>
-      <g className="map-skater map-skater-late" transform="translate(6 3)">
-        <circle r="2" className="map-person-2" />
-      </g>
     </>
   ),
 }
@@ -397,7 +367,7 @@ export interface MapBuildingProps {
 /**
  * A little Victorian building beside the line, drawn to match the zone's name: station house,
  * church, shop, bakery, toy shop, inn, cottage, townhouse, clock tower, mill, a grove with a
- * shed or a skating pond. Windows glow warm and spill light on the snow; chimneys smoke. Bridges
+ * shed or a skating pond. Windows glow warm and spill light on the snow. Bridges
  * and tunnels are part of the track instead.
  */
 export default function MapBuilding({ kind, x, y, lit }: MapBuildingProps) {

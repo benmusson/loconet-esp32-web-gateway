@@ -1,8 +1,13 @@
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import { useRef } from 'react'
 
+import useInView from '../../hooks/useInView'
 import useMapGeometry from '../../hooks/useMapGeometry'
+import usePageVisible from '../../hooks/usePageVisible'
+import useReducedMotion from '../../hooks/useReducedMotion'
 import useStartMoment from '../../hooks/useStartMoment'
 import useTrain from '../../hooks/useTrain'
+import useViewBoxFit from '../../hooks/useViewBoxFit'
 import buildingFor from '../../utils/buildingFor'
 import describeStatus from '../../utils/describeStatus'
 import isMoving from '../../utils/isMoving'
@@ -16,17 +21,17 @@ import MapArrival from '../MapArrival'
 import MapBuilding from '../MapBuilding'
 import MapDecor from '../MapDecor'
 import MapLamps from '../MapLamps'
+import MapLife from '../MapLife'
 import MapPaths from '../MapPaths'
 import MapPlaque from '../MapPlaque'
 import MapRiver from '../MapRiver'
 import MapSky from '../MapSky'
 import MapSquare from '../MapSquare'
 import MapStation from '../MapStation'
+import MapTopLayer from '../MapTopLayer'
 import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
 import MapTunnel from '../MapTunnel'
-import MapTunnelMask from '../MapTunnelMask'
-import MapTunnelPortals from '../MapTunnelPortals'
 import './villageMap.css'
 
 export interface VillageMapProps {
@@ -46,11 +51,20 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
 /**
  * The village at night: each zone's building beside its own stretch of track with its name on a
  * hanging board, the stations with gold nameboards and people waiting, gas lamps along the
- * line, the village square in the middle, and the train gliding round. Tall on phones, wide
- * elsewhere.
+ * line, the village square in the middle, snow falling, and the train gliding round. Tall on
+ * phones, wide elsewhere. The village is drawn once; the train and what moves in the village run
+ * on the compositor over it, and everything holds still while the map is off screen or the page
+ * is hidden.
  */
 export default function VillageMap({ train, config }: VillageMapProps) {
   const geometry = useMapGeometry()
+  const drawing = useRef<SVGSVGElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
+  const [watch, inView] = useInView<HTMLElement>()
+  const visible = usePageVisible()
+  const active = inView && visible
+  const reduced = useReducedMotion()
+  useViewBoxFit(drawing, layer, geometry)
   const zoneCount = config.zones.length
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
@@ -78,12 +92,15 @@ export default function VillageMap({ train, config }: VillageMapProps) {
 
   return (
     <figure
+      ref={watch}
       className="village-map"
       data-shape={geometry.vertical ? 'tall' : 'wide'}
       data-running={running ? 'on' : 'off'}
       data-power={isPowered(power) ? undefined : 'off'}
     >
       <svg
+        ref={drawing}
+        className="map-drawing"
         viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         role="img"
         aria-label={mapLabel(train, config)}
@@ -108,7 +125,6 @@ export default function VillageMap({ train, config }: VillageMapProps) {
           <MapSquare geometry={geometry} />
           <MapLamps zoneCount={zoneCount} geometry={geometry} />
           <MapTrack geometry={geometry} />
-          <MapTunnelMask centers={tunnels} geometry={geometry} />
           {tunnels.map((center) => (
             <MapTunnel key={center} center={center} geometry={geometry} />
           ))}
@@ -156,43 +172,46 @@ export default function VillageMap({ train, config }: VillageMapProps) {
                 }
               />
             ))}
-          <MapTrain
-            config={config}
-            geometry={geometry}
-            lightsOn={lightsOn}
-            moving={isMoving(train)}
-            stalled={train.state === 'stalled'}
-            masked={tunnels.length > 0}
-            pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
-            sound={
-              trainSound(train, config) ?? (celebrating ? 'whistle' : null)
-            }
-          />
-          {tunnels.map((center) => (
-            <MapTunnelPortals
-              key={center}
-              center={center}
-              geometry={geometry}
-            />
-          ))}
-          {lost && (
-            <g className="map-lost">
-              <rect
-                x={geometry.centerX - 84}
-                y={geometry.centerY - 70}
-                width="168"
-                height="34"
-                rx="17"
-              />
-              <text x={geometry.centerX} y={geometry.centerY - 52}>
-                {train.state === 'locating'
-                  ? 'Finding the train…'
-                  : 'Start the trains to find it'}
-              </text>
-            </g>
-          )}
         </g>
       </svg>
+      <div
+        ref={layer}
+        className="map-layer"
+        style={{ width: geometry.width, height: geometry.height }}
+        aria-hidden
+      >
+        <MapLife
+          geometry={geometry}
+          zones={zones.map(({ number, kind, scenery }) => ({
+            number,
+            kind,
+            building: scenery.building,
+            platform: scenery.platform,
+          }))}
+          nextStop={train.state === 'boarding' ? null : stop}
+          active={active}
+          reduced={reduced}
+        />
+        <MapTrain
+          config={config}
+          geometry={geometry}
+          tunnels={tunnels}
+          lightsOn={lightsOn}
+          moving={isMoving(train)}
+          stalled={train.state === 'stalled'}
+          pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
+          sound={trainSound(train, config) ?? (celebrating ? 'whistle' : null)}
+          reduced={reduced}
+          active={active}
+        />
+      </div>
+      <MapTopLayer
+        geometry={geometry}
+        tunnels={tunnels}
+        lost={
+          lost ? (train.state === 'locating' ? 'locating' : 'stopped') : null
+        }
+      />
     </figure>
   )
 }
