@@ -42,9 +42,9 @@ static void a_2025_setup_moves_its_speed_and_schedule(void) {
     TEST_ASSERT(train_saved_parse(setup_2025, &config, &error));
     TEST_ASSERT(config.timetable.regular_speed == 35);
     TEST_ASSERT(config.timetable.leisurely_speed == 25 && config.timetable.dwell_min_s == 15);
-    TEST_ASSERT(config.hours.enabled && strcmp(config.hours.days[0].open, "16:30") == 0);
-    TEST_ASSERT(strcmp(config.hours.days[6].close, "22:15") == 0 && config.hours.days[3].enabled);
-    TEST_ASSERT(strcmp(config.hours.time_zone, "CST6CDT,M3.2.0,M11.1.0") == 0);
+    TEST_ASSERT(config.schedule.enabled && strcmp(config.schedule.days[0].start, "16:30") == 0);
+    TEST_ASSERT(strcmp(config.schedule.days[6].stop, "22:15") == 0 && config.schedule.days[3].enabled);
+    TEST_ASSERT(strcmp(config.schedule.time_zone, "CST6CDT,M3.2.0,M11.1.0") == 0);
 }
 
 static const char setup_2026[] = "{\"version\":2,\"address\":4,\"speed_limit\":70,\"lights_function\":null,"
@@ -65,7 +65,7 @@ static void a_version_2_setup_keeps_its_settings(void) {
     TEST_ASSERT(config.train.address == 4 && config.train.speed_limit == 70 && train_lights_mask(&config.train) == 0);
     TEST_ASSERT(config.train.functions_count == 1 && !config.train.functions[0].lights);
     TEST_ASSERT(config.timetable.regular_speed == 30 && config.timetable.express_speed == 50);
-    TEST_ASSERT(config.hours.enabled && strcmp(config.hours.days[2].close, "21:30") == 0);
+    TEST_ASSERT(config.schedule.enabled && strcmp(config.schedule.days[2].stop, "21:30") == 0);
     char *const text = train_saved_print(&config);
     TEST_ASSERT(strstr(text, "guest_mode") == NULL);
     free(text);
@@ -77,7 +77,7 @@ static void a_version_1_setup_reaches_the_current_shape(void) {
         train_saved_parse("{\"version\":1,\"address\":5,\"cruise_speed\":40,\"guest_mode\":true}", &config, &error)
     );
     TEST_ASSERT(config.train.address == 5 && config.timetable.regular_speed == 40);
-    TEST_ASSERT(train_lights_mask(&config.train) == 1u && config.hours.days[6].enabled);
+    TEST_ASSERT(train_lights_mask(&config.train) == 1u && config.schedule.days[6].enabled);
 }
 
 static const char setup_version_3[] =
@@ -106,13 +106,23 @@ static void a_version_3_setup_marks_its_lights_function(void) {
     TEST_ASSERT(strcmp(config.train.functions[1].label, "Lamps") == 0);
 }
 
-static void a_version_3_setup_gets_its_hours_every_day(void) {
+static void a_version_3_setup_moves_its_hours_to_the_schedule(void) {
+    cJSON *const json = cJSON_Parse(setup_version_3);
+    TEST_ASSERT(train_saved_migrate(json, &error));
+    const cJSON *const schedule = cJSON_GetObjectItemCaseSensitive(json, "schedule");
+    const cJSON *const monday = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(schedule, "days"), 0);
+    TEST_ASSERT(!cJSON_HasObjectItem(json, "hours") && cJSON_HasObjectItem(monday, "start"));
+    TEST_ASSERT(cJSON_HasObjectItem(monday, "stop") && !cJSON_HasObjectItem(monday, "open"));
+    cJSON_Delete(json);
+}
+
+static void a_version_3_setup_gets_its_schedule_every_day(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse(setup_version_3, &config, &error));
-    TEST_ASSERT(config.hours.enabled && strcmp(config.hours.time_zone, "CET-1CEST") == 0);
+    TEST_ASSERT(config.schedule.enabled && strcmp(config.schedule.time_zone, "CET-1CEST") == 0);
     for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
-        TEST_ASSERT(config.hours.days[day].enabled && strcmp(config.hours.days[day].open, "16:00") == 0);
-        TEST_ASSERT(strcmp(config.hours.days[day].close, "00:30") == 0);
+        TEST_ASSERT(config.schedule.days[day].enabled && strcmp(config.schedule.days[day].start, "16:00") == 0);
+        TEST_ASSERT(strcmp(config.schedule.days[day].stop, "00:30") == 0);
     }
 }
 
@@ -160,7 +170,7 @@ static void a_missing_value_takes_its_default(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse("{\"version\":4,\"train\":{\"address\":7}}", &config, &error));
     TEST_ASSERT(config.train.address == 7 && config.zones_count == TRAIN_ZONE_LIMIT);
-    TEST_ASSERT(config.timetable.express_speed == 60 && config.hours.days[5].enabled);
+    TEST_ASSERT(config.timetable.express_speed == 60 && config.schedule.days[5].enabled);
 }
 
 static void unreadable_settings_are_refused(void) {
@@ -184,7 +194,11 @@ static const Test tests[] = {
     {.name = "a version 1 setup reaches the current shape", .run = a_version_1_setup_reaches_the_current_shape},
     {.name = "a version 3 setup moves the loco under train", .run = a_version_3_setup_moves_the_loco_under_train},
     {.name = "a version 3 setup marks its lights function", .run = a_version_3_setup_marks_its_lights_function},
-    {.name = "a version 3 setup gets its hours every day", .run = a_version_3_setup_gets_its_hours_every_day},
+    {
+        .name = "a version 3 setup moves its hours to the schedule",
+        .run = a_version_3_setup_moves_its_hours_to_the_schedule,
+    },
+    {.name = "a version 3 setup gets its schedule every day", .run = a_version_3_setup_gets_its_schedule_every_day},
     {
         .name = "a version 3 lights function without a button gets one",
         .run = a_version_3_lights_function_without_a_button_gets_one,

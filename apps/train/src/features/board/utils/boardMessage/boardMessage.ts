@@ -2,13 +2,13 @@
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import { zoneName } from '@loconet-web-gateway/common'
 
-import { opensText } from '../../../../utils/hoursText'
+import { startsText } from '../../../../utils/scheduleText'
 
 /**
  * The top line of the departure board when no trip is under way: boarding, getting ready, when
- * the station opens, or that the train is not running.
+ * the schedule starts the train, or that the train is not running.
  * @param train The train status.
- * @param config The train configuration, for names and the opening hours.
+ * @param config The train configuration, for names.
  * @param locale A BCP 47 locale for times; the browser's when left out.
  */
 export default function boardMessage(
@@ -22,8 +22,8 @@ export default function boardMessage(
   if (train.state === 'starting' || train.state === 'locating') {
     return 'The first train is getting ready'
   }
-  if (train.hours.scheduled && !train.hours.open) {
-    return opensText(train, locale)
+  if (train.schedule.enabled && !train.schedule.active) {
+    return startsText(train, locale)
   }
   return 'No train running'
 }

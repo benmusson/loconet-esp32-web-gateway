@@ -167,24 +167,25 @@ export type Weekday = Static<typeof Weekday>
 export const TrainDay = Type.Object(
   {
     enabled: Type.Boolean({ default: true }),
-    open: withDefault(ClockTime, '17:00'),
-    close: withDefault(ClockTime, '21:00'),
+    start: withDefault(ClockTime, '17:00'),
+    stop: withDefault(ClockTime, '21:00'),
   },
   {
     $id: 'TrainDay',
     description:
-      'One day’s hours. A closing time at or before the opening time is after midnight, in the next day’s early hours.',
+      'One day’s schedule. A stop time at or before the start time is after midnight, in the next day’s early hours.',
   }
 )
 export type TrainDay = Static<typeof TrainDay>
 
-const defaultDay: TrainDay = { enabled: true, open: '17:00', close: '21:00' }
+const defaultDay: TrainDay = { enabled: true, start: '17:00', stop: '21:00' }
 
-export const TrainHours = Type.Object(
+export const TrainSchedule = Type.Object(
   {
     enabled: Type.Boolean({
       default: false,
-      description: 'Run on a schedule: start and finish by the days’ hours.',
+      description:
+        'Start and stop the timetable at the times of each enabled day.',
     }),
     days: Type.Array(TrainDay, {
       minItems: TRAIN_DAYS,
@@ -200,12 +201,12 @@ export const TrainHours = Type.Object(
     }),
   },
   {
-    $id: 'TrainHours',
+    $id: 'TrainSchedule',
     description:
-      'On each day that is on, the timetable starts at opening time and finishes at the next station at closing time.',
+      'On each enabled day, the timetable starts at the start time and finishes at the next station at the stop time.',
   }
 )
-export type TrainHours = Static<typeof TrainHours>
+export type TrainSchedule = Static<typeof TrainSchedule>
 
 export const TrainConfig = Type.Object(
   {
@@ -218,7 +219,7 @@ export const TrainConfig = Type.Object(
         'In the order the train passes them running forward. Running in reverse passes them the other way.',
     }),
     timetable: TrainTimetable,
-    hours: TrainHours,
+    schedule: TrainSchedule,
   },
   { $id: 'TrainConfig' }
 )
@@ -322,11 +323,11 @@ export const TrainZoneStats = Type.Object(
 )
 export type TrainZoneStats = Static<typeof TrainZoneStats>
 
-export const TrainOpening = Type.Object(
+export const TrainStart = Type.Object(
   { day: Weekday, time: ClockTime },
-  { $id: 'TrainOpening' }
+  { $id: 'TrainStart' }
 )
-export type TrainOpening = Static<typeof TrainOpening>
+export type TrainStart = Static<typeof TrainStart>
 
 export const TrainStatus = Type.Object(
   {
@@ -375,19 +376,19 @@ export const TrainStatus = Type.Object(
           'Why the train stopped or what it is doing, in plain words.',
       }
     ),
-    hours: Type.Object({
-      scheduled: Type.Boolean({
-        description: 'Hours are enabled and the gateway knows the time.',
+    schedule: Type.Object({
+      enabled: Type.Boolean({
+        description: 'The schedule is on and the gateway knows the time.',
       }),
-      open: Type.Boolean({
-        description: 'The current time is between a day’s opening and closing.',
+      active: Type.Boolean({
+        description: 'The current time is between a day’s start and stop.',
       }),
-      opens: Type.Union([TrainOpening, Type.Null()], {
+      starts: Type.Union([TrainStart, Type.Null()], {
         description:
-          'The next opening while scheduled and closed. Null while open, or with no day on.',
+          'The next start while the schedule is enabled and not active. Null while active, or with no day enabled.',
       }),
-      closes: Type.Union([ClockTime, Type.Null()], {
-        description: 'When the current opening closes. Null while closed.',
+      stops: Type.Union([ClockTime, Type.Null()], {
+        description: 'When the active window stops. Null while not active.',
       }),
     }),
     time: Type.Union([ClockTime, Type.Null()], {

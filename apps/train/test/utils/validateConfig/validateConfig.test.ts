@@ -91,15 +91,15 @@ describe('validateConfig', () => {
       'train.functions.1.momentary': 'The lights can’t be a hold button.',
     })
   })
-  it('checks the opening hours of each day', () => {
+  it('checks the schedule of each day', () => {
     const config = trainConfig()
-    config.hours.days[4] = { enabled: true, open: '18:00', close: '18:00' }
-    config.hours.days[5] = { enabled: false, open: '18:00', close: '18:00' }
-    config.hours.days[6] = { enabled: true, open: '22:00', close: '01:00' }
-    config.hours.time_zone = ''
+    config.schedule.days[4] = { enabled: true, start: '18:00', stop: '18:00' }
+    config.schedule.days[5] = { enabled: false, start: '18:00', stop: '18:00' }
+    config.schedule.days[6] = { enabled: true, start: '22:00', stop: '01:00' }
+    config.schedule.time_zone = ''
     expect(validateConfig(config)).toEqual({
-      'hours.days.4.close': 'Pick a closing time other than the opening time.',
-      'hours.time_zone': 'Pick a time zone.',
+      'schedule.days.4.stop': 'Pick a stop time other than the start time.',
+      'schedule.time_zone': 'Pick a time zone.',
     })
   })
 })

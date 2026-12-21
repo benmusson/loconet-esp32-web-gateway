@@ -10,17 +10,13 @@ import TrainButtons from '../../features/train/components/TrainButtons'
 import useTrainDriver from '../../features/train/hooks/useTrainDriver'
 import directionLabel from '../../features/train/utils/directionLabel'
 import modeLabel from '../../features/train/utils/modeLabel'
+import scheduleState from '../../features/train/utils/scheduleState'
 import useGateway from '../../hooks/useGateway'
 import useTrainConfig from '../../hooks/useTrainConfig'
 import trainStateLook from '../../utils/trainStateLook'
 import TrainTripLine from './TrainTripLine'
 
 const NO_ZONES: TrainZone[] = []
-
-function hoursText(hours: TrainStatus['hours']) {
-  if (!hours.scheduled) return 'Not set'
-  return hours.open ? 'Open' : 'Closed'
-}
 
 function TrainSummary({
   train,
@@ -105,9 +101,9 @@ function TrainSummary({
           <dd>{train.trips}</dd>
         </div>
         <div>
-          <dt>Hours</dt>
-          <dd data-tone={train.hours.open ? 'success' : undefined}>
-            {hoursText(train.hours)}
+          <dt>Schedule</dt>
+          <dd data-tone={train.schedule.active ? 'success' : undefined}>
+            {train.schedule.enabled ? scheduleState(train.schedule) : 'Not set'}
           </dd>
         </div>
       </dl>

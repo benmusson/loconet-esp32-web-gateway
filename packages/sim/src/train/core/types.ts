@@ -94,8 +94,8 @@ export interface Train {
   was_held: boolean
   sent: TrainDriveOutput | null
   last_tick_ms: number
-  hours_known: boolean
-  hours_open: boolean
+  schedule_known: boolean
+  schedule_active: boolean
   finishing: boolean
   finish_lights_off: boolean
   minute: number | null

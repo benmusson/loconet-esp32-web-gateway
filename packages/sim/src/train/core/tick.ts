@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { finish, start } from './commands.ts'
-import { dayOpen } from './hours.ts'
 import { halt, isMoving, locate, run } from './motion.ts'
 import { paceSpeed } from './route.ts'
+import { activeDay } from './schedule.ts'
 import { beginTimetable, depart, reachStop, stall } from './timetable.ts'
 import type { Train, TrainLink, TrainOutput } from './types.ts'
 
@@ -94,18 +94,24 @@ function tickDrive(train: Train, link: TrainLink, out: TrainOutput): void {
   out.drive = { ...train.sent }
 }
 
-function tickHours(train: Train, minute: number | null, now: number): boolean {
+function tickSchedule(
+  train: Train,
+  minute: number | null,
+  now: number
+): boolean {
   const minuteChanged = minute !== train.minute
   train.minute = minute
-  const known = train.config.hours.enabled && minute !== null
-  const open = known && dayOpen(train.config.hours, minute) !== null
-  const opens = known && train.hours_known && open && !train.hours_open
-  const closes = known && train.hours_known && !open && train.hours_open
-  train.hours_known = known
-  train.hours_open = open
-  if (opens && train.state !== 'stalled') start(train)
-  if (closes) finish(train, true, now)
-  return minuteChanged || opens || closes
+  const known = train.config.schedule.enabled && minute !== null
+  const active = known && activeDay(train.config.schedule, minute) !== null
+  const starts =
+    known && train.schedule_known && active && !train.schedule_active
+  const stops =
+    known && train.schedule_known && !active && train.schedule_active
+  train.schedule_known = known
+  train.schedule_active = active
+  if (starts && train.state !== 'stalled') start(train)
+  if (stops) finish(train, true, now)
+  return minuteChanged || starts || stops
 }
 
 function tickRunningTime(train: Train, now: number): void {
@@ -126,7 +132,7 @@ function tickPower(train: Train, link: TrainLink): boolean {
 }
 
 /**
- * Advance timers and the opening hours, and say what to send.
+ * Advance timers and the schedule, and say what to send.
  * @param train The train.
  * @param now The gateway's clock.
  * @param minute The local minute of the week from Monday 00:00, or null before the clock is set.
@@ -141,7 +147,7 @@ export function trainTick(
   const out: TrainOutput = { acquire: false, drive: null, changed: false }
   out.changed = tickPower(train, link) || out.changed
   tickRunningTime(train, now)
-  out.changed = tickHours(train, minute, now) || out.changed
+  out.changed = tickSchedule(train, minute, now) || out.changed
   out.changed = tickLink(train, link, now, out) || out.changed
   out.changed = tickTimers(train, now) || out.changed
   tickDrive(train, link, out)

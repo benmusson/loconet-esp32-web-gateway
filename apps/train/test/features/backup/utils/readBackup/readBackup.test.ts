@@ -31,9 +31,29 @@ describe('readBackup', () => {
       error: null,
     })
   })
+  it('reads a version 4 backup that has hours', () => {
+    const config = trainConfig()
+    const { schedule, ...rest } = config
+    const days = schedule.days.map(({ enabled, start, stop }) => ({
+      enabled,
+      open: start,
+      close: stop,
+    }))
+    const text = JSON.stringify({
+      kind: BACKUP_KIND,
+      version: 4,
+      saved: '2026-12-01',
+      config: { ...rest, hours: { ...schedule, days } },
+    })
+    expect(readBackup(text)).toEqual({
+      config,
+      saved: '2026-12-01',
+      error: null,
+    })
+  })
   it('brings a version 3 backup up to date', () => {
     const config = trainConfig()
-    const { train, hours, ...rest } = config
+    const { train, schedule, ...rest } = config
     const version3 = {
       ...rest,
       address: train.address,
@@ -41,10 +61,10 @@ describe('readBackup', () => {
       lights_function: 0,
       functions: train.functions.map(({ lights: _, ...button }) => button),
       hours: {
-        enabled: hours.enabled,
+        enabled: schedule.enabled,
         open: '17:00',
         close: '21:00',
-        time_zone: hours.time_zone,
+        time_zone: schedule.time_zone,
       },
     }
     const text = JSON.stringify({
@@ -60,7 +80,7 @@ describe('readBackup', () => {
     })
   })
   it('brings a backup from before the timetable up to date', () => {
-    const { timetable: _, hours, zones, train, ...rest } = trainConfig()
+    const { timetable: _, schedule, zones, train, ...rest } = trainConfig()
     const earlier = {
       ...rest,
       address: train.address,
@@ -74,12 +94,12 @@ describe('readBackup', () => {
         enabled: true,
         start: '17:00',
         end: '21:00',
-        time_zone: hours.time_zone,
+        time_zone: schedule.time_zone,
       },
     }
     const text = JSON.stringify({ kind: BACKUP_KIND, config: earlier })
     const { config } = readBackup(text)
-    expect(config?.hours).toEqual(hours)
+    expect(config?.schedule).toEqual(schedule)
     expect(config?.zones).toEqual(zones)
     expect(config?.train).toEqual(train)
     expect(config?.timetable.regular_speed).toBe(40)

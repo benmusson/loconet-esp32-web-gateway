@@ -92,30 +92,30 @@ describe('createTrainWorld', () => {
     })
   })
 
-  it('starts at opening time in the zone of the hours', () => {
+  it('starts at the start time in the zone of the schedule', () => {
     const sim = fakeWorld([], new Date('2026-12-20T21:59:00Z'))
     sim.advance(200)
     expect(sim.world.status()).toMatchObject({
       time: '16:59',
       mode: 'manual',
-      hours: { scheduled: true, open: false },
+      schedule: { enabled: true, active: false },
     })
     sim.advance(MINUTE)
     expect(sim.world.status()).toMatchObject({
       time: '17:00',
       day: 'sunday',
       mode: 'timetable',
-      hours: { scheduled: true, open: true, closes: '21:00' },
+      schedule: { enabled: true, active: true, stops: '21:00' },
     })
   })
 
-  it('knows no time and keeps the hours waiting until the clock is set', () => {
+  it('knows no time and keeps the schedule waiting until the clock is set', () => {
     const sim = fakeWorld([], null)
     sim.advance(200)
     expect(sim.world.status()).toMatchObject({
       time: null,
       day: null,
-      hours: { scheduled: false, open: false, opens: null, closes: null },
+      schedule: { enabled: false, active: false, starts: null, stops: null },
     })
     expectValid(sim)
   })

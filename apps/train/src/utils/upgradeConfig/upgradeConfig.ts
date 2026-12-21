@@ -22,6 +22,14 @@ interface Version3Config {
   hours: { enabled: boolean; open: string; close: string; time_zone: string }
 }
 
+interface DailyHoursConfig extends Omit<TrainConfig, 'schedule'> {
+  hours: {
+    enabled: boolean
+    days: { enabled: boolean; open: string; close: string }[]
+    time_zone: string
+  }
+}
+
 interface EarlierConfig
   extends Omit<Version3Config, 'zones' | 'timetable' | 'hours'> {
   cruise_speed: number
@@ -54,6 +62,14 @@ function isCurrent(value: Record<string, unknown>): boolean {
     isObject(value.train) &&
     Array.isArray(value.train.functions) &&
     isObject(value.timetable) &&
+    isObject(value.schedule) &&
+    Array.isArray(value.schedule.days)
+  )
+}
+
+function hasDailyHours(value: Record<string, unknown>): boolean {
+  return (
+    isObject(value.train) &&
     isObject(value.hours) &&
     Array.isArray(value.hours.days)
   )
@@ -71,9 +87,31 @@ function withoutRetiredSettings({
   train,
   zones,
   timetable,
-  hours,
+  schedule,
 }: TrainConfig): TrainConfig {
-  return { train, zones, timetable, hours }
+  return { train, zones, timetable, schedule }
+}
+
+function fromDailyHours({
+  train,
+  zones,
+  timetable,
+  hours,
+}: DailyHoursConfig): TrainConfig {
+  return {
+    train,
+    zones,
+    timetable,
+    schedule: {
+      enabled: hours.enabled,
+      days: hours.days.map(({ enabled, open, close }) => ({
+        enabled,
+        start: open,
+        stop: close,
+      })),
+      time_zone: hours.time_zone,
+    },
+  }
 }
 
 function fromEarlier(config: EarlierConfig): Version3Config {
@@ -138,12 +176,12 @@ function fromVersion3(config: Version3Config): TrainConfig {
     },
     zones: config.zones,
     timetable: config.timetable,
-    hours: {
+    schedule: {
       enabled,
       days: Array.from({ length: DAYS_PER_WEEK }, () => ({
         enabled: true,
-        open,
-        close,
+        start: open,
+        stop: close,
       })),
       time_zone,
     },
@@ -152,11 +190,12 @@ function fromVersion3(config: Version3Config): TrainConfig {
 
 /**
  * A train configuration read from a file, brought up to date. One saved before the timetable,
- * with a running speed and a daily schedule, gets a timetable from its running speed and wait,
- * and opening hours from its schedule. One with a single opening and closing time gets them on
- * every day of the week, and its loco and buttons move under `train`, with the lights function
- * marked among them, or added when no button had its number. Settings the train no longer has,
- * such as guest mode, are left behind.
+ * with a running speed and a daily start and end, gets a timetable from its running speed and wait,
+ * and a schedule from its start and end. One with a single opening and closing time under `hours`
+ * gets them as the start and stop of every day of the week, and its loco and buttons move under
+ * `train`, with the lights function marked among them, or added when no button had its number.
+ * One with each day's opening and closing times under `hours` gets them as the days' start and
+ * stop. Settings the train no longer has, such as guest mode, are left behind.
  * @param value The parsed file contents.
  * @returns The configuration, or null when it does not look like one.
  */
@@ -164,6 +203,11 @@ export default function upgradeConfig(value: unknown): TrainConfig | null {
   if (!isObject(value)) return null
   if (isCurrent(value)) {
     return withoutRetiredSettings(value as unknown as TrainConfig)
+  }
+  if (hasDailyHours(value)) {
+    return withoutRetiredSettings(
+      fromDailyHours(value as unknown as DailyHoursConfig)
+    )
   }
   if (!hasLoco(value)) return null
   if (isObject(value.timetable) && isObject(value.hours)) {

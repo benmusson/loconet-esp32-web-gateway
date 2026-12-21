@@ -219,7 +219,7 @@ static const TrainLink fixture_held = {.held = true};
 static Train fixture_train(const uint8_t reverse_percent, const int64_t now_ms) {
     TrainConfig config = state.train.config;
     config.timetable.reverse_percent = reverse_percent;
-    config.hours.enabled = true;
+    config.schedule.enabled = true;
     Train train;
     train_init(&train, &config, 7);
     train_tick(&train, now_ms, FIXTURE_MINUTE, fixture_held);
@@ -279,9 +279,9 @@ static cJSON *train_statuses(void) {
     cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
     train_tick(&reverse, now_ms + 600000, FIXTURE_MINUTE, fixture_held);
     cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 600000));
-    Train closed = fixture_train(0, 1000);
-    train_tick(&closed, 2000, FIXTURE_MINUTE + 5 * 60, fixture_held);
-    cJSON_AddItemToArray(array, train_json(&closed, 2000));
+    Train inactive = fixture_train(0, 1000);
+    train_tick(&inactive, 2000, FIXTURE_MINUTE + 5 * 60, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&inactive, 2000));
     Train unset = fixture_train(0, 1000);
     train_tick(&unset, 2000, TRAIN_MINUTE_UNKNOWN, fixture_held);
     cJSON_AddItemToArray(array, train_json(&unset, 2000));
@@ -303,10 +303,10 @@ static cJSON *train_settings(void) {
         .extra_laps_max = 3,
         .pace_percent = 100,
     };
-    config.hours.enabled = true;
-    config.hours.days[0] = (ApiTrainDay){.enabled = true, .open = "22:00", .close = "01:30"};
-    config.hours.days[6].enabled = false;
-    strcpy(config.hours.time_zone, "CST6CDT");
+    config.schedule.enabled = true;
+    config.schedule.days[0] = (ApiTrainDay){.enabled = true, .start = "22:00", .stop = "01:30"};
+    config.schedule.days[6].enabled = false;
+    strcpy(config.schedule.time_zone, "CST6CDT");
     config.train.functions[0].lights = false;
     config.zones_count = 4;
     cJSON_AddItemToArray(array, settings_json(true, &config));

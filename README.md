@@ -5,7 +5,7 @@ HTTP and WebSocket API for other programs:
 
 - The Christmas Train app, at `/`, runs one train around a loop of block-detected zones. Anyone can start the
   timetable; the gateway runs the train between two stations on its own, stops it if it stalls, and can start
-  and finish the timetable at set opening hours.
+  and finish the timetable on a weekly schedule.
 - The Command Station app, at `/station/`, shows everything on the bus and drives any loco. It runs on
 [loconet-esp32](https://github.com/benmusson/loconet-esp32), the ESP-IDF port of
 [loconet-c](https://github.com/benmusson/loconet-c).
@@ -76,12 +76,12 @@ zones are passed in order. The gateway itself runs the train, so it keeps going 
   sometimes extra laps past the destination, and a varied wait at each station. The next four trips, with
   departure and arrival estimates from the zone times, are in the train status.
 - Finish at the next station: the train skips any laps left, runs on to the next station, parks there and
-  turns its lights off. Closing time finishes the same way.
+  turns its lights off. The schedule's stop time finishes the same way.
 - Stall detection: if the train doesn't cross its zone within the zone's timeout, scaled up for slower
   speeds, the gateway stops it and says where. If track power goes off, it stops the train and says so
   instead. If it doesn't know where the train is, it runs forward at leisurely speed until a zone reports it.
-- Opening hours: on each day of the week that is on, the timetable starts at opening time and finishes at
-  closing time, in the configured time zone. A closing time before the opening time is after midnight.
+- Schedule: on each enabled day of the week, the timetable starts at the start time and finishes at the next
+  station at the stop time, in the configured time zone. A stop time before the start time is after midnight.
 - Clock: set by a network time server (pool.ntp.org unless changed, or off), or by hand from a phone when the
   gateway has no internet.
 - Statistics: crossing times per zone, scaled to regular speed, kept on the gateway.
@@ -94,7 +94,7 @@ buttons (Lights). It works on a phone, a tablet and a desktop. Setup learns the 
 lap, so nobody types sensor numbers. Settings also has a test lap that checks every track spot, and a backup
 to download and restore.
 
-Zones, the loco address, speeds, function buttons, the timetable and opening hours are set in the app and kept on
+Zones, the loco address, speeds, function buttons, the timetable and the schedule are set in the app and kept on
 the gateway (`PUT /api/train/settings`). A firmware update keeps them: settings saved by an older version are
 converted to the new shape, and a value the old version didn't have takes its default.
 
@@ -138,7 +138,7 @@ message about it. Times are milliseconds since the gateway started.
 | GET, PATCH, DELETE | `/api/throttles/{address}` | PATCH speed, direction, emergency stop and functions; DELETE releases |
 | GET, PATCH | `/api/train` | The train's state and zone; PATCH drives it by hand |
 | POST | `/api/train/start`, `/api/train/finish`, `/api/train/stop` | Start the timetable, finish at the next station, or stop |
-| GET, PUT | `/api/train/settings` | The train, its zones, timetable and opening hours |
+| GET, PUT | `/api/train/settings` | The train, its zones, timetable and schedule |
 | GET | `/api/events` | WebSocket: snapshot, then events |
 | GET, PUT | `/api/system/network` | Wi-Fi settings; PUT saves and restarts |
 | GET, POST | `/api/system/time` | The clock and how it was set; POST `{"unix_ms": ...}` sets it by hand |
@@ -202,7 +202,7 @@ npm run dev -w @loconet-web-gateway/train
 
 Or against the simulated gateway in `packages/sim`. It answers every route of the API, checking path
 parameters and bodies against the schemas as the firmware does, sends the live WebSocket and runs
-the firmware's train logic (timetable, estimates, stall timeouts and opening hours) on a loop of
+the firmware's train logic (timetable, estimates, stall timeouts and the schedule) on a loop of
 eight zones. It also serves the apps built by `npm run generate`. It takes these flags:
 
 - `--fresh`: never set up, so the schema's default settings are in use.
@@ -244,7 +244,7 @@ API schemas.
 ### Generated C
 
 A named schema becomes `Api<Name>`. An unnamed object or enum is named after where it is used, such as
-`ApiTrainStatusHours` for the `hours` of `TrainStatus`. A string with a `maxLength` is a char array one byte
+`ApiTrainStatusSchedule` for the `schedule` of `TrainStatus`. A string with a `maxLength` is a char array one byte
 longer; a string without one is a `const char *` that must stay valid while it is encoded, so it can only be
 sent. A union of string literals is an enum with a `_COUNT` and a `_names` table. An optional or nullable
 field has a `bool has_<name>` before it, false when the field is missing or null. An array with a `maxItems`

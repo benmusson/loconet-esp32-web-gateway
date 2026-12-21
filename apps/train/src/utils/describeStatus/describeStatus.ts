@@ -40,14 +40,14 @@ const HELP: Partial<Record<NonNullable<TrainProblem>, Story>> = {
 }
 
 function stoppedStory(train: TrainStatus, config: TrainConfig): Story {
-  const closed = train.hours.scheduled && !train.hours.open
+  const waiting = train.schedule.enabled && !train.schedule.active
   const zone = train.zone === null ? null : config.zones[train.zone - 1]
   if (zone?.station) {
-    return closed
+    return waiting
       ? { headline: `All tucked in at ${zone.name}`, detail: null }
       : { headline: `Waiting at ${zone.name}`, detail: null }
   }
-  if (closed) return { headline: 'The station is closed', detail: null }
+  if (waiting) return { headline: 'Waiting for the schedule', detail: null }
   if (zone) return { headline: `Stopped near ${zone.name}`, detail: null }
   return { headline: 'Ready for the first train', detail: null }
 }
@@ -106,7 +106,7 @@ function runningHeadline(train: TrainStatus, config: TrainConfig): string {
  * tone for colouring. Track power that is off and a stalled train come first, with what to do,
  * worded from the gateway's `problem` rather than its message.
  * @param train The train status.
- * @param config The train configuration, for zone names, stations and the hours.
+ * @param config The train configuration, for zone names, stations and the schedule.
  * @param power The track power state; `unknown` is ignored.
  */
 export default function describeStatus(

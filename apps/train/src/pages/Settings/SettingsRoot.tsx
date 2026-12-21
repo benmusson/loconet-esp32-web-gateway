@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
 
-import HoursGroup from '../../components/HoursGroup'
+import ScheduleGroup from '../../components/ScheduleGroup'
 import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
 import BackupGroup from '../../features/settings/components/BackupGroup'
 import PlacesGroup from '../../features/settings/components/PlacesGroup'
@@ -23,7 +23,7 @@ export interface SettingsRootProps {
 
 /**
  * The first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the opening hours, the train and its buttons, backups, the clock
+ * the places and the test lap, the schedule, the train and its buttons, backups, the clock
  * and the way to the Command Station.
  */
 export default function SettingsRoot({
@@ -48,11 +48,11 @@ export default function SettingsRoot({
         onChange={(zones) => onChange({ ...config, zones })}
       />
       <TestLapGroup />
-      <HoursGroup
-        header="Opening hours"
-        hours={config.hours}
+      <ScheduleGroup
+        header="Schedule"
+        schedule={config.schedule}
         errors={errors}
-        onChange={(hours) => onChange({ ...config, hours })}
+        onChange={(schedule) => onChange({ ...config, schedule })}
       />
       <TrainGroup
         train={config.train}

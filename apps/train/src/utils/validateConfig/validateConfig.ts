@@ -135,25 +135,24 @@ function validateTimetable(config: TrainConfig, errors: ConfigErrors): void {
   }
 }
 
-function validateHours(config: TrainConfig, errors: ConfigErrors): void {
-  const { hours } = config
-  hours.days.forEach((day, index) => {
-    const path = `hours.days.${index}`
-    if (!CLOCK_TIME.test(day.open)) errors[`${path}.open`] = 'Pick a time.'
-    if (!CLOCK_TIME.test(day.close)) errors[`${path}.close`] = 'Pick a time.'
-    if (hours.enabled && day.enabled && day.open === day.close) {
-      errors[`${path}.close`] ??=
-        'Pick a closing time other than the opening time.'
+function validateSchedule(config: TrainConfig, errors: ConfigErrors): void {
+  const { schedule } = config
+  schedule.days.forEach((day, index) => {
+    const path = `schedule.days.${index}`
+    if (!CLOCK_TIME.test(day.start)) errors[`${path}.start`] = 'Pick a time.'
+    if (!CLOCK_TIME.test(day.stop)) errors[`${path}.stop`] = 'Pick a time.'
+    if (schedule.enabled && day.enabled && day.start === day.stop) {
+      errors[`${path}.stop`] ??= 'Pick a stop time other than the start time.'
     }
   })
-  if (hours.time_zone.trim() === '') {
-    errors['hours.time_zone'] = 'Pick a time zone.'
+  if (schedule.time_zone.trim() === '') {
+    errors['schedule.time_zone'] = 'Pick a time zone.'
   }
 }
 
 /**
  * Everything wrong with a train configuration, keyed by field path such as `zones.2.sensor` or
- * `hours.days.4.close`, in words to show beside the field. Empty when it can be saved.
+ * `schedule.days.4.stop`, in words to show beside the field. Empty when it can be saved.
  * @param config The configuration to check.
  */
 export default function validateConfig(config: TrainConfig): ConfigErrors {
@@ -162,6 +161,6 @@ export default function validateConfig(config: TrainConfig): ConfigErrors {
   validateTrain(config, errors)
   validateFunctions(config, errors)
   validateTimetable(config, errors)
-  validateHours(config, errors)
+  validateSchedule(config, errors)
   return errors
 }

@@ -11,7 +11,7 @@ import { clientCount } from './webSocket.ts'
 /** The gateway's local date and time in the train's time zone, or null while its clock is unset. */
 export function gatewayTime(): string | null {
   const date = wallClock.date()
-  const zone = trainWorld.settings().config.hours.time_zone
+  const zone = trainWorld.settings().config.schedule.time_zone
   return date === null ? null : localIsoTime(zone, date)
 }
 

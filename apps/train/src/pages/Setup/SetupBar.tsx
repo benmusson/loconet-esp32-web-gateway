@@ -17,7 +17,7 @@ export interface SetupBarProps {
 function forwardLabel(step: WizardStep, lapDone: boolean): string {
   if (step === 'welcome') return 'Get started'
   if (step === 'lap' && !lapDone) return 'Skip the lap'
-  if (step === 'hours') return 'Save'
+  if (step === 'schedule') return 'Save'
   if (step === 'done') return 'Start the train'
   return 'Continue'
 }

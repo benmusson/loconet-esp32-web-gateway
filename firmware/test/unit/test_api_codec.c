@@ -41,8 +41,8 @@ static bool config_rejected(const char *const object, const char *const name, cJ
 
 static bool day_rejected(const char *const name, cJSON *const value) {
     cJSON *const json = api_train_config_to_json(&api_train_config_default);
-    cJSON *const hours = cJSON_GetObjectItemCaseSensitive(json, "hours");
-    cJSON *const day = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(hours, "days"), 2);
+    cJSON *const schedule = cJSON_GetObjectItemCaseSensitive(json, "schedule");
+    cJSON *const day = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(schedule, "days"), 2);
     cJSON_ReplaceItemInObjectCaseSensitive(day, name, value);
     ApiTrainConfig config;
     const bool decoded = api_train_config_from_json(json, &config, &error);
@@ -117,16 +117,16 @@ static void a_nested_error_names_its_path(void) {
 }
 
 static void config_values_are_checked(void) {
-    TEST_ASSERT(day_rejected("open", cJSON_CreateString("24:00")));
-    TEST_ASSERT(strcmp(error.message, "hours.days[2].open: must be a time as HH:MM") == 0);
-    TEST_ASSERT(day_rejected("close", cJSON_CreateString("7:00")));
-    TEST_ASSERT(config_rejected("hours", "days", cJSON_CreateArray()));
+    TEST_ASSERT(day_rejected("start", cJSON_CreateString("24:00")));
+    TEST_ASSERT(strcmp(error.message, "schedule.days[2].start: must be a time as HH:MM") == 0);
+    TEST_ASSERT(day_rejected("stop", cJSON_CreateString("7:00")));
+    TEST_ASSERT(config_rejected("schedule", "days", cJSON_CreateArray()));
     TEST_ASSERT(config_rejected("timetable", "extra_laps_max", cJSON_CreateNumber(4)));
     TEST_ASSERT(strcmp(error.message, "timetable.extra_laps_max: must be at most 3") == 0);
     TEST_ASSERT(config_rejected("timetable", "extra_laps_max", cJSON_CreateNumber(0)));
     TEST_ASSERT(config_rejected(NULL, "zones", cJSON_CreateArray()));
     TEST_ASSERT(strcmp(error.message, "zones: must not be empty") == 0);
-    TEST_ASSERT(!day_rejected("close", cJSON_CreateString("01:30")));
+    TEST_ASSERT(!day_rejected("stop", cJSON_CreateString("01:30")));
 }
 
 static void time_settings_are_checked(void) {
@@ -158,7 +158,7 @@ static void lenient_decoding_keeps_defaults(void) {
     );
     TEST_ASSERT(config.train.address == 3 && config.train.speed_limit == 80 && config.zones_count == 8);
     TEST_ASSERT(config.timetable.regular_speed == 35 && config.timetable.express_speed == 60);
-    TEST_ASSERT(strcmp(config.hours.days[4].open, "17:00") == 0 && config.train.functions[0].lights);
+    TEST_ASSERT(strcmp(config.schedule.days[4].start, "17:00") == 0 && config.train.functions[0].lights);
 }
 
 static void lenient_decoding_still_needs_values_without_defaults(void) {

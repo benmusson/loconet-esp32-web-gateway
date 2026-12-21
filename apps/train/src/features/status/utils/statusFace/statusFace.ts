@@ -5,7 +5,7 @@ import { zoneName } from '@loconet-web-gateway/common'
 import describeStatus, {
   type StatusTone,
 } from '../../../../utils/describeStatus'
-import { hoursNowText, nextShowText } from '../../../../utils/hoursText'
+import { scheduleNowText } from '../../../../utils/scheduleText'
 
 export interface StatusFace {
   label: string
@@ -35,21 +35,21 @@ function stoppedFace(
   config: TrainConfig,
   locale?: string
 ): Face {
-  const closed = train.hours.scheduled && !train.hours.open
+  const waiting = train.schedule.enabled && !train.schedule.active
   const zone = train.zone === null ? null : config.zones[train.zone - 1]
-  const hours = closed
-    ? nextShowText(train, locale)
-    : hoursNowText(config.hours, train, locale)
+  const schedule = scheduleNowText(config.schedule, train, locale)
   if (zone?.station) {
     return {
-      label: closed ? 'All tucked in at' : 'Waiting at',
+      label: waiting ? 'All tucked in at' : 'Waiting at',
       place: zone.name,
-      detail: hours,
+      detail: schedule,
     }
   }
-  if (closed) return { label: 'The station is', place: 'Closed', detail: hours }
-  if (zone) return { label: 'Stopped near', place: zone.name, detail: hours }
-  return { label: 'Ready for', place: 'The first train', detail: hours }
+  if (waiting) {
+    return { label: 'Waiting for', place: 'The schedule', detail: schedule }
+  }
+  if (zone) return { label: 'Stopped near', place: zone.name, detail: schedule }
+  return { label: 'Ready for', place: 'The first train', detail: schedule }
 }
 
 function stalledFace(train: TrainStatus, config: TrainConfig): Face {
@@ -108,9 +108,9 @@ function movingFace(train: TrainStatus, config: TrainConfig): Face {
 /**
  * What the status panel says, each fact once: a small label, a place in large type and one
  * supporting line, such as `Next stop` / `Westbury` / `Passing Bridge`. A problem comes first,
- * with what to do about it; a closed station says when the next show starts.
+ * with what to do about it; a train waiting for the schedule says when it starts.
  * @param train The train status.
- * @param config The train configuration, for names, stations and the hours.
+ * @param config The train configuration, for names, stations and the schedule.
  * @param power The track power state.
  * @param locale A BCP 47 locale for times; the browser's when left out.
  */

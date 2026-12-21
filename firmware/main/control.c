@@ -194,7 +194,7 @@ void control_drive_train(const TrainDriveRequest *const request, Train *const ou
 ControlResult control_configure_train(const TrainConfig *const config) {
     if (!train_config_valid(config)) return CONTROL_BAD_REQUEST;
     if (train_store_save(config) != ESP_OK) return CONTROL_INTERNAL;
-    network_time_set_zone(config->hours.time_zone);
+    network_time_set_zone(config->schedule.time_zone);
     GatewayState *const state = gateway_lock();
     gateway_train_apply(state, train_configure(&state->train, config));
     state->train_saved = true;

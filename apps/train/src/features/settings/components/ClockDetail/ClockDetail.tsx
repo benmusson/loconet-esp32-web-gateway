@@ -42,7 +42,7 @@ export default function ClockDetail() {
       <ErrorText error={action.error} />
       <List
         header="Gateway clock"
-        footer="Times are in the time zone of the opening hours."
+        footer="Times are in the time zone of the schedule."
       >
         <Row label="Time" value={reading.time} />
         <Row label="Set from" value={reading.source} />

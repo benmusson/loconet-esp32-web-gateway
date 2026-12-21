@@ -41,7 +41,7 @@ describe('settingsProblems', () => {
       {
         'timetable.express_speed': 'Keep it at or below the top speed.',
         'timetable.dwell_max_s': 'Make it at least the shortest wait.',
-        'hours.time_zone': 'Pick a time zone.',
+        'schedule.time_zone': 'Pick a time zone.',
         zones: 'Pick at least one station.',
       },
       config
@@ -53,14 +53,14 @@ describe('settingsProblems', () => {
       { title: 'Places', hash: null },
     ])
   })
-  it('names the day of an opening time to fix', () => {
+  it('names the day of a stop time to fix', () => {
     expect(
-      settingsProblems({ 'hours.days.4.close': 'Pick a closing time.' }, config)
+      settingsProblems({ 'schedule.days.4.stop': 'Pick a time.' }, config)
     ).toEqual([
       {
-        path: 'hours.days.4.close',
-        title: 'Friday: closes',
-        message: 'Pick a closing time.',
+        path: 'schedule.days.4.stop',
+        title: 'Friday: stop',
+        message: 'Pick a time.',
         hash: null,
       },
     ])

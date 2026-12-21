@@ -27,7 +27,7 @@ const FIELDS: Record<string, string> = {
   'timetable.extra_laps_percent': 'Extra laps',
   'timetable.extra_laps_max': 'Most extra laps',
   'timetable.pace_percent': 'Leisurely or express',
-  'hours.time_zone': 'Time zone',
+  'schedule.time_zone': 'Time zone',
 }
 
 const PLACE_FIELDS: Record<string, string> = {
@@ -45,12 +45,12 @@ const BUTTON_FIELDS: Record<string, string> = {
 }
 
 const DAY_FIELDS: Record<string, string> = {
-  open: 'opens',
-  close: 'closes',
+  start: 'start',
+  stop: 'stop',
 }
 
 function dayProblem(path: string, message: string): SettingsProblem | null {
-  const match = /^hours\.days\.(\d+)\.(\w+)$/.exec(path)
+  const match = /^schedule\.days\.(\d+)\.(\w+)$/.exec(path)
   if (!match) return null
   const [, at, field] = match
   const day = weekdayName(WEEKDAYS[Number(at)])

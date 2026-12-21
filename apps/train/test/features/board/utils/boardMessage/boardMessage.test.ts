@@ -17,22 +17,22 @@ describe('boardMessage', () => {
       'The first train is getting ready'
     )
   })
-  it('says when the station opens', () => {
+  it('says when the schedule starts the train', () => {
     expect(
       boardMessage(
         train({
-          hours: {
-            scheduled: true,
-            open: false,
-            opens: { day: 'friday', time: '17:00' },
-            closes: null,
+          schedule: {
+            enabled: true,
+            active: false,
+            starts: { day: 'friday', time: '17:00' },
+            stops: null,
           },
           time: '10:00',
         }),
         config,
         'en-GB'
       )
-    ).toBe('Opens 17:00')
+    ).toBe('Starts at 17:00')
   })
   it('says the train is not running', () => {
     expect(boardMessage(train(), config)).toBe('No train running')

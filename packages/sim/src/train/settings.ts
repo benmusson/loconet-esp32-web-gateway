@@ -40,7 +40,7 @@ function villageButtons(flags: Flags, fresh: TrainConfig) {
 /**
  * The village the simulator comes set up with: eight zones round the village with stations at
  * Westgate and Eastbury, the lights as the only button (as on the real train; two more with
- * `--extra-buttons`, none with `--no-functions`), and opening hours in the evening.
+ * `--extra-buttons`, none with `--no-functions`), and a schedule every evening.
  * @param flags The simulator's flags.
  */
 export function villageConfig(flags: Flags): TrainConfig {
@@ -62,8 +62,8 @@ export function villageConfig(flags: Flags): TrainConfig {
       dwell_min_s: fast ? 4 : 15,
       dwell_max_s: fast ? 10 : 45,
     },
-    hours: {
-      ...fresh.hours,
+    schedule: {
+      ...fresh.schedule,
       enabled: true,
       time_zone: 'EST5EDT,M3.2.0,M11.1.0',
     },

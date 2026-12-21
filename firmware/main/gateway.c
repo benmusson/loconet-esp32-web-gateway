@@ -275,7 +275,7 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
     TrainConfig train;
     const bool train_saved = train_store_load(&train);
-    network_time_set_zone(train.hours.time_zone);
+    network_time_set_zone(train.schedule.time_zone);
     gateway_state_init(&gateway.state, gateway_throttle_id(), &train, train_saved, esp_random());
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;

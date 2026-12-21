@@ -125,7 +125,7 @@ export function train(overrides: Partial<TrainStatus> = {}): TrainStatus {
     problem: null,
     zones: [],
     message: null,
-    hours: { scheduled: false, open: false, opens: null, closes: null },
+    schedule: { enabled: false, active: false, starts: null, stops: null },
     time: '17:05',
     day: 'friday',
     ...overrides,
@@ -172,12 +172,12 @@ export function trainConfig(overrides: Partial<TrainConfig> = {}): TrainConfig {
       extra_laps_max: 2,
       pace_percent: 50,
     },
-    hours: {
+    schedule: {
       enabled: true,
       days: Array.from({ length: 7 }, () => ({
         enabled: true,
-        open: '17:00',
-        close: '21:00',
+        start: '17:00',
+        stop: '21:00',
       })),
       time_zone: 'CST6CDT,M3.2.0,M11.1.0',
     },

@@ -33,7 +33,7 @@ static void train_saved_cruise_speed(cJSON *const json) {
     cJSON_DeleteItemFromObjectCaseSensitive(json, "cruise_speed");
 }
 
-static void train_saved_schedule(cJSON *const json) {
+static void train_saved_schedule_to_hours(cJSON *const json) {
     cJSON *const schedule = cJSON_DetachItemFromObjectCaseSensitive(json, "schedule");
     if (!schedule) return;
     train_saved_move(schedule, "start", schedule, "open");
@@ -51,7 +51,7 @@ static void train_saved_zone_dwell(cJSON *const json) {
 
 static void train_saved_from_1(cJSON *const json) {
     train_saved_cruise_speed(json);
-    train_saved_schedule(json);
+    train_saved_schedule_to_hours(json);
     train_saved_zone_dwell(json);
 }
 
@@ -59,23 +59,28 @@ static void train_saved_from_2(cJSON *const json) {
     cJSON_DeleteItemFromObjectCaseSensitive(json, "guest_mode");
 }
 
-static void train_saved_daily_hours(cJSON *const json) {
-    cJSON *const hours = cJSON_GetObjectItemCaseSensitive(json, "hours");
-    if (!cJSON_IsObject(hours)) return;
-    cJSON *const open = cJSON_DetachItemFromObjectCaseSensitive(hours, "open");
-    cJSON *const close = cJSON_DetachItemFromObjectCaseSensitive(hours, "close");
+static void train_saved_daily_schedule(cJSON *const json) {
+    cJSON *const schedule = cJSON_DetachItemFromObjectCaseSensitive(json, "hours");
+    if (!cJSON_IsObject(schedule)) {
+        cJSON_Delete(schedule);
+        return;
+    }
+    cJSON *const start = cJSON_DetachItemFromObjectCaseSensitive(schedule, "open");
+    cJSON *const stop = cJSON_DetachItemFromObjectCaseSensitive(schedule, "close");
     cJSON *const days = cJSON_CreateArray();
     for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
-        cJSON *const hours_of_day = cJSON_CreateObject();
-        cJSON_AddBoolToObject(hours_of_day, "enabled", true);
-        if (open) cJSON_AddItemToObject(hours_of_day, "open", cJSON_Duplicate(open, true));
-        if (close) cJSON_AddItemToObject(hours_of_day, "close", cJSON_Duplicate(close, true));
-        cJSON_AddItemToArray(days, hours_of_day);
+        cJSON *const window = cJSON_CreateObject();
+        cJSON_AddBoolToObject(window, "enabled", true);
+        if (start) cJSON_AddItemToObject(window, "start", cJSON_Duplicate(start, true));
+        if (stop) cJSON_AddItemToObject(window, "stop", cJSON_Duplicate(stop, true));
+        cJSON_AddItemToArray(days, window);
     }
-    cJSON_Delete(open);
-    cJSON_Delete(close);
-    cJSON_DeleteItemFromObjectCaseSensitive(hours, "days");
-    cJSON_AddItemToObject(hours, "days", days);
+    cJSON_Delete(start);
+    cJSON_Delete(stop);
+    cJSON_DeleteItemFromObjectCaseSensitive(schedule, "days");
+    cJSON_AddItemToObject(schedule, "days", days);
+    cJSON_DeleteItemFromObjectCaseSensitive(json, "schedule");
+    cJSON_AddItemToObject(json, "schedule", schedule);
 }
 
 static cJSON *train_saved_function(cJSON *const functions, const int number) {
@@ -141,7 +146,7 @@ static void train_saved_loco(cJSON *const json) {
 }
 
 static void train_saved_from_3(cJSON *const json) {
-    train_saved_daily_hours(json);
+    train_saved_daily_schedule(json);
     train_saved_loco(json);
 }
 

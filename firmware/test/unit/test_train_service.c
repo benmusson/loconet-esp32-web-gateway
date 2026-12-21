@@ -24,19 +24,19 @@ static void cross_into(const uint8_t zone, const int seconds) {
     enter(zone);
 }
 
-static TrainHours every_day(const int open, const int close) {
-    TrainHours hours = api_train_config_default.hours;
-    hours.enabled = true;
+static TrainSchedule every_day(const int start, const int stop) {
+    TrainSchedule schedule = api_train_config_default.schedule;
+    schedule.enabled = true;
     for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
-        train_clock_text(open, hours.days[day].open);
-        train_clock_text(close, hours.days[day].close);
+        train_clock_text(start, schedule.days[day].start);
+        train_clock_text(stop, schedule.days[day].stop);
     }
-    return hours;
+    return schedule;
 }
 
-static void reset_with_hours(const int open, const int close) {
+static void reset_with_schedule(const int start, const int stop) {
     TrainConfig config = calm_config();
-    config.hours = every_day(open, close);
+    config.schedule = every_day(start, stop);
     reset_with(&config);
 }
 
@@ -111,70 +111,70 @@ static void finishing_before_setting_off_parks_with_the_lights_off(void) {
     TEST_ASSERT((train.functions & LIGHTS) == 0);
 }
 
-static void the_hours_may_cross_midnight(void) {
-    const TrainHours evening = every_day(MINUTE(17, 0), MINUTE(21, 0));
-    const TrainHours night = every_day(MINUTE(22, 0), MINUTE(2, 0));
-    TEST_ASSERT(train_hours_day_open(&evening, ON(FRIDAY, 18, 0)) == FRIDAY);
-    TEST_ASSERT(train_hours_day_open(&evening, ON(FRIDAY, 21, 0)) == TRAIN_NO_DAY);
-    TEST_ASSERT(train_hours_day_open(&night, ON(FRIDAY, 23, 0)) == FRIDAY);
-    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 1, 0)) == FRIDAY);
-    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 12, 0)) == TRAIN_NO_DAY);
-    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 2, 0)) == TRAIN_NO_DAY);
+static void a_schedule_may_cross_midnight(void) {
+    const TrainSchedule evening = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    const TrainSchedule night = every_day(MINUTE(22, 0), MINUTE(2, 0));
+    TEST_ASSERT(train_schedule_active_day(&evening, ON(FRIDAY, 18, 0)) == FRIDAY);
+    TEST_ASSERT(train_schedule_active_day(&evening, ON(FRIDAY, 21, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_schedule_active_day(&night, ON(FRIDAY, 23, 0)) == FRIDAY);
+    TEST_ASSERT(train_schedule_active_day(&night, ON(SATURDAY, 1, 0)) == FRIDAY);
+    TEST_ASSERT(train_schedule_active_day(&night, ON(SATURDAY, 12, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_schedule_active_day(&night, ON(SATURDAY, 2, 0)) == TRAIN_NO_DAY);
 }
 
 static void sunday_night_runs_into_monday(void) {
-    TrainHours hours = every_day(MINUTE(22, 0), MINUTE(1, 30));
-    for (int day = MONDAY; day < SUNDAY; day++) hours.days[day].enabled = false;
-    TEST_ASSERT(train_hours_day_open(&hours, ON(SUNDAY, 23, 0)) == SUNDAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 1, 0)) == SUNDAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 1, 30)) == TRAIN_NO_DAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(SATURDAY, 23, 0)) == TRAIN_NO_DAY);
+    TrainSchedule schedule = every_day(MINUTE(22, 0), MINUTE(1, 30));
+    for (int day = MONDAY; day < SUNDAY; day++) schedule.days[day].enabled = false;
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(SUNDAY, 23, 0)) == SUNDAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(MONDAY, 1, 0)) == SUNDAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(MONDAY, 1, 30)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(SATURDAY, 23, 0)) == TRAIN_NO_DAY);
 }
 
-static void each_day_has_its_own_hours(void) {
-    TrainHours hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
-    hours.days[TUESDAY].enabled = false;
-    strcpy(hours.days[SATURDAY].open, "10:00");
-    TEST_ASSERT(train_hours_day_open(&hours, ON(TUESDAY, 18, 0)) == TRAIN_NO_DAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(SATURDAY, 11, 0)) == SATURDAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(FRIDAY, 11, 0)) == TRAIN_NO_DAY);
-    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 17, 0)) == MONDAY);
+static void each_day_has_its_own_times(void) {
+    TrainSchedule schedule = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    schedule.days[TUESDAY].enabled = false;
+    strcpy(schedule.days[SATURDAY].start, "10:00");
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(TUESDAY, 18, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(SATURDAY, 11, 0)) == SATURDAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(FRIDAY, 11, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_schedule_active_day(&schedule, ON(MONDAY, 17, 0)) == MONDAY);
 }
 
-static void the_next_opening_skips_days_off(void) {
-    TrainHours hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
-    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == ON(MONDAY, 17, 0));
-    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 21, 0)) == ON(TUESDAY, 17, 0));
-    for (int day = MONDAY; day < SUNDAY; day++) hours.days[day].enabled = false;
-    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == ON(SUNDAY, 17, 0));
-    TEST_ASSERT(train_hours_next_open(&hours, ON(SUNDAY, 18, 0)) == ON(SUNDAY, 17, 0));
-    hours.days[SUNDAY].enabled = false;
-    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == TRAIN_MINUTE_UNKNOWN);
+static void the_next_start_skips_disabled_days(void) {
+    TrainSchedule schedule = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    TEST_ASSERT(train_schedule_next_start(&schedule, ON(MONDAY, 12, 0)) == ON(MONDAY, 17, 0));
+    TEST_ASSERT(train_schedule_next_start(&schedule, ON(MONDAY, 21, 0)) == ON(TUESDAY, 17, 0));
+    for (int day = MONDAY; day < SUNDAY; day++) schedule.days[day].enabled = false;
+    TEST_ASSERT(train_schedule_next_start(&schedule, ON(MONDAY, 12, 0)) == ON(SUNDAY, 17, 0));
+    TEST_ASSERT(train_schedule_next_start(&schedule, ON(SUNDAY, 18, 0)) == ON(SUNDAY, 17, 0));
+    schedule.days[SUNDAY].enabled = false;
+    TEST_ASSERT(train_schedule_next_start(&schedule, ON(MONDAY, 12, 0)) == TRAIN_MINUTE_UNKNOWN);
 }
 
-static void a_day_off_keeps_the_train_still(void) {
+static void a_disabled_day_keeps_the_train_still(void) {
     TrainConfig config = calm_config();
-    config.hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
-    config.hours.days[TUESDAY].enabled = false;
+    config.schedule = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    config.schedule.days[TUESDAY].enabled = false;
     reset_with(&config);
     tick_at(ON(TUESDAY, 16, 59), released);
     tick_at(ON(TUESDAY, 17, 0), released);
-    TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && train.hours_known && !train.hours_open);
+    TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && train.schedule_known && !train.schedule_active);
 }
 
-static void the_timetable_runs_during_opening_hours(void) {
-    reset_with_hours(MINUTE(17, 0), MINUTE(21, 0));
+static void the_timetable_runs_from_start_to_stop(void) {
+    reset_with_schedule(MINUTE(17, 0), MINUTE(21, 0));
     enter(6);
     tick_at(MINUTE(16, 59), released);
-    TEST_ASSERT(train.state == TRAIN_STOPPED && train.hours_known && !train.hours_open);
-    const TrainOutput opening = tick_at(MINUTE(17, 0), released);
-    TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE && train.state == TRAIN_STARTING && opening.changed);
-    TEST_ASSERT(train.hours_open);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && train.schedule_known && !train.schedule_active);
+    const TrainOutput starting = tick_at(MINUTE(17, 0), released);
+    TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE && train.state == TRAIN_STARTING && starting.changed);
+    TEST_ASSERT(train.schedule_active);
     tick_at(MINUTE(17, 0), released);
     tick_at(MINUTE(17, 0), held);
     TEST_ASSERT(train.state == TRAIN_RUNNING);
     tick_at(MINUTE(21, 0), held);
-    TEST_ASSERT(train.finishing && !train.hours_open);
+    TEST_ASSERT(train.finishing && !train.schedule_active);
     enter(7);
     enter(8);
     enter(1);
@@ -184,22 +184,22 @@ static void the_timetable_runs_during_opening_hours(void) {
     TEST_ASSERT(train.state == TRAIN_STOPPED && (train.functions & LIGHTS) == 0);
 }
 
-static void the_hours_may_run_past_midnight(void) {
-    reset_with_hours(MINUTE(22, 0), MINUTE(2, 0));
+static void the_schedule_may_run_past_midnight(void) {
+    reset_with_schedule(MINUTE(22, 0), MINUTE(2, 0));
     tick_at(MINUTE(21, 59), released);
     tick_at(MINUTE(22, 0), released);
     TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE);
     tick_at(MINUTE(23, 59), released);
     tick_at(ON(TUESDAY, 0, 0), released);
-    TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE && train.hours_open);
+    TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE && train.schedule_active);
     tick_at(ON(TUESDAY, 2, 0), released);
-    TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && !train.hours_open && (train.functions & LIGHTS) == 0);
+    TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && !train.schedule_active && (train.functions & LIGHTS) == 0);
 }
 
-static void the_hours_wait_for_the_clock(void) {
-    reset_with_hours(MINUTE(17, 0), MINUTE(21, 0));
+static void the_schedule_waits_for_the_clock(void) {
+    reset_with_schedule(MINUTE(17, 0), MINUTE(21, 0));
     tick_at(TRAIN_MINUTE_UNKNOWN, released);
-    TEST_ASSERT(!train.hours_known && train.mode == TRAIN_MODE_MANUAL);
+    TEST_ASSERT(!train.schedule_known && train.mode == TRAIN_MODE_MANUAL);
 }
 
 static void crossings_are_timed_at_regular_speed(void) {
@@ -253,14 +253,14 @@ static const Test tests[] = {
     {"finishing while arriving keeps the destination", finishing_while_arriving_keeps_the_destination},
     {"finishing while boarding parks at once", finishing_while_boarding_parks_at_once},
     {"finishing before setting off parks with the lights off", finishing_before_setting_off_parks_with_the_lights_off},
-    {"the hours may cross midnight", the_hours_may_cross_midnight},
+    {"a schedule may cross midnight", a_schedule_may_cross_midnight},
     {"sunday night runs into monday", sunday_night_runs_into_monday},
-    {"each day has its own hours", each_day_has_its_own_hours},
-    {"the next opening skips days off", the_next_opening_skips_days_off},
-    {"a day off keeps the train still", a_day_off_keeps_the_train_still},
-    {"the timetable runs during opening hours", the_timetable_runs_during_opening_hours},
-    {"the hours may run past midnight", the_hours_may_run_past_midnight},
-    {"the hours wait for the clock", the_hours_wait_for_the_clock},
+    {"each day has its own times", each_day_has_its_own_times},
+    {"the next start skips disabled days", the_next_start_skips_disabled_days},
+    {"a disabled day keeps the train still", a_disabled_day_keeps_the_train_still},
+    {"the timetable runs from start to stop", the_timetable_runs_from_start_to_stop},
+    {"the schedule may run past midnight", the_schedule_may_run_past_midnight},
+    {"the schedule waits for the clock", the_schedule_waits_for_the_clock},
     {"crossings are timed at regular speed", crossings_are_timed_at_regular_speed},
     {"crossings are averaged", crossings_are_averaged},
     {"a speed change spoils the crossing", a_speed_change_spoils_the_crossing},

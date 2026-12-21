@@ -106,21 +106,21 @@ static void api_map_zone_stats(const Train *const train, ApiTrainStatus *const o
     out->zones_count = train_zone_count(&train->config);
 }
 
-static void api_map_opening(const int minute, ApiTrainOpening *const out) {
+static void api_map_start(const int minute, ApiTrainStart *const out) {
     out->day = (ApiWeekday)(minute / TRAIN_MINUTES_PER_DAY);
     train_clock_text(minute, out->time);
 }
 
-static ApiTrainStatusHours api_map_hours(const Train *const train) {
-    ApiTrainStatusHours out = {.scheduled = train->hours_known, .open = train->hours_open};
-    if (!train->hours_known) return out;
-    const TrainHours *const hours = &train->config.hours;
-    const int day = train_hours_day_open(hours, train->minute);
-    const int next = train_hours_next_open(hours, train->minute);
-    out.has_closes = day != TRAIN_NO_DAY;
-    if (out.has_closes) memcpy(out.closes, hours->days[day].close, sizeof(out.closes));
-    out.has_opens = day == TRAIN_NO_DAY && next != TRAIN_MINUTE_UNKNOWN;
-    if (out.has_opens) api_map_opening(next, &out.opens);
+static ApiTrainStatusSchedule api_map_schedule(const Train *const train) {
+    ApiTrainStatusSchedule out = {.enabled = train->schedule_known, .active = train->schedule_active};
+    if (!train->schedule_known) return out;
+    const TrainSchedule *const schedule = &train->config.schedule;
+    const int day = train_schedule_active_day(schedule, train->minute);
+    const int next = train_schedule_next_start(schedule, train->minute);
+    out.has_stops = day != TRAIN_NO_DAY;
+    if (out.has_stops) memcpy(out.stops, schedule->days[day].stop, sizeof(out.stops));
+    out.has_starts = day == TRAIN_NO_DAY && next != TRAIN_MINUTE_UNKNOWN;
+    if (out.has_starts) api_map_start(next, &out.starts);
     return out;
 }
 
@@ -135,7 +135,7 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
         .has_problem = train->problem != TRAIN_PROBLEM_NONE,
         .problem = api_map_train_problems[train->problem],
         .running_ms = train->running_ms,
-        .hours = api_map_hours(train),
+        .schedule = api_map_schedule(train),
         .has_time = train->minute != TRAIN_MINUTE_UNKNOWN,
         .has_day = train->minute != TRAIN_MINUTE_UNKNOWN,
         .day = (ApiWeekday)(train->minute / TRAIN_MINUTES_PER_DAY),

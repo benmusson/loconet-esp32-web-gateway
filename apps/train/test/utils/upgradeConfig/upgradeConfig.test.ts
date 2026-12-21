@@ -7,7 +7,7 @@ import upgradeConfig from '../../../src/utils/upgradeConfig'
 const bell = { number: 1, label: 'Bell', momentary: true }
 
 function version3(overrides: Record<string, unknown> = {}) {
-  const { train: _, hours: __, ...rest } = trainConfig()
+  const { train: _, schedule: __, ...rest } = trainConfig()
   return {
     ...rest,
     address: 4,
@@ -46,14 +46,27 @@ describe('upgradeConfig', () => {
     expect(upgraded).not.toHaveProperty('lights_function')
     expect(upgraded).not.toHaveProperty('address')
   })
-  it('gives every day the version 3 hours', () => {
+  it('gives every day the version 3 hours as its start and stop', () => {
     const upgraded = upgradeConfig(version3())
-    expect(upgraded?.hours.enabled).toBe(true)
-    expect(upgraded?.hours.time_zone).toBe('CET-1CEST')
-    expect(upgraded?.hours.days).toHaveLength(7)
-    for (const day of upgraded?.hours.days ?? []) {
-      expect(day).toEqual({ enabled: true, open: '16:30', close: '00:30' })
+    expect(upgraded?.schedule.enabled).toBe(true)
+    expect(upgraded?.schedule.time_zone).toBe('CET-1CEST')
+    expect(upgraded?.schedule.days).toHaveLength(7)
+    for (const day of upgraded?.schedule.days ?? []) {
+      expect(day).toEqual({ enabled: true, start: '16:30', stop: '00:30' })
     }
+    expect(upgraded).not.toHaveProperty('hours')
+  })
+  it('moves each day’s hours to the schedule', () => {
+    const { schedule, ...rest } = trainConfig()
+    const hours = {
+      ...schedule,
+      days: schedule.days.map(({ enabled, start, stop }) => ({
+        enabled,
+        open: start,
+        close: stop,
+      })),
+    }
+    expect(upgradeConfig({ ...rest, hours })).toEqual(trainConfig())
   })
   it('makes the button that had the lights a toggle', () => {
     const upgraded = upgradeConfig(version3({ lights_function: 1 }))
@@ -77,7 +90,7 @@ describe('upgradeConfig', () => {
       false
     )
   })
-  it('makes a timetable and hours from an earlier configuration', () => {
+  it('makes a timetable and a schedule from an earlier configuration', () => {
     const { timetable: _, hours: __, zones } = version3()
     const upgraded = upgradeConfig({
       ...version3(),
@@ -95,12 +108,12 @@ describe('upgradeConfig', () => {
     })
     expect(upgraded?.zones).toEqual(zones)
     expect(upgraded).not.toHaveProperty('guest_mode')
-    expect(upgraded?.hours.enabled).toBe(false)
-    expect(upgraded?.hours.time_zone).toBe('GMT0BST,M3.5.0/1,M10.5.0')
-    expect(upgraded?.hours.days[6]).toEqual({
+    expect(upgraded?.schedule.enabled).toBe(false)
+    expect(upgraded?.schedule.time_zone).toBe('GMT0BST,M3.5.0/1,M10.5.0')
+    expect(upgraded?.schedule.days[6]).toEqual({
       enabled: true,
-      open: '16:30',
-      close: '20:00',
+      start: '16:30',
+      stop: '20:00',
     })
     expect(upgraded?.train.functions[0].lights).toBe(true)
     expect(upgraded?.timetable).toMatchObject({

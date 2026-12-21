@@ -119,7 +119,9 @@ export function createTrainWorld(options: TrainWorldOptions): TrainWorld {
     last = at
     const date = clock()
     const minute =
-      date === null ? null : localWeekMinute(train.config.hours.time_zone, date)
+      date === null
+        ? null
+        : localWeekMinute(train.config.schedule.time_zone, date)
     apply(trainTick(train, at, minute, linkView(link, !powered())))
   }
 

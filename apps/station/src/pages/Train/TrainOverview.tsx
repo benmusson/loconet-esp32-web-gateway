@@ -17,8 +17,8 @@ import ProblemNotice from '../../features/train/components/ProblemNotice'
 import TrainButtons from '../../features/train/components/TrainButtons'
 import useTrainDriver from '../../features/train/hooks/useTrainDriver'
 import directionLabel from '../../features/train/utils/directionLabel'
-import hoursLook from '../../features/train/utils/hoursLook'
 import modeLabel from '../../features/train/utils/modeLabel'
+import scheduleLook from '../../features/train/utils/scheduleLook'
 import useGateway from '../../hooks/useGateway'
 import useZoneLabel from '../../hooks/useZoneLabel'
 import { SPEED_MAX } from '../../utils/clampSpeed'
@@ -42,7 +42,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
   const look = trainStateLook(train.state, power)
   const moving = train.state !== 'stopped'
   const zones = config?.zones ?? NO_ZONES
-  const hours = hoursLook(config?.hours ?? null, train, useZoneLabel())
+  const schedule = scheduleLook(config?.schedule ?? null, train, useZoneLabel())
 
   return (
     <section className="train-hero" data-state={train.state}>
@@ -130,11 +130,11 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
           detail="Since the gateway started"
         />
         <Stat
-          label="Hours"
+          label="Schedule"
           icon="treePine"
-          value={hours.value}
-          detail={hours.detail}
-          tone={hours.open ? 'success' : undefined}
+          value={schedule.value}
+          detail={schedule.detail}
+          tone={schedule.active ? 'success' : undefined}
         />
       </div>
     </section>

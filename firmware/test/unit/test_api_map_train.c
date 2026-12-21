@@ -39,9 +39,10 @@ static void the_defaults_come_from_the_schema(void) {
     TEST_ASSERT(strcmp(config.zones[4].name, "Zone 5") == 0 && config.zones[4].sensor == 5);
     TEST_ASSERT(config.zones[0].approach_speed == 20 && config.zones[0].timeout_s == 30);
     TEST_ASSERT(config.timetable.regular_speed == 40 && config.timetable.dwell_max_s == 45);
-    TEST_ASSERT(config.hours.days[6].enabled);
-    TEST_ASSERT(strcmp(config.hours.days[0].open, "17:00") == 0 && strcmp(config.hours.days[6].close, "21:00") == 0);
-    TEST_ASSERT(strcmp(config.hours.time_zone, "UTC0") == 0 && !config.hours.enabled);
+    TEST_ASSERT(config.schedule.days[6].enabled);
+    TEST_ASSERT(strcmp(config.schedule.days[0].start, "17:00") == 0);
+    TEST_ASSERT(strcmp(config.schedule.days[6].stop, "21:00") == 0);
+    TEST_ASSERT(strcmp(config.schedule.time_zone, "UTC0") == 0 && !config.schedule.enabled);
     TEST_ASSERT(strcmp(config.train.functions[0].label, "Lights") == 0 && train_config_valid(&config));
 }
 
@@ -49,8 +50,8 @@ static void a_config_round_trips(void) {
     TrainConfig config;
     TrainConfig parsed;
     train_default_config(&config);
-    strcpy(config.hours.days[4].close, "02:30");
-    config.hours.days[2].enabled = false;
+    strcpy(config.schedule.days[4].stop, "02:30");
+    config.schedule.days[2].enabled = false;
     config.timetable.reverse_percent = 100;
     TEST_ASSERT(round_trips(&config, &parsed));
     TEST_ASSERT(memcmp(&config, &parsed, sizeof(config)) == 0);
@@ -124,7 +125,7 @@ static void the_status_shows_the_timetable(void) {
     TEST_ASSERT(member(first, "departs_in_ms")->valueint == 5000);
     TEST_ASSERT(cJSON_IsNull(member(first, "arrives_in_ms")) && cJSON_IsNull(member(json, "problem")));
     TEST_ASSERT(cJSON_IsNull(member(json, "message")) && cJSON_IsNull(member(json, "time")));
-    TEST_ASSERT(cJSON_IsNull(member(json, "day")) && cJSON_IsNull(member(member(json, "hours"), "opens")));
+    TEST_ASSERT(cJSON_IsNull(member(json, "day")) && cJSON_IsNull(member(member(json, "schedule"), "starts")));
     cJSON_Delete(json);
 }
 
@@ -147,31 +148,31 @@ static Train scheduled_train(const int minute) {
     TrainConfig config;
     Train train;
     train_default_config(&config);
-    config.hours.enabled = true;
-    for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) config.hours.days[day].enabled = day == 4 || day == 6;
-    strcpy(config.hours.days[6].close, "01:00");
+    config.schedule.enabled = true;
+    for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) config.schedule.days[day].enabled = day == 4 || day == 6;
+    strcpy(config.schedule.days[6].stop, "01:00");
     train_init(&train, &config, 1);
     train_tick(&train, 0, minute, (TrainLink){.held = false});
     return train;
 }
 
-static void the_hours_say_when_the_station_opens(void) {
+static void the_schedule_says_when_the_train_starts(void) {
     const Train train = scheduled_train(train_clock_week_minute(1, 12 * 60));
     cJSON *const json = status_json(&train, 0);
-    const cJSON *const hours = member(json, "hours");
-    TEST_ASSERT(cJSON_IsTrue(member(hours, "scheduled")) && cJSON_IsFalse(member(hours, "open")));
-    TEST_ASSERT(strcmp(text_of(member(hours, "opens"), "day"), "friday") == 0);
-    TEST_ASSERT(strcmp(text_of(member(hours, "opens"), "time"), "17:00") == 0);
-    TEST_ASSERT(cJSON_IsNull(member(hours, "closes")) && strcmp(text_of(json, "day"), "tuesday") == 0);
+    const cJSON *const schedule = member(json, "schedule");
+    TEST_ASSERT(cJSON_IsTrue(member(schedule, "enabled")) && cJSON_IsFalse(member(schedule, "active")));
+    TEST_ASSERT(strcmp(text_of(member(schedule, "starts"), "day"), "friday") == 0);
+    TEST_ASSERT(strcmp(text_of(member(schedule, "starts"), "time"), "17:00") == 0);
+    TEST_ASSERT(cJSON_IsNull(member(schedule, "stops")) && strcmp(text_of(json, "day"), "tuesday") == 0);
     cJSON_Delete(json);
 }
 
-static void the_hours_say_when_the_station_closes(void) {
+static void the_schedule_says_when_the_train_stops(void) {
     const Train train = scheduled_train(train_clock_week_minute(0, 30));
     cJSON *const json = status_json(&train, 0);
-    const cJSON *const hours = member(json, "hours");
-    TEST_ASSERT(cJSON_IsTrue(member(hours, "open")) && cJSON_IsNull(member(hours, "opens")));
-    TEST_ASSERT(strcmp(text_of(hours, "closes"), "01:00") == 0);
+    const cJSON *const schedule = member(json, "schedule");
+    TEST_ASSERT(cJSON_IsTrue(member(schedule, "active")) && cJSON_IsNull(member(schedule, "starts")));
+    TEST_ASSERT(strcmp(text_of(schedule, "stops"), "01:00") == 0);
     cJSON_Delete(json);
 }
 
@@ -197,8 +198,8 @@ static const Test tests[] = {
     {.name = "a stalled train names the zone it missed", .run = a_stalled_train_names_the_zone_it_missed},
     {.name = "the status shows the timetable", .run = the_status_shows_the_timetable},
     {.name = "manual mode has no timetable", .run = manual_mode_has_no_timetable},
-    {.name = "the hours say when the station opens", .run = the_hours_say_when_the_station_opens},
-    {.name = "the hours say when the station closes", .run = the_hours_say_when_the_station_closes},
+    {.name = "the schedule says when the train starts", .run = the_schedule_says_when_the_train_starts},
+    {.name = "the schedule says when the train stops", .run = the_schedule_says_when_the_train_stops},
     {
         .name = "driving by hand takes speed, direction and functions",
         .run = driving_by_hand_takes_speed_direction_and_functions,

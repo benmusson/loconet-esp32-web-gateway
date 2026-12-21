@@ -11,7 +11,7 @@ describe('nextStep', () => {
       'track',
       'lap',
       'stops',
-      'hours',
+      'schedule',
       'done',
       null,
     ])

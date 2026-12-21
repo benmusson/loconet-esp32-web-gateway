@@ -26,9 +26,9 @@ import { saveSettings, startTimetable } from '../../store'
 import timeZoneForIana from '../../utils/timeZoneForIana'
 import SetupBar from './SetupBar'
 import SetupDone from './SetupDone'
-import SetupHours from './SetupHours'
 import SetupLap from './SetupLap'
 import SetupProgress from './SetupProgress'
+import SetupSchedule from './SetupSchedule'
 import SetupStops from './SetupStops'
 import SetupTrack from './SetupTrack'
 import SetupWelcome from './SetupWelcome'
@@ -43,7 +43,7 @@ const steps: Record<
   track: { title: 'Put the train on the track', View: SetupTrack },
   lap: { title: 'Learn the way round', View: SetupLap },
   stops: { title: 'Name the places', View: SetupStops },
-  hours: { title: 'Opening hours', View: SetupHours },
+  schedule: { title: 'Schedule', View: SetupSchedule },
   done: { title: 'All set', View: SetupDone },
 }
 
@@ -55,7 +55,7 @@ export interface SetupPageProps {
 /**
  * The first-time setup, full screen and one friendly step at a time: welcome, put the train on
  * the track, learn the way round on one lap, name the places and pick the stations, set the
- * opening hours, and start the train. Back and Continue stay at the bottom, in reach of a thumb.
+ * schedule, and start the train. Back and Continue stay at the bottom, in reach of a thumb.
  */
 export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
   const settings = useSettings()
@@ -102,10 +102,13 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
       const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
       setDraft({
         ...draft,
-        hours: { ...draft.hours, time_zone: timeZoneForIana(browserZone) },
+        schedule: {
+          ...draft.schedule,
+          time_zone: timeZoneForIana(browserZone),
+        },
       })
     }
-    if (step === 'hours') {
+    if (step === 'schedule') {
       finish.run(async () => {
         await saveSettings({ ...draft })
         go('done', 'push')

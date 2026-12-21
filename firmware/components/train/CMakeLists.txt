@@ -2,7 +2,7 @@ idf_component_register(
     SRCS
         "train.c"
         "train_config.c"
-        "train_hours.c"
+        "train_schedule.c"
         "train_route.c"
         "train_plan.c"
         "train_motion.c"

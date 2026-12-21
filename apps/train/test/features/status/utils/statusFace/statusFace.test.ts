@@ -53,16 +53,16 @@ describe('statusFace', () => {
       countdown: true,
     })
   })
-  it('says when the next show is while closed', () => {
+  it('says when the schedule starts the train', () => {
     expect(
       statusFace(
         train({
           zone: 2,
-          hours: {
-            scheduled: true,
-            open: false,
-            opens: { day: 'friday', time: '17:00' },
-            closes: null,
+          schedule: {
+            enabled: true,
+            active: false,
+            starts: { day: 'friday', time: '17:00' },
+            stops: null,
           },
           time: '10:00',
         }),
@@ -73,7 +73,7 @@ describe('statusFace', () => {
     ).toMatchObject({
       label: 'All tucked in at',
       place: 'Eastgate',
-      detail: 'Next show 5:00 pm',
+      detail: 'Starts at 5:00 pm',
       tone: 'idle',
     })
   })

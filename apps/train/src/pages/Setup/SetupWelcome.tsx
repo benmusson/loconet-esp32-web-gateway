@@ -27,7 +27,7 @@ export default function SetupWelcome() {
           label="Name the places"
           detail="And pick the two stations"
         />
-        <Row leading={<RowIcon name="clock" />} label="Set the opening hours" />
+        <Row leading={<RowIcon name="clock" />} label="Set the schedule" />
       </List>
     </>
   )

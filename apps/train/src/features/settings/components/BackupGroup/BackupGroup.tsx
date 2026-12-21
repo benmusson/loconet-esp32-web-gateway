@@ -34,7 +34,7 @@ export default function BackupGroup({ saved, onRestored }: BackupGroupProps) {
     <>
       <List
         header="Backup"
-        footer="A backup keeps the saved places, stations, timetable and hours for next year."
+        footer="A backup keeps the saved places, stations, timetable and schedule for next year."
       >
         <Row
           leading={<RowIcon name="download" />}

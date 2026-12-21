@@ -98,18 +98,18 @@ static void train_tick_drive(Train *const train, const TrainLink link, TrainOutp
     train->sent_functions = train->functions;
 }
 
-static bool train_tick_hours(Train *const train, const int minute, const int64_t now_ms) {
+static bool train_tick_schedule(Train *const train, const int minute, const int64_t now_ms) {
     const bool minute_changed = minute != train->minute;
     train->minute = (int16_t)minute;
-    const bool known = train->config.hours.enabled && minute != TRAIN_MINUTE_UNKNOWN;
-    const bool open = known && train_hours_day_open(&train->config.hours, minute) != TRAIN_NO_DAY;
-    const bool opens = known && train->hours_known && open && !train->hours_open;
-    const bool closes = known && train->hours_known && !open && train->hours_open;
-    train->hours_known = known;
-    train->hours_open = open;
-    if (opens && train->state != TRAIN_STALLED) train_start(train);
-    if (closes) train_finish(train, true, now_ms);
-    return minute_changed || opens || closes;
+    const bool known = train->config.schedule.enabled && minute != TRAIN_MINUTE_UNKNOWN;
+    const bool active = known && train_schedule_active_day(&train->config.schedule, minute) != TRAIN_NO_DAY;
+    const bool starts = known && train->schedule_known && active && !train->schedule_active;
+    const bool stops = known && train->schedule_known && !active && train->schedule_active;
+    train->schedule_known = known;
+    train->schedule_active = active;
+    if (starts && train->state != TRAIN_STALLED) train_start(train);
+    if (stops) train_finish(train, true, now_ms);
+    return minute_changed || starts || stops;
 }
 
 static void train_tick_running_time(Train *const train, const int64_t now_ms) {
@@ -130,7 +130,7 @@ TrainOutput train_tick(Train *const train, const int64_t now_ms, const int minut
     TrainOutput out = {.changed = false};
     out.changed |= train_tick_power(train, link);
     train_tick_running_time(train, now_ms);
-    out.changed |= train_tick_hours(train, minute, now_ms);
+    out.changed |= train_tick_schedule(train, minute, now_ms);
     out.changed |= train_tick_link(train, link, now_ms, &out);
     out.changed |= train_tick_timers(train, now_ms);
     train_tick_drive(train, link, &out);

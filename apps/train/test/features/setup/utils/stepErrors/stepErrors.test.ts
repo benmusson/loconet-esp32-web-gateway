@@ -7,7 +7,7 @@ describe('stepErrors', () => {
   const config = trainConfig()
   config.train.speed_limit = 50
   config.zones[0] = { ...config.zones[0], name: '' }
-  config.hours.days[2] = { ...config.hours.days[2], open: '' }
+  config.schedule.days[2] = { ...config.schedule.days[2], start: '' }
 
   it('checks the train and its speeds on the track step', () => {
     expect(stepErrors('track', config)).toEqual({
@@ -27,9 +27,9 @@ describe('stepErrors', () => {
       zones: 'Pick at least one station.',
     })
   })
-  it('checks the opening hours on the hours step', () => {
-    expect(stepErrors('hours', config)).toEqual({
-      'hours.days.2.open': 'Pick a time.',
+  it('checks the schedule on the schedule step', () => {
+    expect(stepErrors('schedule', config)).toEqual({
+      'schedule.days.2.start': 'Pick a time.',
     })
   })
   it('lets the welcome and lap steps through', () => {
@@ -40,7 +40,7 @@ describe('stepErrors', () => {
     expect(Object.keys(stepErrors('done', config))).toEqual([
       'zones.0.name',
       'timetable.express_speed',
-      'hours.days.2.open',
+      'schedule.days.2.start',
     ])
   })
 })

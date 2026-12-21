@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Weekday } from '@loconet-web-gateway/api'
 
-/** The days of the week from Monday, in the order the opening hours list them. */
+/** The days of the week from Monday, in the order the schedule lists them. */
 const WEEKDAYS: readonly Weekday[] = [
   'monday',
   'tuesday',

@@ -23,8 +23,8 @@ typedef ApiTrainZone TrainZone;
 /** @brief How the timetable varies its trips. */
 typedef ApiTrainTimetable TrainTimetable;
 
-/** @brief The opening hours of each day, Monday to Sunday, as local HH:MM times. Closing may be after midnight. */
-typedef ApiTrainHours TrainHours;
+/** @brief The start and stop of each day, Monday to Sunday, as local HH:MM times. A stop may be after midnight. */
+typedef ApiTrainSchedule TrainSchedule;
 
 /** @brief The loco that runs as the train and its functions, one of which may be the lights. */
 typedef ApiTrainLoco TrainLoco;
@@ -150,8 +150,8 @@ typedef struct Train {
     LocoNetDirection sent_direction;
     uint32_t sent_functions;
     int64_t last_tick_ms;
-    bool hours_known;
-    bool hours_open;
+    bool schedule_known;
+    bool schedule_active;
     /** @brief Heading for the destination to park there and end the timetable. */
     bool finishing;
     bool finish_lights_off;
@@ -197,7 +197,7 @@ TrainOutput train_drive(Train *train, const TrainDriveRequest *request);
 TrainOutput train_sensor(Train *train, uint16_t address, bool on, int64_t now_ms);
 
 /**
- * @brief Advance timers and the opening hours, and say what to send.
+ * @brief Advance timers and the schedule, and say what to send.
  * @param minute The local minute of the week from Monday 00:00, or TRAIN_MINUTE_UNKNOWN before the clock is set.
  */
 TrainOutput train_tick(Train *train, int64_t now_ms, int minute, TrainLink link);
@@ -208,13 +208,13 @@ uint8_t train_next_zone(const Train *train, uint8_t zone);
 bool train_moving(const Train *train);
 
 /**
- * @brief The day, 0 for Monday, whose opening holds @p minute of the week, or TRAIN_NO_DAY. A day closing before it
- *        opens runs past midnight into the next day, and Sunday's into Monday.
+ * @brief The day, 0 for Monday, whose start to stop window holds @p minute of the week, or TRAIN_NO_DAY. A day that
+ *        stops before it starts runs past midnight into the next day, and Sunday's into Monday.
  */
-int train_hours_day_open(const TrainHours *hours, int minute);
+int train_schedule_active_day(const TrainSchedule *schedule, int minute);
 
-/** @brief The minute of the week of the next opening after @p minute, or TRAIN_MINUTE_UNKNOWN with no day on. */
-int train_hours_next_open(const TrainHours *hours, int minute);
+/** @brief The minute of the week of the next start after @p minute, or TRAIN_MINUTE_UNKNOWN with no day enabled. */
+int train_schedule_next_start(const TrainSchedule *schedule, int minute);
 
 /** @brief The bit of the lights function, or 0 when no function is the lights. */
 uint32_t train_lights_mask(const TrainLoco *loco);

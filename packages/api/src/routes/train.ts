@@ -55,14 +55,14 @@ export const trainRoutes = defineRoutes('train', [
     method: 'get',
     path: '/api/train/settings',
     operationId: 'getTrainSettings',
-    summary: 'The train, its zones, timetable and hours',
+    summary: 'The train, its zones, timetable and schedule',
     responses: { 200: json('Settings', TrainSettings) },
   },
   {
     method: 'put',
     path: '/api/train/settings',
     operationId: 'setTrainSettings',
-    summary: 'Save the train, its zones, timetable and hours',
+    summary: 'Save the train, its zones, timetable and schedule',
     description:
       'Takes effect at once and is kept across restarts. A running train is stopped first.',
     body: TrainConfig,

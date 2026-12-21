@@ -45,12 +45,12 @@ describe('settings', () => {
     expect(schemaErrors('TrainConfig', extra)).toBeNull()
   })
 
-  it('opens every evening', () => {
-    const { hours } = villageConfig(() => false)
-    expect(hours.enabled).toBe(true)
-    expect(hours.days).toHaveLength(7)
-    expect(hours.days.every((day) => day.enabled && day.open === '17:00')).toBe(
-      true
-    )
+  it('starts every evening', () => {
+    const { schedule } = villageConfig(() => false)
+    expect(schedule.enabled).toBe(true)
+    expect(schedule.days).toHaveLength(7)
+    expect(
+      schedule.days.every((day) => day.enabled && day.start === '17:00')
+    ).toBe(true)
   })
 })
