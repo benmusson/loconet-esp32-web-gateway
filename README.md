@@ -27,20 +27,20 @@ page works in setup mode with no internet connection.
 | `tools/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
 | `tools/host-tests/` | `npm run test:host`, which runs the host tests and the contract check |
 | `tools/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
-| `tools/flasher/` | The browser flasher page, published with each release |
 | `generated/` | Everything generated from `packages/`, `kit/` and `apps/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
 | `hardware/` | The board's design files, datasheets and reference |
 
 ## Install
 
-Flash the board from the [browser page](https://benmusson.github.io/loconet-esp32-web-gateway/), in Chrome or
-Edge on a computer, with DIP switches 6 and 8 ON. It installs the latest release. Later releases install from the
-Command Station's System page: download `loconet-esp32-web-gateway.bin` from the
-[latest release](https://github.com/benmusson/loconet-esp32-web-gateway/releases/latest) and choose it under
-Firmware.
+Each [release](https://github.com/benmusson/loconet-esp32-web-gateway/releases/latest) has
+`loconet-esp32-web-gateway-merged.bin`, which flashes at 0x0 with DIP switches 6 and 8 ON:
 
-A tag starting with `v` runs every check and build, then makes a release with the app image, a merged image
-for flashing at 0x0 and `flash_args`, and publishes the flasher page from `tools/flasher/`.
+```powershell
+esptool.py --chip esp32 -p COM6 -b 460800 write_flash 0x0 loconet-esp32-web-gateway-merged.bin
+```
+
+Later releases install from the Command Station's System page: download `loconet-esp32-web-gateway.bin` and
+choose it under Firmware. A tag starting with `v` runs every check and build, then makes the release.
 
 ## Build and flash
 
