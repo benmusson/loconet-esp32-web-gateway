@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Slot, Throttle } from '@loconet-web-gateway/api'
-
-import { THROTTLE_ID } from '../status.ts'
 import { heldThrottle } from '../throttle.ts'
+import { THROTTLE_ID } from '../throttleId.ts'
 import { functionList, type TrainDriveOutput } from './core/index.ts'
 import type { Link } from './link.ts'
 

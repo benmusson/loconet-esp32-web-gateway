@@ -11,6 +11,7 @@ export const TRAIN_TIMETABLE_LENGTH = 4
 export const TRAIN_EXTRA_LAPS_LIMIT = 3
 
 export const TRAIN_MESSAGE_LENGTH = 95
+export const TRAIN_DAYS = 7
 
 const ClockTime = Type.String({
   minLength: 5,
@@ -80,10 +81,32 @@ export const TrainFunction = Type.Object(
       default: false,
       description: 'On only while the button is held, like a horn.',
     }),
+    lights: Type.Boolean({
+      default: false,
+      description:
+        'The lights: turned on when the timetable starts and off when it finishes. One function at most, and not a momentary one.',
+    }),
   },
   { $id: 'TrainFunction' }
 )
 export type TrainFunction = Static<typeof TrainFunction>
+
+export const TrainLoco = Type.Object(
+  {
+    address: withDefault(LocoAddress, 2),
+    speed_limit: withDefault(ThrottleSpeed, 80),
+    functions: Type.Array(TrainFunction, {
+      maxItems: TRAIN_FUNCTION_LIMIT,
+      default: [{ number: 0, label: 'Lights', momentary: false, lights: true }],
+      description: 'Each with its own number.',
+    }),
+  },
+  {
+    $id: 'TrainLoco',
+    description: 'The loco that runs as the train, and its function buttons.',
+  }
+)
+export type TrainLoco = Static<typeof TrainLoco>
 
 const timetableSpeed = (value: number) =>
   Type.Integer({ minimum: 1, maximum: 126, default: value })
@@ -127,11 +150,48 @@ export const TrainTimetable = Type.Object(
 )
 export type TrainTimetable = Static<typeof TrainTimetable>
 
-export const TrainHours = Type.Object(
+export const Weekday = Type.Union(
+  [
+    Type.Literal('monday'),
+    Type.Literal('tuesday'),
+    Type.Literal('wednesday'),
+    Type.Literal('thursday'),
+    Type.Literal('friday'),
+    Type.Literal('saturday'),
+    Type.Literal('sunday'),
+  ],
+  { $id: 'Weekday' }
+)
+export type Weekday = Static<typeof Weekday>
+
+export const TrainDay = Type.Object(
   {
-    enabled: Type.Boolean({ default: false }),
+    enabled: Type.Boolean({ default: true }),
     open: withDefault(ClockTime, '17:00'),
     close: withDefault(ClockTime, '21:00'),
+  },
+  {
+    $id: 'TrainDay',
+    description:
+      'One day’s hours. A closing time at or before the opening time is after midnight, in the next day’s early hours.',
+  }
+)
+export type TrainDay = Static<typeof TrainDay>
+
+const defaultDay: TrainDay = { enabled: true, open: '17:00', close: '21:00' }
+
+export const TrainHours = Type.Object(
+  {
+    enabled: Type.Boolean({
+      default: false,
+      description: 'Run on a schedule: start and finish by the days’ hours.',
+    }),
+    days: Type.Array(TrainDay, {
+      minItems: TRAIN_DAYS,
+      maxItems: TRAIN_DAYS,
+      default: Array.from({ length: TRAIN_DAYS }, () => defaultDay),
+      description: 'Monday to Sunday.',
+    }),
     time_zone: Type.String({
       minLength: 1,
       maxLength: 47,
@@ -142,33 +202,20 @@ export const TrainHours = Type.Object(
   {
     $id: 'TrainHours',
     description:
-      'The timetable starts at opening time and finishes at the next station at closing time. Closing may be after midnight.',
+      'On each day that is on, the timetable starts at opening time and finishes at the next station at closing time.',
   }
 )
 export type TrainHours = Static<typeof TrainHours>
 
 export const TrainConfig = Type.Object(
   {
-    address: withDefault(LocoAddress, 2),
-    speed_limit: withDefault(ThrottleSpeed, 80),
-    lights_function: Type.Union(
-      [Type.Integer({ minimum: 0, maximum: 28 }), Type.Null()],
-      {
-        default: 0,
-        description:
-          'Turned on when the timetable starts and off when it finishes.',
-      }
-    ),
+    train: TrainLoco,
     zones: Type.Array(TrainZone, {
       minItems: 1,
       maxItems: TRAIN_ZONE_LIMIT,
       default: defaultZones,
       description:
         'In the order the train passes them running forward. Running in reverse passes them the other way.',
-    }),
-    functions: Type.Array(TrainFunction, {
-      maxItems: TRAIN_FUNCTION_LIMIT,
-      default: [{ number: 0, label: 'Lights', momentary: false }],
     }),
     timetable: TrainTimetable,
     hours: TrainHours,
@@ -275,6 +322,12 @@ export const TrainZoneStats = Type.Object(
 )
 export type TrainZoneStats = Static<typeof TrainZoneStats>
 
+export const TrainOpening = Type.Object(
+  { day: Weekday, time: ClockTime },
+  { $id: 'TrainOpening' }
+)
+export type TrainOpening = Static<typeof TrainOpening>
+
 export const TrainStatus = Type.Object(
   {
     state: TrainState,
@@ -327,11 +380,22 @@ export const TrainStatus = Type.Object(
         description: 'Hours are enabled and the gateway knows the time.',
       }),
       open: Type.Boolean({
-        description: 'The current time is between opening and closing.',
+        description: 'The current time is between a day’s opening and closing.',
+      }),
+      opens: Type.Union([TrainOpening, Type.Null()], {
+        description:
+          'The next opening while scheduled and closed. Null while open, or with no day on.',
+      }),
+      closes: Type.Union([ClockTime, Type.Null()], {
+        description: 'When the current opening closes. Null while closed.',
       }),
     }),
     time: Type.Union([ClockTime, Type.Null()], {
-      description: 'The gateway’s local time, once set from the network.',
+      description: 'The gateway’s local time, once its clock is set.',
+    }),
+    day: Type.Union([Weekday, Type.Null()], {
+      description:
+        'The gateway’s local day of the week, once its clock is set.',
     }),
   },
   { $id: 'TrainStatus' }

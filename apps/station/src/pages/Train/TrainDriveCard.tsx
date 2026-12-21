@@ -21,7 +21,7 @@ export interface TrainDriveCardProps {
 export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
   const driver = useTrainDriver(train)
   const buttons = config ? trainButtons(config) : []
-  const limit = config?.speed_limit ?? SPEED_MAX
+  const limit = config?.train.speed_limit ?? SPEED_MAX
 
   return (
     <Card

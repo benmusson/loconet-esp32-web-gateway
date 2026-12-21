@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stdio.h>
+#include <string.h>
 
 #include "api_map_layout.h"
 #include "api_map_throttle.h"
@@ -50,13 +51,13 @@ static bool api_map_train_message(const Train *const train, char *const out, con
         snprintf(out, size, "%s didn't detect the train", zone);
         return true;
     case TRAIN_PROBLEM_NO_CONTROL:
-        snprintf(out, size, "Couldn't take control of loco %u", train->config.address);
+        snprintf(out, size, "Couldn't take control of loco %u", train->config.train.address);
         return true;
     case TRAIN_PROBLEM_POWER_OFF:
         snprintf(out, size, "Stopped: track power went off");
         return true;
     case TRAIN_PROBLEM_TAKEN_OVER:
-        snprintf(out, size, "Stopped: another throttle took loco %u", train->config.address);
+        snprintf(out, size, "Stopped: another throttle took loco %u", train->config.train.address);
         return true;
     default:
         return false;
@@ -105,8 +106,25 @@ static void api_map_zone_stats(const Train *const train, ApiTrainStatus *const o
     out->zones_count = train_zone_count(&train->config);
 }
 
+static void api_map_opening(const int minute, ApiTrainOpening *const out) {
+    out->day = (ApiWeekday)(minute / TRAIN_MINUTES_PER_DAY);
+    train_clock_text(minute, out->time);
+}
+
+static ApiTrainStatusHours api_map_hours(const Train *const train) {
+    ApiTrainStatusHours out = {.scheduled = train->hours_known, .open = train->hours_open};
+    if (!train->hours_known) return out;
+    const TrainHours *const hours = &train->config.hours;
+    const int day = train_hours_day_open(hours, train->minute);
+    const int next = train_hours_next_open(hours, train->minute);
+    out.has_closes = day != TRAIN_NO_DAY;
+    if (out.has_closes) memcpy(out.closes, hours->days[day].close, sizeof(out.closes));
+    out.has_opens = day == TRAIN_NO_DAY && next != TRAIN_MINUTE_UNKNOWN;
+    if (out.has_opens) api_map_opening(next, &out.opens);
+    return out;
+}
+
 void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTrainStatus *const out) {
-    const ApiTrainStatusHours hours = {.scheduled = train->hours_known, .open = train->hours_open};
     *out = (ApiTrainStatus){
         .state = api_map_train_states[train->state],
         .mode = train->mode == TRAIN_MODE_TIMETABLE ? API_TRAIN_STATUS_MODE_TIMETABLE : API_TRAIN_STATUS_MODE_MANUAL,
@@ -117,8 +135,10 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
         .has_problem = train->problem != TRAIN_PROBLEM_NONE,
         .problem = api_map_train_problems[train->problem],
         .running_ms = train->running_ms,
-        .hours = hours,
+        .hours = api_map_hours(train),
         .has_time = train->minute != TRAIN_MINUTE_UNKNOWN,
+        .has_day = train->minute != TRAIN_MINUTE_UNKNOWN,
+        .day = (ApiWeekday)(train->minute / TRAIN_MINUTES_PER_DAY),
     };
     api_map_zone(train->zone, &out->has_zone, &out->zone);
     api_map_zone(train_next_zone(train, train->zone), &out->has_next_zone, &out->next_zone);

@@ -9,9 +9,10 @@
 #include "train_clock.h"
 
 #define GATEWAY_TRAIN_ALL_FUNCTIONS ((1u << THROTTLE_FUNCTION_COUNT) - 1)
+#define GATEWAY_TRAIN_SUNDAY_FROM_MONDAY 6
 
 static TrainLink gateway_train_link(GatewayState *const state) {
-    const Throttle *const throttle = throttle_find(&state->throttles, state->train.config.address);
+    const Throttle *const throttle = throttle_find(&state->throttles, state->train.config.train.address);
     const bool power_off = state->layout.power.state == LAYOUT_POWER_OFF;
     if (!throttle) return (TrainLink){.power_off = power_off};
     return (TrainLink){
@@ -25,13 +26,14 @@ static TrainLink gateway_train_link(GatewayState *const state) {
 static int gateway_train_minute(void) {
     struct tm local;
     if (!network_time_local(&local)) return TRAIN_MINUTE_UNKNOWN;
-    return local.tm_hour * TRAIN_MINUTES_PER_HOUR + local.tm_min;
+    const int day = (local.tm_wday + GATEWAY_TRAIN_SUNDAY_FROM_MONDAY) % TRAIN_DAYS_PER_WEEK;
+    return train_clock_week_minute(day, local.tm_hour * TRAIN_MINUTES_PER_HOUR + local.tm_min);
 }
 
 static void gateway_train_acquire(GatewayState *const state, const int64_t now_ms) {
     ThrottleOutbox outbox = {.count = 0};
     Throttle *throttle;
-    const uint16_t address = state->train.config.address;
+    const uint16_t address = state->train.config.train.address;
     const ThrottleAcquireResult result = throttle_acquire(&state->throttles, address, true, now_ms, &outbox, &throttle);
     if (result == THROTTLE_ACQUIRE_FULL) return;
     gateway_send_outbox(&outbox);
@@ -39,7 +41,7 @@ static void gateway_train_acquire(GatewayState *const state, const int64_t now_m
 }
 
 static void gateway_train_drive(GatewayState *const state, const TrainOutput *const output) {
-    Throttle *const throttle = throttle_find(&state->throttles, state->train.config.address);
+    Throttle *const throttle = throttle_find(&state->throttles, state->train.config.train.address);
     if (!throttle) return;
     const ThrottleDrive drive = {
         .set_speed = true,

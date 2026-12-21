@@ -11,6 +11,6 @@ import liveThrottle from '../../utils/liveThrottle'
  */
 export default function useLiveThrottle(throttle: Throttle): Throttle {
   const train = useGateway((state) => state.train)
-  const address = useTrainConfig()?.address
+  const address = useTrainConfig()?.train.address
   return liveThrottle(throttle, train, address ?? null)
 }

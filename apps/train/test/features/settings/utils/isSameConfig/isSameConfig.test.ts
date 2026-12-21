@@ -7,8 +7,8 @@ import isSameConfig from '../../../../../src/features/settings/utils/isSameConfi
 describe('isSameConfig', () => {
   it('is true for equal settings and false after a change', () => {
     expect(isSameConfig(trainConfig(), trainConfig())).toBe(true)
-    expect(isSameConfig(trainConfig(), trainConfig({ speed_limit: 41 }))).toBe(
-      false
-    )
+    const changed = trainConfig()
+    changed.train.speed_limit = 41
+    expect(isSameConfig(trainConfig(), changed)).toBe(false)
   })
 })

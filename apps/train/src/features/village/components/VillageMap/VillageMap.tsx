@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
-import { zoneName } from '@loconet-web-gateway/common'
+import { lightsFunction, zoneName } from '@loconet-web-gateway/common'
 import {
   REDUCED_MOTION_QUERY,
   useElementSize,
@@ -117,9 +117,8 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
   const stop = describeStatus(train, config, power).nextStopZone
-  const lightsOn =
-    config.lights_function !== null &&
-    (train.functions[config.lights_function] ?? false)
+  const lights = lightsFunction(config.train)
+  const lightsOn = lights !== null && (train.functions[lights] ?? false)
   const lost = train.zone === null || train.zone > config.zones.length
   const running = isTimetableRunning(train)
   const follow = running || isMoving(train) || train.state === 'stalled'
@@ -245,7 +244,10 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
             lightsOn={lightsOn}
             moving={isMoving(train)}
             stalled={train.state === 'stalled'}
-            pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
+            pace={Math.min(
+              1,
+              train.speed / Math.max(1, config.train.speed_limit)
+            )}
             sound={
               trainSound(train, config) ?? (celebrating ? 'whistle' : null)
             }

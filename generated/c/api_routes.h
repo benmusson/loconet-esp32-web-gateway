@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
+/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -110,6 +110,18 @@ esp_err_t api_get_network_ok(httpd_req_t *req, const ApiNetworkSettings *body);
 /** @brief PUT /api/system/network: Change network settings and restart. */
 esp_err_t api_set_network(httpd_req_t *req, const ApiSetNetworkBody *body);
 esp_err_t api_set_network_accepted(httpd_req_t *req);
+
+/** @brief GET /api/system/time: The clock and how it is set. */
+esp_err_t api_get_time(httpd_req_t *req);
+esp_err_t api_get_time_ok(httpd_req_t *req, const ApiGatewayClock *body);
+
+/** @brief POST /api/system/time: Set the clock by hand. */
+esp_err_t api_set_time(httpd_req_t *req, const ApiClockSet *body);
+esp_err_t api_set_time_ok(httpd_req_t *req, const ApiGatewayClock *body);
+
+/** @brief PUT /api/system/time/settings: Change how the clock is set. */
+esp_err_t api_set_time_settings(httpd_req_t *req, const ApiTimeSettings *body);
+esp_err_t api_set_time_settings_ok(httpd_req_t *req, const ApiGatewayClock *body);
 
 /** @brief POST /api/system/firmware: Install new firmware. */
 esp_err_t api_install_firmware(httpd_req_t *req);

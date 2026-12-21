@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
+/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
 
 #include "api_routes.h"
 
@@ -13,8 +13,10 @@
 #define API_ACQUIRE_THROTTLE_BODY_LIMIT 256
 #define API_DRIVE_THROTTLE_BODY_LIMIT 764
 #define API_DRIVE_TRAIN_BODY_LIMIT 720
-#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 7314
+#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8788
 #define API_SET_NETWORK_BODY_LIMIT 1616
+#define API_SET_TIME_BODY_LIMIT 256
+#define API_SET_TIME_SETTINGS_BODY_LIMIT 816
 
 static esp_err_t api_route_reject(httpd_req_t *const req, const ApiError *const error) {
     return web_server_send_error(req, "400 Bad Request", "bad_request", error->message);
@@ -135,6 +137,28 @@ static esp_err_t api_route_set_network(httpd_req_t *const req) {
     return api_set_network(req, &body);
 }
 
+static esp_err_t api_route_set_time(httpd_req_t *const req) {
+    ApiError error;
+    cJSON *const json = web_server_read_json(req, API_SET_TIME_BODY_LIMIT);
+    if (!json) return api_route_reject_body(req, API_SET_TIME_BODY_LIMIT);
+    ApiClockSet body;
+    const bool parsed = api_clock_set_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    if (!parsed) return api_route_reject(req, &error);
+    return api_set_time(req, &body);
+}
+
+static esp_err_t api_route_set_time_settings(httpd_req_t *const req) {
+    ApiError error;
+    cJSON *const json = web_server_read_json(req, API_SET_TIME_SETTINGS_BODY_LIMIT);
+    if (!json) return api_route_reject_body(req, API_SET_TIME_SETTINGS_BODY_LIMIT);
+    ApiTimeSettings body;
+    const bool parsed = api_time_settings_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    if (!parsed) return api_route_reject(req, &error);
+    return api_set_time_settings(req, &body);
+}
+
 esp_err_t api_get_status_ok(httpd_req_t *const req, const ApiStatus *const body) {
     return web_server_send_json(req, "200 OK", api_status_to_json(body));
 }
@@ -236,6 +260,18 @@ esp_err_t api_set_network_accepted(httpd_req_t *const req) {
     return httpd_resp_send(req, NULL, 0);
 }
 
+esp_err_t api_get_time_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
+    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+}
+
+esp_err_t api_set_time_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
+    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+}
+
+esp_err_t api_set_time_settings_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
+    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+}
+
 esp_err_t api_install_firmware_accepted(httpd_req_t *const req, const ApiInstallFirmwareResponse *const body) {
     return web_server_send_json(req, "202 Accepted", api_install_firmware_response_to_json(body));
 }
@@ -269,6 +305,9 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/events", .method = HTTP_GET, .handler = api_events, .is_websocket = true},
     {.uri = "/api/system/network", .method = HTTP_GET, .handler = api_get_network},
     {.uri = "/api/system/network", .method = HTTP_PUT, .handler = api_route_set_network},
+    {.uri = "/api/system/time", .method = HTTP_GET, .handler = api_get_time},
+    {.uri = "/api/system/time", .method = HTTP_POST, .handler = api_route_set_time},
+    {.uri = "/api/system/time/settings", .method = HTTP_PUT, .handler = api_route_set_time_settings},
     {.uri = "/api/system/firmware", .method = HTTP_POST, .handler = api_install_firmware},
     {.uri = "/api/system/restart", .method = HTTP_POST, .handler = api_restart},
     {.uri = "/api/system/log", .method = HTTP_GET, .handler = api_get_log},

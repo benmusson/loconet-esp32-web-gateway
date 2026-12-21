@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import type { ClockSource } from '@loconet-web-gateway/api'
 import { formatDuration } from '@loconet-web-gateway/common'
 import { Badge, Card, DescriptionList, Section } from '@loconet-web-gateway/ui'
 
@@ -14,6 +15,12 @@ import useGatewayNow from '../../hooks/useGatewayNow'
 import useZoneLabel from '../../hooks/useZoneLabel'
 import formatAge from '../../utils/formatAge'
 import humanize from '../../utils/humanize'
+
+const CLOCK_SOURCES: Record<ClockSource, string> = {
+  network: 'Network time',
+  manual: 'Set by hand',
+  unset: 'Not set',
+}
 
 /**
  * Key figures, then firmware, memory, network and bus counters from the latest status.
@@ -106,9 +113,14 @@ export default function StatusOverview() {
               ],
               [
                 'Local time',
-                system.time
-                  ? `${formatDateTime(system.time)} ${zone}`.trim()
-                  : 'Not set yet',
+                system.time ? (
+                  <span key="time" className="system-inline">
+                    {`${formatDateTime(system.time)} ${zone}`.trim()}
+                    <Badge tone="outline">{CLOCK_SOURCES[system.clock]}</Badge>
+                  </span>
+                ) : (
+                  'Not set yet'
+                ),
               ],
             ]}
           />

@@ -22,9 +22,12 @@ describe('settingsProblems', () => {
   it('numbers a place or button without a name', () => {
     const unnamed = trainConfig()
     unnamed.zones[0] = { ...unnamed.zones[0], name: ' ' }
-    unnamed.functions[0] = { ...unnamed.functions[0], label: '' }
+    unnamed.train.functions[0] = { ...unnamed.train.functions[0], label: '' }
     const problems = settingsProblems(
-      { 'zones.0.name': 'Enter a name.', 'functions.0.label': 'Enter a name.' },
+      {
+        'zones.0.name': 'Enter a name.',
+        'train.functions.0.label': 'Enter a name.',
+      },
       unnamed
     )
     expect(problems.map((problem) => problem.title)).toEqual([
@@ -38,7 +41,7 @@ describe('settingsProblems', () => {
       {
         'timetable.express_speed': 'Keep it at or below the top speed.',
         'timetable.dwell_max_s': 'Make it at least the shortest wait.',
-        'hours.close': 'Pick a time.',
+        'hours.time_zone': 'Pick a time zone.',
         zones: 'Pick at least one station.',
       },
       config
@@ -46,8 +49,20 @@ describe('settingsProblems', () => {
     expect(problems.map(({ title, hash }) => ({ title, hash }))).toEqual([
       { title: 'Express speed', hash: '#/settings/timetable' },
       { title: 'Longest wait', hash: null },
-      { title: 'Closes', hash: null },
+      { title: 'Time zone', hash: null },
       { title: 'Places', hash: null },
+    ])
+  })
+  it('names the day of an opening time to fix', () => {
+    expect(
+      settingsProblems({ 'hours.days.4.close': 'Pick a closing time.' }, config)
+    ).toEqual([
+      {
+        path: 'hours.days.4.close',
+        title: 'Friday: closes',
+        message: 'Pick a closing time.',
+        hash: null,
+      },
     ])
   })
 })

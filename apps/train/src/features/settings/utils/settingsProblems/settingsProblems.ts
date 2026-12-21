@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
+import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
 
 import type { ConfigErrors } from '../../../../utils/validateConfig'
 import settingsHash from '../settingsHash'
@@ -13,11 +14,10 @@ export interface SettingsProblem {
 }
 
 const FIELDS: Record<string, string> = {
-  address: 'Train number',
-  speed_limit: 'Top speed',
-  lights_function: 'Lights',
+  'train.address': 'Train number',
+  'train.speed_limit': 'Top speed',
+  'train.functions': 'Buttons',
   zones: 'Places',
-  functions: 'Buttons',
   'timetable.dwell_min_s': 'Shortest wait',
   'timetable.dwell_max_s': 'Longest wait',
   'timetable.leisurely_speed': 'Leisurely speed',
@@ -27,8 +27,6 @@ const FIELDS: Record<string, string> = {
   'timetable.extra_laps_percent': 'Extra laps',
   'timetable.extra_laps_max': 'Most extra laps',
   'timetable.pace_percent': 'Leisurely or express',
-  'hours.open': 'Opens',
-  'hours.close': 'Closes',
   'hours.time_zone': 'Time zone',
 }
 
@@ -43,6 +41,25 @@ const PLACE_FIELDS: Record<string, string> = {
 const BUTTON_FIELDS: Record<string, string> = {
   label: 'label',
   number: 'button on the train',
+  momentary: 'hold to use',
+}
+
+const DAY_FIELDS: Record<string, string> = {
+  open: 'opens',
+  close: 'closes',
+}
+
+function dayProblem(path: string, message: string): SettingsProblem | null {
+  const match = /^hours\.days\.(\d+)\.(\w+)$/.exec(path)
+  if (!match) return null
+  const [, at, field] = match
+  const day = weekdayName(WEEKDAYS[Number(at)])
+  return {
+    path,
+    title: `${day}: ${DAY_FIELDS[field] ?? field}`,
+    message,
+    hash: null,
+  }
 }
 
 const ON_ROOT = /^timetable\.dwell_/
@@ -52,7 +69,7 @@ function itemProblem(
   message: string,
   config: TrainConfig
 ): SettingsProblem | null {
-  const match = /^(zones|functions)\.(\d+)\.(\w+)$/.exec(path)
+  const match = /^(zones|train\.functions)\.(\d+)\.(\w+)$/.exec(path)
   if (!match) return null
   const [, list, at, field] = match
   const number = Number(at) + 1
@@ -65,7 +82,8 @@ function itemProblem(
       hash: settingsHash('places', number),
     }
   }
-  const label = config.functions[number - 1]?.label.trim() || `Button ${number}`
+  const label =
+    config.train.functions[number - 1]?.label.trim() || `Button ${number}`
   return {
     path,
     title: `${label}: ${BUTTON_FIELDS[field] ?? field}`,
@@ -86,7 +104,8 @@ export default function settingsProblems(
 ): SettingsProblem[] {
   return Object.entries(errors).map(
     ([path, message]) =>
-      itemProblem(path, message, config) ?? {
+      itemProblem(path, message, config) ??
+      dayProblem(path, message) ?? {
         path,
         title: FIELDS[path] ?? path,
         message,

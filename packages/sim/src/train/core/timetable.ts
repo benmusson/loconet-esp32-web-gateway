@@ -10,8 +10,10 @@ import type { Train } from './types.ts'
  * The bit mask of the lights function, or 0 when there is none.
  * @param train The train.
  */
-export const lightsMask = (train: Train) =>
-  train.config.lights_function === null ? 0 : 2 ** train.config.lights_function
+export function lightsMask(train: Train): number {
+  const lights = train.config.train.functions.find((button) => button.lights)
+  return lights ? 2 ** lights.number : 0
+}
 
 /**
  * Leave the station on the first trip of the plan, in its direction and at its pace.

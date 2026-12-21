@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainHours } from '@loconet-web-gateway/api'
+import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
 import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
 
+import replaceAt from '../../utils/replaceAt'
+import sameHoursEveryDay from '../../utils/sameHoursEveryDay'
 import timeZoneChoices from '../../utils/timeZoneChoices'
 import type { ConfigErrors } from '../../utils/validateConfig'
+import HoursDayRow from '../HoursDayRow'
 
 export interface HoursGroupProps {
   hours: TrainHours
@@ -12,9 +16,23 @@ export interface HoursGroupProps {
   onChange: (hours: TrainHours) => void
 }
 
+function hasDayErrors(errors: ConfigErrors): boolean {
+  return Object.keys(errors).some(
+    (path) => path.startsWith('hours.days.') || path === 'hours.time_zone'
+  )
+}
+
+function isSameEveryDay(hours: TrainHours): boolean {
+  const [first] = hours.days
+  return hours.days.every(
+    (day) => day.enabled && day.open === first.open && day.close === first.close
+  )
+}
+
 /**
- * The station's opening hours as a list: a switch for starting and finishing by itself each day,
- * then, while it is on, when the station opens and closes and in which time zone.
+ * The station's opening hours as a list: a switch to run on a schedule, then, while it is on,
+ * each day from Monday with its own times and a switch, a way to give every day the same hours,
+ * and the time zone.
  */
 export default function HoursGroup({
   hours,
@@ -22,45 +40,39 @@ export default function HoursGroup({
   header,
   onChange,
 }: HoursGroupProps) {
-  const shown =
-    hours.enabled ||
-    Boolean(
-      errors['hours.open'] || errors['hours.close'] || errors['hours.time_zone']
-    )
+  const shown = hours.enabled || hasDayErrors(errors)
+  const dayError = (index: number) =>
+    errors[`hours.days.${index}.open`] ?? errors[`hours.days.${index}.close`]
   return (
     <List
       header={header}
-      footer="The train starts at opening time and finishes at the next station at closing time. The gateway needs the network to know the time."
+      footer="On each day that is on, the train starts at opening time and finishes at the next station at closing time. A closing time before the opening time is after midnight."
     >
       <SwitchRow
-        label="Open every day"
+        label="Run on a schedule"
         checked={hours.enabled}
         onCheckedChange={(enabled) => onChange({ ...hours, enabled })}
       />
       {shown && (
         <>
-          <Row label="Opens" field error={errors['hours.open']}>
-            <input
-              className="ui-row-input"
-              type="time"
-              value={hours.open}
-              aria-invalid={errors['hours.open'] ? true : undefined}
-              onChange={(event) =>
-                onChange({ ...hours, open: event.target.value })
+          {WEEKDAYS.map((weekday, index) => (
+            <HoursDayRow
+              key={weekday}
+              name={weekdayName(weekday)}
+              day={hours.days[index]}
+              error={dayError(index)}
+              onChange={(day) =>
+                onChange({ ...hours, days: replaceAt(hours.days, index, day) })
               }
             />
-          </Row>
-          <Row label="Closes" field error={errors['hours.close']}>
-            <input
-              className="ui-row-input"
-              type="time"
-              value={hours.close}
-              aria-invalid={errors['hours.close'] ? true : undefined}
-              onChange={(event) =>
-                onChange({ ...hours, close: event.target.value })
-              }
+          ))}
+          {!isSameEveryDay(hours) && (
+            <Row
+              label="Same hours every day"
+              tone="accent"
+              onClick={() => onChange(sameHoursEveryDay(hours))}
             />
-          </Row>
+          )}
           <Row label="Time zone" field error={errors['hours.time_zone']}>
             <select
               className="ui-row-select"

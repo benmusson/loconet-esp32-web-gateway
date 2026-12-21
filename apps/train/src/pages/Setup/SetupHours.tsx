@@ -3,7 +3,8 @@ import HoursGroup from '../../components/HoursGroup'
 import type { SetupStepProps } from './setupStep'
 
 /**
- * Setup step 5: when the station opens and closes each day, and in which time zone.
+ * Setup step 5: the days the station opens, when it opens and closes on each, and in which time
+ * zone.
  */
 export default function SetupHours({
   config,
@@ -13,7 +14,7 @@ export default function SetupHours({
   return (
     <>
       <p className="setup-lead">
-        The train can start and finish by itself every day.
+        The train can start and finish by itself on the days you pick.
       </p>
       <HoursGroup
         hours={config.hours}

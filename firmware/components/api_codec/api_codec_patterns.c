@@ -15,6 +15,14 @@ static bool api_codec_is_hostname_character(const char character) {
     return api_codec_is_digit(character) || (character >= 'a' && character <= 'z') || character == '-';
 }
 
+static bool api_codec_is_letter(const char character) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
+}
+
+static bool api_codec_is_server_character(const char character) {
+    return api_codec_is_digit(character) || api_codec_is_letter(character) || character == '.' || character == '-';
+}
+
 static bool api_codec_matches_clock_time(const char *const text) {
     if (strlen(text) != API_CODEC_CLOCK_LENGTH || text[2] != ':') return false;
     const bool digits = api_codec_is_digit(text[0])
@@ -34,6 +42,14 @@ static bool api_codec_matches_hostname(const char *const text) {
     return true;
 }
 
+static bool api_codec_matches_server_name(const char *const text) {
+    if (text[0] == '\0') return false;
+    for (const char *character = text; *character != '\0'; character++) {
+        if (!api_codec_is_server_character(*character)) return false;
+    }
+    return true;
+}
+
 const ApiCodecPattern api_codec_clock_time = {
     .matches = api_codec_matches_clock_time,
     .description = "a time as HH:MM",
@@ -42,4 +58,9 @@ const ApiCodecPattern api_codec_clock_time = {
 const ApiCodecPattern api_codec_hostname = {
     .matches = api_codec_matches_hostname,
     .description = "lowercase letters, digits and -, not starting with -",
+};
+
+const ApiCodecPattern api_codec_server_name = {
+    .matches = api_codec_matches_server_name,
+    .description = "letters, digits, . and -",
 };

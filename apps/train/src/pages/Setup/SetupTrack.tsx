@@ -91,17 +91,19 @@ export default function SetupTrack({
           <>
             <StepperRow
               label="Train number"
-              value={config.address}
+              value={config.train.address}
               range={RANGES.address}
-              error={errors.address}
-              onValueChange={(address) => onChange({ ...config, address })}
+              error={errors['train.address']}
+              onValueChange={(address) =>
+                onChange({ ...config, train: { ...config.train, address } })
+              }
             />
             <Row label="Speeds" error={errors['timetable.regular_speed']}>
               <ToggleGroup
                 aria-label="Speeds"
                 value={speedLevel(
                   config.timetable.regular_speed,
-                  config.speed_limit
+                  config.train.speed_limit
                 )}
                 items={LEVELS}
                 onValueChange={(level) =>
@@ -109,7 +111,7 @@ export default function SetupTrack({
                     ...config,
                     timetable: {
                       ...config.timetable,
-                      ...timetableSpeeds(level, config.speed_limit),
+                      ...timetableSpeeds(level, config.train.speed_limit),
                     },
                   })
                 }

@@ -103,8 +103,20 @@ describe('createTrainWorld', () => {
     sim.advance(MINUTE)
     expect(sim.world.status()).toMatchObject({
       time: '17:00',
+      day: 'sunday',
       mode: 'timetable',
-      hours: { scheduled: true, open: true },
+      hours: { scheduled: true, open: true, closes: '21:00' },
     })
+  })
+
+  it('knows no time and keeps the hours waiting until the clock is set', () => {
+    const sim = fakeWorld([], null)
+    sim.advance(200)
+    expect(sim.world.status()).toMatchObject({
+      time: null,
+      day: null,
+      hours: { scheduled: false, open: false, opens: null, closes: null },
+    })
+    expectValid(sim)
   })
 })

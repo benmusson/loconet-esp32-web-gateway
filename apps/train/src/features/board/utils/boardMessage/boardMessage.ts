@@ -23,7 +23,7 @@ export default function boardMessage(
     return 'The first train is getting ready'
   }
   if (train.hours.scheduled && !train.hours.open) {
-    return opensText(config.hours, train.time, locale)
+    return opensText(train, locale)
   }
   return 'No train running'
 }

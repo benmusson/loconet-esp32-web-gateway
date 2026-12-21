@@ -43,7 +43,7 @@ const TrainZone *train_zone_config(const TrainConfig *const config, const uint8_
 }
 
 uint8_t train_limited_speed(const TrainConfig *const config, const uint8_t speed) {
-    return speed < config->speed_limit ? speed : config->speed_limit;
+    return speed < config->train.speed_limit ? speed : config->train.speed_limit;
 }
 
 uint8_t train_pace_speed(const TrainConfig *const config, const TrainPace pace) {

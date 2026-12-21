@@ -40,6 +40,4 @@ void train_stall(Train *train);
 /** @brief Switch to manual mode, dropping the plan. */
 void train_end_timetable(Train *train);
 
-uint32_t train_lights_mask(const Train *train);
-
 #endif

@@ -4,7 +4,6 @@ import type { TrainConfig } from '@loconet-web-gateway/api'
 import HoursGroup from '../../components/HoursGroup'
 import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
 import BackupGroup from '../../features/settings/components/BackupGroup'
-import ButtonsGroup from '../../features/settings/components/ButtonsGroup'
 import PlacesGroup from '../../features/settings/components/PlacesGroup'
 import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
 import TestLapGroup from '../../features/settings/components/TestLapGroup'
@@ -24,8 +23,8 @@ export interface SettingsRootProps {
 
 /**
  * The first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the opening hours, the train, its buttons, backups and the way to
- * the Command Station.
+ * the places and the test lap, the opening hours, the train and its buttons, backups, the clock
+ * and the way to the Command Station.
  */
 export default function SettingsRoot({
   config,
@@ -55,11 +54,10 @@ export default function SettingsRoot({
         errors={errors}
         onChange={(hours) => onChange({ ...config, hours })}
       />
-      <TrainGroup config={config} errors={errors} onChange={onChange} />
-      <ButtonsGroup
-        buttons={config.functions}
+      <TrainGroup
+        train={config.train}
         errors={errors}
-        onChange={(functions) => onChange({ ...config, functions })}
+        onChange={(train) => onChange({ ...config, train })}
       />
       <BackupGroup saved={saved} onRestored={onRestored} />
       <AdvancedGroup />

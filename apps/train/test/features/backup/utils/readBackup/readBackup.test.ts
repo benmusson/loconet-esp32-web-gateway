@@ -31,17 +31,49 @@ describe('readBackup', () => {
       error: null,
     })
   })
+  it('brings a version 3 backup up to date', () => {
+    const config = trainConfig()
+    const { train, hours, ...rest } = config
+    const version3 = {
+      ...rest,
+      address: train.address,
+      speed_limit: train.speed_limit,
+      lights_function: 0,
+      functions: train.functions.map(({ lights: _, ...button }) => button),
+      hours: {
+        enabled: hours.enabled,
+        open: '17:00',
+        close: '21:00',
+        time_zone: hours.time_zone,
+      },
+    }
+    const text = JSON.stringify({
+      kind: BACKUP_KIND,
+      version: 3,
+      saved: '2025-12-30',
+      config: version3,
+    })
+    expect(readBackup(text)).toEqual({
+      config,
+      saved: '2025-12-30',
+      error: null,
+    })
+  })
   it('brings a backup from before the timetable up to date', () => {
-    const { timetable: _, hours, zones, ...rest } = trainConfig()
+    const { timetable: _, hours, zones, train, ...rest } = trainConfig()
     const earlier = {
       ...rest,
+      address: train.address,
+      speed_limit: train.speed_limit,
+      lights_function: 0,
+      functions: train.functions.map(({ lights: __, ...button }) => button),
       cruise_speed: 40,
       guest_mode: false,
       zones: zones.map((zone) => ({ ...zone, dwell_s: 20 })),
       schedule: {
         enabled: true,
-        start: hours.open,
-        end: hours.close,
+        start: '17:00',
+        end: '21:00',
         time_zone: hours.time_zone,
       },
     }
@@ -49,6 +81,7 @@ describe('readBackup', () => {
     const { config } = readBackup(text)
     expect(config?.hours).toEqual(hours)
     expect(config?.zones).toEqual(zones)
+    expect(config?.train).toEqual(train)
     expect(config?.timetable.regular_speed).toBe(40)
     expect(config).not.toHaveProperty('guest_mode')
   })
@@ -63,7 +96,8 @@ describe('readBackup', () => {
     )
   })
   it('rejects backups with settings that do not validate', () => {
-    const config = trainConfig({ speed_limit: 30 })
+    const config = trainConfig()
+    config.train.speed_limit = 30
     const { text } = backupFile(config, new Date())
     expect(readBackup(text).error).toBe(
       'This backup has settings the train cannot use.'

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
+/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
 
 /** Where each operation is sent, by operationId. */
 export const operations = {
@@ -99,6 +99,18 @@ export const operations = {
   setNetwork: {
     method: 'PUT',
     path: '/api/system/network',
+  },
+  getTime: {
+    method: 'GET',
+    path: '/api/system/time',
+  },
+  setTime: {
+    method: 'POST',
+    path: '/api/system/time',
+  },
+  setTimeSettings: {
+    method: 'PUT',
+    path: '/api/system/time/settings',
   },
   restart: {
     method: 'POST',

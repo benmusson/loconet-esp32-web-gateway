@@ -1,17 +1,31 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type {
   TrainConfig,
+  TrainFunction,
   TrainTimetable,
   TrainZone,
 } from '@loconet-web-gateway/api'
 
-interface EarlierConfig {
+interface Version3Function {
+  number: number
+  label: string
+  momentary: boolean
+}
+
+interface Version3Config {
   address: number
   speed_limit: number
   lights_function: number | null
+  zones: TrainZone[]
+  functions: Version3Function[]
+  timetable: TrainTimetable
+  hours: { enabled: boolean; open: string; close: string; time_zone: string }
+}
+
+interface EarlierConfig
+  extends Omit<Version3Config, 'zones' | 'timetable' | 'hours'> {
   cruise_speed: number
   zones: (TrainZone & { dwell_s?: number })[]
-  functions: TrainConfig['functions']
   schedule: { enabled: boolean; start: string; end: string; time_zone: string }
 }
 
@@ -27,11 +41,25 @@ export const TIMETABLE_DEFAULTS: Omit<
   pace_percent: 50,
 }
 
+const DAYS_PER_WEEK = 7
+const BUTTON_LIMIT = 8
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function hasBasics(value: Record<string, unknown>): boolean {
+function isCurrent(value: Record<string, unknown>): boolean {
+  return (
+    Array.isArray(value.zones) &&
+    isObject(value.train) &&
+    Array.isArray(value.train.functions) &&
+    isObject(value.timetable) &&
+    isObject(value.hours) &&
+    Array.isArray(value.hours.days)
+  )
+}
+
+function hasLoco(value: Record<string, unknown>): boolean {
   return (
     Array.isArray(value.zones) &&
     Array.isArray(value.functions) &&
@@ -40,26 +68,15 @@ function hasBasics(value: Record<string, unknown>): boolean {
 }
 
 function withoutRetiredSettings({
-  address,
-  speed_limit,
-  lights_function,
+  train,
   zones,
-  functions,
   timetable,
   hours,
 }: TrainConfig): TrainConfig {
-  return {
-    address,
-    speed_limit,
-    lights_function,
-    zones,
-    functions,
-    timetable,
-    hours,
-  }
+  return { train, zones, timetable, hours }
 }
 
-function fromEarlier(config: EarlierConfig): TrainConfig {
+function fromEarlier(config: EarlierConfig): Version3Config {
   const { address, speed_limit, lights_function, functions } = config
   const { cruise_speed, schedule, zones } = config
   const dwell = zones.find((zone) => zone.station)?.dwell_s ?? 20
@@ -89,21 +106,71 @@ function fromEarlier(config: EarlierConfig): TrainConfig {
   }
 }
 
+function functionsWithLights(
+  functions: Version3Function[],
+  lights: number | null
+): TrainFunction[] {
+  const marked = functions.map((button) =>
+    button.number === lights
+      ? { ...button, momentary: false, lights: true }
+      : { ...button, lights: false }
+  )
+  const missing =
+    lights !== null &&
+    !functions.some((button) => button.number === lights) &&
+    functions.length < BUTTON_LIMIT
+  return missing
+    ? [
+        ...marked,
+        { number: lights, label: 'Lights', momentary: false, lights: true },
+      ]
+    : marked
+}
+
+function fromVersion3(config: Version3Config): TrainConfig {
+  const { address, speed_limit, lights_function, functions } = config
+  const { enabled, open, close, time_zone } = config.hours
+  return {
+    train: {
+      address,
+      speed_limit,
+      functions: functionsWithLights(functions, lights_function),
+    },
+    zones: config.zones,
+    timetable: config.timetable,
+    hours: {
+      enabled,
+      days: Array.from({ length: DAYS_PER_WEEK }, () => ({
+        enabled: true,
+        open,
+        close,
+      })),
+      time_zone,
+    },
+  }
+}
+
 /**
- * A train configuration read from a file, brought up to date: one saved before the timetable,
+ * A train configuration read from a file, brought up to date. One saved before the timetable,
  * with a running speed and a daily schedule, gets a timetable from its running speed and wait,
- * and opening hours from its schedule. Settings the train no longer has, such as guest mode, are
- * left behind.
+ * and opening hours from its schedule. One with a single opening and closing time gets them on
+ * every day of the week, and its loco and buttons move under `train`, with the lights function
+ * marked among them, or added when no button had its number. Settings the train no longer has,
+ * such as guest mode, are left behind.
  * @param value The parsed file contents.
  * @returns The configuration, or null when it does not look like one.
  */
 export default function upgradeConfig(value: unknown): TrainConfig | null {
-  if (!isObject(value) || !hasBasics(value)) return null
-  if (isObject(value.timetable) && isObject(value.hours)) {
+  if (!isObject(value)) return null
+  if (isCurrent(value)) {
     return withoutRetiredSettings(value as unknown as TrainConfig)
   }
+  if (!hasLoco(value)) return null
+  if (isObject(value.timetable) && isObject(value.hours)) {
+    return fromVersion3(value as unknown as Version3Config)
+  }
   if (typeof value.cruise_speed === 'number' && isObject(value.schedule)) {
-    return fromEarlier(value as unknown as EarlierConfig)
+    return fromVersion3(fromEarlier(value as unknown as EarlierConfig))
   }
   return null
 }

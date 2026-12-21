@@ -6,6 +6,24 @@ import { Milliseconds } from './common'
 const Text = Type.String({ maxLength: 32 })
 const Address = Type.String({ maxLength: 15 })
 
+export const ClockSource = Type.Union(
+  [Type.Literal('network'), Type.Literal('manual'), Type.Literal('unset')],
+  {
+    $id: 'ClockSource',
+    description:
+      'How the gateway’s clock was set: by a network time server, by hand from a phone or browser, or not yet.',
+  }
+)
+export type ClockSource = Static<typeof ClockSource>
+
+const LocalDateTime = Type.Union(
+  [Type.String({ maxLength: 19 }), Type.Null()],
+  {
+    description:
+      'Local date and time as YYYY-MM-DDTHH:MM:SS, in the train’s time zone, once the clock is set.',
+  }
+)
+
 export const Status = Type.Object(
   {
     firmware: Type.Object({
@@ -28,10 +46,8 @@ export const Status = Type.Object(
         Type.Literal('undefined'),
       ]),
       crash_dump: Type.Boolean(),
-      time: Type.Union([Type.String({ maxLength: 19 }), Type.Null()], {
-        description:
-          'Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network.',
-      }),
+      time: LocalDateTime,
+      clock: ClockSource,
     }),
     network: Type.Object({
       hostname: Text,
@@ -83,3 +99,42 @@ export const NetworkUpdate = Type.Object({
   ),
 })
 export type NetworkUpdate = Static<typeof NetworkUpdate>
+
+export const TimeSettings = Type.Object(
+  {
+    network: Type.Boolean({
+      default: true,
+      description: 'Set the clock from a network time server.',
+    }),
+    server: Type.String({
+      minLength: 1,
+      maxLength: 63,
+      pattern: '^[A-Za-z0-9.-]+$',
+      default: 'pool.ntp.org',
+      description: 'The NTP server’s name or address.',
+    }),
+  },
+  { $id: 'TimeSettings' }
+)
+export type TimeSettings = Static<typeof TimeSettings>
+
+export const GatewayClock = Type.Object(
+  {
+    time: LocalDateTime,
+    source: ClockSource,
+    settings: TimeSettings,
+  },
+  { $id: 'GatewayClock' }
+)
+export type GatewayClock = Static<typeof GatewayClock>
+
+export const ClockSet = Type.Object(
+  {
+    unix_ms: Type.Integer({
+      minimum: 1704067200000,
+      description: 'Milliseconds since 1970-01-01 UTC. 2024 or later.',
+    }),
+  },
+  { $id: 'ClockSet' }
+)
+export type ClockSet = Static<typeof ClockSet>

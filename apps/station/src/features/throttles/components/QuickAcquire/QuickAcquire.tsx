@@ -14,7 +14,7 @@ export default function QuickAcquire() {
   const recent = useStore(recentLocosStore, (state) => state)
   const slots = useGateway((state) => state.slots)
   const throttles = useGateway((state) => state.throttles)
-  const train = useTrainConfig()?.address ?? null
+  const train = useTrainConfig()?.train.address ?? null
   const { busy, error, run } = useAsyncAction()
   const locos = quickLocos(recent, train, slots, throttles)
 

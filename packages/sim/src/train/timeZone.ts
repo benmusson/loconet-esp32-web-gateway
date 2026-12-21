@@ -79,6 +79,13 @@ function isDaylight(zone: TimeZone, utcSeconds: number): boolean {
   return utcSeconds >= start || utcSeconds < end
 }
 
+function localSeconds(timeZone: string, date: Date): number {
+  const zone = parseTimeZone(timeZone)
+  const utcSeconds = Math.floor(date.getTime() / 1000)
+  const offset = isDaylight(zone, utcSeconds) ? zone.daylight : zone.standard
+  return utcSeconds - offset
+}
+
 /**
  * The local minute of the day in a POSIX TZ zone, such as `CST6CDT,M3.2.0,M11.1.0`. Rules other
  * than the `Mm.w.d` form are ignored, so those zones keep standard time all year.
@@ -86,10 +93,26 @@ function isDaylight(zone: TimeZone, utcSeconds: number): boolean {
  * @param date The moment.
  */
 export function localMinute(timeZone: string, date: Date): number {
-  const zone = parseTimeZone(timeZone)
-  const utcSeconds = Math.floor(date.getTime() / 1000)
-  const offset = isDaylight(zone, utcSeconds) ? zone.daylight : zone.standard
-  const local = utcSeconds - offset
+  const local = localSeconds(timeZone, date)
   const ofDay = ((local % SECONDS_PER_DAY) + SECONDS_PER_DAY) % SECONDS_PER_DAY
   return Math.floor(ofDay / 60) % MINUTES_PER_DAY
 }
+
+/**
+ * The local minute of the week from Monday 00:00 in a POSIX TZ zone.
+ * @param timeZone The POSIX TZ string.
+ * @param date The moment.
+ */
+export function localWeekMinute(timeZone: string, date: Date): number {
+  const sunday = new Date(localSeconds(timeZone, date) * 1000).getUTCDay()
+  const fromMonday = (sunday + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK
+  return fromMonday * MINUTES_PER_DAY + localMinute(timeZone, date)
+}
+
+/**
+ * The local date and time in a POSIX TZ zone as YYYY-MM-DDTHH:MM:SS.
+ * @param timeZone The POSIX TZ string.
+ * @param date The moment.
+ */
+export const localIsoTime = (timeZone: string, date: Date) =>
+  new Date(localSeconds(timeZone, date) * 1000).toISOString().slice(0, 19)

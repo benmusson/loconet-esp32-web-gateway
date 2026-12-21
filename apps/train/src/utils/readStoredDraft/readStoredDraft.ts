@@ -15,9 +15,9 @@ export default function readStoredDraft(
       typeof value === 'object' &&
       value !== null &&
       Array.isArray(value.zones) &&
-      Array.isArray(value.functions) &&
+      Array.isArray(value.train?.functions) &&
       typeof value.timetable === 'object' &&
-      typeof value.hours === 'object'
+      Array.isArray(value.hours?.days)
     return looksRight ? (value as TrainConfig) : null
   } catch {
     return null

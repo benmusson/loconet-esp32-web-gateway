@@ -2,7 +2,13 @@
 import { defineRoutes } from '@loconet-web-gateway/api-tools'
 import { Type } from '@sinclair/typebox'
 
-import { NetworkSettings, NetworkUpdate } from '../schemas'
+import {
+  ClockSet,
+  GatewayClock,
+  NetworkSettings,
+  NetworkUpdate,
+  TimeSettings,
+} from '../schemas'
 import { badRequest, json, notFound } from './responses'
 
 export const systemRoutes = defineRoutes('system', [
@@ -25,6 +31,33 @@ export const systemRoutes = defineRoutes('system', [
       202: { description: 'Saved; restarting in 1 s' },
       400: badRequest,
     },
+  },
+  {
+    method: 'get',
+    path: '/api/system/time',
+    operationId: 'getTime',
+    summary: 'The clock and how it is set',
+    responses: { 200: json('Clock', GatewayClock) },
+  },
+  {
+    method: 'post',
+    path: '/api/system/time',
+    operationId: 'setTime',
+    summary: 'Set the clock by hand',
+    description:
+      'For a gateway without internet, such as one on its own access point. A network time server, when on and reachable, sets it again later.',
+    body: ClockSet,
+    responses: { 200: json('Set', GatewayClock), 400: badRequest },
+  },
+  {
+    method: 'put',
+    path: '/api/system/time/settings',
+    operationId: 'setTimeSettings',
+    summary: 'Change how the clock is set',
+    description:
+      'Takes effect at once and is kept across restarts: network time starts, stops or switches server.',
+    body: TimeSettings,
+    responses: { 200: json('Saved', GatewayClock), 400: badRequest },
   },
   {
     method: 'post',

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
+/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -33,6 +33,17 @@ typedef enum ApiStatusSystemOtaState {
 
 extern const char *const api_status_system_ota_state_names[API_STATUS_SYSTEM_OTA_STATE_COUNT];
 
+/** @brief How the gateway’s clock was set: by a network time server, by hand from a phone or browser, or not yet. */
+typedef enum ApiClockSource {
+    API_CLOCK_SOURCE_NETWORK = 0,
+    API_CLOCK_SOURCE_MANUAL,
+    API_CLOCK_SOURCE_UNSET,
+} ApiClockSource;
+
+#define API_CLOCK_SOURCE_COUNT 3
+
+extern const char *const api_clock_source_names[API_CLOCK_SOURCE_COUNT];
+
 typedef struct ApiStatusSystem {
     /** @brief Milliseconds since the gateway started. */
     int64_t uptime_ms;
@@ -43,8 +54,9 @@ typedef struct ApiStatusSystem {
     ApiStatusSystemOtaState ota_state;
     bool crash_dump;
     bool has_time;
-    /** @brief Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network. */
+    /** @brief Local date and time as YYYY-MM-DDTHH:MM:SS, in the train’s time zone, once the clock is set. */
     char time[20];
+    ApiClockSource clock;
 } ApiStatusSystem;
 
 cJSON *api_status_system_to_json(const ApiStatusSystem *value);
@@ -468,11 +480,39 @@ typedef struct ApiTrainZoneStats {
 
 cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *value);
 
+typedef enum ApiWeekday {
+    API_WEEKDAY_MONDAY = 0,
+    API_WEEKDAY_TUESDAY,
+    API_WEEKDAY_WEDNESDAY,
+    API_WEEKDAY_THURSDAY,
+    API_WEEKDAY_FRIDAY,
+    API_WEEKDAY_SATURDAY,
+    API_WEEKDAY_SUNDAY,
+} ApiWeekday;
+
+#define API_WEEKDAY_COUNT 7
+
+extern const char *const api_weekday_names[API_WEEKDAY_COUNT];
+
+typedef struct ApiTrainOpening {
+    ApiWeekday day;
+    /** @brief Local time as HH:MM. */
+    char time[6];
+} ApiTrainOpening;
+
+cJSON *api_train_opening_to_json(const ApiTrainOpening *value);
+
 typedef struct ApiTrainStatusHours {
     /** @brief Hours are enabled and the gateway knows the time. */
     bool scheduled;
-    /** @brief The current time is between opening and closing. */
+    /** @brief The current time is between a day’s opening and closing. */
     bool open;
+    bool has_opens;
+    /** @brief The next opening while scheduled and closed. Null while open, or with no day on. */
+    ApiTrainOpening opens;
+    bool has_closes;
+    /** @brief When the current opening closes. Null while closed. */
+    char closes[6];
 } ApiTrainStatusHours;
 
 cJSON *api_train_status_hours_to_json(const ApiTrainStatusHours *value);
@@ -518,8 +558,11 @@ typedef struct ApiTrainStatus {
     char message[96];
     ApiTrainStatusHours hours;
     bool has_time;
-    /** @brief The gateway’s local time, once set from the network. */
+    /** @brief The gateway’s local time, once its clock is set. */
     char time[6];
+    bool has_day;
+    /** @brief The gateway’s local day of the week, once its clock is set. */
+    ApiWeekday day;
 } ApiTrainStatus;
 
 cJSON *api_train_status_to_json(const ApiTrainStatus *value);
@@ -537,6 +580,45 @@ typedef struct ApiTrainDrive {
 cJSON *api_train_drive_to_json(const ApiTrainDrive *value);
 
 bool api_train_drive_from_json(const cJSON *json, ApiTrainDrive *out, ApiError *error);
+
+typedef struct ApiTrainFunction {
+    uint8_t number;
+    char label[16];
+    /** @brief On only while the button is held, like a horn. */
+    bool momentary;
+    /**
+     * @brief The lights: turned on when the timetable starts and off when it finishes. One function at most, and not a
+     * momentary one.
+     */
+    bool lights;
+} ApiTrainFunction;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainFunction api_train_function_default;
+
+cJSON *api_train_function_to_json(const ApiTrainFunction *value);
+
+bool api_train_function_from_json(const cJSON *json, ApiTrainFunction *out, ApiError *error);
+
+/** @brief The loco that runs as the train, and its function buttons. */
+typedef struct ApiTrainLoco {
+    /** @brief Loco address. 0 is the analog loco. */
+    uint16_t address;
+    uint8_t speed_limit;
+    /** @brief Each with its own number. */
+    ApiTrainFunction functions[8];
+    size_t functions_count;
+} ApiTrainLoco;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainLoco api_train_loco_default;
+
+cJSON *api_train_loco_to_json(const ApiTrainLoco *value);
+
+bool api_train_loco_from_json(const cJSON *json, ApiTrainLoco *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_train_loco_from_json_lenient(const cJSON *json, ApiTrainLoco *out, ApiError *error);
 
 typedef struct ApiTrainZone {
     char name[24];
@@ -563,20 +645,6 @@ extern const ApiTrainZone api_train_zone_default;
 cJSON *api_train_zone_to_json(const ApiTrainZone *value);
 
 bool api_train_zone_from_json(const cJSON *json, ApiTrainZone *out, ApiError *error);
-
-typedef struct ApiTrainFunction {
-    uint8_t number;
-    char label[16];
-    /** @brief On only while the button is held, like a horn. */
-    bool momentary;
-} ApiTrainFunction;
-
-/** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiTrainFunction api_train_function_default;
-
-cJSON *api_train_function_to_json(const ApiTrainFunction *value);
-
-bool api_train_function_from_json(const cJSON *json, ApiTrainFunction *out, ApiError *error);
 
 typedef struct ApiTrainTimetable {
     uint8_t regular_speed;
@@ -606,15 +674,35 @@ bool api_train_timetable_from_json(const cJSON *json, ApiTrainTimetable *out, Ap
 bool api_train_timetable_from_json_lenient(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
 
 /**
- * @brief The timetable starts at opening time and finishes at the next station at closing time. Closing may be after
- * midnight.
+ * @brief One day’s hours. A closing time at or before the opening time is after midnight, in the next day’s early
+ * hours.
  */
-typedef struct ApiTrainHours {
+typedef struct ApiTrainDay {
     bool enabled;
     /** @brief Local time as HH:MM. */
     char open[6];
     /** @brief Local time as HH:MM. */
     char close[6];
+} ApiTrainDay;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainDay api_train_day_default;
+
+cJSON *api_train_day_to_json(const ApiTrainDay *value);
+
+bool api_train_day_from_json(const cJSON *json, ApiTrainDay *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_train_day_from_json_lenient(const cJSON *json, ApiTrainDay *out, ApiError *error);
+
+/**
+ * @brief On each day that is on, the timetable starts at opening time and finishes at the next station at closing time.
+ */
+typedef struct ApiTrainHours {
+    /** @brief Run on a schedule: start and finish by the days’ hours. */
+    bool enabled;
+    /** @brief Monday to Sunday. */
+    ApiTrainDay days[7];
     /** @brief A POSIX TZ string, such as CST6CDT,M3.2.0,M11.1.0. */
     char time_zone[48];
 } ApiTrainHours;
@@ -630,17 +718,10 @@ bool api_train_hours_from_json(const cJSON *json, ApiTrainHours *out, ApiError *
 bool api_train_hours_from_json_lenient(const cJSON *json, ApiTrainHours *out, ApiError *error);
 
 typedef struct ApiTrainConfig {
-    /** @brief Loco address. 0 is the analog loco. */
-    uint16_t address;
-    uint8_t speed_limit;
-    bool has_lights_function;
-    /** @brief Turned on when the timetable starts and off when it finishes. */
-    uint8_t lights_function;
+    ApiTrainLoco train;
     /** @brief In the order the train passes them running forward. Running in reverse passes them the other way. */
     ApiTrainZone zones[8];
     size_t zones_count;
-    ApiTrainFunction functions[8];
-    size_t functions_count;
     ApiTrainTimetable timetable;
     ApiTrainHours hours;
 } ApiTrainConfig;
@@ -821,6 +902,42 @@ typedef struct ApiSetNetworkBody {
 } ApiSetNetworkBody;
 
 bool api_set_network_body_from_json(const cJSON *json, ApiSetNetworkBody *out, ApiError *error);
+
+typedef struct ApiTimeSettings {
+    /** @brief Set the clock from a network time server. */
+    bool network;
+    /** @brief The NTP server’s name or address. */
+    char server[64];
+} ApiTimeSettings;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTimeSettings api_time_settings_default;
+
+cJSON *api_time_settings_to_json(const ApiTimeSettings *value);
+
+bool api_time_settings_from_json(const cJSON *json, ApiTimeSettings *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_time_settings_from_json_lenient(const cJSON *json, ApiTimeSettings *out, ApiError *error);
+
+typedef struct ApiGatewayClock {
+    bool has_time;
+    /** @brief Local date and time as YYYY-MM-DDTHH:MM:SS, in the train’s time zone, once the clock is set. */
+    char time[20];
+    ApiClockSource source;
+    ApiTimeSettings settings;
+} ApiGatewayClock;
+
+cJSON *api_gateway_clock_to_json(const ApiGatewayClock *value);
+
+typedef struct ApiClockSet {
+    /** @brief Milliseconds since 1970-01-01 UTC. 2024 or later. */
+    int64_t unix_ms;
+} ApiClockSet;
+
+cJSON *api_clock_set_to_json(const ApiClockSet *value);
+
+bool api_clock_set_from_json(const cJSON *json, ApiClockSet *out, ApiError *error);
 
 typedef struct ApiInstallFirmwareResponse {
     int64_t bytes;

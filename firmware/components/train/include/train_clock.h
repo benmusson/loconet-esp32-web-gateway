@@ -8,6 +8,11 @@
 #define TRAIN_CLOCK_SIZE 6
 #define TRAIN_MINUTES_PER_HOUR 60
 #define TRAIN_MINUTES_PER_DAY 1440
+#define TRAIN_DAYS_PER_WEEK 7
+#define TRAIN_MINUTES_PER_WEEK (TRAIN_MINUTES_PER_DAY * TRAIN_DAYS_PER_WEEK)
+
+/** @brief The minute of the week, from Monday 00:00, of a day (0 for Monday) and a minute of that day. */
+int train_clock_week_minute(int day, int minute_of_day);
 
 /** @brief Write a minute of the day as HH:MM. */
 void train_clock_text(int minute, char out[TRAIN_CLOCK_SIZE]);

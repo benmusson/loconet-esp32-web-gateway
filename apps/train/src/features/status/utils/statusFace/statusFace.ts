@@ -38,8 +38,8 @@ function stoppedFace(
   const closed = train.hours.scheduled && !train.hours.open
   const zone = train.zone === null ? null : config.zones[train.zone - 1]
   const hours = closed
-    ? nextShowText(config.hours, train.time, locale)
-    : hoursNowText(config.hours, train.hours.open, train.time, locale)
+    ? nextShowText(train, locale)
+    : hoursNowText(config.hours, train, locale)
   if (zone?.station) {
     return {
       label: closed ? 'All tucked in at' : 'Waiting at',

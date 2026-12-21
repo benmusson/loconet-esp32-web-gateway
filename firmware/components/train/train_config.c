@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include "train_clock.h"
+#include <stddef.h>
+
 #include "train.h"
 
 void train_default_config(TrainConfig *const out) {
@@ -20,13 +21,43 @@ static bool train_sensors_unique(const TrainConfig *const config) {
     return true;
 }
 
-bool train_config_valid(const TrainConfig *const config) {
-    return config->timetable.dwell_min_s <= config->timetable.dwell_max_s && train_sensors_unique(config);
+static bool train_function_numbers_unique(const TrainLoco *const loco) {
+    for (size_t i = 0; i < loco->functions_count; i++) {
+        for (size_t j = i + 1; j < loco->functions_count; j++) {
+            if (loco->functions[i].number == loco->functions[j].number) return false;
+        }
+    }
+    return true;
 }
 
-bool train_hours_contain(const TrainHours *const hours, const int minute) {
-    const int open = train_clock_minute(hours->open);
-    const int close = train_clock_minute(hours->close);
-    if (open <= close) return minute >= open && minute < close;
-    return minute >= open || minute < close;
+static size_t train_lights_count(const TrainLoco *const loco) {
+    size_t count = 0;
+    for (size_t i = 0; i < loco->functions_count; i++) count += loco->functions[i].lights ? 1 : 0;
+    return count;
+}
+
+static const ApiTrainFunction *train_lights_function(const TrainLoco *const loco) {
+    for (size_t i = 0; i < loco->functions_count; i++) {
+        if (loco->functions[i].lights) return &loco->functions[i];
+    }
+    return NULL;
+}
+
+const char *train_config_problem(const TrainConfig *const config) {
+    const ApiTrainFunction *const lights = train_lights_function(&config->train);
+    if (!train_sensors_unique(config)) return "Two zones share a sensor";
+    if (config->timetable.dwell_min_s > config->timetable.dwell_max_s) return "dwell_min_s is more than dwell_max_s";
+    if (!train_function_numbers_unique(&config->train)) return "Two functions share a number";
+    if (train_lights_count(&config->train) > 1) return "More than one function is the lights";
+    if (lights && lights->momentary) return "The lights function is momentary";
+    return NULL;
+}
+
+bool train_config_valid(const TrainConfig *const config) {
+    return train_config_problem(config) == NULL;
+}
+
+uint32_t train_lights_mask(const TrainLoco *const loco) {
+    const ApiTrainFunction *const lights = train_lights_function(loco);
+    return lights ? LOCONET_FUNCTION(lights->number) : 0;
 }

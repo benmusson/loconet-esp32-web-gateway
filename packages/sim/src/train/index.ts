@@ -3,6 +3,7 @@
 import { isPowered, reportSensor, sendInputRep, sendPacket } from '../bus.ts'
 import { now } from '../clock.ts'
 import { hasFlag } from '../options.ts'
+import { wallClock } from '../wallClock.ts'
 import { broadcast } from '../webSocket.ts'
 import type { TrainDriveOutput } from './core/index.ts'
 import { functionList } from './core/index.ts'
@@ -49,7 +50,7 @@ function sendThrottle() {
 export const trainWorld = createTrainWorld({
   flags: hasFlag,
   now,
-  clock: () => new Date(),
+  clock: wallClock.date,
   powered: isPowered,
   io: {
     sensor: sendSensor,

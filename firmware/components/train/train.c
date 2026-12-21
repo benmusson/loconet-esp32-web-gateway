@@ -63,7 +63,7 @@ TrainOutput train_start(Train *const train) {
     train->mode = TRAIN_MODE_TIMETABLE;
     train->state = TRAIN_STARTING;
     train->problem = TRAIN_PROBLEM_NONE;
-    train->functions |= train_lights_mask(train);
+    train->functions |= train_lights_mask(&train->config.train);
     train->acquire_requested = true;
     return train_changed;
 }

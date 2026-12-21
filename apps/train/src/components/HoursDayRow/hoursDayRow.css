@@ -1,0 +1,57 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.hours-day .ui-row-body {
+  flex-wrap: nowrap;
+}
+
+.hours-day .ui-row-text {
+  flex: 1 1 0;
+}
+
+.hours-day-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-1);
+}
+
+.hours-day-time {
+  flex: none;
+  box-sizing: border-box;
+  width: 6.5em;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0 var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-fill);
+  color: var(--ui-highlight);
+  font: inherit;
+  font-size: max(16px, var(--ui-text-body));
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+}
+
+.hours-day-time::-webkit-date-and-time-value {
+  text-align: center;
+}
+
+.hours-day-time[aria-invalid] {
+  box-shadow: inset 0 0 0 1px var(--ui-danger);
+}
+
+.hours-day-to {
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+}
+
+.hours-day-switch {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

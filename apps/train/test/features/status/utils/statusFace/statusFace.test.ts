@@ -58,7 +58,12 @@ describe('statusFace', () => {
       statusFace(
         train({
           zone: 2,
-          hours: { scheduled: true, open: false },
+          hours: {
+            scheduled: true,
+            open: false,
+            opens: { day: 'friday', time: '17:00' },
+            closes: null,
+          },
           time: '10:00',
         }),
         config,

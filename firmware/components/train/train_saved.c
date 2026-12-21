@@ -13,8 +13,9 @@ bool train_saved_parse(const char *const text, TrainConfig *const out, ApiError 
     const bool read = train_saved_migrate(json, error) && api_train_config_from_json_lenient(json, out, error);
     cJSON_Delete(json);
     if (!read) return false;
-    if (train_config_valid(out)) return true;
-    snprintf(error->message, sizeof(error->message), "two zones share a sensor, or the dwell times are reversed");
+    const char *const problem = train_config_problem(out);
+    if (!problem) return true;
+    snprintf(error->message, sizeof(error->message), "%s", problem);
     return false;
 }
 

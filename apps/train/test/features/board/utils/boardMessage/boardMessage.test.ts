@@ -20,7 +20,15 @@ describe('boardMessage', () => {
   it('says when the station opens', () => {
     expect(
       boardMessage(
-        train({ hours: { scheduled: true, open: false }, time: '10:00' }),
+        train({
+          hours: {
+            scheduled: true,
+            open: false,
+            opens: { day: 'friday', time: '17:00' },
+            closes: null,
+          },
+          time: '10:00',
+        }),
         config,
         'en-GB'
       )

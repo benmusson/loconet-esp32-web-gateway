@@ -13,6 +13,13 @@ function headline(
   return describeStatus(train(overrides), config, power).headline
 }
 
+const CLOSED = {
+  scheduled: true,
+  open: false,
+  opens: { day: 'friday' as const, time: '17:00' },
+  closes: null,
+}
+
 describe('describeStatus', () => {
   it('says where the train is and the station it stops at next', () => {
     expect(
@@ -92,16 +99,16 @@ describe('describeStatus', () => {
     ).toBe('Passing Bridge')
   })
   it('says when the station is closed', () => {
-    expect(
-      headline({ state: 'stopped', hours: { scheduled: true, open: false } })
-    ).toBe('The station is closed')
+    expect(headline({ state: 'stopped', hours: CLOSED })).toBe(
+      'The station is closed'
+    )
   })
   it('says where the train is resting', () => {
     expect(
       headline({
         state: 'stopped',
         zone: 4,
-        hours: { scheduled: true, open: false },
+        hours: CLOSED,
       })
     ).toBe('All tucked in at Westbury')
     expect(headline({ state: 'stopped', zone: 4 })).toBe('Waiting at Westbury')

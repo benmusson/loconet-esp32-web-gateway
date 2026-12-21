@@ -102,7 +102,7 @@ static bool train_tick_hours(Train *const train, const int minute, const int64_t
     const bool minute_changed = minute != train->minute;
     train->minute = (int16_t)minute;
     const bool known = train->config.hours.enabled && minute != TRAIN_MINUTE_UNKNOWN;
-    const bool open = known && train_hours_contain(&train->config.hours, minute);
+    const bool open = known && train_hours_day_open(&train->config.hours, minute) != TRAIN_NO_DAY;
     const bool opens = known && train->hours_known && open && !train->hours_open;
     const bool closes = known && train->hours_known && !open && train->hours_open;
     train->hours_known = known;

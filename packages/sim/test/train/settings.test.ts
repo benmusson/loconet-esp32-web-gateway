@@ -29,18 +29,28 @@ describe('settings', () => {
       (name) => name === 'fast' || name === 'no-functions'
     )
     expect(config.timetable.dwell_max_s).toBe(10)
-    expect(config.functions).toEqual([])
-    expect(config.lights_function).toBeNull()
+    expect(config.train.functions).toEqual([])
   })
 
   it('has the lights alone, as the real train does, unless asked for more', () => {
-    expect(villageConfig(() => false).functions).toEqual([
-      { number: 0, label: 'Lights', momentary: false },
+    expect(villageConfig(() => false).train.functions).toEqual([
+      { number: 0, label: 'Lights', momentary: false, lights: true },
     ])
-    expect(
-      villageConfig((name) => name === 'extra-buttons').functions.map(
-        (button) => button.label
-      )
-    ).toEqual(['Lights', 'Bell', 'Whistle'])
+    const extra = villageConfig((name) => name === 'extra-buttons')
+    expect(extra.train.functions.map((button) => button.label)).toEqual([
+      'Lights',
+      'Bell',
+      'Whistle',
+    ])
+    expect(schemaErrors('TrainConfig', extra)).toBeNull()
+  })
+
+  it('opens every evening', () => {
+    const { hours } = villageConfig(() => false)
+    expect(hours.enabled).toBe(true)
+    expect(hours.days).toHaveLength(7)
+    expect(hours.days.every((day) => day.enabled && day.open === '17:00')).toBe(
+      true
+    )
   })
 })

@@ -13,6 +13,7 @@
 #define TRAIN_PERCENT_MAX 100
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
+#define TRAIN_NO_DAY (-1)
 #define TRAIN_NO_TIME (-1)
 #define TRAIN_MS_PER_S 1000
 
@@ -22,12 +23,15 @@ typedef ApiTrainZone TrainZone;
 /** @brief How the timetable varies its trips. */
 typedef ApiTrainTimetable TrainTimetable;
 
-/** @brief The daily opening hours as local HH:MM times. Closing may be after midnight. */
+/** @brief The opening hours of each day, Monday to Sunday, as local HH:MM times. Closing may be after midnight. */
 typedef ApiTrainHours TrainHours;
+
+/** @brief The loco that runs as the train and its functions, one of which may be the lights. */
+typedef ApiTrainLoco TrainLoco;
 
 /**
  * @brief The train's settings, in the API's own type, so a new setting needs no mapping. Zones are in the order the
- *        train passes them running forward; the lights function is turned on only when has_lights_function is set.
+ *        train passes them running forward.
  */
 typedef ApiTrainConfig TrainConfig;
 
@@ -151,13 +155,20 @@ typedef struct Train {
     /** @brief Heading for the destination to park there and end the timetable. */
     bool finishing;
     bool finish_lights_off;
+    /** @brief The local minute of the week from Monday 00:00, or TRAIN_MINUTE_UNKNOWN. */
     int16_t minute;
 } Train;
 
 /** @brief The defaults the API schema gives TrainConfig. */
 void train_default_config(TrainConfig *out);
 
-/** @brief The rules the schema can't state: every zone has its own sensor, and dwell_min_s is at most dwell_max_s. */
+/**
+ * @brief The first rule the schema can't state that @p config breaks, in words, or NULL when it keeps them all: every
+ *        zone has its own sensor, dwell_min_s is at most dwell_max_s, every function has its own number, and at most
+ *        one function is the lights, which is not momentary.
+ */
+const char *train_config_problem(const TrainConfig *config);
+
 bool train_config_valid(const TrainConfig *config);
 
 /** @param seed Seeds the random choices of the timetable. */
@@ -187,7 +198,7 @@ TrainOutput train_sensor(Train *train, uint16_t address, bool on, int64_t now_ms
 
 /**
  * @brief Advance timers and the opening hours, and say what to send.
- * @param minute The local minute of the day, or TRAIN_MINUTE_UNKNOWN before the clock is set.
+ * @param minute The local minute of the week from Monday 00:00, or TRAIN_MINUTE_UNKNOWN before the clock is set.
  */
 TrainOutput train_tick(Train *train, int64_t now_ms, int minute, TrainLink link);
 
@@ -196,8 +207,17 @@ uint8_t train_next_zone(const Train *train, uint8_t zone);
 
 bool train_moving(const Train *train);
 
-/** @brief Whether @p minute falls between opening and closing, which may run past midnight. */
-bool train_hours_contain(const TrainHours *hours, int minute);
+/**
+ * @brief The day, 0 for Monday, whose opening holds @p minute of the week, or TRAIN_NO_DAY. A day closing before it
+ *        opens runs past midnight into the next day, and Sunday's into Monday.
+ */
+int train_hours_day_open(const TrainHours *hours, int minute);
+
+/** @brief The minute of the week of the next opening after @p minute, or TRAIN_MINUTE_UNKNOWN with no day on. */
+int train_hours_next_open(const TrainHours *hours, int minute);
+
+/** @brief The bit of the lights function, or 0 when no function is the lights. */
+uint32_t train_lights_mask(const TrainLoco *loco);
 
 /** @brief The number of zones, which the schema bounds by TRAIN_ZONE_LIMIT. */
 uint8_t train_zone_count(const TrainConfig *config);

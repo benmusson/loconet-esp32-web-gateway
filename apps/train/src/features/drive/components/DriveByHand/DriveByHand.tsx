@@ -44,7 +44,7 @@ export default function DriveByHand({
   config,
   folded = true,
 }: DriveByHandProps) {
-  const manual = useManualSpeed(config.speed_limit)
+  const manual = useManualSpeed(config.train.speed_limit)
   const [open, setOpen] = useState(false)
   const [takenOver, setTakenOver] = useState(false)
   const [interrupted, setInterrupted] = useState(false)
@@ -53,7 +53,7 @@ export default function DriveByHand({
   const driving = train.mode === 'manual' && train.speed > 0
   const locked = isTimetableRunning(train) && !takenOver
   const speed = manual.speed ?? train.speed
-  const limit = Math.max(1, config.speed_limit)
+  const limit = Math.max(1, config.train.speed_limit)
   const words = speedWords(speed, limit)
   const turn = useAsyncAction()
 
