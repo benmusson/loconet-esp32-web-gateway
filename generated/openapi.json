@@ -783,7 +783,7 @@
           "train"
         ],
         "summary": "Drive the train by hand",
-        "description": "A speed or direction switches to manual mode and ends the timetable; functions alone leave the mode as it is, so a visitor can ring the bell while the timetable runs. Stall detection stays on while the train moves.",
+        "description": "A speed or direction switches to manual mode and ends the timetable; functions alone leave the mode as it is, so the lights can change while the timetable runs. Stall detection stays on while the train moves.",
         "operationId": "driveTrain",
         "requestBody": {
           "required": true,
@@ -2324,8 +2324,7 @@
           "zones",
           "functions",
           "timetable",
-          "hours",
-          "guest_mode"
+          "hours"
         ],
         "properties": {
           "address": {
@@ -2449,11 +2448,6 @@
           },
           "hours": {
             "$ref": "#/components/schemas/TrainHours"
-          },
-          "guest_mode": {
-            "default": false,
-            "description": "The Christmas Train app hides its settings.",
-            "type": "boolean"
           }
         }
       },

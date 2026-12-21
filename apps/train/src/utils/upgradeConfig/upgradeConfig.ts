@@ -13,7 +13,6 @@ interface EarlierConfig {
   zones: (TrainZone & { dwell_s?: number })[]
   functions: TrainConfig['functions']
   schedule: { enabled: boolean; start: string; end: string; time_zone: string }
-  guest_mode: boolean
 }
 
 export const TIMETABLE_DEFAULTS: Omit<
@@ -40,11 +39,34 @@ function hasBasics(value: Record<string, unknown>): boolean {
   )
 }
 
+function withoutRetiredSettings({
+  address,
+  speed_limit,
+  lights_function,
+  zones,
+  functions,
+  timetable,
+  hours,
+}: TrainConfig): TrainConfig {
+  return {
+    address,
+    speed_limit,
+    lights_function,
+    zones,
+    functions,
+    timetable,
+    hours,
+  }
+}
+
 function fromEarlier(config: EarlierConfig): TrainConfig {
-  const { cruise_speed, schedule, zones, ...rest } = config
+  const { address, speed_limit, lights_function, functions } = config
+  const { cruise_speed, schedule, zones } = config
   const dwell = zones.find((zone) => zone.station)?.dwell_s ?? 20
   return {
-    ...rest,
+    address,
+    speed_limit,
+    lights_function,
     zones: zones.map(({ dwell_s: _, ...zone }) => zone),
     timetable: {
       ...TIMETABLE_DEFAULTS,
@@ -57,6 +79,7 @@ function fromEarlier(config: EarlierConfig): TrainConfig {
       dwell_min_s: Math.round(dwell * 0.75),
       dwell_max_s: Math.round(dwell * 1.5),
     },
+    functions,
     hours: {
       enabled: schedule.enabled,
       open: schedule.start,
@@ -69,14 +92,15 @@ function fromEarlier(config: EarlierConfig): TrainConfig {
 /**
  * A train configuration read from a file, brought up to date: one saved before the timetable,
  * with a running speed and a daily schedule, gets a timetable from its running speed and wait,
- * and opening hours from its schedule.
+ * and opening hours from its schedule. Settings the train no longer has, such as guest mode, are
+ * left behind.
  * @param value The parsed file contents.
  * @returns The configuration, or null when it does not look like one.
  */
 export default function upgradeConfig(value: unknown): TrainConfig | null {
   if (!isObject(value) || !hasBasics(value)) return null
   if (isObject(value.timetable) && isObject(value.hours)) {
-    return value as unknown as TrainConfig
+    return withoutRetiredSettings(value as unknown as TrainConfig)
   }
   if (typeof value.cruise_speed === 'number' && isObject(value.schedule)) {
     return fromEarlier(value as unknown as EarlierConfig)

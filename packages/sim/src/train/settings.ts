@@ -68,7 +68,6 @@ export function villageConfig(flags: Flags): TrainConfig {
       enabled: true,
       time_zone: 'EST5EDT,M3.2.0,M11.1.0',
     },
-    guest_mode: flags('guest'),
   }
 }
 

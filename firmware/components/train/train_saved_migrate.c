@@ -52,8 +52,13 @@ static void train_saved_from_1(cJSON *const json) {
     train_saved_zone_dwell(json);
 }
 
+static void train_saved_from_2(cJSON *const json) {
+    cJSON_DeleteItemFromObjectCaseSensitive(json, "guest_mode");
+}
+
 static const TrainSavedMigration train_saved_migrations[TRAIN_SAVED_VERSION] = {
     [1] = train_saved_from_1,
+    [2] = train_saved_from_2,
 };
 
 static int train_saved_version(const cJSON *const json) {

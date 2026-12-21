@@ -18,7 +18,7 @@ export const trainRoutes = defineRoutes('train', [
     operationId: 'driveTrain',
     summary: 'Drive the train by hand',
     description:
-      'A speed or direction switches to manual mode and ends the timetable; functions alone leave the mode as it is, so a visitor can ring the bell while the timetable runs. Stall detection stays on while the train moves.',
+      'A speed or direction switches to manual mode and ends the timetable; functions alone leave the mode as it is, so the lights can change while the timetable runs. Stall detection stays on while the train moves.',
     body: TrainDrive,
     responses: {
       202: json('Queued', TrainStatus),

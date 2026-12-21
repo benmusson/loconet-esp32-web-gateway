@@ -69,7 +69,7 @@ export default function HomeWide({
       <div ref={barRef} className="home-bar">
         <MainAction train={train} config={config} />
         <FunctionKeys train={train} buttons={trainButtons(config)} />
-        {!config.guest_mode && <DriveByHand train={train} config={config} />}
+        <DriveByHand train={train} config={config} />
       </div>
     </div>
   )

@@ -88,9 +88,7 @@ export default function HomePhone({
             buttons={buttons.slice(KEYS_AT_HAND)}
             label="More train buttons"
           />
-          {!config.guest_mode && (
-            <DriveByHand train={train} config={config} folded={false} />
-          )}
+          <DriveByHand train={train} config={config} folded={false} />
           <TrainFacts train={train} />
         </div>
       </Sheet>

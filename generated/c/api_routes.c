@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 1a4c4b6d5d26ec62d09a549adadfda818e192c10a858ac1c3e8740535ed4a2f3 */
+/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
 
 #include "api_routes.h"
 
@@ -13,7 +13,7 @@
 #define API_ACQUIRE_THROTTLE_BODY_LIMIT 256
 #define API_DRIVE_THROTTLE_BODY_LIMIT 764
 #define API_DRIVE_TRAIN_BODY_LIMIT 720
-#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 7352
+#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 7314
 #define API_SET_NETWORK_BODY_LIMIT 1616
 
 static esp_err_t api_route_reject(httpd_req_t *const req, const ApiError *const error) {

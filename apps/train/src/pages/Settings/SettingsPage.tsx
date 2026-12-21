@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Card, Switch, useAsyncAction } from '@loconet-web-gateway/ui'
+import { useAsyncAction } from '@loconet-web-gateway/ui'
 import { useEffect, useState } from 'react'
-import GuestLock from '../../components/GuestLock'
 import HoursEditor from '../../components/HoursEditor'
 import ButtonsEditor from '../../features/settings/components/ButtonsEditor'
 import SettingsTabs from '../../features/settings/components/SettingsTabs'
@@ -34,12 +33,11 @@ const sections: { value: SettingsSection; label: string }[] = [
   { value: 'hours', label: 'Hours' },
   { value: 'train', label: 'Train' },
   { value: 'buttons', label: 'Buttons' },
-  { value: 'guests', label: 'Guests' },
 ]
 
 /**
  * Every train setting, one section at a time: the timetable, the track's zones and stations,
- * the opening hours, the train, its buttons and guest mode. Changes are kept until saved or discarded.
+ * the opening hours, the train and its buttons. Changes are kept until saved or discarded.
  */
 export default function SettingsPage() {
   const settings = useSettings()
@@ -58,7 +56,6 @@ export default function SettingsPage() {
   }, [draft, saved])
 
   if (!draft || !saved) return null
-  if (saved.guest_mode) return <GuestLock config={saved} />
 
   const errors = validateConfig(draft)
   const problems = Object.keys(errors)
@@ -124,17 +121,6 @@ export default function SettingsPage() {
             errors={errors}
             onChange={(hours) => setDraft({ ...draft, hours })}
           />
-        )}
-        {section === 'guests' && (
-          <Card description="For when visitors are at the controls: they see only the station, the village and the train's buttons. Settings and the season's jobs are locked. To unlock, tap the lock at the top of the screen.">
-            <Switch
-              label="Guest mode"
-              checked={draft.guest_mode}
-              onCheckedChange={(guest_mode) =>
-                setDraft({ ...draft, guest_mode })
-              }
-            />
-          </Card>
         )}
       </div>
       <ErrorText error={save.error} />

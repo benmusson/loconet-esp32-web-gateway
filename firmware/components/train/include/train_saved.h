@@ -9,8 +9,11 @@
 #include "cJSON.h"
 #include "train.h"
 
-/** @brief The shape of the saved settings. 1 is the shape before the timetable, which had no version. */
-#define TRAIN_SAVED_VERSION 2
+/**
+ * @brief The shape of the saved settings. 1 is the shape before the timetable, which had no version; 2 had guest
+ *        mode.
+ */
+#define TRAIN_SAVED_VERSION 3
 
 /**
  * @brief Read saved settings written by this or an older version. Older shapes are migrated, and a missing value

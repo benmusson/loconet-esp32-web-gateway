@@ -45,7 +45,7 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
       train={train}
       config={config}
       menu={menu}
-      notices={<HomeNotices config={config} setupSkipped={setupSkipped} />}
+      notices={<HomeNotices setupSkipped={setupSkipped} />}
     />
   )
 }

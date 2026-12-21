@@ -172,10 +172,6 @@ export const TrainConfig = Type.Object(
     }),
     timetable: TrainTimetable,
     hours: TrainHours,
-    guest_mode: Type.Boolean({
-      default: false,
-      description: 'The Christmas Train app hides its settings.',
-    }),
   },
   { $id: 'TrainConfig' }
 )

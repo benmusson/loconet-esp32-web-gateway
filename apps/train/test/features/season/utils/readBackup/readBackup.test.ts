@@ -17,11 +17,26 @@ describe('readBackup', () => {
       error: null,
     })
   })
+  it('reads a version 2 backup that has guest mode', () => {
+    const config = trainConfig()
+    const text = JSON.stringify({
+      kind: BACKUP_KIND,
+      version: 2,
+      saved: '2025-12-30',
+      config: { ...config, guest_mode: true },
+    })
+    expect(readBackup(text)).toEqual({
+      config,
+      saved: '2025-12-30',
+      error: null,
+    })
+  })
   it('brings a backup from before the timetable up to date', () => {
     const { timetable: _, hours, zones, ...rest } = trainConfig()
     const earlier = {
       ...rest,
       cruise_speed: 40,
+      guest_mode: false,
       zones: zones.map((zone) => ({ ...zone, dwell_s: 20 })),
       schedule: {
         enabled: true,
@@ -35,6 +50,7 @@ describe('readBackup', () => {
     expect(config?.hours).toEqual(hours)
     expect(config?.zones).toEqual(zones)
     expect(config?.timetable.regular_speed).toBe(40)
+    expect(config).not.toHaveProperty('guest_mode')
   })
   it('rejects files that are not JSON', () => {
     expect(readBackup('hello').error).toBe(

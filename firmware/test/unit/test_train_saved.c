@@ -27,11 +27,7 @@ static void a_2025_setup_keeps_its_zones_and_functions(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse(setup_2025, &config, &error));
     TEST_ASSERT(
-        config.address == 3
-        && config.speed_limit == 90
-        && config.has_lights_function
-        && config.lights_function == 0
-        && config.guest_mode
+        config.address == 3 && config.speed_limit == 90 && config.has_lights_function && config.lights_function == 0
     );
     TEST_ASSERT(config.zones_count == 4 && strcmp(config.zones[2].name, "Village") == 0);
     TEST_ASSERT(config.zones[0].station && !config.zones[1].station && config.zones[2].station);
@@ -51,13 +47,50 @@ static void a_2025_setup_moves_its_speed_and_schedule(void) {
     TEST_ASSERT(strcmp(config.hours.time_zone, "CST6CDT,M3.2.0,M11.1.0") == 0);
 }
 
+static const char setup_2026[] = "{\"version\":2,\"address\":4,\"speed_limit\":70,\"lights_function\":null,"
+                                 "\"timetable\":{\"regular_speed\":30,\"leisurely_speed\":20,\"express_speed\":50},"
+                                 "\"hours\":{\"enabled\":true,\"open\":\"17:00\",\"close\":\"21:30\"},"
+                                 "\"guest_mode\":true}";
+
+static void a_version_2_setup_leaves_guest_mode_behind(void) {
+    cJSON *const json = cJSON_Parse(setup_2026);
+    TEST_ASSERT(train_saved_migrate(json, &error));
+    TEST_ASSERT(!cJSON_HasObjectItem(json, "guest_mode") && !cJSON_HasObjectItem(json, "version"));
+    cJSON_Delete(json);
+}
+
+static void a_version_2_setup_keeps_its_settings(void) {
+    TrainConfig config;
+    TEST_ASSERT(train_saved_parse(setup_2026, &config, &error));
+    TEST_ASSERT(config.address == 4 && config.speed_limit == 70 && !config.has_lights_function);
+    TEST_ASSERT(config.timetable.regular_speed == 30 && config.timetable.express_speed == 50);
+    TEST_ASSERT(config.hours.enabled && strcmp(config.hours.close, "21:30") == 0);
+    char *const text = train_saved_print(&config);
+    TEST_ASSERT(strstr(text, "guest_mode") == NULL);
+    free(text);
+}
+
+static void a_version_1_setup_reaches_the_current_shape(void) {
+    TrainConfig config;
+    TEST_ASSERT(
+        train_saved_parse("{\"version\":1,\"address\":5,\"cruise_speed\":40,\"guest_mode\":true}", &config, &error)
+    );
+    TEST_ASSERT(config.address == 5 && config.timetable.regular_speed == 40);
+}
+
+static void a_value_this_firmware_does_not_know_is_ignored(void) {
+    TrainConfig config;
+    TEST_ASSERT(train_saved_parse("{\"version\":3,\"address\":6,\"guest_mode\":true}", &config, &error));
+    TEST_ASSERT(config.address == 6);
+}
+
 static void saved_settings_carry_their_version(void) {
     TrainConfig config;
     TrainConfig read;
     train_default_config(&config);
     config.timetable.express_speed = 70;
     char *const text = train_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":2") != NULL);
+    TEST_ASSERT(strstr(text, "\"version\":3") != NULL);
     TEST_ASSERT(train_saved_parse(text, &read, &error));
     TEST_ASSERT(memcmp(&config, &read, sizeof(config)) == 0);
     free(text);
@@ -67,8 +100,8 @@ static void settings_saved_before_versions_are_read(void) {
     TrainConfig config;
     train_default_config(&config);
     char *const text = train_saved_print(&config);
-    char *const version = strstr(text, ",\"version\":2");
-    memmove(version, version + strlen(",\"version\":2"), strlen(version + strlen(",\"version\":2")) + 1);
+    char *const version = strstr(text, ",\"version\":3");
+    memmove(version, version + strlen(",\"version\":3"), strlen(version + strlen(",\"version\":3")) + 1);
     TrainConfig read;
     TEST_ASSERT(train_saved_parse(text, &read, &error));
     TEST_ASSERT(memcmp(&config, &read, sizeof(config)) == 0);
@@ -77,16 +110,16 @@ static void settings_saved_before_versions_are_read(void) {
 
 static void a_missing_value_takes_its_default(void) {
     TrainConfig config;
-    TEST_ASSERT(train_saved_parse("{\"version\":2,\"address\":7}", &config, &error));
+    TEST_ASSERT(train_saved_parse("{\"version\":3,\"address\":7}", &config, &error));
     TEST_ASSERT(config.address == 7 && config.zones_count == TRAIN_ZONE_LIMIT && config.timetable.express_speed == 60);
 }
 
 static void unreadable_settings_are_refused(void) {
     TrainConfig config;
-    TEST_ASSERT(!train_saved_parse("{\"version\":3}", &config, &error));
-    TEST_ASSERT(strcmp(error.message, "version 3 is unknown to this firmware") == 0);
+    TEST_ASSERT(!train_saved_parse("{\"version\":4}", &config, &error));
+    TEST_ASSERT(strcmp(error.message, "version 4 is unknown to this firmware") == 0);
     TEST_ASSERT(!train_saved_parse("not json", &config, &error));
-    TEST_ASSERT(!train_saved_parse("{\"version\":2,\"speed_limit\":300}", &config, &error));
+    TEST_ASSERT(!train_saved_parse("{\"version\":3,\"speed_limit\":300}", &config, &error));
     TEST_ASSERT(strcmp(error.message, "speed_limit: must be at most 126") == 0);
     TEST_ASSERT(
         !train_saved_parse("{\"zones\":[{\"name\":\"A\",\"sensor\":1},{\"name\":\"B\",\"sensor\":1}]}", &config, &error)
@@ -96,6 +129,10 @@ static void unreadable_settings_are_refused(void) {
 static const Test tests[] = {
     {.name = "a 2025 setup keeps its zones and functions", .run = a_2025_setup_keeps_its_zones_and_functions},
     {.name = "a 2025 setup moves its speed and schedule", .run = a_2025_setup_moves_its_speed_and_schedule},
+    {.name = "a version 2 setup leaves guest mode behind", .run = a_version_2_setup_leaves_guest_mode_behind},
+    {.name = "a version 2 setup keeps its settings", .run = a_version_2_setup_keeps_its_settings},
+    {.name = "a version 1 setup reaches the current shape", .run = a_version_1_setup_reaches_the_current_shape},
+    {.name = "a value this firmware does not know is ignored", .run = a_value_this_firmware_does_not_know_is_ignored},
     {.name = "saved settings carry their version", .run = saved_settings_carry_their_version},
     {.name = "settings saved before versions are read", .run = settings_saved_before_versions_are_read},
     {.name = "a missing value takes its default", .run = a_missing_value_takes_its_default},

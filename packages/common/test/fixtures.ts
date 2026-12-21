@@ -172,7 +172,6 @@ export function trainConfig(overrides: Partial<TrainConfig> = {}): TrainConfig {
       close: '21:00',
       time_zone: 'CST6CDT,M3.2.0,M11.1.0',
     },
-    guest_mode: false,
     ...overrides,
   }
 }

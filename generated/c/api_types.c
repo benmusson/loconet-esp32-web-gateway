@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 1a4c4b6d5d26ec62d09a549adadfda818e192c10a858ac1c3e8740535ed4a2f3 */
+/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
 
 #include "api_types.h"
 
@@ -1624,12 +1624,6 @@ static const ApiCodecField api_train_config_fields[] = {
         API_CODEC_MEMBER(ApiTrainConfig, hours),
         .rule.type = &api_train_hours_codec,
     },
-    {
-        .name = "guest_mode",
-        .kind = API_CODEC_BOOL,
-        .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainConfig, guest_mode),
-    },
 };
 
 const ApiTrainConfig api_train_config_default = {
@@ -1733,7 +1727,6 @@ const ApiTrainConfig api_train_config_default = {
             .close = "21:00",
             .time_zone = "UTC0",
         },
-    .guest_mode = false,
 };
 
 static const ApiCodecType api_train_config_codec = {

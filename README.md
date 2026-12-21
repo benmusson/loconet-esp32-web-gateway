@@ -88,12 +88,12 @@ zones are passed in order. The gateway itself runs the train, so it keeps going 
 
 The app at `/` shows a Victorian village at night with the train moving between its stations, a ticket with
 the status in plain words, a departure board, Start the trains, Finish at the next station, and the train's
-buttons (Lights, Bell). It works on a phone, a tablet and a desktop. Setup learns the track spots on a first
+buttons (Lights). It works on a phone, a tablet and a desktop. Setup learns the track spots on a first
 lap, so nobody types sensor numbers. The Season page covers getting ready each winter (a test lap that checks
 every track spot, restoring last year's settings) and packing up (park the train, turn the opening hours off,
-download a backup). Guest mode hides everything but the station.
+download a backup).
 
-Zones, the loco address, speeds, function buttons, the timetable, opening hours and guest mode are set in the app and kept on
+Zones, the loco address, speeds, function buttons, the timetable and opening hours are set in the app and kept on
 the gateway (`PUT /api/train/settings`). A firmware update keeps them: settings saved by an older version are
 converted to the new shape, and a value the old version didn't have takes its default.
 
@@ -206,7 +206,6 @@ eight zones. It also serves the apps built by `npm run generate`. It takes these
 - `--unknown`: the gateway doesn't know where the train is; starting the timetable finds it.
 - `--stalled`: the train starts stalled in the timetable.
 - `--stall-soon`: the train stops making progress after a few zones, so it stalls.
-- `--guest`: guest mode is on.
 - `--no-functions`: the train has no function buttons, not even the lights.
 - `--extra-buttons`: a bell and a whistle beside the lights, as another loco might have.
 - `--busy`: sensor reports from other devices four times a second.

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
 
-import GuestLock from '../../components/GuestLock'
 import TestLap from '../../features/season/components/TestLap'
 import useSettings from '../../hooks/useSettings'
 import BackupRestore from './BackupRestore'
@@ -17,7 +16,6 @@ import './season.css'
 export default function SeasonPage() {
   const config: TrainConfig | undefined = useSettings().data?.config
   if (!config) return null
-  if (config.guest_mode) return <GuestLock config={config} />
 
   return (
     <div className="season">

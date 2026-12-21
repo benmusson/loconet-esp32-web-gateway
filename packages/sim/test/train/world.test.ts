@@ -12,7 +12,7 @@ const FLAG_SETS = [
   ['unknown'],
   ['stalled'],
   ['stall-soon'],
-  ['guest', 'no-functions'],
+  ['no-functions'],
   ['fast'],
 ]
 
