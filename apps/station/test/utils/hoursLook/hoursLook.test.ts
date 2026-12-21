@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 import { train, trainConfig } from '../../../../common/test/fixtures'
 import hoursLook from '../../../src/utils/hoursLook'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The route named by a hash such as `#/monitor`, or the fallback when it names none of the routes.
  * @param hash `location.hash`.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import PageHeader from '../../components/PageHeader'
 import LayoutSummary from './LayoutSummary'
 import Sensors from './Sensors'

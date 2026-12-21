@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useRef } from 'react'
 
 import useTwinkle from '../../hooks/useTwinkle'

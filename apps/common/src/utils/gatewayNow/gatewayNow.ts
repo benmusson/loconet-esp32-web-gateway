@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The gateway's current time in ms since it started, estimated from the snapshot's clock.
  * @param clockOffset The state's clock offset, or null before the first snapshot.

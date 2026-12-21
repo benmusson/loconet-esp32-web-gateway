@@ -1,9 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Section } from '@esp32-web/ui'
-import { sortedBy } from '@loconet-gateway/common'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
+import sortedBy from '../../utils/sortedBy'
 import AcquireForm from './AcquireForm'
 import LayoutLocos from './LayoutLocos'
 import QuickAcquire from './QuickAcquire'

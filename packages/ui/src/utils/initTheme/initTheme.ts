@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import applyTheme from '../applyTheme'
 import darkSchemeQuery from '../darkSchemeQuery'
 import parsePreference from '../parsePreference'

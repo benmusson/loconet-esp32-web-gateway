@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export const RECENT_LOCO_LIMIT = 6
 
 /**

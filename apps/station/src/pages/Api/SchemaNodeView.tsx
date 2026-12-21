@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import RichText from '../../components/RichText'
 import type { SchemaNode } from '../../utils/describeSchema'
 

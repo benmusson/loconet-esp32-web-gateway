@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export interface TextPart {
   text: string
   code: boolean

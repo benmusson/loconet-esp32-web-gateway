@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export const BASE_THEMES = ['light', 'dark'] as const
 export type BaseTheme = (typeof BASE_THEMES)[number]
 export type Theme = BaseTheme

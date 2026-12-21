@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Throttle } from '@loconet-gateway/api'
 
 export type ThrottleError = NonNullable<Throttle['error']>

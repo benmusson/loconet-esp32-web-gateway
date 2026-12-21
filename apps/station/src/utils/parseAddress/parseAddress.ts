@@ -1,15 +1,16 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import inAddressRange, { type AddressRange } from '../addressRange'
+
 /**
  * A whole-number address typed by the user, or null when it is not one in range.
  * @param text The typed text.
- * @param min The lowest valid address.
- * @param max The highest valid address.
+ * @param range The lowest and highest valid address.
  */
 export default function parseAddress(
   text: string,
-  min: number,
-  max: number
+  range: AddressRange
 ): number | null {
   if (!/^\s*\d+\s*$/.test(text)) return null
   const address = Number(text)
-  return address >= min && address <= max ? address : null
+  return inAddressRange(address, range) ? address : null
 }

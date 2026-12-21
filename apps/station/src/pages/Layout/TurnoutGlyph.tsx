@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { SwitchDirection } from '@loconet-gateway/api'
 
 /**

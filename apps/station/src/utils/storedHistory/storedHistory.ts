@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { parseJson } from '@loconet-gateway/common'
 
 import type { SensorHit } from '../../store/sensorHits'

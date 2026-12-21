@@ -1,34 +1,35 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import {
   Icon,
   useHashRoute,
+  useMediaQuery,
   useScrollRestoration,
+  useShortcut,
   useTheme,
   ViewStack,
 } from '@esp32-web/ui'
 import {
   ChristmasLights,
-  ConnectionBadge,
   EXTRA_THEMES,
   GatewayConnection,
   OfflineNotice,
-  Snowfall,
   ThemePicker,
 } from '@loconet-gateway/common'
 import { useCallback, useState } from 'react'
 
 import useGateway from '../../hooks/useGateway'
-import useMediaQuery from '../../hooks/useMediaQuery'
 import usePageShortcuts from '../../hooks/usePageShortcuts'
 import usePowerShortcut from '../../hooks/usePowerShortcut'
 import usePrefetch from '../../hooks/usePrefetch'
-import useShortcut from '../../hooks/useShortcut'
 import { gatewayStore } from '../../store'
 import CommandPalette from '../CommandPalette'
+import ConnectionBadge from '../ConnectionBadge'
 import MoreSheet from '../MoreSheet'
 import PhoneNav from '../PhoneNav'
 import PowerBanner from '../PowerBanner'
 import PowerControl from '../PowerControl'
 import SideNav from '../SideNav'
+import Snowfall from '../Snowfall'
 import StationIcon from '../StationIcon'
 import Toaster from '../Toaster'
 import TransmitFailures from '../TransmitFailures'

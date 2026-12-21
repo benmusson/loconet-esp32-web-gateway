@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type RefObject, useEffect } from 'react'
 
 const TWINKLE: Keyframe[] = [{ opacity: 1 }, { opacity: 0.45 }]

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import {
   Badge,
   Button,
@@ -9,21 +10,18 @@ import {
   useAsyncAction,
 } from '@esp32-web/ui'
 import type { Slot } from '@loconet-gateway/api'
-import {
-  ErrorText,
-  formatAge,
-  gateway,
-  humanize,
-  SPEED_MAX,
-  sortedBy,
-} from '@loconet-gateway/common'
+import { ErrorText, gateway } from '@loconet-gateway/common'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import { SPEED_MAX } from '../../utils/clampSpeed'
+import formatAge from '../../utils/formatAge'
+import humanize from '../../utils/humanize'
 import slotSpeed from '../../utils/slotSpeed'
+import sortedBy from '../../utils/sortedBy'
 
 const activityTones: Record<Slot['status']['activity'], Tone> = {
   in_use: 'success',

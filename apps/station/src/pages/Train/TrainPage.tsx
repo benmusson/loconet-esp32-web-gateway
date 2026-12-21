@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Alert, Button, useResource } from '@esp32-web/ui'
 import type { TrainZone } from '@loconet-gateway/api'
 

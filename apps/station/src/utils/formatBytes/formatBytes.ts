@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A byte count in B, KB or MB.
  * @param bytes The count.

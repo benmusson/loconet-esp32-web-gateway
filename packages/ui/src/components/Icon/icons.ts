@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export type Shape = [tag: string, attributes: Record<string, string>]
 
 const path = (d: string): Shape => ['path', { d }]

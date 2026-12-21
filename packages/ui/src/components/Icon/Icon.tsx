@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { createElement } from 'react'
 
 import { type IconName, icons, type Shape } from './icons'

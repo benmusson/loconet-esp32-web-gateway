@@ -1,13 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Badge, LinkButton } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
+import { ErrorText, formatDuration } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import useZoneLabel from '../../hooks/useZoneLabel'
+import { SPEED_MAX } from '../../utils/clampSpeed'
 import directionLabel from '../../utils/directionLabel'
-import formatElapsed from '../../utils/formatElapsed'
 import hoursLook from '../../utils/hoursLook'
 import modeLabel from '../../utils/modeLabel'
 import trainStateLook from '../../utils/trainStateLook'
@@ -103,12 +104,12 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
         <Stat
           label={moving ? 'Running for' : 'Last run'}
           icon="clock"
-          value={moving ? formatElapsed(train.running_ms) : 'Stopped'}
+          value={moving ? formatDuration(train.running_ms) : 'Stopped'}
           detail={
             moving
               ? 'Since it started'
               : train.running_ms > 0
-                ? `Ran for ${formatElapsed(train.running_ms)}`
+                ? `Ran for ${formatDuration(train.running_ms)}`
                 : 'Not run yet'
           }
         />

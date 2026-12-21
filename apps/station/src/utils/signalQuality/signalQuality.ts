@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export interface SignalQuality {
   label: string
   fraction: number

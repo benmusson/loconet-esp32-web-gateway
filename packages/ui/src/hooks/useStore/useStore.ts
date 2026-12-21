@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useSyncExternalStore } from 'react'
 
 import type { Store } from '../../utils/createStore'

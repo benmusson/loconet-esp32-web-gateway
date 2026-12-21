@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 
 import formatDuration from '../../../src/utils/formatDuration'
@@ -16,5 +17,8 @@ describe('formatDuration', () => {
   })
   it('rounds to the nearest second', () => {
     expect(formatDuration(58_890)).toBe('59 s')
+  })
+  it('shows a negative duration as none', () => {
+    expect(formatDuration(-5_000)).toBe('0 s')
   })
 })

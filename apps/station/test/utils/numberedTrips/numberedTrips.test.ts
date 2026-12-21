@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainTrip } from '@loconet-gateway/api'
 import { describe, expect, it } from 'vitest'
 import numberedTrips from '../../../src/utils/numberedTrips'

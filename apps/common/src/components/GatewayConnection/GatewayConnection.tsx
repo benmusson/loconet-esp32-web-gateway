@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type Store, useWebSocket, webSocketUrl } from '@esp32-web/ui'
 
 import type { GatewayAction } from '../../store'

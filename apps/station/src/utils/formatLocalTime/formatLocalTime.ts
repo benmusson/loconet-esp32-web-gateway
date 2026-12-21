@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A time of day as people read it where they live, such as `5 pm` in the US or `17:00` in the UK.
  * Whole hours leave out the minutes where the locale uses a 12-hour clock.

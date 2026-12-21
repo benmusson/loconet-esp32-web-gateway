@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export const FUNCTION_COUNT = 29
 export const BASIC_FUNCTION_COUNT = 13
 

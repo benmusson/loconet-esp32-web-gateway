@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The WebSocket URL for a path on the server that served the page.
  * @param path An absolute path such as `/api/events`.

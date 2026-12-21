@@ -1,9 +1,11 @@
-import { coalesce, errorMessage } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { errorMessage, useCoalescedValue } from '@esp32-web/ui'
 import type { Direction, TrainDrive, TrainStatus } from '@loconet-gateway/api'
-import { clampSpeed, gateway } from '@loconet-gateway/common'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { gateway } from '@loconet-gateway/common'
+import { useState } from 'react'
 
-import { gatewayStore } from '../../store'
+import { applyTrainResponse } from '../../store'
+import clampSpeed from '../../utils/clampSpeed'
 
 export interface TrainDriver {
   speed: number
@@ -19,82 +21,49 @@ export interface TrainDriver {
   stop: () => void
 }
 
+const sendSpeed = (speed: number) =>
+  applyTrainResponse(gateway.driveTrain({ speed }))
+
 /**
  * Drive the Christmas Train through its own endpoints. Speed changes are coalesced like a
  * throttle's, and every response updates the store.
  * @param train The train as the store has it.
  */
 export default function useTrainDriver(train: TrainStatus): TrainDriver {
-  const [draft, setDraft] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const dragging = useRef(false)
+  const speed = useCoalescedValue(sendSpeed)
+  const report = (thrown: unknown) => setError(errorMessage(thrown))
 
-  const apply = useCallback(async (request: Promise<TrainStatus>) => {
-    gatewayStore.dispatch({ type: 'trainResponse', train: await request })
-  }, [])
+  const command = (request: () => Promise<TrainStatus>) => {
+    setError(null)
+    setBusy(true)
+    applyTrainResponse(request())
+      .catch(report)
+      .finally(() => setBusy(false))
+  }
 
-  const report = useCallback((thrown: unknown) => {
-    setError(errorMessage(thrown))
-  }, [])
-
-  const speedSender = useMemo(
-    () => coalesce((speed: number) => apply(gateway.driveTrain({ speed }))),
-    [apply]
-  )
-
-  const settle = useCallback(() => {
-    if (!dragging.current && !speedSender.busy) setDraft(null)
-  }, [speedSender])
-
-  const setSpeed = useCallback(
-    (speed: number) => {
-      const next = clampSpeed(speed)
-      setError(null)
-      setDraft(next)
-      speedSender.push(next).catch(report).finally(settle)
-    },
-    [speedSender, report, settle]
-  )
-
-  const command = useCallback(
-    (request: () => Promise<TrainStatus>) => {
-      setError(null)
-      setBusy(true)
-      apply(request())
-        .catch(report)
-        .finally(() => setBusy(false))
-    },
-    [apply, report]
-  )
-
-  const drive = useCallback(
-    (request: TrainDrive) => {
-      setError(null)
-      apply(gateway.driveTrain(request)).catch(report)
-    },
-    [apply, report]
-  )
+  const drive = (request: TrainDrive) => {
+    setError(null)
+    applyTrainResponse(gateway.driveTrain(request)).catch(report)
+  }
 
   return {
-    speed: draft ?? train.speed,
+    speed: speed.draft ?? train.speed,
     error,
     busy,
-    setSpeed,
-    startDrag: () => {
-      dragging.current = true
+    setSpeed: (value) => {
+      setError(null)
+      speed.set(clampSpeed(value)).catch(report)
     },
-    endDrag: () => {
-      dragging.current = false
-      settle()
-    },
+    startDrag: speed.startDrag,
+    endDrag: speed.endDrag,
     setFunction: (number, on) => drive({ functions: { [number]: on } }),
     setDirection: (direction) => drive({ direction }),
     start: () => command(gateway.startTrain),
     finish: () => command(gateway.finishTrain),
     stop: () => {
-      speedSender.cancel()
-      setDraft(null)
+      speed.cancel()
       command(gateway.stopTrain)
     },
   }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import {
   Badge,
   Button,
@@ -6,15 +7,17 @@ import {
   Section,
   useAsyncAction,
 } from '@esp32-web/ui'
-import { ErrorText, gateway, humanize, sortedBy } from '@loconet-gateway/common'
+import { ErrorText, gateway } from '@loconet-gateway/common'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
 import useGateway from '../../hooks/useGateway'
 import { acquire } from '../../store'
+import humanize from '../../utils/humanize'
 import isLocoSlot from '../../utils/isLocoSlot'
 import slotSpeedText from '../../utils/slotSpeedText'
+import sortedBy from '../../utils/sortedBy'
 
 /**
  * Locos the command station has slots for that this gateway does not drive, each with a button

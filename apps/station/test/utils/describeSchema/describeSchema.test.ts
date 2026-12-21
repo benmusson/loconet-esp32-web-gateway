@@ -1,5 +1,7 @@
-import type { OpenApiDocument } from '@loconet-gateway/common'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
+
+import type { OpenApiDocument } from '../../../src/types/openApi'
 
 const document: OpenApiDocument = {
   openapi: '3.1.0',

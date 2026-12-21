@@ -1,4 +1,6 @@
-import formatElapsed from '../../utils/formatElapsed'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { formatDuration } from '@loconet-gateway/common'
+
 import formatLocalTime from '../../utils/formatLocalTime'
 import formatTimeOfDay from '../../utils/formatTimeOfDay'
 import type { TripTime } from '../../utils/tripTime'
@@ -20,7 +22,7 @@ export default function TripTimeCell({ time }: { time: TripTime | null }) {
         {formatLocalTime(formatTimeOfDay(time.at))}
       </span>
       <span className="trip-left">
-        {time.left > 0 ? `in ${formatElapsed(time.left)}` : 'due'}
+        {time.left > 0 ? `in ${formatDuration(time.left)}` : 'due'}
       </span>
     </td>
   )

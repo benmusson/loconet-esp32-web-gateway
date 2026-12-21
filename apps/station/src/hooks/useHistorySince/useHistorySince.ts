@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import formatTimeOfDay from '../../utils/formatTimeOfDay'
 import useGateway from '../useGateway'
 

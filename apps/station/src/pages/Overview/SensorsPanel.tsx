@@ -1,7 +1,7 @@
-import { sortedBy } from '@loconet-gateway/common'
-
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import useGateway from '../../hooks/useGateway'
 import useZoneNames from '../../hooks/useZoneNames'
+import sortedBy from '../../utils/sortedBy'
 
 /**
  * Every sensor as a small lamp with its address, named when it is a train zone.

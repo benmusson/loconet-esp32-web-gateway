@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import Icon, { type IconName } from '../Icon'
 import type { ToggleSize } from '../Toggle'
 import '../Toggle/toggle.css'

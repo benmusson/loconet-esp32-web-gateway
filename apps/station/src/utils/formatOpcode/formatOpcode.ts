@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * An opcode in hex, such as `0xB0`.
  * @param opcode The opcode byte.

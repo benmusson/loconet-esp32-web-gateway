@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Preloadable } from '../../utils/preloadable'
 
 export interface PreloadedProps<Props extends object> {

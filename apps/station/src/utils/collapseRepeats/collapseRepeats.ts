@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LogEntry } from '../../store'
 
 export interface LogGroup {

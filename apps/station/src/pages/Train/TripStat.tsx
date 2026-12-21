@@ -1,8 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { useNow, useReceivedAt } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 
 import Stat from '../../components/Stat'
-import useNow from '../../hooks/useNow'
-import useReceivedAt from '../../hooks/useReceivedAt'
 import tripText from '../../utils/tripText'
 import zoneName from '../../utils/zoneName'
 

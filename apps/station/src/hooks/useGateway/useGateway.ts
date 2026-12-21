@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useStore } from '@esp32-web/ui'
 
 import { gatewayStore, type StationState } from '../../store'

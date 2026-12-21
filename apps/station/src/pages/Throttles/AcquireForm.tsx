@@ -1,11 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Input, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { type FormEvent, useState } from 'react'
 
 import { acquire } from '../../store'
+import { LOCO_ADDRESSES } from '../../utils/addressRange'
 import parseAddress from '../../utils/parseAddress'
-
-const ADDRESS_MAX = 9999
 
 /**
  * A one-line form to acquire a loco by address.
@@ -16,9 +16,11 @@ export default function AcquireForm() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    const address = parseAddress(text, 0, ADDRESS_MAX)
+    const address = parseAddress(text, LOCO_ADDRESSES)
     if (address === null) {
-      setError(`Enter a loco address from 0 to ${ADDRESS_MAX}.`)
+      setError(
+        `Enter a loco address from ${LOCO_ADDRESSES.min} to ${LOCO_ADDRESSES.max}.`
+      )
       return
     }
     await run(async () => {

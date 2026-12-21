@@ -1,10 +1,9 @@
-import { Card, Table } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { Card, Table, useNow, useReceivedAt } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
-import useNow from '../../hooks/useNow'
-import useReceivedAt from '../../hooks/useReceivedAt'
 import directionLabel from '../../utils/directionLabel'
 import numberedTrips from '../../utils/numberedTrips'
 import paceLabel from '../../utils/paceLabel'

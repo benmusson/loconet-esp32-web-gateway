@@ -1,4 +1,5 @@
-import formatElapsed from '../formatElapsed'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { formatDuration } from '@loconet-gateway/common'
 
 /**
  * Where the train stalled and for how long, such as `Stalled between Bridge and Toy Shop for 42 s`.
@@ -13,6 +14,6 @@ export default function stallText(
 ): string {
   const where =
     from && to ? ` between ${from} and ${to}` : from ? ` after ${from}` : ''
-  const time = stalledFor === null ? '' : ` for ${formatElapsed(stalledFor)}`
+  const time = stalledFor === null ? '' : ` for ${formatDuration(stalledFor)}`
   return `Stalled${where}${time}`
 }

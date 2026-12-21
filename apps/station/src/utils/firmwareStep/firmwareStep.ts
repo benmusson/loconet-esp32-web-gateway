@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { FirmwareUpdate } from '../../hooks/useFirmwareUpdate'
 
 export const FIRMWARE_STEPS = ['Upload', 'Restart', 'Check'] as const

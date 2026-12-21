@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import { gateway, type PowerCommand } from '@loconet-gateway/common'
 

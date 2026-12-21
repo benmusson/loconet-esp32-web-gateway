@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 import { throttle, train } from '../../../../common/test/fixtures'
 import liveThrottle from '../../../src/utils/liveThrottle'

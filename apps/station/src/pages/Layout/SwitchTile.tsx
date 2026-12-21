@@ -1,8 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ToggleGroup, useAsyncAction } from '@esp32-web/ui'
 import type { Switch, SwitchDirection } from '@loconet-gateway/api'
-import { ErrorText, formatAge, gateway } from '@loconet-gateway/common'
+import { ErrorText, gateway } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
 
+import formatAge from '../../utils/formatAge'
 import TurnoutGlyph from './TurnoutGlyph'
 
 const PENDING_MS = 3_000

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LogEntry } from '../../store'
 import formatClock from '../../utils/formatClock'
 import formatFields from '../../utils/formatFields'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainStatus, TrainTrip } from '@loconet-gateway/api'
 
 export interface NumberedTrip extends TrainTrip {

@@ -1,5 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { useNow } from '@esp32-web/ui'
 import { gatewayNow } from '@loconet-gateway/common'
-import { useEffect, useState } from 'react'
 
 import useGateway from '../useGateway'
 
@@ -9,12 +10,5 @@ import useGateway from '../useGateway'
  */
 export default function useGatewayNow(): number | null {
   const clockOffset = useGateway((state) => state.clockOffset)
-  const [now, setNow] = useState(Date.now)
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1_000)
-    return () => clearInterval(timer)
-  }, [])
-
-  return gatewayNow(clockOffset, now)
+  return gatewayNow(clockOffset, useNow(1_000))
 }

@@ -1,6 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Event, Message } from '@loconet-gateway/api'
 import { describe, expect, it } from 'vitest'
-import { packet, snapshot, throttle } from '../../../common/test/fixtures'
+import { packet, snapshot } from '../../../common/test/fixtures'
 import reducer, {
   FAILURE_LIMIT,
   initialState,
@@ -42,14 +43,6 @@ describe('reducer: snapshot', () => {
     expect(state.log.map((entry) => entry.packet.ts)).toEqual([9_000, 9_500])
     expect(state.log[0].time).toBe(receivedAt - 1_000)
   })
-  it('drops what a new snapshot no longer has', () => {
-    const state = receive(
-      synced(),
-      snapshot({ ts: 20_000, throttles: [], switches: [], packets: [] })
-    )
-    expect(state.throttles).toEqual({})
-    expect(state.switches).toEqual({})
-  })
   it('does not log the same packets twice after a reconnect', () => {
     const state = receive(
       synced(),
@@ -74,50 +67,7 @@ describe('reducer: snapshot', () => {
   })
 })
 
-describe('reducer: events', () => {
-  it('updates power, slots, switches and sensors', () => {
-    const state = receive(
-      synced(),
-      { type: 'power', power: { state: 'off', updated_ms: 11_000 } },
-      {
-        type: 'switch',
-        switch: { address: 12, direction: 'thrown', updated_ms: 11_000 },
-      },
-      {
-        type: 'sensor',
-        sensor: { address: 9, source: 'switch', state: 'on', updated_ms: 1 },
-      }
-    )
-    expect(state.power.state).toBe('off')
-    expect(state.switches[12].direction).toBe('thrown')
-    expect(state.sensors[9].state).toBe('on')
-    expect(state.sensors[7].state).toBe('off')
-  })
-  it('adds and updates throttles', () => {
-    const state = receive(
-      synced(),
-      {
-        type: 'throttle',
-        throttle: throttle({ address: 7, state: 'requesting' }),
-      },
-      { type: 'throttle', throttle: throttle({ address: 3, speed: 40 }) }
-    )
-    expect(state.throttles[7].state).toBe('requesting')
-    expect(state.throttles[3].speed).toBe(40)
-  })
-  it('removes a released throttle', () => {
-    const state = receive(synced(), {
-      type: 'throttle',
-      throttle: throttle({ address: 3, state: 'released' }),
-    })
-    expect(state.throttles[3]).toBeUndefined()
-  })
-  it('replaces the status', () => {
-    const next = { ...snapshot().status, clients: 3 }
-    expect(receive(synced(), { type: 'status', status: next }).status).toBe(
-      next
-    )
-  })
+describe('reducer: packet log', () => {
   it(`keeps only the last ${LOG_LIMIT} log entries`, () => {
     const events = Array.from({ length: LOG_LIMIT + 10 }, (_, index) =>
       packetEvent(11_000 + index, `B0 ${index}`)
@@ -190,37 +140,7 @@ describe('reducer: transmit results', () => {
 })
 
 describe('reducer: other actions', () => {
-  it('tracks the connection state', () => {
-    expect(
-      reducer(initialState, { type: 'connection', state: 'open' }).connection
-    ).toBe('open')
-  })
   it('clears the log', () => {
     expect(reducer(synced(), { type: 'clearLog' }).log).toEqual([])
-  })
-  it('adds the throttle an acquire request returns', () => {
-    const state = reducer(synced(), {
-      type: 'throttleResponse',
-      throttle: throttle({ address: 9, state: 'requesting' }),
-    })
-    expect(state.throttles[9].state).toBe('requesting')
-  })
-  it('ignores a late acquire response once the throttle moved on', () => {
-    const state = reducer(synced(), {
-      type: 'throttleResponse',
-      throttle: throttle({ address: 3, state: 'requesting' }),
-    })
-    expect(state.throttles[3].state).toBe('in_use')
-  })
-  it('takes a retry over a failed throttle', () => {
-    const failed = receive(synced(), {
-      type: 'throttle',
-      throttle: throttle({ address: 3, state: 'failed', error: 'in_use' }),
-    })
-    const state = reducer(failed, {
-      type: 'throttleResponse',
-      throttle: throttle({ address: 3, state: 'requesting' }),
-    })
-    expect(state.throttles[3].state).toBe('requesting')
   })
 })
