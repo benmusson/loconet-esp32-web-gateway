@@ -1,4 +1,4 @@
-import { apps } from '../src/apps/index.ts'
+import { apps, viewParts } from '../src/apps/index.ts'
 import { budgets } from '../src/budgets.ts'
 import { referenceTiming } from '../src/calibration/referenceTiming.ts'
 import { scrollPage } from '../src/gestures/scroll.ts'
@@ -19,7 +19,7 @@ const SCROLL_SPEED = 1500
 const FLING_SPEED = 5000
 
 for (const app of apps) {
-  for (const route of app.routes) {
+  for (const route of app.views) {
     test(`scroll ${app.name} ${route}`, async ({
       page,
       cdp,
@@ -33,7 +33,7 @@ for (const app of apps) {
           ? await referenceTiming(page.context(), testInfo.project.name)
           : null
       await openPage(page, app, route)
-      const pinned = app.pinned(layout, route)
+      const pinned = app.pinned(layout, viewParts(route).route)
       const watch = Object.fromEntries(
         Object.entries(pinned).map(([name, { selector }]) => [name, selector])
       )

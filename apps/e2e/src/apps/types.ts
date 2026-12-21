@@ -16,10 +16,12 @@ export interface AppSpec {
   name: 'train' | 'station'
   path: string
   routes: string[]
+  views: string[]
   content: string
   heading: string
   theme: { key: string; unlike: string }
   pinned: (layout: Layout, route: string) => Record<string, Pinned>
   link: (page: Page, route: string, layout: Layout) => Promise<Locator>
   otherApp: (page: Page, layout: Layout) => Promise<Locator>
+  openTab?: (page: Page, tab: string) => Promise<void>
 }

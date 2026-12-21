@@ -1,22 +1,25 @@
 import type { Page } from '@playwright/test'
 
-import { type AppSpec, urlFor } from '../apps/index.ts'
+import { type AppSpec, urlFor, viewParts } from '../apps/index.ts'
 
 const SETTLE_MS = 1000
 
 /**
- * Open a page of an app and wait until it has its data, its fonts and a moment to settle.
+ * Open a view of an app, with its tab if it has one, and wait until it has its data, its fonts
+ * and a moment to settle.
  * @param page The browser page.
  * @param app The app.
- * @param route The page's route.
+ * @param view The view, as `route` or `route/tab`.
  */
 export async function openPage(
   page: Page,
   app: AppSpec,
-  route: string
+  view: string
 ): Promise<void> {
-  await page.goto(urlFor(app, route))
+  await page.goto(urlFor(app, view))
   await page.locator(app.heading).first().waitFor({ state: 'visible' })
+  const { tab } = viewParts(view)
+  if (tab) await app.openTab?.(page, tab)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await page.waitForTimeout(SETTLE_MS)
 }

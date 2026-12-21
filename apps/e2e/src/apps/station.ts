@@ -9,19 +9,22 @@ const openMore = async (page: Page) => {
 
 const BOTTOM_BAR_ROUTES = ['overview', 'throttles', 'train', 'monitor']
 
+const ROUTES = [
+  'overview',
+  'throttles',
+  'train',
+  'layout',
+  'monitor',
+  'system',
+  'api',
+]
+
 /** The Command Station app at `/station/`. */
 export const station: AppSpec = {
   name: 'station',
   path: '/station/',
-  routes: [
-    'overview',
-    'throttles',
-    'train',
-    'layout',
-    'monitor',
-    'system',
-    'api',
-  ],
+  routes: ROUTES,
+  views: ROUTES,
   content: '.app-main',
   heading: '.app-main .page :is(h1, h2)',
   theme: { key: 'loconet-station-theme', unlike: 'christmas' },

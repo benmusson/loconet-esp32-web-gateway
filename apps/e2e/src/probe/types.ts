@@ -1,7 +1,9 @@
-/** An element's edges in viewport pixels on one frame. */
+/** An element's edges in viewport pixels on one frame, and where it sticks if it is sticky or fixed. */
 export interface Edges {
   top: number
   bottom: number
+  stickTop: number | null
+  stickBottom: number | null
 }
 
 /** What the page looked like on one animation frame. */

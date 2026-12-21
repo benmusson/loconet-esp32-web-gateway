@@ -18,7 +18,7 @@ const URL_BAR_PX = 56
 const SETTLE_MS = 400
 
 for (const app of apps) {
-  for (const route of app.routes) {
+  for (const route of app.views) {
     test(`viewport ${app.name} ${route}`, async ({
       page,
       touch,

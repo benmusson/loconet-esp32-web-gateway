@@ -4,8 +4,8 @@ Firmware for the ESP32 LocoNet/RS485 board that puts a LocoNet bus on Wi-Fi. It 
 HTTP and WebSocket API for other programs:
 
 - The Christmas Train app, at `/`, runs one train around a loop of block-detected zones. Anyone can start the
-  show; the gateway runs the train from station to station on its own, stops it if it stalls, and can start
-  and end the show on a daily schedule.
+  timetable; the gateway runs the train between two stations on its own, stops it if it stalls, and can start
+  and finish the timetable at set opening hours.
 - The Command Station app, at `/station/`, shows everything on the bus and drives any loco. It runs on
 [loconet-esp32](https://github.com/benmusson/loconet-esp32), the ESP-IDF port of
 [loconet-c](https://github.com/benmusson/loconet-c).
@@ -60,26 +60,28 @@ one on its own.
 One train runs a loop divided into zones, each with a block detector that reports through OPC_INPUT_REP. The
 zones are passed in order. The gateway itself runs the train, so it keeps going with no phone or browser open:
 
-- Attract mode: the train runs at cruise speed, slows into each station zone, stops for its dwell time
-  (20 s by default), then leaves for the next station.
-- Finish at the next station: the train runs on to the next station, parks there and turns its lights off.
-  The daily show ends the same way.
-- Stall detection: if the train doesn't reach the next zone within that zone's timeout, the gateway stops it
-  and says where. If track power goes off, it stops the train and says so instead. If it doesn't know where
-  the train is, it runs at cruise speed until a zone reports it.
-- Show schedule: attract mode starts and ends at set times each day, with the lights on, using network time.
-- Statistics: trip times per zone and the last, best and average lap, kept on the gateway.
-- Driving by hand ends attract mode; stall detection stays on while the train moves. Function buttons alone
-  leave the show running.
+- Timetable: trips between stations, each with its own direction, pace (leisurely, regular or express) and
+  sometimes extra laps past the destination, and a varied wait at each station. The next four trips, with
+  departure and arrival estimates from the zone times, are in the train status.
+- Finish at the next station: the train skips any laps left, runs on to the next station, parks there and
+  turns its lights off. Closing time finishes the same way.
+- Stall detection: if the train doesn't cross its zone within the zone's timeout, scaled up for slower
+  speeds, the gateway stops it and says where. If track power goes off, it stops the train and says so
+  instead. If it doesn't know where the train is, it runs forward at leisurely speed until a zone reports it.
+- Opening hours: the timetable starts at opening time and finishes at closing time, in the configured time
+  zone, using network time.
+- Statistics: crossing times per zone, scaled to regular speed, kept on the gateway.
+- Driving by hand ends the timetable; stall detection stays on while the train moves. Function buttons alone
+  leave the timetable running.
 
-The app at `/` shows a Victorian village at night with the train moving between its stops, the status in
-plain words, Start the show, Finish at the next station, and the train's buttons (Lights, Bell). It works on a
-phone, a tablet and a desktop. Setup learns the track spots on a first lap, so nobody types sensor numbers.
-The Season page covers getting ready each winter (a test lap that checks every track spot, restoring last
-year's settings) and packing up (park the train, turn the daily show off, download a backup). Guest mode hides
-everything but the show.
+The app at `/` shows a Victorian village at night with the train moving between its stations, a ticket with
+the status in plain words, a departure board, Start the trains, Finish at the next station, and the train's
+buttons (Lights, Bell). It works on a phone, a tablet and a desktop. Setup learns the track spots on a first
+lap, so nobody types sensor numbers. The Season page covers getting ready each winter (a test lap that checks
+every track spot, restoring last year's settings) and packing up (park the train, turn the opening hours off,
+download a backup). Guest mode hides everything but the station.
 
-Zones, the loco address, speeds, function buttons, the schedule and guest mode are set in the app and kept on
+Zones, the loco address, speeds, function buttons, the timetable, opening hours and guest mode are set in the app and kept on
 the gateway (`PUT /api/train/settings`). A firmware update keeps them: settings saved by an older version are
 converted to the new shape, and a value the old version didn't have takes its default.
 
@@ -122,8 +124,8 @@ message about it. Times are milliseconds since the gateway started.
 | GET, POST | `/api/throttles` | Throttles the gateway holds; POST `{"address": 3}` acquires a loco |
 | GET, PATCH, DELETE | `/api/throttles/{address}` | PATCH speed, direction, emergency stop and functions; DELETE releases |
 | GET, PATCH | `/api/train` | The train's state and zone; PATCH drives it by hand |
-| POST | `/api/train/start`, `/api/train/stop` | Start attract mode, or stop |
-| GET, PUT | `/api/train/settings` | The train, its zones and the show schedule |
+| POST | `/api/train/start`, `/api/train/finish`, `/api/train/stop` | Start the timetable, finish at the next station, or stop |
+| GET, PUT | `/api/train/settings` | The train, its zones, timetable and opening hours |
 | GET | `/api/events` | WebSocket: snapshot, then events |
 | GET, PUT | `/api/system/network` | Wi-Fi settings; PUT saves and restarts |
 | POST | `/api/system/firmware` | Install firmware (body: the `.bin`) |
@@ -166,9 +168,20 @@ $env:GATEWAY = "http://loconet-gw.local"
 npm run dev -w @loconet-gateway/train
 ```
 
-Or against the simulated gateway, which takes `--fresh` (never set up), `--unknown` (train position
-unknown), `--stalled`, `--stall-soon`, `--guest`, `--no-functions` and `--busy` (sensor reports from
-other devices four times a second):
+Or against the simulated gateway. It runs the firmware's train logic (timetable, estimates, stall
+timeouts and opening hours) on a simulated loop of eight zones, and takes these flags:
+
+- `--fresh`: never set up, so the schema's default settings are in use.
+- `--unknown`: the gateway doesn't know where the train is; starting the timetable finds it.
+- `--stalled`: the train starts stalled in the timetable.
+- `--stall-soon`: the train stops making progress after a few zones, so it stalls.
+- `--guest`: guest mode is on.
+- `--no-functions`: the train has no function buttons.
+- `--busy`: sensor reports from other devices four times a second.
+- `--fast`: shorter zones and waits of 4 to 10 s, so trips come quickly.
+
+`npm test -w @loconet-gateway/sim` checks every response and event the simulator sends against the
+API schemas.
 
 ```powershell
 npm start -w @loconet-gateway/sim -- --fresh
@@ -181,9 +194,10 @@ cope with the phone's URL bar coming and going, on an iPhone, an iPad both ways 
 CPU-throttled Android phone and a desktop. It fails when a measurement goes over its budget in
 `apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers; `results.json` the detail,
 and `artifacts/` the frames, videos and traces of anything that failed. Install the browsers once
-with `npx playwright install chromium webkit`. What the tests found in the train app's pages is in
-`apps/e2e/FINDINGS.md`; the checks those findings put over budget are listed in
-`apps/e2e/src/report/knownIssues.ts` and reported without failing the run.
+with `npx playwright install chromium webkit`. The run starts the simulated timetable first, so the train
+moves on every page. What the tests found in the train app, and how each was fixed, is in
+`apps/e2e/FINDINGS.md`. A check over budget for a reason written up there can be listed in
+`apps/e2e/src/report/knownIssues.ts`, which reports it without failing the run; the list is empty.
 
 WebKit on Windows and Linux paints in software, so its frame times are held to a multiple of a
 plain page's measured on the same machine rather than to 60 fps, and Playwright cannot swipe in

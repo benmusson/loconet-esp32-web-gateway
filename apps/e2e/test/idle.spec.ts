@@ -12,7 +12,7 @@ import { test } from './fixtures/smooth.ts'
 const IDLE_MS = 5000
 
 for (const app of apps) {
-  for (const route of app.routes) {
+  for (const route of app.views) {
     test(`idle ${app.name} ${route}`, async ({ page, cdp, engine, record }) => {
       await openPage(page, app, route)
       const before = cdp ? await readCounters(cdp) : null

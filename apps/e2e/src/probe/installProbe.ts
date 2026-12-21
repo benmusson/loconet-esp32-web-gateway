@@ -110,11 +110,29 @@ export function installProbe(): void {
       .slice(0, 6)
       .map(([name, count]) => `${name} x${count}`)
 
+  const sticks = new Map<
+    string,
+    { top: number | null; bottom: number | null }
+  >()
+  const stickOf = (selector: string, element: Element) => {
+    const known = sticks.get(selector)
+    if (known) return known
+    const style = getComputedStyle(element)
+    const pinned = style.position === 'sticky' || style.position === 'fixed'
+    const offset = (value: string) => {
+      const parsed = Number.parseFloat(value)
+      return pinned && !Number.isNaN(parsed) ? parsed : null
+    }
+    const stick = { top: offset(style.top), bottom: offset(style.bottom) }
+    sticks.set(selector, stick)
+    return stick
+  }
   const edgesOf = (selector: string) => {
     const element = document.querySelector(selector)
     if (!element) return null
     const { top, bottom } = element.getBoundingClientRect()
-    return { top, bottom }
+    const stick = stickOf(selector, element)
+    return { top, bottom, stickTop: stick.top, stickBottom: stick.bottom }
   }
   const headingOf = (selector: string) => {
     for (const element of document.querySelectorAll(selector)) {
@@ -157,6 +175,7 @@ export function installProbe(): void {
         sessionStorage.setItem(CARRY_KEY, JSON.stringify(next))
       frames = []
       samples = []
+      sticks.clear()
       mutations = 0
       messages = 0
       mutated.clear()
