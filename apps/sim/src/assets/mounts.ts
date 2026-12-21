@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -43,10 +45,7 @@ export function resolve(mounts: Mount[], path: string): Resolution {
       immutable: relative.startsWith('assets/'),
     }
   }
-  if (hasExtension(path)) return { kind: 'missing' }
-  return {
-    kind: 'file',
-    path: join(mount.root, 'index.html'),
-    immutable: false,
-  }
+  const index = join(mount.root, 'index.html')
+  if (hasExtension(path) || !isFile(index)) return { kind: 'missing' }
+  return { kind: 'file', path: index, immutable: false }
 }

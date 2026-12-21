@@ -1,4 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { PNG } from 'pngjs'
+
+import { mean } from './stats.ts'
 
 /** A frame the compositor produced, as a PNG. */
 export interface ScreenFrame {
@@ -36,10 +40,9 @@ function brightness(png: Buffer): Brightness {
       values.push(0.2126 * r + 0.7152 * g + 0.0722 * b)
     }
   }
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length
-  const variance =
-    values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length
-  return { mean, spread: Math.sqrt(variance) }
+  const average = mean(values)
+  const variance = mean(values.map((value) => (value - average) ** 2))
+  return { mean: average, spread: Math.sqrt(variance) }
 }
 
 /**

@@ -1,8 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { allThrottles } from './api/throttles.ts'
 import { packets, power, sensors, switches } from './bus.ts'
 import { now } from './clock.ts'
 import { status } from './status.ts'
-import { allThrottles } from './throttles.ts'
-import { trainSlot, trainView } from './train/index.ts'
+import { trainWorld } from './train/index.ts'
 
 /** Everything a new WebSocket client needs, sent as its first message. */
 export const snapshot = () => ({
@@ -10,10 +12,10 @@ export const snapshot = () => ({
   ts: now(),
   status: status(),
   power,
-  slots: [trainSlot()],
+  slots: [trainWorld.slot()],
   switches: [...switches.values()],
   sensors: [...sensors.values()],
   throttles: allThrottles(),
-  train: trainView(),
+  train: trainWorld.status(),
   packets,
 })

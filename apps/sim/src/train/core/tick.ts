@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { finish, start } from './commands.ts'
 import { hoursContain } from './hours.ts'
 import { halt, isMoving, locate, run } from './motion.ts'

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 /** The most zones a loop can have. */
 export const ZONE_LIMIT = 8
 

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Direction, TrainConfig } from '@loconet-gateway/api'
 
 import { zoneAhead, zoneCount } from './core/index.ts'

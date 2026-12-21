@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { type ApiRoute, componentSchemas } from '@esp32-web/api-tools'
 import { api } from '@loconet-gateway/api'
 import { Ajv } from 'ajv'

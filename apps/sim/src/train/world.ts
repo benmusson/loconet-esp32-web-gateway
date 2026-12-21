@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type {
   Slot,
   Throttle,
@@ -15,7 +17,6 @@ import {
   stall,
   start,
   stop,
-  type Train,
   type TrainDriveOutput,
   type TrainDriveRequest,
   type TrainOutput,
@@ -66,7 +67,6 @@ export interface TrainWorld {
   configure: (config: TrainConfig) => TrainSettings
   throttle: () => Throttle | null
   slot: () => Slot
-  train: Train
 }
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
@@ -146,6 +146,5 @@ export function createTrainWorld(options: TrainWorldOptions): TrainWorld {
     },
     throttle: () => trainThrottle(train.config.address, link, train.sent),
     slot: () => trainSlot(train.config.address, train.sent, powered(), now()),
-    train,
   }
 }

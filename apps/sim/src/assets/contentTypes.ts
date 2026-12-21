@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { extname } from 'node:path'
 
 const TYPES: Record<string, string> = {

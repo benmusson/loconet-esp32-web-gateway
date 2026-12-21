@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { MS_PER_S } from './constants.ts'
 import {
   limitedSpeed,

@@ -1,18 +1,30 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Slot, Throttle } from '@loconet-gateway/api'
 
+import { THROTTLE_ID } from '../status.ts'
+import { heldThrottle } from '../throttle.ts'
 import { functionList, type TrainDriveOutput } from './core/index.ts'
 import type { Link } from './link.ts'
 
-const SLOT = 5
-const THROTTLE_ID = 4080
+/** The command station slot the train's loco is in. */
+export const TRAIN_SLOT = 5
+
 const SLOT_FUNCTIONS = 9
 const UNKNOWN_SLOT_FUNCTIONS = 4
 
-const stopped = (): TrainDriveOutput => ({
+const stopped: TrainDriveOutput = {
   speed: 0,
   direction: 'forward',
   functions: 0,
-})
+}
+
+/**
+ * A throttle speed as the slot holds it, where 1 is an emergency stop.
+ * @param drive What the loco was sent.
+ */
+export const slotSpeed = (drive: TrainDriveOutput) =>
+  drive.speed ? drive.speed + 1 : 0
 
 /**
  * The gateway's throttle driving the train, or null when it doesn't hold the loco.
@@ -27,18 +39,13 @@ export function trainThrottle(
 ): Throttle | null {
   if (link.state === 'none') return null
   const held = link.state === 'held'
-  const drive = sent ?? stopped()
-  return {
-    address,
+  const drive = sent ?? stopped
+  return heldThrottle(address, held ? TRAIN_SLOT : null, {
     state: held ? 'in_use' : 'requesting',
-    error: null,
-    slot: held ? SLOT : null,
     speed: drive.speed,
-    emergency_stop: false,
     direction: drive.direction,
     functions: functionList(drive.functions),
-    speed_steps: '128',
-  }
+  })
 }
 
 /**
@@ -54,9 +61,9 @@ export function trainSlot(
   powered: boolean,
   now: number
 ): Slot {
-  const drive = sent ?? stopped()
+  const drive = sent ?? stopped
   return {
-    slot: SLOT,
+    slot: TRAIN_SLOT,
     status: {
       activity: 'in_use',
       consist: 'none',
@@ -64,7 +71,7 @@ export function trainSlot(
       advanced_consisting: false,
     },
     address,
-    speed: drive.speed ? drive.speed + 1 : 0,
+    speed: slotSpeed(drive),
     direction: drive.direction,
     functions: [
       ...functionList(drive.functions).slice(0, SLOT_FUNCTIONS),

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 const SECONDS_PER_HOUR = 3600
 const SECONDS_PER_DAY = 86400
 const MINUTES_PER_DAY = 1440

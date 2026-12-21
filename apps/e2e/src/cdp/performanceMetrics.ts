@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { CDPSession } from '@playwright/test'
 
 import { round } from '../metrics/stats.ts'

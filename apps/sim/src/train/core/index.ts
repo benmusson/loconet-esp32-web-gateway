@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 export * from './commands.ts'
 export * from './constants.ts'
 export * from './estimate.ts'

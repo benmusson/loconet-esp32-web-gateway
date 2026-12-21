@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { CDPSession, Page } from '@playwright/test'
 
 import { type Screencast, startScreencast } from '../cdp/screencast.ts'

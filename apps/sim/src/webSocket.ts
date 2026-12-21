@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { createHash } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
@@ -15,7 +17,7 @@ export const clientCount = () => clients.size
  * An unmasked WebSocket text frame.
  * @param text The frame's payload.
  */
-export function textFrame(text: string): Buffer {
+function textFrame(text: string): Buffer {
   const data = Buffer.from(text)
   if (data.length < 126) {
     return Buffer.concat([Buffer.from([TEXT_FRAME, data.length]), data])

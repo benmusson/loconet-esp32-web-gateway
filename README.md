@@ -197,8 +197,10 @@ $env:GATEWAY = "http://loconet-gw.local"
 npm run dev -w @loconet-gateway/train
 ```
 
-Or against the simulated gateway. It runs the firmware's train logic (timetable, estimates, stall
-timeouts and opening hours) on a simulated loop of eight zones, and takes these flags:
+Or against the simulated gateway in `apps/sim`. It answers every route of the API, checking path
+parameters and bodies against the schemas as the firmware does, sends the live WebSocket and runs
+the firmware's train logic (timetable, estimates, stall timeouts and opening hours) on a loop of
+eight zones. It also serves the apps built by `npm run generate`. It takes these flags:
 
 - `--fresh`: never set up, so the schema's default settings are in use.
 - `--unknown`: the gateway doesn't know where the train is; starting the timetable finds it.
@@ -209,24 +211,27 @@ timeouts and opening hours) on a simulated loop of eight zones, and takes these 
 - `--busy`: sensor reports from other devices four times a second.
 - `--fast`: shorter zones and waits of 4 to 10 s, so trips come quickly.
 
-`npm test -w @loconet-gateway/sim` checks every response and event the simulator sends against the
-API schemas.
-
 ```powershell
 npm start -w @loconet-gateway/sim -- --fresh
 $env:GATEWAY = "http://localhost:5300"
 npm run dev -w @loconet-gateway/train
 ```
 
-`npm run smooth` runs `npm run generate` and measures how smoothly both apps scroll, change pages, sit idle and
-cope with the phone's URL bar coming and going, on an iPhone, an iPad both ways round, a
-CPU-throttled Android phone and a desktop. It fails when a measurement goes over its budget in
-`apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers; `results.json` the detail,
-and `artifacts/` the frames, videos and traces of anything that failed. Install the browsers once
-with `npx playwright install chromium webkit`. The run starts the simulated timetable first, so the train
-moves on every page. What the tests found in the train app, and how each was fixed, is in
-`apps/e2e/FINDINGS.md`. A check over budget for a reason written up there can be listed in
-`apps/e2e/src/report/knownIssues.ts`, which reports it without failing the run; the list is empty.
+`npm test -w @loconet-gateway/sim` checks every response and event the simulator sends against the
+API schemas.
+
+`npm run smooth` builds the apps and measures how smoothly they scroll, change pages, sit idle and
+cope with the phone's URL bar coming and going, against the simulator running the timetable, on an
+iPhone, an iPad both ways round, a CPU-throttled Android phone and a desktop. Install the browsers
+once with `npx playwright install chromium webkit`. A run fails when a measurement goes over its
+budget in `apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers, `results.json`
+the detail and `artifacts/` the frames, videos and traces of anything that failed.
+
+- A page: add its route to the app in `apps/e2e/src/apps/`. Every scenario runs on it.
+- A scenario: add its budget to `budgets.ts` and a spec in `apps/e2e/test/` that calls
+  `testEachView` with a function that opens the view, measures it and returns its checks.
+- A known problem: write it up in `apps/e2e/FINDINGS.md` and list the check in
+  `apps/e2e/src/report/knownIssues.ts`, which reports it without failing the run.
 
 WebKit on Windows and Linux paints in software, so its frame times are held to a multiple of a
 plain page's measured on the same machine rather than to 60 fps, and Playwright cannot swipe in

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { isMoving } from './motion.ts'
 import { paceSpeed, scaleMs, zoneAhead } from './route.ts'
 import { enterZone } from './timetable.ts'
