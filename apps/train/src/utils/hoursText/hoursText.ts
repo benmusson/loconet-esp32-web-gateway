@@ -48,3 +48,18 @@ export function hoursNowText(
     ? `Closes ${formatLocalTime(hours.close, locale)}`
     : opensText(hours, time, locale)
 }
+
+/**
+ * When the next show starts, for a closed station: `Next show 5:00 pm`, or
+ * `Next show tomorrow at 5:00 pm` once today's has ended.
+ * @param hours The opening hours.
+ * @param time The gateway's local time as HH:MM, or null when unknown.
+ * @param locale A BCP 47 locale; the browser's when left out.
+ */
+export function nextShowText(
+  hours: TrainHours,
+  time: string | null,
+  locale?: string
+): string {
+  return opensText(hours, time, locale).replace(/^Opens/, 'Next show')
+}

@@ -11,7 +11,7 @@ import type { SetupStepProps } from './setupStep'
 
 /**
  * Setup step 4: name the places in the order the train passes them and pick the stations the
- * trains run between. Track spot numbers are under Advanced.
+ * train runs between. Track spot numbers are under Advanced.
  */
 export default function SetupStops({
   config,

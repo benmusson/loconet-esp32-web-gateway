@@ -22,8 +22,8 @@ export default function HoursSwitch({ config }: { config: TrainConfig }) {
         </strong>
         <p className="muted">
           {hours.enabled
-            ? `${hoursText(hours)}. The trains start and finish by themselves.`
-            : 'So the trains start and finish by themselves every day.'}
+            ? `${hoursText(hours)}. The train starts and finishes by itself.`
+            : 'So the train starts and finishes by itself every day.'}
         </p>
       </div>
       {!hours.enabled && (

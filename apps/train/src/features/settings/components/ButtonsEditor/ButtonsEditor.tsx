@@ -20,7 +20,7 @@ export interface ButtonsEditorProps {
 }
 
 /**
- * The extra buttons shown on the home screen, such as a bell or a whistle.
+ * The extra buttons shown on the home screen beside the lights, for locos that have more.
  */
 export default function ButtonsEditor({
   buttons,
@@ -33,7 +33,7 @@ export default function ButtonsEditor({
   const free = FUNCTION_NUMBERS.find((number) => !used.has(number))
 
   return (
-    <Card description="Extra buttons on the home screen, such as a bell or a whistle. Hold buttons work only while pressed.">
+    <Card description="Extra buttons on the home screen beside the lights, for locos with more, such as a sound. Hold buttons work only while pressed.">
       {buttons.map((button, index) => {
         const path = `functions.${index}`
         return (

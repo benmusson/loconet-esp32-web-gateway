@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.function-keys {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.function-keys-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: var(--ui-space-3) var(--ui-space-4);
+}
+
+.function-keys .ui-icon-key[data-momentary] .ui-icon-key-face svg {
+  transform-origin: 50% 20%;
+}
+
+.function-keys .ui-icon-key[data-momentary][aria-pressed="true"] svg {
+  animation: function-key-ring 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes function-key-ring {
+  from {
+    transform: rotate(calc(-12deg * var(--ui-motion)));
+  }
+  to {
+    transform: rotate(calc(12deg * var(--ui-motion)));
+  }
+}

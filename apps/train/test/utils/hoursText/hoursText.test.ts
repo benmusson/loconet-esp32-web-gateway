@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import hoursText, {
   hoursNowText,
+  nextShowText,
   opensText,
 } from '../../../src/utils/hoursText'
 
@@ -23,5 +24,11 @@ describe('hoursText', () => {
     expect(hoursNowText(hours, true, '18:00', 'en-GB')).toBe('Closes 21:00')
     expect(hoursNowText(hours, false, '10:00', 'en-GB')).toBe('Opens 17:00')
     expect(hoursNowText({ ...hours, enabled: false }, false, null)).toBeNull()
+  })
+  it('says when the next show starts', () => {
+    expect(nextShowText(hours, '09:00', 'en-US')).toBe('Next show 5:00 pm')
+    expect(nextShowText(hours, '22:00', 'en-US')).toBe(
+      'Next show tomorrow at 5:00 pm'
+    )
   })
 })

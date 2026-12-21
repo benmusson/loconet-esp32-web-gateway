@@ -6,7 +6,7 @@ import { opensText } from '../../../../utils/hoursText'
 
 /**
  * The top line of the departure board when no trip is under way: boarding, getting ready, when
- * the station opens, or that no trains are running.
+ * the station opens, or that the train is not running.
  * @param train The train status.
  * @param config The train configuration, for names and the opening hours.
  * @param locale A BCP 47 locale for times; the browser's when left out.
@@ -25,5 +25,5 @@ export default function boardMessage(
   if (train.hours.scheduled && !train.hours.open) {
     return opensText(config.hours, train.time, locale)
   }
-  return 'No trains running'
+  return 'No train running'
 }

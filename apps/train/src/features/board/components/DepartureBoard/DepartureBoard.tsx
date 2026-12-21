@@ -2,6 +2,7 @@
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 
 import useTrain from '../../../../hooks/useTrain'
+import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import announcement from '../../utils/announcement'
 import boardMessage from '../../utils/boardMessage'
 import boardRows from '../../utils/boardRows'
@@ -31,6 +32,11 @@ export default function DepartureBoard({ train, config }: DepartureBoardProps) {
       }
       rows={boardRows(departures, config, trainAt)}
       call={announcement(train, config)}
+      emptyNote={
+        isTimetableRunning(train)
+          ? 'No more departures tonight.'
+          : 'Times show here once the train starts.'
+      }
     />
   )
 }

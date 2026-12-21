@@ -21,7 +21,7 @@ const DRIFTS: [number, number, number][] = [
 
 /**
  * The scene behind the village: a night sky with a moon and stars over the rooftops of the town,
- * snowy ground with soft drifts (a bright winter day in the light theme).
+ * snowy ground with soft drifts, carried on past the drawing's edges so it fills any screen.
  * Decorative.
  */
 export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
@@ -46,7 +46,26 @@ export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
           <stop offset="1" stopColor="#ffc95e" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width={width} height={height} fill="url(#map-backdrop)" />
+      <rect
+        className="map-surround-sky"
+        x={-width * 2}
+        y={-height * 2}
+        width={width * 5}
+        height={height * 2 + 1}
+      />
+      <rect
+        x={-width * 2}
+        width={width * 5}
+        height={height}
+        fill="url(#map-backdrop)"
+      />
+      <rect
+        className="map-surround-snow"
+        x={-width * 2}
+        y={height - 1}
+        width={width * 5}
+        height={height * 2}
+      />
       <g className="map-stars">
         {STARS.map((star) => (
           <circle

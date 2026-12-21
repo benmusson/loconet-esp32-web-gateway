@@ -48,7 +48,7 @@ export interface SetupPageProps {
 /**
  * The first-time setup, one friendly step at a time: welcome, put the train on the track, learn
  * the way round on one lap, name the places and pick the stations, set the opening hours, and
- * start the trains.
+ * start the train.
  */
 export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
   const settings = useSettings()
@@ -108,7 +108,7 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
     if (following) go(following)
   }
 
-  const startTheTrains = () =>
+  const startTheTrain = () =>
     finish.run(async () => {
       await startTimetable()
       onDone()
@@ -143,10 +143,10 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
             variant="primary"
             block
             disabled={finish.busy}
-            onClick={startTheTrains}
+            onClick={startTheTrain}
           >
             <Icon name="sparkles" size={24} />
-            Start the trains
+            Start the train
           </Button>
           <Button variant="ghost" onClick={onDone}>
             Not now, go to the station

@@ -207,7 +207,8 @@ eight zones. It also serves the apps built by `npm run generate`. It takes these
 - `--stalled`: the train starts stalled in the timetable.
 - `--stall-soon`: the train stops making progress after a few zones, so it stalls.
 - `--guest`: guest mode is on.
-- `--no-functions`: the train has no function buttons.
+- `--no-functions`: the train has no function buttons, not even the lights.
+- `--extra-buttons`: a bell and a whistle beside the lights, as another loco might have.
 - `--busy`: sensor reports from other devices four times a second.
 - `--fast`: shorter zones and waits of 4 to 10 s, so trips come quickly.
 

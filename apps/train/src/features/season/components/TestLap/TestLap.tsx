@@ -73,7 +73,7 @@ export default function TestLap({ config }: TestLapProps) {
       )}
       {done && (
         <Alert tone="success" title="Every track spot answered">
-          The train has stopped. All set for the trains.
+          The train has stopped. All set for the show.
         </Alert>
       )}
       {silent.length > 0 && (

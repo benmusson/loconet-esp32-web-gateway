@@ -13,7 +13,7 @@ export default function SetupHours({
   return (
     <>
       <p className="setup-intro">
-        The trains can start and finish by themselves every day.
+        The train can start and finish by itself every day.
       </p>
       <HoursEditor
         hours={config.hours}

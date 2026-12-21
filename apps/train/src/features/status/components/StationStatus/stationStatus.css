@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.station-status {
+  --tone: var(--ui-highlight);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head accessory"
+    "main main"
+    "detail detail"
+    "track track";
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-3);
+}
+
+.station-status[data-tone="problem"] {
+  --tone: var(--ui-danger);
+}
+
+.station-status-head {
+  grid-area: head;
+  align-self: center;
+  min-width: 0;
+}
+
+.station-status-label {
+  overflow: hidden;
+  color: var(--tone);
+  font-size: var(--ui-text-caption);
+  font-weight: 600;
+  line-height: var(--ui-leading-caption);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.station-status-accessory {
+  grid-area: accessory;
+  margin: calc(-1 * var(--ui-space-3)) calc(-1 * var(--ui-space-3)) 0 0;
+}
+
+.station-status-main {
+  display: flex;
+  grid-area: main;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-leading-display);
+  margin-top: var(--ui-space-1);
+}
+
+.station-status-place {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-display);
+  font-weight: 700;
+  line-height: var(--ui-leading-display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.station-status-place[data-size="title1"] {
+  font-size: var(--ui-text-title1);
+}
+
+.station-status-place[data-size="title2"] {
+  font-size: var(--ui-text-title2);
+}
+
+.station-status-detail {
+  grid-area: detail;
+  min-height: var(--ui-leading-callout);
+  overflow: hidden;
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-callout);
+  line-height: var(--ui-leading-callout);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.station-status-track {
+  grid-area: track;
+  height: 4px;
+  margin-top: var(--ui-space-2);
+  overflow: hidden;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-foreground) 14%, transparent);
+  opacity: 0;
+  transition: opacity var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.station-status-track[data-shown] {
+  opacity: 1;
+}
+
+.station-status-progress {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transform-origin: left center;
+  transition: transform var(--ui-duration-slow) var(--ui-ease-out);
+}
+
+.station-status[aria-busy] .station-status-place {
+  color: var(--ui-muted-foreground);
+}

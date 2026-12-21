@@ -27,9 +27,20 @@ const VILLAGE_STATIONS = [2, 4]
 /** The settings a gateway that has never been set up uses: the API schema's defaults. */
 const freshConfig = (): TrainConfig => Value.Create(TrainConfig)
 
+function villageButtons(flags: Flags, fresh: TrainConfig) {
+  if (flags('no-functions')) return []
+  if (!flags('extra-buttons')) return fresh.functions
+  return [
+    ...fresh.functions,
+    { number: 1, label: 'Bell', momentary: true },
+    { number: 2, label: 'Whistle', momentary: true },
+  ]
+}
+
 /**
  * The village the simulator comes set up with: eight zones round the village with stations at
- * Eastgate and Westbury, a bell and a whistle, and opening hours in the evening.
+ * Eastgate and Westbury, the lights as the only button (as on the real train; two more with
+ * `--extra-buttons`, none with `--no-functions`), and opening hours in the evening.
  * @param flags The simulator's flags.
  */
 export function villageConfig(flags: Flags): TrainConfig {
@@ -45,12 +56,8 @@ export function villageConfig(flags: Flags): TrainConfig {
       stop_delay_s: 2,
       timeout_s: 30,
     })),
-    functions: flags('no-functions')
-      ? []
-      : [
-          { number: 1, label: 'Bell', momentary: true },
-          { number: 2, label: 'Whistle', momentary: true },
-        ],
+    lights_function: flags('no-functions') ? null : fresh.lights_function,
+    functions: villageButtons(flags, fresh),
     timetable: {
       ...fresh.timetable,
       dwell_min_s: fast ? 4 : 15,

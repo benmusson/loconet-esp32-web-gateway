@@ -35,7 +35,7 @@ const HELP: Partial<Record<NonNullable<TrainProblem>, Story>> = {
   },
   taken_over: {
     headline: 'Someone else took the controls',
-    detail: 'Start the trains to take them back.',
+    detail: 'Start the train to take them back.',
   },
 }
 

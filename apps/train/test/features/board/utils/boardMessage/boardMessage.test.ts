@@ -26,7 +26,7 @@ describe('boardMessage', () => {
       )
     ).toBe('Opens 17:00')
   })
-  it('says no trains are running', () => {
-    expect(boardMessage(train(), config)).toBe('No trains running')
+  it('says the train is not running', () => {
+    expect(boardMessage(train(), config)).toBe('No train running')
   })
 })

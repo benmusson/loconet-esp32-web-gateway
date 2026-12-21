@@ -4,22 +4,25 @@ import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import { zoneName } from '@loconet-web-gateway/common'
 import {
   REDUCED_MOTION_QUERY,
+  useElementSize,
   useInView,
   useMediaQuery,
 } from '@loconet-web-gateway/ui'
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
 import isPowered from '../../../../utils/isPowered'
 import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import numberedZones from '../../../../utils/numberedZones'
+import useMapFocus from '../../hooks/useMapFocus'
 import useMapGeometry from '../../hooks/useMapGeometry'
 import usePageVisible from '../../hooks/usePageVisible'
 import useStartMoment from '../../hooks/useStartMoment'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
 import buildingFor from '../../utils/buildingFor'
 import isMoving from '../../utils/isMoving'
+import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
 import trainSound from '../../utils/trainSound'
 import zoneScenery from '../../utils/zoneScenery'
 import zoneSpan from '../../utils/zoneSpan'
@@ -43,6 +46,11 @@ import './villageMap.css'
 export interface VillageMapProps {
   train: TrainStatus
   config: TrainConfig
+  insets: Insets
+}
+
+function viewBoxText({ x, y, width, height }: Rect): string {
+  return [x, y, width, height].map((value) => value.toFixed(1)).join(' ')
 }
 
 function mapLabel(train: TrainStatus, config: TrainConfig): string {
@@ -62,16 +70,34 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  * on the compositor over it, and everything holds still while the map is off screen or the page
  * is hidden.
  */
-export default function VillageMap({ train, config }: VillageMapProps) {
+export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const geometry = useMapGeometry()
   const drawing = useRef<SVGSVGElement>(null)
   const layer = useRef<HTMLDivElement>(null)
+  const focusGroup = useRef<SVGGElement>(null)
   const [watch, inView] = useInView<HTMLElement>()
+  const [measure, box] = useElementSize<HTMLElement>()
+  const frame = useCallback(
+    (element: HTMLElement | null) => {
+      watch(element)
+      measure(element)
+    },
+    [watch, measure]
+  )
   const visible = usePageVisible()
   const active = inView && visible
   const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
-  useViewBoxFit(drawing, layer, geometry)
   const zoneCount = config.zones.length
+  const focus = useMapFocus(
+    focusGroup,
+    geometry,
+    `${geometry.vertical}:${config.zones.map((zone) => zone.name).join('|')}`
+  )
+  const view =
+    box.width > 0 && box.height > 0
+      ? mapCamera(box, insets, focus)
+      : { x: 0, y: 0, width: geometry.width, height: geometry.height }
+  useViewBoxFit(drawing, layer, view)
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
   const stop = describeStatus(train, config, power).nextStopZone
@@ -95,7 +121,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
 
   return (
     <figure
-      ref={watch}
+      ref={frame}
       className="village-map"
       data-shape={geometry.vertical ? 'tall' : 'wide'}
       data-running={running ? 'on' : 'off'}
@@ -104,14 +130,11 @@ export default function VillageMap({ train, config }: VillageMapProps) {
       <svg
         ref={drawing}
         className="map-drawing"
-        viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+        viewBox={viewBoxText(view)}
         role="img"
         aria-label={mapLabel(train, config)}
       >
-        <clipPath id="map-frame">
-          <rect width={geometry.width} height={geometry.height} />
-        </clipPath>
-        <g clipPath="url(#map-frame)">
+        <g>
           <MapSky geometry={geometry} />
           <MapDecor geometry={geometry} />
           <MapPaths
@@ -127,41 +150,45 @@ export default function VillageMap({ train, config }: VillageMapProps) {
             ))}
           <MapSquare geometry={geometry} />
           <MapLamps zoneCount={zoneCount} geometry={geometry} />
-          <MapTrack geometry={geometry} />
-          {tunnels.map((center) => (
-            <MapTunnel key={center} center={center} geometry={geometry} />
-          ))}
-          {zones
-            .filter(({ zone }) => zone.station)
-            .map(({ number, scenery }) => (
-              <MapStation
+          <g ref={focusGroup}>
+            <MapTrack geometry={geometry} />
+            {tunnels.map((center) => (
+              <MapTunnel key={center} center={center} geometry={geometry} />
+            ))}
+            {zones
+              .filter(({ zone }) => zone.station)
+              .map(({ number, scenery }) => (
+                <MapStation
+                  key={number}
+                  {...scenery.platform}
+                  nextStop={stop === number && train.state !== 'boarding'}
+                  trainHere={
+                    train.zone === number && train.state === 'boarding'
+                  }
+                />
+              ))}
+            {zones.map(({ number, kind, scenery, current }) => (
+              <MapBuilding
                 key={number}
-                {...scenery.platform}
-                nextStop={stop === number && train.state !== 'boarding'}
-                trainHere={train.zone === number && train.state === 'boarding'}
+                kind={kind}
+                x={scenery.building.x}
+                y={scenery.building.y}
+                lit={current}
               />
             ))}
-          {zones.map(({ number, kind, scenery, current }) => (
-            <MapBuilding
-              key={number}
-              kind={kind}
-              x={scenery.building.x}
-              y={scenery.building.y}
-              lit={current}
-            />
-          ))}
-          {zones.map(({ zone, number, kind, scenery, current, next }) => (
-            <MapPlaque
-              key={number}
-              name={zone.name}
-              {...(kind === 'tunnel'
-                ? { ...scenery.building, hanging: false }
-                : scenery.plaque)}
-              current={current}
-              next={next}
-              station={zone.station}
-            />
-          ))}
+            {zones.map(({ zone, number, kind, scenery, current, next }) => (
+              <MapPlaque
+                key={number}
+                name={zone.name}
+                {...(kind === 'tunnel'
+                  ? { ...scenery.building, hanging: false }
+                  : scenery.plaque)}
+                current={current}
+                next={next}
+                station={zone.station}
+              />
+            ))}
+          </g>
           {zones
             .filter(({ zone }) => zone.station)
             .map(({ number, scenery }) => (
@@ -210,6 +237,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
       </div>
       <MapTopLayer
         geometry={geometry}
+        viewBox={viewBoxText(view)}
         tunnels={tunnels}
         lost={
           lost ? (train.state === 'locating' ? 'locating' : 'stopped') : null

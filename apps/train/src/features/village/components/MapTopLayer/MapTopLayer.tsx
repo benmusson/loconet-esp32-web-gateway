@@ -4,6 +4,7 @@ import MapTunnelPortals from '../MapTunnelPortals'
 
 export interface MapTopLayerProps {
   geometry: TrackGeometry
+  viewBox: string
   tunnels: number[]
   lost: 'locating' | 'stopped' | null
 }
@@ -14,15 +15,12 @@ export interface MapTopLayerProps {
  */
 export default function MapTopLayer({
   geometry,
+  viewBox,
   tunnels,
   lost,
 }: MapTopLayerProps) {
   return (
-    <svg
-      className="map-top-layer"
-      viewBox={`0 0 ${geometry.width} ${geometry.height}`}
-      aria-hidden
-    >
+    <svg className="map-top-layer" viewBox={viewBox} aria-hidden>
       {tunnels.map((center) => (
         <MapTunnelPortals key={center} center={center} geometry={geometry} />
       ))}
@@ -38,7 +36,7 @@ export default function MapTopLayer({
           <text x={geometry.centerX} y={geometry.centerY - 52}>
             {lost === 'locating'
               ? 'Finding the train…'
-              : 'Start the trains to find it'}
+              : 'Start the train to find it'}
           </text>
         </g>
       )}

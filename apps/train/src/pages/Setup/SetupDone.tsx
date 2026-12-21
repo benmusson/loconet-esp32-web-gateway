@@ -12,9 +12,9 @@ export default function SetupDone({ config }: SetupStepProps) {
         ✦
       </p>
       <p className="setup-intro">
-        {config.zones.length} places round the village, with trains between{' '}
-        {stations.map((zone) => zone.name).join(' and ')}. You can change any of
-        it later in Settings.
+        {config.zones.length} places round the village, with the train running
+        between {stations.map((zone) => zone.name).join(' and ')}. You can
+        change any of it later in Settings.
       </p>
     </div>
   )

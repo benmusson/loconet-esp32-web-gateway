@@ -7,7 +7,7 @@ import isTimetableRunning from '../../../../utils/isTimetableRunning'
 const MOMENT_MS = 3_500
 
 /**
- * True for a few seconds after the trains start, for a little celebration on the map.
+ * True for a few seconds after the train starts, for a little celebration on the map.
  * @param train The train status.
  */
 export default function useStartMoment(train: TrainStatus): boolean {

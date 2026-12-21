@@ -30,9 +30,9 @@ function actionMode(train: TrainStatus, powerOff: boolean): Mode {
 }
 
 /**
- * The one obvious thing to do now: turn the track power on, start the trains, finish gracefully
- * at the next station (or keep going), or try again or stop after a stall, with a smaller
- * "Stop now" while the train runs.
+ * The one obvious thing to do now, as one big button: turn the track power on, start the train,
+ * finish at the next station or keep going, or try again or stop after a stall. A Stop button
+ * sits beside it while the train runs.
  */
 export default function MainAction({ train, config }: MainActionProps) {
   const { busy, error, run } = useAsyncAction()
@@ -48,109 +48,91 @@ export default function MainAction({ train, config }: MainActionProps) {
 
   return (
     <div className="main-action" data-mode={mode}>
-      {mode === 'start' && (
-        <Button
-          className="main-action-button"
-          variant="primary"
-          size="lg"
-          block
-          disabled={busy}
-          onClick={() => run(startTimetable)}
-        >
-          <Icon name="sparkles" size={24} />
-          Start the trains
-        </Button>
-      )}
-      {mode === 'power' && (
-        <Button
-          className="main-action-button"
-          variant="primary"
-          size="lg"
-          block
-          disabled={busy}
-          onClick={() => run(turnPowerOn)}
-        >
-          <Icon name="power" size={24} />
-          Turn the power on
-        </Button>
-      )}
-      {mode === 'retry' && (
-        <div className="main-action-pair">
-          {powerOff ? (
-            <Button
-              className="main-action-button"
-              variant="primary"
-              size="lg"
-              disabled={busy}
-              onClick={() => run(turnPowerOn)}
-            >
-              <Icon name="power" size={24} />
-              Power on
-            </Button>
-          ) : (
-            <Button
-              className="main-action-button"
-              variant="primary"
-              size="lg"
-              disabled={busy}
-              onClick={() => run(startTimetable)}
-            >
-              <Icon name="refresh" size={24} />
-              Try again
-            </Button>
-          )}
+      <div className="main-action-row">
+        {mode === 'start' && (
           <Button
-            className="main-action-quit"
-            variant="outline"
+            className="main-action-button"
+            variant="primary"
+            size="lg"
+            disabled={busy}
+            onClick={() => run(startTimetable)}
+          >
+            <Icon name="sparkles" size={22} />
+            Start the train
+          </Button>
+        )}
+        {mode === 'power' && (
+          <Button
+            className="main-action-button"
+            variant="primary"
+            size="lg"
+            disabled={busy}
+            onClick={() => run(turnPowerOn)}
+          >
+            <Icon name="power" size={22} />
+            Turn the power on
+          </Button>
+        )}
+        {mode === 'retry' && (
+          <>
+            <Button
+              className="main-action-button"
+              variant="primary"
+              size="lg"
+              disabled={busy}
+              onClick={() => run(powerOff ? turnPowerOn : startTimetable)}
+            >
+              <Icon name={powerOff ? 'power' : 'refresh'} size={22} />
+              {powerOff ? 'Power on' : 'Try again'}
+            </Button>
+            <Button
+              className="main-action-side"
+              variant="secondary"
+              size="lg"
+              disabled={busy}
+              onClick={() => run(stopTrain)}
+            >
+              Stop the train
+            </Button>
+          </>
+        )}
+        {mode === 'finish' && (
+          <Button
+            className="main-action-button"
+            variant="secondary"
+            size="lg"
+            disabled={busy}
+            onClick={() => run(finishTimetable)}
+          >
+            <Icon name="flag" size={22} />
+            {parkAt ? `Finish at ${parkAt}` : 'Finish at the next station'}
+          </Button>
+        )}
+        {mode === 'finishing' && (
+          <Button
+            className="main-action-button"
+            variant="secondary"
+            size="lg"
+            disabled={busy}
+            onClick={() => run(startTimetable)}
+          >
+            <Icon name="refresh" size={22} />
+            Keep going
+          </Button>
+        )}
+        {canStopNow && mode !== 'retry' && (
+          <Button
+            className="main-action-stop"
+            variant="secondary"
             size="lg"
             disabled={busy}
             onClick={() => run(stopTrain)}
           >
-            <Icon name="octagonX" size={24} />
-            Stop the trains
+            <Icon name="square" size={18} />
+            Stop
           </Button>
-        </div>
-      )}
-      {mode === 'finish' && (
-        <Button
-          className="main-action-button"
-          size="lg"
-          block
-          disabled={busy}
-          onClick={() => run(finishTimetable)}
-        >
-          <Icon name="flag" size={24} />
-          {parkAt ? `Finish at ${parkAt}` : 'Finish at the next station'}
-        </Button>
-      )}
-      {mode === 'finishing' && (
-        <div className="main-action-note" role="status">
-          <Icon name="flag" size={20} />
-          <span>
-            {parkAt ? `Last stop ${parkAt}` : 'Last stop next station'}
-          </span>
-          <Button
-            className="main-action-keep"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => run(startTimetable)}
-          >
-            Keep going
-          </Button>
-        </div>
-      )}
-      <Button
-        className="main-action-stop"
-        variant="ghost"
-        icon="octagonX"
-        disabled={busy || !canStopNow}
-        data-idle={canStopNow ? undefined : true}
-        aria-hidden={canStopNow ? undefined : true}
-        tabIndex={canStopNow ? undefined : -1}
-        onClick={() => run(stopTrain)}
-      >
-        Stop now
-      </Button>
+        )}
+      </div>
       <ErrorText error={error} />
     </div>
   )

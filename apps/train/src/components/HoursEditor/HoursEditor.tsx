@@ -13,7 +13,7 @@ export interface HoursEditorProps {
 }
 
 /**
- * The station's opening hours: whether the trains start and finish by themselves each day, when
+ * The station's opening hours: whether the train starts and finishes by itself each day, when
  * the station opens and closes, and the time zone.
  */
 export default function HoursEditor({
@@ -24,7 +24,7 @@ export default function HoursEditor({
   return (
     <Card
       title="Opening hours"
-      description="The trains start at opening time and finish at the next station at closing time. The gateway needs the network to know the time."
+      description="The train starts at opening time and finishes at the next station at closing time. The gateway needs the network to know the time."
     >
       <Switch
         label="Open every day"

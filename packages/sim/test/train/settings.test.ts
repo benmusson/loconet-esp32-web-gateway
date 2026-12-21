@@ -30,5 +30,17 @@ describe('settings', () => {
     )
     expect(config.timetable.dwell_max_s).toBe(10)
     expect(config.functions).toEqual([])
+    expect(config.lights_function).toBeNull()
+  })
+
+  it('has the lights alone, as the real train does, unless asked for more', () => {
+    expect(villageConfig(() => false).functions).toEqual([
+      { number: 0, label: 'Lights', momentary: false },
+    ])
+    expect(
+      villageConfig((name) => name === 'extra-buttons').functions.map(
+        (button) => button.label
+      )
+    ).toEqual(['Lights', 'Bell', 'Whistle'])
   })
 })

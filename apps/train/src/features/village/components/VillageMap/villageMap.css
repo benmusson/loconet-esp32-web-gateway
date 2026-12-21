@@ -1,39 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .village-map {
-  --map-sky-top: #8fbde0;
-  --map-sky-low: #d4e7f3;
-  --map-snow-far: #fbfdff;
-  --map-snow-near: #eef3f9;
-  --map-drift: #d7e3f1;
-  --map-skyline: #b7c6d8;
-  --map-skyline-window: #e8eef5;
-  --map-cobble: #d9cfbf;
-  --map-cobble-stone: #a8998a;
-  --map-text: #183026;
-  --map-bed: #c9c2b6;
-  --map-sleeper: #6f5238;
-  --map-rail: #4a4f55;
-  --map-tree: #2f6f4d;
-  --map-trunk: #7a5434;
-  --map-window: #ffd66b;
-  --map-pond: #cfe7f1;
-  --map-snow: #ffffff;
-  --map-next: #d99a00;
-  --map-night: 0;
-  --map-flake: #a9bccb;
-  --map-brass: #c9a24a;
-  --map-gold: #f2c14e;
-  --map-cream: #f6efd6;
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-xl);
-  background: var(--map-snow-near);
-  box-shadow: var(--ui-shadow-md);
-}
-
-:root:is([data-theme="christmas"], [data-theme="dark"]) .village-map {
   --map-sky-top: #070d24;
   --map-sky-low: #1f2c5c;
   --map-snow-far: #8e92c8;
@@ -52,9 +18,24 @@
   --map-window: #ffc95e;
   --map-pond: #a9c3e0;
   --map-snow: #f2f6fb;
-  --map-next: var(--map-gold);
   --map-night: 1;
   --map-flake: #ffffff;
+  --map-brass: #c9a24a;
+  --map-gold: #f2c14e;
+  --map-next: var(--map-gold);
+  --map-cream: #f6efd6;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--map-snow-near);
+}
+
+.map-surround-sky {
+  fill: var(--map-sky-top);
+}
+
+.map-surround-snow {
+  fill: var(--map-snow-near);
 }
 
 .village-map svg {
@@ -119,8 +100,8 @@
 }
 
 .map-plaque-board {
-  fill: #3b2a1e;
-  stroke: var(--map-brass);
+  fill: var(--map-sign);
+  stroke: var(--map-sign-edge);
   stroke-width: 1.2;
 }
 
@@ -130,29 +111,37 @@
 }
 
 .map-plaque-text {
-  fill: var(--map-cream);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  fill: var(--map-sign-ink);
+  font-family: var(--ui-font-display);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  paint-order: stroke;
+  stroke: var(--map-sign-deboss);
+  stroke-width: 1.6px;
   text-anchor: middle;
   dominant-baseline: middle;
 }
 
 .map-plaque[data-station] .map-plaque-board {
-  fill: #1f2a44;
-  stroke: var(--map-gold);
+  fill: var(--map-sign-station);
+  stroke: var(--map-sign-station-edge);
   stroke-width: 1.8;
 }
 
 .map-plaque[data-station] .map-plaque-text {
-  fill: var(--map-gold);
+  fill: var(--map-sign-station-ink);
   font-size: 13px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .map-plaque[data-current] .map-plaque-board {
-  fill: #a8231f;
-  stroke: var(--map-gold);
+  fill: var(--map-sign-current);
+  stroke: var(--map-sign-station-edge);
+}
+
+.map-plaque[data-current] .map-plaque-text {
+  fill: var(--map-sign-current-ink);
 }
 
 .map-plaque[data-next] .map-plaque-board {
@@ -686,8 +675,8 @@
 }
 
 .map-arrival-sign {
-  fill: #3b2a1e;
-  stroke: var(--map-gold);
+  fill: var(--map-sign);
+  stroke: var(--map-sign-station-edge);
   stroke-width: 1.4;
 }
 
@@ -696,8 +685,8 @@
 }
 
 .map-arrival-text {
-  fill: var(--map-cream);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  fill: var(--map-sign-ink);
+  font-family: var(--ui-font-display);
   font-size: 11px;
   font-weight: 700;
   text-anchor: middle;

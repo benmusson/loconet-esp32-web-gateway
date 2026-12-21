@@ -8,11 +8,11 @@ interface Roof {
   steeple: boolean
 }
 
-function roofs(width: number): Roof[] {
+function roofs(from: number, to: number): Roof[] {
   const result: Roof[] = []
-  let x = -4
+  let x = from - 4
   let index = 0
-  while (x < width) {
+  while (x < to) {
     const span = 14 + ((index * 7) % 13)
     const height = 9 + ((index * 5) % 9)
     result.push({ x, width: span, height, steeple: index % 9 === 4 })
@@ -24,7 +24,7 @@ function roofs(width: number): Roof[] {
 
 /**
  * The rest of the town along the horizon: rows of rooftops with chimneys, a steeple and lit
- * windows. Plain shapes, drawn once.
+ * windows, running on past both sides of the drawing. Plain shapes, drawn once.
  */
 export default function MapSkyline({
   geometry,
@@ -36,7 +36,7 @@ export default function MapSkyline({
   const base = geometry.height * horizon + 2
   return (
     <g className="map-skyline" aria-hidden>
-      {roofs(geometry.width).map((roof, index) => {
+      {roofs(-geometry.width, geometry.width * 2).map((roof, index) => {
         const top = base - roof.height
         const peak = top - roof.width * 0.35
         const mid = roof.x + roof.width / 2
