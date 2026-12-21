@@ -1,8 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { defineConfig, devices } from '@playwright/test'
 
-const APPS_PORT = 4310
-const SIM_PORT = 5310
-const reuse = !process.env.CI
+const PORT = 4310
 
 export default defineConfig({
   testDir: 'test',
@@ -17,7 +17,7 @@ export default defineConfig({
     ['html', { outputFolder: 'report/html', open: 'never' }],
   ],
   use: {
-    baseURL: `http://localhost:${APPS_PORT}`,
+    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
   },
@@ -47,21 +47,10 @@ export default defineConfig({
       },
     },
   ],
-  webServer: [
-    {
-      command: 'node ../sim/src/main.ts --busy',
-      url: `http://localhost:${SIM_PORT}/api/status`,
-      env: { PORT: String(SIM_PORT) },
-      reuseExistingServer: reuse,
-    },
-    {
-      command: 'node src/server/main.ts',
-      url: `http://localhost:${APPS_PORT}/`,
-      env: {
-        PORT: String(APPS_PORT),
-        GATEWAY: `http://localhost:${SIM_PORT}`,
-      },
-      reuseExistingServer: reuse,
-    },
-  ],
+  webServer: {
+    command: 'npx tsx ../sim/src/main.ts --busy',
+    url: `http://localhost:${PORT}/api/status`,
+    env: { PORT: String(PORT) },
+    reuseExistingServer: !process.env.CI,
+  },
 })

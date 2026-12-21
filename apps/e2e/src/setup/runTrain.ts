@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { FullConfig } from '@playwright/test'
 
 const send = (base: string, path: string) =>

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 const flags = new Set(process.argv.slice(2))
 
 /** The port the simulator listens on, from `PORT` or 5300. */

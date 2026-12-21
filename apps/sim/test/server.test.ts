@@ -1,19 +1,25 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { AddressInfo } from 'node:net'
 import type { ApiRoute } from '@esp32-web/api-tools'
 import { api } from '@loconet-gateway/api'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import type { Handlers } from '../src/api/handlers.ts'
 import { createSimServer } from '../src/server.ts'
-import { tickTrain } from '../src/train/index.ts'
+import { trainWorld } from '../src/train/index.ts'
 import { villageConfig } from '../src/train/settings.ts'
 import { responseErrors, schemaErrors } from './apiSchemas.ts'
 
 interface Example {
   path?: string
   body?: unknown
+  status?: number
 }
 
-const EXAMPLES: Record<string, Example | 'websocket'> = {
+const SUCCESS = 'success'
+
+const EXAMPLES: Record<keyof Handlers, Example> = {
   getStatus: {},
   getPower: {},
   setPower: { body: { state: 'on' } },
@@ -36,13 +42,12 @@ const EXAMPLES: Record<string, Example | 'websocket'> = {
   stopTrain: {},
   getTrainSettings: {},
   setTrainSettings: { body: villageConfig(() => false) },
-  events: 'websocket',
   getNetwork: {},
   setNetwork: { body: { ssid: 'Home' } },
   installFirmware: { body: 'firmware' },
   restart: {},
   getLog: {},
-  getCrashDump: {},
+  getCrashDump: { status: 404 },
   deleteCrashDump: {},
 }
 
@@ -74,22 +79,17 @@ const routeFor = (operationId: string) =>
   api.routes.find((route) => route.operationId === operationId) as ApiRoute
 
 describe('the simulated gateway', () => {
-  it('has an example for every route of the API', () => {
-    const missing = api.routes
-      .map((route) => route.operationId)
-      .filter((operationId) => !(operationId in EXAMPLES))
-    expect(missing).toEqual([])
-  })
-
   it('answers every route as the API declares', async () => {
-    for (const route of api.routes) {
-      const example = EXAMPLES[route.operationId]
-      if (example === 'websocket') continue
+    for (const route of api.routes as readonly ApiRoute[]) {
+      if (route.websocket) continue
+      const example = EXAMPLES[route.operationId as keyof Handlers]
       const answer = await call(
         route.method,
         example.path ?? route.path,
         example.body
       )
+      const outcome = answer.status < 300 ? SUCCESS : answer.status
+      expect(outcome, route.operationId).toBe(example.status ?? SUCCESS)
       expect(
         responseErrors(route, answer.status, answer.body),
         route.operationId
@@ -115,6 +115,26 @@ describe('the simulated gateway', () => {
     ).toBeNull()
   })
 
+  it('checks path parameters and knows only the routes of the API', async () => {
+    const slot = await call('get', '/api/slots/0')
+    expect(slot.status).toBe(400)
+    expect(
+      responseErrors(routeFor('getSlot'), slot.status, slot.body)
+    ).toBeNull()
+    expect((await call('get', '/api/nowhere')).status).toBe(404)
+    expect((await call('delete', '/api/power')).status).toBe(404)
+  })
+
+  it('serves the built apps', async () => {
+    const redirect = await fetch(`http://${base}/station`, {
+      redirect: 'manual',
+    })
+    expect(redirect.headers.get('location')).toBe('/station/')
+    const page = await fetch(`http://${base}/station/throttles`)
+    expect(page.headers.get('content-type')).toContain('text/html')
+    expect((await fetch(`http://${base}/station/missing.js`)).status).toBe(404)
+  })
+
   it('sends a snapshot and events the API allows', async () => {
     const messages: unknown[] = []
     const socket = new WebSocket(`ws://${base}/api/events`)
@@ -122,7 +142,7 @@ describe('the simulated gateway', () => {
       messages.push(JSON.parse(String(event.data)))
     )
     await new Promise((resolve) => socket.addEventListener('open', resolve))
-    const ticker = setInterval(tickTrain, 50)
+    const ticker = setInterval(trainWorld.tick, 50)
     await call('post', '/api/train/start')
     await new Promise((resolve) => setTimeout(resolve, 2500))
     await call('patch', '/api/train', { speed: 20, direction: 'reverse' })

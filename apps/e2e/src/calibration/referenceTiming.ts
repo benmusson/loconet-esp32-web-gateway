@@ -1,6 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { BrowserContext } from '@playwright/test'
 
+import { glide } from '../gestures/scroll.ts'
 import { type FrameTiming, frameTiming } from '../metrics/frameTiming.ts'
+import { deltas } from '../metrics/stats.ts'
 
 const CARD =
   '<div class="card"><h2>Card</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></div>'
@@ -16,7 +20,7 @@ const REFERENCE_PAGE = `<!doctype html>
 <header></header>${CARD.repeat(40)}<footer></footer>`
 
 const SCROLL_PX = 1500
-const SCROLL_MS = 2000
+const SCROLL_SPEED = 750
 
 const cache = new Map<string, FrameTiming>()
 
@@ -35,23 +39,9 @@ export async function referenceTiming(
   if (cached) return cached
   const page = await context.newPage()
   await page.setContent(REFERENCE_PAGE)
-  const intervals = await page.evaluate(
-    ({ distance, duration }) =>
-      new Promise<number[]>((resolve) => {
-        const times: number[] = []
-        const step = (time: number) => {
-          times.push(time)
-          const progress = Math.min(1, (time - times[0]) / duration)
-          window.scrollTo(0, distance * progress)
-          if (progress < 1) requestAnimationFrame(step)
-          else resolve(times.slice(1).map((at, index) => at - times[index]))
-        }
-        requestAnimationFrame(step)
-      }),
-    { distance: SCROLL_PX, duration: SCROLL_MS }
-  )
+  const times = await glide(page, { distance: SCROLL_PX, speed: SCROLL_SPEED })
   await page.close()
-  const timing = frameTiming(intervals)
+  const timing = frameTiming(deltas(times))
   cache.set(project, timing)
   return timing
 }

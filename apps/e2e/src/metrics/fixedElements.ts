@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { FrameSample } from '../probe/index.ts'
 import { round } from './stats.ts'
 

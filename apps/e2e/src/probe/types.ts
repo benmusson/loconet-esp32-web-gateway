@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 /** An element's edges in viewport pixels on one frame, and where it sticks if it is sticky or fixed. */
 export interface Edges {
   top: number

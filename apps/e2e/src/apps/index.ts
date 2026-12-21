@@ -1,8 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { station } from './station.ts'
 import { train } from './train.ts'
 
-export { station } from './station.ts'
-export { train } from './train.ts'
 export * from './types.ts'
 
 /** Both apps. */

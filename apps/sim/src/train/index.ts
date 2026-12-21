@@ -1,58 +1,52 @@
-import { isPowered, reportSensor, sendPacket } from '../bus.ts'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { isPowered, reportSensor, sendInputRep, sendPacket } from '../bus.ts'
 import { now } from '../clock.ts'
 import { hasFlag } from '../options.ts'
 import { broadcast } from '../webSocket.ts'
 import type { TrainDriveOutput } from './core/index.ts'
 import { functionList } from './core/index.ts'
-import { createTrainRoutes } from './routes.ts'
+import { slotSpeed, TRAIN_SLOT } from './loco.ts'
 import { createTrainWorld } from './world.ts'
 
-const SLOT = 5
-const LOCO_SPD = 0xa0
-const LOCO_DIRF = 0xa1
-const INPUT_REP = 0xb2
 const DIRF_FUNCTIONS = 5
+const DIRF_REVERSE = 0x20
+const DIRF_F0 = 0x10
 
 function sendSensor(address: number, on: boolean) {
   const state = on ? 'on' : 'off'
   reportSensor(address, state, now())
-  sendPacket(
-    INPUT_REP,
-    'INPUT_REP',
-    [INPUT_REP, ((address - 1) >> 1) & 0x7f, on ? 0x70 : 0x60, 0x3d],
-    { address, source: 'switch', state }
-  )
+  sendInputRep(address, state, 'switch')
 }
 
+const dirfByte = ({ direction, functions }: TrainDriveOutput) =>
+  (direction === 'reverse' ? DIRF_REVERSE : 0) |
+  (functions & 1 ? DIRF_F0 : 0) |
+  ((functions >> 1) & 0x0f)
+
 function sendDrive(drive: TrainDriveOutput) {
-  const speed = drive.speed ? drive.speed + 1 : 0
-  sendPacket(
-    LOCO_SPD,
-    'LOCO_SPD',
-    [LOCO_SPD, SLOT, speed, 0x5c],
-    { slot: SLOT, speed },
-    true
-  )
+  const speed = slotSpeed(drive)
+  sendPacket('LOCO_SPD', [TRAIN_SLOT, speed], { slot: TRAIN_SLOT, speed }, true)
   const on = functionList(drive.functions)
     .slice(0, DIRF_FUNCTIONS)
     .flatMap((isOn, number) => (isOn ? [number] : []))
   sendPacket(
-    LOCO_DIRF,
     'LOCO_DIRF',
-    [LOCO_DIRF, SLOT, 0x30, 0x6d],
-    { slot: SLOT, direction: drive.direction, functions_on: on },
+    [TRAIN_SLOT, dirfByte(drive)],
+    { slot: TRAIN_SLOT, direction: drive.direction, functions_on: on },
     true
   )
   sendThrottle()
-  broadcast({ type: 'slot', slot: world.slot() })
+  broadcast({ type: 'slot', slot: trainWorld.slot() })
 }
 
 function sendThrottle() {
-  const throttle = world.throttle()
+  const throttle = trainWorld.throttle()
   if (throttle) broadcast({ type: 'throttle', throttle })
 }
 
-const world = createTrainWorld({
+/** The simulated train, reporting on the bus and to the clients. */
+export const trainWorld = createTrainWorld({
   flags: hasFlag,
   now,
   clock: () => new Date(),
@@ -64,18 +58,3 @@ const world = createTrainWorld({
     train: (train) => broadcast({ type: 'train', train }),
   },
 })
-
-/** Move the simulated train on; called every 100 ms. */
-export const tickTrain = world.tick
-
-/** The train's routes under `/api/train`. */
-export const handleTrain = createTrainRoutes(world)
-
-/** The train as `GET /api/train` and the train event carry it. */
-export const trainView = world.status
-
-/** The train's slot in the command station. */
-export const trainSlot = world.slot
-
-/** The gateway's throttle driving the train, or null when it doesn't hold the loco. */
-export const trainThrottle = world.throttle

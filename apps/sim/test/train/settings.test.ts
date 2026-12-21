@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { composedDefault } from '@esp32-web/api-tools'
 import { TrainConfig } from '@loconet-gateway/api'
 import { describe, expect, it } from 'vitest'

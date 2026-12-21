@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainLink } from './core/index.ts'
 
 const ACQUIRE_MS = 600

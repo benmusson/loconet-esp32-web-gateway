@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { AppSpec } from './types.ts'
 
 const SETTINGS_TABS = ['timetable', 'track', 'hours', 'train', 'buttons']

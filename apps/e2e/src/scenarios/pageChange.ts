@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { CDPSession, Locator, Page, TestInfo } from '@playwright/test'
 
 import { saveFrames } from '../capture/saveFrames.ts'

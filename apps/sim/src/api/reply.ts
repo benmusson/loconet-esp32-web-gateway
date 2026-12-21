@@ -1,11 +1,6 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 
-/** A request as the route handlers see it. */
-export interface SimRequest {
-  method: string
-  path: string
-  body: () => Promise<unknown>
-}
+import type { ServerResponse } from 'node:http'
 
 /** What a route handler answers with: JSON, plain text or an empty body. */
 export interface Reply {
@@ -13,11 +8,6 @@ export interface Reply {
   json?: unknown
   text?: string
 }
-
-/** A route handler; it answers undefined for requests it does not serve. */
-export type Handler = (
-  request: SimRequest
-) => Reply | undefined | Promise<Reply | undefined>
 
 /**
  * A JSON reply, or an empty one when there is no body.
@@ -35,28 +25,22 @@ export const reply = (status: number, json?: unknown): Reply => ({
  * @param code The error code.
  * @param message What went wrong.
  */
-export const errorReply = (status: number, code: string, message: string) =>
+const errorReply = (status: number, code: string, message: string) =>
   reply(status, { error: { code, message } })
 
 /**
- * The request's JSON body: an empty object when there is none and null when it is not JSON.
- * @param request The incoming request.
+ * A 400 reply.
+ * @param message What is wrong with the request.
  */
-export function readBody(request: IncomingMessage): Promise<unknown> {
-  return new Promise((resolve) => {
-    let text = ''
-    request.on('data', (chunk) => {
-      text += chunk
-    })
-    request.on('end', () => {
-      try {
-        resolve(text ? JSON.parse(text) : {})
-      } catch {
-        resolve(null)
-      }
-    })
-  })
-}
+export const badRequest = (message: string) =>
+  errorReply(400, 'bad_request', message)
+
+/**
+ * A 404 reply.
+ * @param message What was not found.
+ */
+export const notFound = (message: string) =>
+  errorReply(404, 'not_found', message)
 
 /**
  * Write a reply.

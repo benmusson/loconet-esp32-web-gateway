@@ -8,17 +8,17 @@ export const withinBudget = (check: Check) =>
   check.value === null || check.value <= check.limit
 
 /**
- * Build checks from measured values and their budgets.
- * @param values The measured values by name.
- * @param limits The budget for each.
+ * Build a check for each budget from the values measured.
+ * @param values The measured values by name, null where the browser could not measure one.
+ * @param limits The budgets by name.
  */
-export function checksFor<Name extends string>(
-  values: Record<Name, number | null>,
-  limits: Record<Name, number>
+export function checksFor<Limits extends Record<string, number>>(
+  values: Record<keyof Limits, number | null>,
+  limits: Limits
 ): Check[] {
-  return (Object.keys(limits) as Name[]).map((name) => ({
+  return Object.entries(limits).map(([name, limit]) => ({
     name,
     value: values[name],
-    limit: limits[name],
+    limit,
   }))
 }

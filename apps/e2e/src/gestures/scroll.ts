@@ -1,4 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { CDPSession, Page } from '@playwright/test'
+
+import { FRAME_MS } from '../metrics/frameTiming.ts'
 
 /** How to scroll. */
 export interface ScrollGesture {
@@ -7,7 +11,6 @@ export interface ScrollGesture {
   touch: boolean
 }
 
-const FRAME_MS = 1000 / 60
 const SETTLE_MS = 250
 
 const viewport = (page: Page) =>
@@ -57,19 +60,28 @@ async function synthesize(cdp: CDPSession, page: Page, gesture: ScrollGesture) {
   })
 }
 
-const glide = (page: Page, gesture: ScrollGesture) =>
+/**
+ * Scroll the page from script, one step per animation frame, at an even speed.
+ * @param page The page under test.
+ * @param gesture How far down (negative for up) and how fast.
+ * @returns The time of each frame it scrolled on.
+ */
+export const glide = (
+  page: Page,
+  gesture: Omit<ScrollGesture, 'touch'>
+): Promise<number[]> =>
   page.evaluate(
     ({ distance, speed }) =>
-      new Promise<void>((resolve) => {
+      new Promise<number[]>((resolve) => {
         const from = window.scrollY
         const duration = (Math.abs(distance) / speed) * 1000
-        let started: number | null = null
+        const times: number[] = []
         const step = (time: number) => {
-          started ??= time
-          const progress = Math.min(1, (time - started) / duration)
+          times.push(time)
+          const progress = Math.min(1, (time - times[0]) / duration)
           window.scrollTo(0, from + distance * progress)
           if (progress < 1) requestAnimationFrame(step)
-          else resolve()
+          else resolve(times)
         }
         requestAnimationFrame(step)
       }),
@@ -80,7 +92,7 @@ const glide = (page: Page, gesture: ScrollGesture) =>
  * Wait until the page has stopped scrolling.
  * @param page The page under test.
  */
-export async function settleScroll(page: Page): Promise<void> {
+async function settleScroll(page: Page): Promise<void> {
   let last = await page.evaluate(() => window.scrollY)
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(SETTLE_MS)

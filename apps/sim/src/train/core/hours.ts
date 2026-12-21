@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainHours } from '@loconet-gateway/api'
 
 const MINUTES_PER_HOUR = 60

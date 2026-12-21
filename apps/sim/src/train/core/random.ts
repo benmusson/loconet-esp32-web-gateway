@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { PERCENT_MAX } from './constants.ts'
 
 const FALLBACK_SEED = 0x9e3779b9

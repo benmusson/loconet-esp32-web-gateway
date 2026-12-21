@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Page } from '@playwright/test'
 
 type AnchoredWindow = Window & { __anchor?: Element | null }

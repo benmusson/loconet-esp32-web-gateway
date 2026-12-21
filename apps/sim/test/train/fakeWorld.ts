@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Event } from '@loconet-gateway/api'
 
 import { createTrainWorld, type TrainWorld } from '../../src/train/world.ts'

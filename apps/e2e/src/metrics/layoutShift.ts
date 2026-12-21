@@ -1,5 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { FrameSample, ShiftEntry } from '../probe/index.ts'
-import { round } from './stats.ts'
+import { round, sum } from './stats.ts'
 
 /** Layout shifts over a recording. */
 export interface ShiftSummary {
@@ -41,10 +43,7 @@ export function shiftSummary(
     (entry) => includeInput || !entry.hadRecentInput
   )
   return {
-    cls: round(
-      counted.reduce((sum, entry) => sum + entry.value, 0),
-      3
-    ),
+    cls: round(sum(counted.map((entry) => entry.value)), 3),
     count: counted.length,
     sources: [...new Set(counted.flatMap((entry) => entry.sources))].slice(
       0,

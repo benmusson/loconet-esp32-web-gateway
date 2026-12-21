@@ -1,5 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { FrameSample } from '../probe/index.ts'
-import { deltas, percentile, round } from './stats.ts'
+import { percentile, round, sum } from './stats.ts'
 
 /** How evenly frames came while something moved. */
 export interface FrameTiming {
@@ -27,13 +29,6 @@ export const scrollingIntervals = (samples: FrameSample[]) =>
   )
 
 /**
- * The intervals between all the frames recorded.
- * @param samples The frames recorded.
- */
-export const frameIntervals = (samples: FrameSample[]) =>
-  deltas(samples.map((sample) => sample.t))
-
-/**
  * Summarise frame intervals: typical and worst frame times, and how many display refreshes went
  * by without a new frame.
  * @param intervals Milliseconds between frames.
@@ -42,7 +37,7 @@ export function frameTiming(intervals: number[]): FrameTiming {
   const missed = intervals.map((interval) =>
     Math.max(0, Math.round(interval / FRAME_MS) - 1)
   )
-  const dropped = missed.reduce((sum, count) => sum + count, 0)
+  const dropped = sum(missed)
   const expected = intervals.length + dropped
   return {
     frames: intervals.length,

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Direction, TrainConfig, TrainPace } from '@loconet-gateway/api'
 
 /** What the train is doing, as the firmware's TrainState. */

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { FrameTiming } from './metrics/frameTiming.ts'
 
 /**
@@ -26,14 +28,23 @@ const frameBudget = (engine: Engine, reference: FrameTiming | null) => {
   }
 }
 
+const appChangeBudget = {
+  staleScrollFrames: 0,
+  jumps: 0,
+  finalScrollY: 0,
+  backgroundChanges: 0,
+  flashFrames: 0,
+}
+
 /**
  * What each scenario may cost before the run fails. Things that should never happen (a fixed bar
  * moving, a blank frame, a page left scrolled, a jump) are zero everywhere. Frame times on WebKit
  * are held to a multiple of a plain page's, measured on the same machine, and its dropped frames
  * are only reported, since software painting drops frames on any page. An idle page may do one
  * layout and style pass for each live message the gateway sends it, and nothing more. Between
- * the two apps, WebKit's screenshots show an empty white surface while the next document loads,
- * which Safari never paints, so only Chromium's frames are checked for flashes there. Taking a
+ * the two apps the next document loads from nothing, so it is not timed or checked for blank
+ * frames, and WebKit's screenshots show an empty white surface meanwhile, which Safari never
+ * paints, so only Chromium's frames are checked for flashes there. Taking a
  * screenshot holds WebKit up for a frame or more, so page changes on WebKit are timed in one pass
  * and photographed in another.
  */
@@ -47,13 +58,10 @@ export const budgets = {
   navigation: (engine: Engine) => ({
     msToContent: engine === 'webkit' ? 600 : engine === 'throttled' ? 400 : 150,
     blankFrames: 0,
-    staleScrollFrames: 0,
-    jumps: 0,
-    finalScrollY: 0,
-    backgroundChanges: 0,
-    flashFrames: 0,
+    ...appChangeBudget,
     blankScreens: 0,
   }),
+  appChange: () => appChangeBudget,
   idle: (engine: Engine, messagesPerSecond: number) => ({
     layoutsPerSecond: 3 + messagesPerSecond,
     styleRecalcsPerSecond: 5 + messagesPerSecond,

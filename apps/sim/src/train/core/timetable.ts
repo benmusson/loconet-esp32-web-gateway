@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { MS_PER_S } from './constants.ts'
 import { continueTrip, halt, run, stopInDestination } from './motion.ts'
 import { advancePlan, buildPlan } from './plan.ts'

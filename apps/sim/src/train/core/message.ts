@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { Train } from './types.ts'
 
 const zoneName = (train: Train, zone: number | null) =>

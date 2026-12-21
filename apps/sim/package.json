@@ -5,7 +5,7 @@
   "description": "A simulated gateway for developing and testing the apps without hardware: the HTTP API and the live WebSocket on port 5300.",
   "type": "module",
   "scripts": {
-    "start": "node src/main.ts",
+    "start": "tsx src/main.ts",
     "build": "tsc",
     "test": "vitest run"
   }

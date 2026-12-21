@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import { type AppSpec, apps } from '../src/apps/index.ts'
 import { budgets, type Engine } from '../src/budgets.ts'
 import { openPage } from '../src/pages/openPage.ts'
@@ -6,18 +8,18 @@ import {
   measurePageChange,
   type PageChange,
 } from '../src/scenarios/pageChange.ts'
-import { test } from './fixtures/smooth.ts'
+import { record, test } from './fixtures/smooth.ts'
 
 const ANY_HEADING =
   '.app-main :is(.page h1, .page h2, h1, .status-card-headline)'
 
-interface Mode {
+interface Pass {
   name: string
   capture: boolean
   timed: boolean
 }
 
-const MODES: Record<Engine, Mode[]> = {
+const PASSES: Record<Engine, Pass[]> = {
   throttled: [{ name: 'screencast', capture: true, timed: true }],
   chromium: [{ name: 'screencast', capture: true, timed: true }],
   webkit: [
@@ -26,31 +28,18 @@ const MODES: Record<Engine, Mode[]> = {
   ],
 }
 
-const checks = (
+const pageChangeValues = (
   change: PageChange,
-  engine: Engine,
-  pixels = true,
-  timed = true
-) =>
-  checksFor(
-    {
-      msToContent: timed ? change.transition.msToContent : null,
-      blankFrames: change.transition.blankFrames,
-      staleScrollFrames: change.transition.staleScrollFrames,
-      jumps: change.transition.jumps,
-      finalScrollY: change.transition.finalScrollY,
-      backgroundChanges: change.transition.backgroundChanges,
-      flashFrames:
-        pixels && change.pixels.frames
-          ? change.pixels.flashFrames.length
-          : null,
-      blankScreens:
-        pixels && change.pixels.frames
-          ? change.pixels.blankFrames.length
-          : null,
-    },
-    budgets.navigation(engine)
-  )
+  { capture, timed }: Omit<Pass, 'name'>
+) => {
+  const pixels = capture && change.pixels.frames > 0
+  return {
+    ...change.transition,
+    msToContent: timed ? change.transition.msToContent : null,
+    flashFrames: pixels ? change.pixels.flashFrames.length : null,
+    blankScreens: pixels ? change.pixels.blankFrames.length : null,
+  }
+}
 
 const otherApp = (app: AppSpec) => apps.find((each) => each !== app) ?? app
 
@@ -60,29 +49,32 @@ for (const app of apps) {
     cdp,
     layout,
     engine,
-    record,
   }, testInfo) => {
     const [first, ...rest] = app.routes
-    for (const mode of MODES[engine]) {
+    const back = app.name === 'train' ? [first] : []
+    for (const pass of PASSES[engine]) {
       await page.goto('about:blank')
       await openPage(page, app, first)
       let from = first
-      for (const route of [...rest, ...(app.name === 'train' ? [first] : [])]) {
+      for (const route of [...rest, ...back]) {
         const change = await measurePageChange({
           page,
           cdp,
           testInfo,
-          name: `${mode.name}-${from}-to-${route}`,
+          name: `${pass.name}-${from}-to-${route}`,
           link: await app.link(page, route, layout),
           probe: { content: app.content, heading: app.heading },
-          capture: mode.capture,
+          capture: pass.capture,
         })
         await record({
           scenario: 'navigation',
           app: app.name,
-          page: `${from} > ${route} (${mode.name})`,
+          page: `${from} > ${route} (${pass.name})`,
           metrics: change,
-          checks: checks(change, engine, mode.capture, mode.timed),
+          checks: checksFor(
+            pageChangeValues(change, pass),
+            budgets.navigation(engine)
+          ),
         })
         from = route
       }
@@ -94,38 +86,30 @@ for (const app of apps) {
     cdp,
     layout,
     engine,
-    record,
   }, testInfo) => {
-    const [first] = app.routes
-    const { key, unlike } = otherApp(app).theme
+    const other = otherApp(app)
+    const { key, unlike } = other.theme
     await page.addInitScript(
       ([name, value]) => localStorage.setItem(name, value),
       [key, unlike]
     )
-    await openPage(page, app, first)
+    await openPage(page, app, app.routes[0])
     const change = await measurePageChange({
       page,
       cdp,
       testInfo,
-      name: `to-${otherApp(app).name}`,
+      name: `to-${other.name}`,
       link: await app.otherApp(page, layout),
       probe: { content: '.app-main', heading: ANY_HEADING },
       newDocument: true,
     })
-    const {
-      msToContent: _load,
-      blankFrames: _blank,
-      blankScreens: _screens,
-      ...rest
-    } = budgets.navigation(engine)
+    const pass = { capture: engine !== 'webkit', timed: false }
     await record({
       scenario: 'app change',
       app: app.name,
-      page: `${app.name} > ${otherApp(app).name} (${unlike})`,
+      page: `${app.name} > ${other.name} (${unlike})`,
       metrics: change,
-      checks: checks(change, engine, engine !== 'webkit').filter(
-        (check) => check.name in rest
-      ),
+      checks: checksFor(pageChangeValues(change, pass), budgets.appChange()),
     })
   })
 }
