@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import PageHeader from '../../components/PageHeader'
-import LayoutSummary from './LayoutSummary'
+import LayoutSummary from '../../features/layout/components/LayoutSummary'
 import Sensors from './Sensors'
 import Slots from './Slots'
 import Switches from './Switches'

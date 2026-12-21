@@ -2,11 +2,10 @@
 import { Alert, Button, Card, Icon, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
-
+import learnedLapComplete from '../../features/setup/utils/learnedLapComplete'
+import learnSpots from '../../features/setup/utils/learnSpots'
 import useTrain from '../../hooks/useTrain'
 import { driveLap, driveTrain, gatewayClock, saveSettings } from '../../store'
-import learnedLapComplete from '../../utils/learnedLapComplete'
-import learnSpots from '../../utils/learnSpots'
 import type { SetupStepProps } from './setupStep'
 
 /**

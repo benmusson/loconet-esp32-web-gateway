@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from 'react'
 
-import PacketTicker from '../../components/PacketTicker'
+import PacketTicker from '../../features/monitor/components/PacketTicker'
+import locoActivity from '../../features/throttles/utils/locoActivity'
 import useGateway from '../../hooks/useGateway'
-import locoActivity from '../../utils/locoActivity'
 
 const SHOWN = 8
 

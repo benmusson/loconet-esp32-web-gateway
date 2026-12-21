@@ -2,15 +2,18 @@
 import { Card, Switch, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
-
-import ButtonsEditor from '../../components/ButtonsEditor'
 import GuestLock from '../../components/GuestLock'
 import HoursEditor from '../../components/HoursEditor'
-import SettingsTabs from '../../components/SettingsTabs'
-import TimetableEditor from '../../components/TimetableEditor'
-import TrackEditor from '../../components/TrackEditor'
-import TrainEditor from '../../components/TrainEditor'
-import UnsavedBar from '../../components/UnsavedBar'
+import ButtonsEditor from '../../features/settings/components/ButtonsEditor'
+import SettingsTabs from '../../features/settings/components/SettingsTabs'
+import TimetableEditor from '../../features/settings/components/TimetableEditor'
+import TrackEditor from '../../features/settings/components/TrackEditor'
+import TrainEditor from '../../features/settings/components/TrainEditor'
+import UnsavedBar from '../../features/settings/components/UnsavedBar'
+import isSameConfig from '../../features/settings/utils/isSameConfig'
+import sectionForError, {
+  type SettingsSection,
+} from '../../features/settings/utils/sectionForError'
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
 import {
@@ -19,10 +22,6 @@ import {
   storeDraft,
   storedDraft,
 } from '../../store'
-import isSameConfig from '../../utils/isSameConfig'
-import sectionForError, {
-  type SettingsSection,
-} from '../../utils/sectionForError'
 import validateConfig from '../../utils/validateConfig'
 import './settings.css'
 

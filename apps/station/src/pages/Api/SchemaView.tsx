@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from 'react'
-
+import describeSchema from '../../features/api/utils/describeSchema'
 import type { OpenApiDocument, SchemaObject } from '../../types/openApi'
-import describeSchema from '../../utils/describeSchema'
 import SchemaNodeView from './SchemaNodeView'
 
 export interface SchemaViewProps {

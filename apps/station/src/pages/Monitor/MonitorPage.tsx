@@ -16,6 +16,11 @@ import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
+import busRate from '../../features/monitor/utils/busRate'
+import collapseRepeats from '../../features/monitor/utils/collapseRepeats'
+import filterLog, {
+  type LogScope,
+} from '../../features/monitor/utils/filterLog'
 import useGateway from '../../hooks/useGateway'
 import {
   gatewayStore,
@@ -23,9 +28,6 @@ import {
   type LogEntry,
   monitorQueryStore,
 } from '../../store'
-import busRate from '../../utils/busRate'
-import collapseRepeats from '../../utils/collapseRepeats'
-import filterLog, { type LogScope } from '../../utils/filterLog'
 import type { MessageFamily } from '../../utils/messageFamily'
 import FamilyFilter from './FamilyFilter'
 import LogRow from './LogRow'

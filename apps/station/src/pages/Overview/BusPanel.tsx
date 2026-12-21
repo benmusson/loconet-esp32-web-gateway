@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import PacketTicker from '../../components/PacketTicker'
+import PacketTicker from '../../features/monitor/components/PacketTicker'
+import filterLog from '../../features/monitor/utils/filterLog'
 import useGateway from '../../hooks/useGateway'
-import filterLog from '../../utils/filterLog'
 
 const SHOWN = 10
 

@@ -5,7 +5,7 @@ import { ErrorText, trainButtons } from '@loconet-gateway/common'
 
 import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
-import useTrainDriver from '../../hooks/useTrainDriver'
+import useTrainDriver from '../../features/train/hooks/useTrainDriver'
 import { SPEED_MAX } from '../../utils/clampSpeed'
 import TrainFunctionButton from './TrainFunctionButton'
 

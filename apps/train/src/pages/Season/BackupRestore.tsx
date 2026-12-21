@@ -2,9 +2,10 @@
 import { Alert, Button, Field, Input, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
-
+import readBackup, {
+  type BackupResult,
+} from '../../features/season/utils/readBackup'
 import { saveSettings } from '../../store'
-import readBackup, { type BackupResult } from '../../utils/readBackup'
 
 /**
  * Pick a backup file, see what is in it, and restore it.

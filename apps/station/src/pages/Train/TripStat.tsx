@@ -4,7 +4,7 @@ import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { zoneName } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
-import tripText from '../../utils/tripText'
+import tripText from '../../features/train/utils/tripText'
 
 export interface TripStatProps {
   train: TrainStatus

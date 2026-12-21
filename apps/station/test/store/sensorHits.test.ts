@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { snapshot } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { snapshot } from '../../../common/test/fixtures'
 import {
   hitsAfterSensor,
   hitsAfterSnapshot,

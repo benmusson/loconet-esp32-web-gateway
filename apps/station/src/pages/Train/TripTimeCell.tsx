@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { formatDuration, formatLocalTime } from '@loconet-gateway/common'
 
-import type { TripTime } from '../../utils/tripTime'
+import type { TripTime } from '../../features/train/utils/tripTime'
 
 /**
  * A departure or arrival as a local clock time with the time left, or a dash without an estimate.

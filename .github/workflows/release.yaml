@@ -54,8 +54,8 @@ jobs:
         run: |
           mkdir site
           cp firmware/loconet-esp32-web-gateway-merged.bin site/
-          jq --arg version "${GITHUB_REF_NAME#v}" '.version = $version' flasher/manifest.json > site/manifest.json
-          sed "s|__REPOSITORY_URL__|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" flasher/index.html > site/index.html
+          jq --arg version "${GITHUB_REF_NAME#v}" '.version = $version' tools/flasher/manifest.json > site/manifest.json
+          sed "s|__REPOSITORY_URL__|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" tools/flasher/index.html > site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

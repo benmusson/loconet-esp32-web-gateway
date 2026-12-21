@@ -7,7 +7,7 @@ import { EXTRA_THEMES } from '@loconet-gateway/common'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import App, { THEME_KEY } from './components/App'
+import App, { THEME_KEY } from './features/shell/components/App'
 
 initTheme(THEME_KEY, EXTRA_THEMES, 'christmas')
 

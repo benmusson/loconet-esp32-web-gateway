@@ -12,11 +12,11 @@ import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
+import isLocoSlot from '../../features/throttles/utils/isLocoSlot'
+import slotSpeedText from '../../features/throttles/utils/slotSpeedText'
 import useGateway from '../../hooks/useGateway'
 import { acquire } from '../../store'
 import humanize from '../../utils/humanize'
-import isLocoSlot from '../../utils/isLocoSlot'
-import slotSpeedText from '../../utils/slotSpeedText'
 import sortedBy from '../../utils/sortedBy'
 
 /**

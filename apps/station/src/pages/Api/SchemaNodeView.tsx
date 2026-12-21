@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import RichText from '../../components/RichText'
-import type { SchemaNode } from '../../utils/describeSchema'
+import RichText from '../../features/api/components/RichText'
+import type { SchemaNode } from '../../features/api/utils/describeSchema'
 
 function Notes({ node }: { node: SchemaNode }) {
   const notes = [...node.constraints, ...(node.nullable ? ['or null'] : [])]

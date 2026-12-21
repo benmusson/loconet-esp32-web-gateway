@@ -3,11 +3,11 @@ import { Card, Section, Table } from '@esp32-web/ui'
 import type { TrainZone } from '@loconet-gateway/api'
 
 import EmptyPanel from '../../components/EmptyPanel'
+import formatSpan from '../../features/train/utils/formatSpan'
+import formatTimeOfDay from '../../features/train/utils/formatTimeOfDay'
+import type { ZoneVisit } from '../../features/train/utils/zoneVisits'
 import useGateway from '../../hooks/useGateway'
 import formatClock from '../../utils/formatClock'
-import formatSpan from '../../utils/formatSpan'
-import formatTimeOfDay from '../../utils/formatTimeOfDay'
-import type { ZoneVisit } from '../../utils/zoneVisits'
 
 const VISITS_SHOWN = 40
 

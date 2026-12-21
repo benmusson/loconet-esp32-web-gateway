@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { throttle } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { throttle } from '../../../common/test/fixtures'
 import { initialState } from '../../src/store/reducer'
 import { sensorsOnCount, throttleCount } from '../../src/store/selectors'
 

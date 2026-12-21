@@ -3,12 +3,11 @@ import { Alert, Button, Icon, saveFile, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
-
+import backupFile from '../../features/season/utils/backupFile'
+import isParked from '../../features/season/utils/isParked'
+import packedUp from '../../features/season/utils/packedUp'
 import useTrain from '../../hooks/useTrain'
 import { finishTimetable, saveSettings } from '../../store'
-import backupFile from '../../utils/backupFile'
-import isParked from '../../utils/isParked'
-import packedUp from '../../utils/packedUp'
 
 function download(config: TrainConfig) {
   const file = backupFile(config, new Date())

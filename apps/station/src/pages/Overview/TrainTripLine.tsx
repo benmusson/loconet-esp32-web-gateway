@@ -3,7 +3,7 @@ import { useNow, useReceivedAt } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { zoneName } from '@loconet-gateway/common'
 
-import tripText from '../../utils/tripText'
+import tripText from '../../features/train/utils/tripText'
 
 export interface TrainTripLineProps {
   train: TrainStatus

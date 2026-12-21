@@ -5,10 +5,10 @@ import { zoneName } from '@loconet-gateway/common'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
-import directionLabel from '../../utils/directionLabel'
-import numberedTrips from '../../utils/numberedTrips'
-import paceLabel from '../../utils/paceLabel'
-import tripTime from '../../utils/tripTime'
+import directionLabel from '../../features/train/utils/directionLabel'
+import numberedTrips from '../../features/train/utils/numberedTrips'
+import paceLabel from '../../features/train/utils/paceLabel'
+import tripTime from '../../features/train/utils/tripTime'
 import TripTimeCell from './TripTimeCell'
 
 export interface TimetableProps {

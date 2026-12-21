@@ -6,18 +6,18 @@ import {
   useDelayedFlag,
   useInView,
 } from '@esp32-web/ui'
-import DepartureBoard from '../../components/DepartureBoard'
-import DriveByHand from '../../components/DriveByHand'
-import FunctionPad from '../../components/FunctionPad'
-import HomeSkeleton from '../../components/HomeSkeleton'
-import MainAction from '../../components/MainAction'
-import QuickButtons from '../../components/QuickButtons'
-import StatusCard from '../../components/StatusCard'
-import TrainFacts from '../../components/TrainFacts'
-import VillageMap from '../../components/VillageMap'
+import DepartureBoard from '../../features/board/components/DepartureBoard'
+import DriveByHand from '../../features/drive/components/DriveByHand'
+import FunctionPad from '../../features/drive/components/FunctionPad'
+import MainAction from '../../features/drive/components/MainAction'
+import QuickButtons from '../../features/drive/components/QuickButtons'
+import StatusCard from '../../features/status/components/StatusCard'
+import TrainFacts from '../../features/status/components/TrainFacts'
+import VillageMap from '../../features/village/components/VillageMap'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import { settingsResource } from '../../store'
+import HomeSkeleton from './HomeSkeleton'
 import './home.css'
 
 export interface HomePageProps {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Event, Message } from '@loconet-gateway/api'
+import { packet, snapshot } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { packet, snapshot } from '../../../common/test/fixtures'
 import reducer, {
   FAILURE_LIMIT,
   initialState,
