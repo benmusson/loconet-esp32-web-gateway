@@ -22,17 +22,11 @@ const ITEMS: MenuItem[] = [
     label: 'Settings',
     detail: 'Timetable, places, hours and buttons',
   },
-  {
-    href: '/station/',
-    icon: 'gauge',
-    label: 'Command Station',
-    detail: 'Every train and signal on the layout',
-  },
 ]
 
 /**
- * The one menu on the home screen: a round button that opens a sheet with the season's jobs,
- * the settings and the Command Station.
+ * The one menu on the home screen: a round button that opens a sheet with the season's jobs and
+ * the settings.
  */
 export default function HomeMenu() {
   const [open, setOpen] = useState(false)
