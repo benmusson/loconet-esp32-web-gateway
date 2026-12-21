@@ -43,7 +43,7 @@ const seasonPage = preloadable(() => import('../../pages/Season'))
 const setupPage = preloadable(() => import('../../pages/Setup'))
 
 export const THEME_KEY = 'loconet-train-theme'
-export const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
+const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
 
 const routes = ['home', 'settings', 'season', 'setup'] as const
 

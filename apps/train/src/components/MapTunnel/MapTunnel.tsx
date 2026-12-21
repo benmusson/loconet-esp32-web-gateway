@@ -1,3 +1,4 @@
+import mapTransform from '../../utils/mapTransform'
 import offsetPoint from '../../utils/offsetPoint'
 import stretchPath from '../../utils/stretchPath'
 import type { TrackGeometry } from '../../utils/trackPoint'
@@ -18,7 +19,7 @@ export default function MapTunnel({
   return (
     <g className="map-tunnel" aria-hidden>
       <path className="map-tunnel-bank" d={stretchPath(from, to, geometry)} />
-      <g transform={`translate(${mound.x.toFixed(1)} ${mound.y.toFixed(1)})`}>
+      <g transform={mapTransform(mound)}>
         <ellipse className="map-tunnel-shadow" rx="36" ry="21" />
         <ellipse className="map-tunnel-mound" rx="34" ry="19" />
         <path

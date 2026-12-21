@@ -1,22 +1,16 @@
 import type { TrainStatus } from '@loconet-gateway/api'
 import { useEffect, useRef, useState } from 'react'
 
-const MOMENT_MS = 3_500
+import isTimetableRunning from '../../utils/isTimetableRunning'
 
-function timetableRunning(train: TrainStatus): boolean {
-  return (
-    train.mode === 'timetable' &&
-    train.state !== 'stopped' &&
-    train.state !== 'stalled'
-  )
-}
+const MOMENT_MS = 3_500
 
 /**
  * True for a few seconds after the trains start, for a little celebration on the map.
  * @param train The train status.
  */
 export default function useStartMoment(train: TrainStatus): boolean {
-  const running = timetableRunning(train)
+  const running = isTimetableRunning(train)
   const before = useRef(running)
   const [moment, setMoment] = useState(false)
 

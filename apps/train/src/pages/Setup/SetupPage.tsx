@@ -111,7 +111,7 @@ export default function SetupPage({ onSkip, onDone }: SetupPageProps) {
     })
 
   return (
-    <div className="setup" data-step={step}>
+    <div className="setup">
       <header className="setup-header">
         <p className="muted">
           Step {WIZARD_STEPS.indexOf(step) + 1} of {WIZARD_STEPS.length}

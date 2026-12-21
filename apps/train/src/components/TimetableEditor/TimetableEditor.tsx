@@ -1,6 +1,7 @@
 import { Card, Switch } from '@esp32-web/ui'
 import type { TrainTimetable } from '@loconet-gateway/api'
 
+import { RANGES } from '../../utils/configLimits'
 import toggleChance, { type Chance } from '../../utils/toggleChance'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
@@ -39,8 +40,7 @@ export default function TimetableEditor({
           <NumberField
             label="Shortest wait, seconds"
             value={timetable.dwell_min_s}
-            min={0}
-            max={3600}
+            {...RANGES.dwell}
             error={errors['timetable.dwell_min_s']}
             onValueChange={(dwell_min_s) =>
               onChange({ ...timetable, dwell_min_s })
@@ -49,8 +49,7 @@ export default function TimetableEditor({
           <NumberField
             label="Longest wait, seconds"
             value={timetable.dwell_max_s}
-            min={0}
-            max={3600}
+            {...RANGES.dwell}
             error={errors['timetable.dwell_max_s']}
             onValueChange={(dwell_max_s) =>
               onChange({ ...timetable, dwell_max_s })

@@ -34,8 +34,6 @@ export const PORTRAIT: TrackGeometry = {
   vertical: true,
 }
 
-export const TRACK = LANDSCAPE
-
 /**
  * The length of the track all the way round, in drawing units.
  * @param geometry The track's shape.
@@ -43,8 +41,6 @@ export const TRACK = LANDSCAPE
 export function trackLength(geometry: TrackGeometry): number {
   return 2 * geometry.straight + 2 * Math.PI * geometry.radius
 }
-
-export const TRACK_LENGTH = trackLength(LANDSCAPE)
 
 function degrees(radians: number): number {
   return (radians * 180) / Math.PI
@@ -79,11 +75,11 @@ function along(distance: number, straight: number, radius: number): TrackPoint {
  * degrees; the train runs clockwise. A wide track starts at the left end of its top straight; a
  * tall one is the same loop turned a quarter turn, starting at the top of its right straight.
  * @param fraction 0 to 1; values outside wrap around.
- * @param geometry The track's shape; wide unless given.
+ * @param geometry The track's shape.
  */
 export default function trackPoint(
   fraction: number,
-  geometry: TrackGeometry = LANDSCAPE
+  geometry: TrackGeometry
 ): TrackPoint {
   const { centerX, centerY, straight, radius, vertical } = geometry
   const distance = (((fraction % 1) + 1) % 1) * trackLength(geometry)

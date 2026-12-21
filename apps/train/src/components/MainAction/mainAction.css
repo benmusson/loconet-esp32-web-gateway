@@ -46,8 +46,7 @@
   transform: translateY(-1px);
 }
 
-.main-action-note,
-.main-action-hint {
+.main-action-note {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,10 +63,6 @@
   color: var(--ui-warning);
   font-size: 20px;
   font-weight: 650;
-}
-
-.main-action-hint {
-  color: var(--ui-muted-foreground);
 }
 
 .main-action-pair {

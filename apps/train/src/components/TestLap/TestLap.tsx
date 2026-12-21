@@ -1,10 +1,10 @@
 import { Alert, Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
-import { ErrorText, gatewayNow } from '@loconet-gateway/common'
+import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
 
 import useTrain from '../../hooks/useTrain'
-import { driveTrain, trainStore } from '../../store'
+import { driveLap, driveTrain, gatewayClock } from '../../store'
 import lapProgress from '../../utils/lapProgress'
 import missingZones from '../../utils/missingZones'
 import numberedZones from '../../utils/numberedZones'
@@ -12,14 +12,13 @@ import './testLap.css'
 
 export interface TestLapProps {
   config: TrainConfig
-  beforeStart?: () => Promise<void>
 }
 
 /**
- * A test lap: drives the train once round, forward at regular speed, and ticks each stop as its track spot
- * answers, then stops. Stops that stay silent are listed with what to check.
+ * A test lap: drives the train once round, forward at regular speed, and ticks each stop as its
+ * track spot answers, then stops. Stops that stay silent are listed with what to check.
  */
-export default function TestLap({ config, beforeStart }: TestLapProps) {
+export default function TestLap({ config }: TestLapProps) {
   const sensors = useTrain((state) => state.sensors)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [stopped, setStopped] = useState(false)
@@ -38,18 +37,9 @@ export default function TestLap({ config, beforeStart }: TestLapProps) {
 
   const start = () =>
     run(async () => {
-      await beforeStart?.()
       setStopped(false)
-      setStartedAt(gatewayNow(trainStore.getState().clockOffset) ?? 0)
-      const lights =
-        config.lights_function === null
-          ? undefined
-          : { [String(config.lights_function)]: true }
-      await driveTrain({
-        speed: config.timetable.regular_speed,
-        direction: 'forward',
-        functions: lights,
-      })
+      setStartedAt(gatewayClock())
+      await driveLap(config)
     })
 
   const stop = () =>

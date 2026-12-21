@@ -1,5 +1,7 @@
 import type { TrainZone } from '@loconet-gateway/api'
 
+import { RANGES } from '../configLimits'
+
 /**
  * A new zone to add after the others: named by its number, using the next sensor address and
  * the timings of the zone before it.
@@ -10,7 +12,7 @@ export default function newZone(zones: readonly TrainZone[]): TrainZone {
   const number = zones.length + 1
   return {
     name: `Zone ${number}`,
-    sensor: last ? Math.min(2048, last.sensor + 1) : 1,
+    sensor: last ? Math.min(RANGES.sensor.max, last.sensor + 1) : 1,
     station: false,
     approach_speed: last?.approach_speed ?? 15,
     stop_delay_s: last?.stop_delay_s ?? 2,

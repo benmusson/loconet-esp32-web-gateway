@@ -11,10 +11,7 @@ export interface ZoneEntry {
   at: number
 }
 
-export interface Departure {
-  zone: number
-  at: number
-}
+export type Departure = ZoneEntry
 
 export interface SpotReport {
   address: number
@@ -28,7 +25,7 @@ export interface TrainAppState extends GatewayState {
   spotsSeen: SpotReport[]
 }
 
-export const SPOT_HISTORY = 64
+const SPOT_HISTORY = 64
 
 export const ZONE_HISTORY = 24
 
@@ -58,8 +55,7 @@ function withEntry(
   at: number
 ): ZoneEntry[] {
   if (train.zone === null || train.zone === previous?.zone) return entries
-  const next = [...entries, { zone: train.zone, at }]
-  return next.length > ZONE_HISTORY ? next.slice(-ZONE_HISTORY) : next
+  return [...entries, { zone: train.zone, at }].slice(-ZONE_HISTORY)
 }
 
 const STANDING: TrainStatus['state'][] = ['boarding', 'stopped', 'stalled']
@@ -98,13 +94,10 @@ export default function trainReducer(
   if (action.type === 'message' && action.message.type === 'sensor') {
     const { sensor } = action.message
     if (sensor.state !== 'on') return next
-    const seen = [
-      ...state.spotsSeen,
-      { address: sensor.address, at: sensor.updated_ms },
-    ]
+    const seen = { address: sensor.address, at: sensor.updated_ms }
     return {
       ...next,
-      spotsSeen: seen.length > SPOT_HISTORY ? seen.slice(-SPOT_HISTORY) : seen,
+      spotsSeen: [...state.spotsSeen, seen].slice(-SPOT_HISTORY),
     }
   }
   const update = trainUpdate(action)

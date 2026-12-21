@@ -96,13 +96,6 @@ div.season-step {
   gap: 12px;
 }
 
-.season-file {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-weight: 600;
-}
-
 @media (max-width: 560px) {
   .season-step {
     grid-template-columns: auto minmax(0, 1fr);

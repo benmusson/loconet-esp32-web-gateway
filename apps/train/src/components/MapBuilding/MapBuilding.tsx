@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
 import type { BuildingKind } from '../../utils/buildingFor'
+import { BUILDING_SCALE } from '../../utils/chimneyFor'
+import mapTransform from '../../utils/mapTransform'
+import MapFir from '../MapFir'
 
 function Window({
   x,
@@ -215,24 +218,7 @@ const drawings: Record<
         [-3, -2, 1.15],
         [-16, -6, 0.7],
       ].map(([x, y, scale]) => (
-        <g
-          key={`${x}`}
-          className="map-tree"
-          transform={`translate(${x} ${y}) scale(${scale})`}
-        >
-          <path
-            className="map-tree-leaves"
-            d="M0 -15 8 -4H4L10 5H-10L-4 -4H-8Z"
-          />
-          <path className="map-tree-snow" d="M0 -15 4 -9.5H-4Z" />
-          <rect
-            className="map-tree-trunk"
-            x="-1.5"
-            y="5"
-            width="3"
-            height="4"
-          />
-        </g>
+        <MapFir key={`${x}`} x={x} y={y} scale={scale} />
       ))}
     </>
   ),
@@ -375,9 +361,8 @@ export default function MapBuilding({ kind, x, y, lit }: MapBuildingProps) {
   return (
     <g
       className="map-building"
-      data-kind={kind}
       data-lit={lit || undefined}
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.12)`}
+      transform={`${mapTransform({ x, y })} scale(${BUILDING_SCALE})`}
       aria-hidden
     >
       <ellipse

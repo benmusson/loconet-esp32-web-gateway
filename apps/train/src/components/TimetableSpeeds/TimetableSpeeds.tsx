@@ -1,5 +1,6 @@
 import type { TrainTimetable } from '@loconet-gateway/api'
 
+import { RANGES } from '../../utils/configLimits'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
 
@@ -30,8 +31,7 @@ export default function TimetableSpeeds({
           key={field}
           label={label}
           value={timetable[field]}
-          min={1}
-          max={126}
+          {...RANGES.tripSpeed}
           error={errors[`timetable.${field}`]}
           onValueChange={(speed) => onChange({ ...timetable, [field]: speed })}
         />

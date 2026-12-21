@@ -57,7 +57,7 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
   }
 
   return (
-    <div className="home" data-guest={config.guest_mode || undefined}>
+    <div className="home">
       {!settings.data?.saved && setupSkipped && !config.guest_mode && (
         <Alert
           title="The train is not set up yet"

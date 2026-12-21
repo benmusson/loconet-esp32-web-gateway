@@ -1,8 +1,9 @@
 import { Button, Card } from '@esp32-web/ui'
 import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
-
+import { ZONE_LIMIT } from '../../utils/configLimits'
 import newZone from '../../utils/newZone'
 import numberedZones from '../../utils/numberedZones'
+import replaceAt from '../../utils/replaceAt'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import ZoneRow from '../ZoneRow'
 import './trackEditor.css'
@@ -12,8 +13,6 @@ export interface TrackEditorProps {
   errors: ConfigErrors
   onChange: (config: TrainConfig) => void
 }
-
-const ZONE_LIMIT = 8
 
 /**
  * The zones of the loop in the order the train passes them going forward, one compact row each,
@@ -35,11 +34,7 @@ export default function TrackEditor({
             number={number}
             errors={errors}
             onChange={(next) =>
-              setZones(
-                config.zones.map((current, at) =>
-                  at === number - 1 ? next : current
-                )
-              )
+              setZones(replaceAt(config.zones, number - 1, next))
             }
           />
         ))}

@@ -1,3 +1,4 @@
+import mapTransform from '../../utils/mapTransform'
 import offsetPoint from '../../utils/offsetPoint'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import zoneSpan from '../../utils/zoneSpan'
@@ -21,7 +22,7 @@ export default function MapLamps({
         <g
           key={`${lamp.x.toFixed(1)}-${lamp.y.toFixed(1)}`}
           className="map-lamp"
-          transform={`translate(${lamp.x.toFixed(1)} ${lamp.y.toFixed(1)})`}
+          transform={mapTransform(lamp)}
         >
           <ellipse
             className="map-lamp-pool"

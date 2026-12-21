@@ -1,5 +1,5 @@
 import type { TrainConfig, TrainDrive, TrainStatus } from '@loconet-gateway/api'
-import { gateway } from '@loconet-gateway/common'
+import { gateway, gatewayNow } from '@loconet-gateway/common'
 
 import { settingsResource } from './resources'
 import { trainStore } from './trainStore'
@@ -16,8 +16,7 @@ function receive(train: TrainStatus) {
  * Start the timetable: trips between the stations. Also restarts a stalled train.
  */
 export async function startTimetable() {
-  const train = await gateway.startTrain()
-  receive(train)
+  receive(await gateway.startTrain())
 }
 
 /**
@@ -31,8 +30,7 @@ export async function finishTimetable() {
  * Stop the train now, wherever it is.
  */
 export async function stopTrain() {
-  const train = await gateway.stopTrain()
-  receive(train)
+  receive(await gateway.stopTrain())
 }
 
 /**
@@ -40,8 +38,31 @@ export async function stopTrain() {
  * @param drive The speed, direction and functions to set.
  */
 export async function driveTrain(drive: TrainDrive) {
-  const train = await gateway.driveTrain(drive)
-  receive(train)
+  receive(await gateway.driveTrain(drive))
+}
+
+/**
+ * Drive the train forward at its regular speed with its lights on, for a lap that tests or learns
+ * the track spots.
+ * @param config The train configuration.
+ */
+export async function driveLap(config: TrainConfig) {
+  const lights =
+    config.lights_function === null
+      ? undefined
+      : { [String(config.lights_function)]: true }
+  await driveTrain({
+    speed: config.timetable.regular_speed,
+    direction: 'forward',
+    functions: lights,
+  })
+}
+
+/**
+ * The gateway's clock now, as far as this browser can tell, in ms; 0 before it is known.
+ */
+export function gatewayClock(): number {
+  return gatewayNow(trainStore.getState().clockOffset) ?? 0
 }
 
 /**

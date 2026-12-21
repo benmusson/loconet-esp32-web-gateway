@@ -1,4 +1,6 @@
-import { Field, Input } from '@esp32-web/ui'
+import { Field } from '@esp32-web/ui'
+
+import NumberInput from '../NumberInput'
 
 export interface NumberFieldProps {
   label: string
@@ -24,18 +26,12 @@ export default function NumberField({
 }: NumberFieldProps) {
   return (
     <Field label={label} error={error} hint={hint}>
-      <Input
-        type="number"
-        inputMode="numeric"
+      <NumberInput
         min={min}
         max={max}
-        value={Number.isNaN(value) ? '' : value}
+        value={value}
         aria-invalid={error ? true : undefined}
-        onChange={(event) =>
-          onValueChange(
-            event.target.value === '' ? Number.NaN : Number(event.target.value)
-          )
-        }
+        onValueChange={onValueChange}
       />
     </Field>
   )

@@ -1,8 +1,5 @@
 import useMapGeometry from '../../hooks/useMapGeometry'
-import DepartureRow from '../DepartureRow'
-import StationClock from '../StationClock'
-
-const ROWS = ['first', 'second', 'third']
+import DepartureBoardFace from '../DepartureBoardFace'
 
 /**
  * The station while the train and its settings are on their way: the ticket, an empty village,
@@ -34,24 +31,7 @@ export default function HomeSkeleton({ message }: { message: string | null }) {
           </section>
         </div>
         <div className="home-board">
-          <section className="departure-board" aria-hidden>
-            <header className="departure-board-head">
-              <h2>Departures</h2>
-              <StationClock />
-            </header>
-            <p className="departure-board-now" />
-            <div className="departure-board-columns">
-              <span>Departs</span>
-              <span>To</span>
-              <span>Arrives</span>
-            </div>
-            <ol className="departure-board-rows">
-              {ROWS.map((row) => (
-                <DepartureRow key={row} row={null} />
-              ))}
-            </ol>
-            <p className="departure-board-call" />
-          </section>
+          <DepartureBoardFace now={null} rows={[]} call={null} waiting />
         </div>
         <div className="home-dock">
           <div className="home-actions">
