@@ -234,9 +234,9 @@ API schemas.
    checked; a request that breaks a rule gets a 400 that names the field and the rule, such as
    `speed: must be at most 126`.
 4. Where the gateway keeps its own structs, such as layout state in loconet-c's types, convert them in
-   `firmware/main/api_map_*.c` so the compiler checks every field. Data that exists for the API uses the generated type
-   itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new setting or status field
-   needs C only where it is used.
+   `firmware/components/gateway_api/api_map_*.c` so the compiler checks every field. Data that exists for the
+   API uses the generated type itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new
+   setting or status field needs C only where it is used.
 5. Commit the changes in `generated/` with the source.
 
 ### Generated C
@@ -253,16 +253,18 @@ free-form object is an `ApiJson` built while it is encoded. A union of objects w
 tagged union, such as `ApiEvent`.
 
 The structs are encoded and decoded by the `api_codec` component from field tables in
-`generated/c/api_types.c`. Decoding
+`generated/c/api_types.c`, which the `api_types` component builds; `main` builds `api_routes.c`. Decoding
 checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
 listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
 one, a lenient decoder that keeps the default of a missing field. The train's settings are an `ApiTrainConfig`, its defaults
-are `api_train_config_default`, and its saved settings are read leniently after `firmware/main/train_saved_migrate.c` has
-brought an older shape up to date.
+are `api_train_config_default`, and its saved settings are read leniently after
+`firmware/components/train/train_saved_migrate.c` has brought an older shape up to date.
 
 The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc or
-clang and run them. The contract check then validates the encoders' output against the API schemas.
+clang and run them. They build `api_codec`, `api_types`, `loconet_state`, `train`, `gateway_state` and
+`gateway_api` from each component's own `CMakeLists.txt`, with a host `idf_component_register` in
+`firmware/test/CMakeLists.txt`. The contract check then validates the encoders' output against the API schemas.
 `npm run test:host` does both and needs cmake and a C compiler; on Windows, run it in WSL or a Linux
 container. Arguments after `--` go to cmake, so `npm run test:host -- -DGATEWAY_SANITIZE=ON` builds with the
 address and undefined behaviour sanitizers, as CI does. Without npm:

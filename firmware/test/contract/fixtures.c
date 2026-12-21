@@ -83,7 +83,7 @@ static void build_throttles(void) {
     };
 }
 
-static Status example_status(void) {
+static ApiStatus example_status(void) {
     const ApiStatusFirmware firmware = {.version = "1.0.0", .idf = "v5.5.1", .built = "Dec 20 2026 12:00:00"};
     const ApiStatusSystem system = {
         .uptime_ms = 123456,
@@ -106,7 +106,7 @@ static Status example_status(void) {
     const ApiStatusNetworkAccessPoint access_point = {.active = false};
     const ApiStatusNetwork network = {.hostname = "loconet-gw", .station = station, .access_point = access_point};
     const ApiStatusLoconet loconet = {.throttle_id = 0x1234, .has_last_packet_ms = false};
-    const Status status = {
+    const ApiStatus status = {
         .firmware = firmware,
         .system = system,
         .network = network,
@@ -170,7 +170,7 @@ static void add_layout_events(cJSON *const array) {
     add_event(array, &event);
 }
 
-static cJSON *events(const Status *const status) {
+static cJSON *events(const ApiStatus *const status) {
     cJSON *const array = cJSON_CreateArray();
     const Packet *const packet = packets_at(&state.packets, 1);
     ApiEvent event = {.type = API_EVENT_PACKET};
@@ -202,7 +202,7 @@ static void add_lists(cJSON *const fixtures) {
     cJSON_AddItemToObject(fixtures, "Packet", api_packet_list_to_json(&packets));
 }
 
-static cJSON *snapshot_json(const Status *const status) {
+static cJSON *snapshot_json(const ApiStatus *const status) {
     ApiMapSnapshotCursors cursors;
     ApiSnapshot snapshot;
     api_map_snapshot(&state, status, 70, &cursors, &snapshot);
@@ -306,7 +306,7 @@ static cJSON *train_settings(void) {
 int main(void) {
     build_layout();
     build_throttles();
-    const Status status = example_status();
+    const ApiStatus status = example_status();
     cJSON *const fixtures = cJSON_CreateObject();
     cJSON_AddItemToObject(fixtures, "Power", one(power_json(&state.layout.power)));
     cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));

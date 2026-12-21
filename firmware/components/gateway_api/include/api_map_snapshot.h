@@ -8,7 +8,6 @@
 #include "api_map_throttle.h"
 #include "api_types.h"
 #include "gateway_state.h"
-#include "status.h"
 
 /** @brief Where each list in a snapshot has got to while it is encoded. */
 typedef struct ApiMapSnapshotCursors {
@@ -22,7 +21,7 @@ typedef struct ApiMapSnapshotCursors {
 /** @brief The first message on /api/events. @p state, @p status and @p cursors must outlive @p out. */
 void api_map_snapshot(
     const GatewayState *state,
-    const Status *status,
+    const ApiStatus *status,
     int64_t ts_ms,
     ApiMapSnapshotCursors *cursors,
     ApiSnapshot *out

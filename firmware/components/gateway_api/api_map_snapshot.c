@@ -6,7 +6,7 @@
 
 void api_map_snapshot(
     const GatewayState *const state,
-    const Status *const status,
+    const ApiStatus *const status,
     const int64_t ts_ms,
     ApiMapSnapshotCursors *const cursors,
     ApiSnapshot *const out
