@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type ComponentType, lazy } from 'react'
 
 /** A lazily loaded view, with a way to load it ahead of time. */

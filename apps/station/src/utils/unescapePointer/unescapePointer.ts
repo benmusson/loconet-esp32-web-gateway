@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A JSON pointer segment with its escapes (`~1`, `~0`, percent-encoding) undone.
  * @param segment One segment of a pointer such as `#/components/schemas/Slot`.

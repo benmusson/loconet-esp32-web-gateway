@@ -1,6 +1,6 @@
-import { hashFor } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { hashFor, ModalDialog } from '@esp32-web/ui'
 import { type AppTheme, ThemePicker } from '@loconet-gateway/common'
-import { useEffect, useRef } from 'react'
 
 import { morePageIds, pageIcons, pageLabels } from '../App/pages'
 import StationIcon from '../StationIcon'
@@ -23,24 +23,12 @@ export default function MoreSheet({
   onThemeChange,
   onClose,
 }: MoreSheetProps) {
-  const dialog = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const element = dialog.current
-    if (!element) return
-    if (open && !element.open) element.showModal()
-    if (!open && element.open) element.close()
-  }, [open])
-
   return (
-    <dialog
-      ref={dialog}
+    <ModalDialog
+      open={open}
       className="more-sheet"
       aria-label="More"
       onClose={onClose}
-      onPointerDown={(event) => {
-        if (event.target === dialog.current) onClose()
-      }}
     >
       <div className="more-sheet-body">
         <div className="more-sheet-grip" aria-hidden />
@@ -66,6 +54,6 @@ export default function MoreSheet({
           Close
         </button>
       </div>
-    </dialog>
+    </ModalDialog>
   )
 }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Activity, type ComponentType, useState } from 'react'
 
 export interface ViewStackProps<Id extends string> {

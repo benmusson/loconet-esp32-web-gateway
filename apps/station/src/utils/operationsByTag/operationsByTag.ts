@@ -1,9 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type {
   OpenApiDocument,
   OperationObject,
   ParameterObject,
   SchemaObject,
-} from '@loconet-gateway/common'
+} from '../../types/openApi'
 
 export interface Body {
   contentType: string

@@ -1,8 +1,9 @@
-import { useAsyncAction, useResource, useStore } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { useAsyncAction, useStore } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
-
 import useGateway from '../../hooks/useGateway'
-import { acquire, recentLocosStore, trainSettingsResource } from '../../store'
+import useTrainConfig from '../../hooks/useTrainConfig'
+import { acquire, recentLocosStore } from '../../store'
 import quickLocos from '../../utils/quickLocos'
 
 /**
@@ -12,7 +13,7 @@ export default function QuickAcquire() {
   const recent = useStore(recentLocosStore, (state) => state)
   const slots = useGateway((state) => state.slots)
   const throttles = useGateway((state) => state.throttles)
-  const train = useResource(trainSettingsResource).data?.config.address ?? null
+  const train = useTrainConfig()?.address ?? null
   const { busy, error, run } = useAsyncAction()
   const locos = quickLocos(recent, train, slots, throttles)
 

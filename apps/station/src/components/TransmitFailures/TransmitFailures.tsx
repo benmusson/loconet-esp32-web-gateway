@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Alert, Button } from '@esp32-web/ui'
 import useGateway from '../../hooks/useGateway'
 import { gatewayStore } from '../../store'

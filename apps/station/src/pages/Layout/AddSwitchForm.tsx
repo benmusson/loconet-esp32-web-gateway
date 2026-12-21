@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Input } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { type FormEvent, useState } from 'react'
 
+import { SWITCH_ADDRESSES } from '../../utils/addressRange'
 import parseAddress from '../../utils/parseAddress'
-
-const SWITCH_MAX = 2048
 
 /**
  * A one-line form to add a switch by address.
@@ -19,9 +19,11 @@ export default function AddSwitchForm({
 
   const add = (event: FormEvent) => {
     event.preventDefault()
-    const address = parseAddress(text, 1, SWITCH_MAX)
+    const address = parseAddress(text, SWITCH_ADDRESSES)
     if (address === null) {
-      setError(`Enter a switch address from 1 to ${SWITCH_MAX}.`)
+      setError(
+        `Enter a switch address from ${SWITCH_ADDRESSES.min} to ${SWITCH_ADDRESSES.max}.`
+      )
       return
     }
     setError(null)

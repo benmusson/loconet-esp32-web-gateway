@@ -1,7 +1,7 @@
-import { sortedBy } from '@loconet-gateway/common'
-
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import sortedBy from '../../utils/sortedBy'
 import SwitchTile from '../Layout/SwitchTile'
 
 /**

@@ -1,7 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { hashFor } from '@esp32-web/ui'
 import { gateway, type PowerCommand } from '@loconet-gateway/common'
 
-import { acquire, gatewayStore, release } from '../../store'
+import { acquire, driveThrottle, gatewayStore, release } from '../../store'
 import functionChange from '../../utils/functionChange'
 import type { PaletteAction } from '../../utils/paletteCommands'
 import runTrainCommand from './runTrainCommand'
@@ -40,11 +41,7 @@ export default async function runPaletteAction(
       const throttle = state.throttles[action.address]
       if (!throttle) await acquire(action.address, false)
       const on = !(throttle?.functions[action.number] ?? false)
-      const updated = await gateway.driveThrottle(
-        action.address,
-        functionChange(action.number, on)
-      )
-      gatewayStore.dispatch({ type: 'throttleResponse', throttle: updated })
+      await driveThrottle(action.address, functionChange(action.number, on))
       return {
         message: `F${action.number} ${on ? 'on' : 'off'} on loco ${action.address}`,
       }

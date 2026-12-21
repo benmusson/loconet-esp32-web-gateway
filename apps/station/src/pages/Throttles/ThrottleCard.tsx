@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Badge, Button, useAsyncAction } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'

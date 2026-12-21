@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Sensor, Snapshot } from '@loconet-gateway/api'
 
 export interface SensorHit {

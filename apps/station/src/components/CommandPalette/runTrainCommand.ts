@@ -1,7 +1,8 @@
-import type { Direction, TrainStatus } from '@loconet-gateway/api'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { Direction } from '@loconet-gateway/api'
 import { gateway } from '@loconet-gateway/common'
 
-import { gatewayStore } from '../../store'
+import { applyTrainResponse, gatewayStore } from '../../store'
 import oppositeDirection from '../../utils/oppositeDirection'
 import type { TrainCommand } from '../../utils/paletteCommands'
 import type { PaletteResult } from './runPaletteAction'
@@ -23,17 +24,13 @@ const requests = {
   stop: gateway.stopTrain,
 }
 
-async function apply(request: Promise<TrainStatus>): Promise<void> {
-  gatewayStore.dispatch({ type: 'trainResponse', train: await request })
-}
-
 async function reverse(): Promise<PaletteResult> {
   const before = gatewayStore.getState().train?.direction ?? 'forward'
   const direction = oppositeDirection(before)
-  await apply(gateway.driveTrain({ direction }))
+  await applyTrainResponse(gateway.driveTrain({ direction }))
   return {
     message: headings[direction],
-    undo: () => apply(gateway.driveTrain({ direction: before })),
+    undo: () => applyTrainResponse(gateway.driveTrain({ direction: before })),
   }
 }
 
@@ -46,6 +43,6 @@ export default async function runTrainCommand(
   command: TrainCommand
 ): Promise<PaletteResult> {
   if (command === 'reverse') return reverse()
-  await apply(requests[command]())
+  await applyTrainResponse(requests[command]())
   return { message: words[command] }
 }

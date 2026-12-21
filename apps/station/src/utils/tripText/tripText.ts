@@ -1,14 +1,15 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainTrip } from '@loconet-gateway/api'
+import { formatDuration } from '@loconet-gateway/common'
 
-import formatElapsed from '../formatElapsed'
 import paceLabel from '../paceLabel'
 import tripTime from '../tripTime'
 
 function whenText(trip: TrainTrip, receivedAt: number, now: number): string {
   const departs = tripTime(trip.departs_in_ms, receivedAt, now)
-  if (departs) return `leaves in ${formatElapsed(departs.left)}`
+  if (departs) return `leaves in ${formatDuration(departs.left)}`
   const arrives = tripTime(trip.arrives_in_ms, receivedAt, now)
-  if (arrives) return `arrives in ${formatElapsed(arrives.left)}`
+  if (arrives) return `arrives in ${formatDuration(arrives.left)}`
   return 'arrival not timed yet'
 }
 

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Tone } from '@esp32-web/ui'
 import type { Power, TrainState } from '@loconet-gateway/api'
 

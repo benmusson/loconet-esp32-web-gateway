@@ -1,5 +1,6 @@
-import type { OpenApiDocument } from '@loconet-gateway/common'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import RichText from '../../components/RichText'
+import type { OpenApiDocument } from '../../types/openApi'
 import type { Operation } from '../../utils/operationsByTag'
 import BodyView from './BodyView'
 import SchemaView from './SchemaView'

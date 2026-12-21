@@ -1,11 +1,14 @@
-import { Button, Slider, ToggleGroup } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { Button, Slider } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
-import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
+import { ErrorText } from '@loconet-gateway/common'
 
+import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
 import useLiveThrottle from '../../hooks/useLiveThrottle'
 import useThrottleDriver from '../../hooks/useThrottleDriver'
 import useTrainFunctionNames from '../../hooks/useTrainFunctionNames'
+import { SPEED_MAX } from '../../utils/clampSpeed'
 import functionChange from '../../utils/functionChange'
 import SpeedGauge from './SpeedGauge'
 
@@ -57,16 +60,11 @@ export default function DriveControls({
             onClick={() => driver.setSpeed(driver.speed + 1)}
           />
         </div>
-        <ToggleGroup
-          block
+        <DirectionToggle
           size="lg"
           aria-label="Direction"
           value={throttle.direction}
           onValueChange={(direction) => driver.drive({ direction })}
-          items={[
-            { value: 'reverse', label: 'Reverse', icon: 'arrowLeft' },
-            { value: 'forward', label: 'Forward', iconEnd: 'arrowRight' },
-          ]}
         />
         <div className="drive-buttons">
           <Button

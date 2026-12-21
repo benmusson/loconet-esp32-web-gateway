@@ -1,13 +1,12 @@
-import { useResource } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from 'react'
-
-import { trainSettingsResource } from '../../store'
 import zonesBySensor, { type NumberedZone } from '../../utils/zonesBySensor'
+import useTrainConfig from '../useTrainConfig'
 
 /**
  * The Christmas Train's zones keyed by sensor address, empty until the train settings load.
  */
 export default function useZoneNames(): Map<number, NumberedZone> {
-  const { data } = useResource(trainSettingsResource)
-  return useMemo(() => zonesBySensor(data?.config.zones ?? []), [data])
+  const config = useTrainConfig()
+  return useMemo(() => zonesBySensor(config?.zones ?? []), [config])
 }

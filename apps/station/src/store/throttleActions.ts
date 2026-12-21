@@ -1,4 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { DriveRequest } from '@loconet-gateway/api'
 import { gateway } from '@loconet-gateway/common'
+
 import { gatewayStore } from './gatewayStore'
 import { recentLocosStore } from './recentLocos'
 
@@ -30,4 +33,14 @@ export async function release(address: number) {
       throttle: { ...throttle, state: 'released' },
     })
   }
+}
+
+/**
+ * Send a drive request for a loco and put the throttle the gateway returns in the store.
+ * @param address The loco address.
+ * @param request The speed, direction or functions to set.
+ */
+export async function driveThrottle(address: number, request: DriveRequest) {
+  const throttle = await gateway.driveThrottle(address, request)
+  gatewayStore.dispatch({ type: 'throttleResponse', throttle })
 }

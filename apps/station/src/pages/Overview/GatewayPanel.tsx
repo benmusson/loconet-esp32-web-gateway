@@ -1,7 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { formatDuration } from '@loconet-gateway/common'
+
 import useGateway from '../../hooks/useGateway'
 import busErrors from '../../utils/busErrors'
 import formatBytes from '../../utils/formatBytes'
-import formatElapsed from '../../utils/formatElapsed'
 import signalQuality from '../../utils/signalQuality'
 
 /**
@@ -29,7 +31,7 @@ export default function GatewayPanel() {
       </div>
       <div>
         <dt>Running for</dt>
-        <dd>{formatElapsed(status.system.uptime_ms)}</dd>
+        <dd>{formatDuration(status.system.uptime_ms)}</dd>
       </div>
       <div>
         <dt>Bus errors</dt>

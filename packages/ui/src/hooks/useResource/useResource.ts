@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useEffect, useSyncExternalStore } from 'react'
 
 import type { Resource, ResourceState } from '../../utils/createResource'

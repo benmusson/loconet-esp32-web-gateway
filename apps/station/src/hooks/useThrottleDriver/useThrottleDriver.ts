@@ -1,9 +1,10 @@
-import { coalesce, errorMessage } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { errorMessage, useCoalescedValue } from '@esp32-web/ui'
 import type { DriveRequest, Throttle } from '@loconet-gateway/api'
-import { clampSpeed, gateway } from '@loconet-gateway/common'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import { gatewayStore } from '../../store'
+import { driveThrottle } from '../../store'
+import clampSpeed from '../../utils/clampSpeed'
 
 export interface ThrottleDriver {
   speed: number
@@ -22,73 +23,46 @@ export interface ThrottleDriver {
  */
 export default function useThrottleDriver(throttle: Throttle): ThrottleDriver {
   const { address } = throttle
-  const [draft, setDraft] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const dragging = useRef(false)
-
-  const send = useCallback(
-    async (request: DriveRequest) => {
-      const updated = await gateway.driveThrottle(address, request)
-      gatewayStore.dispatch({ type: 'throttleResponse', throttle: updated })
-    },
-    [address]
-  )
-
   const report = useCallback((thrown: unknown) => {
     setError(errorMessage(thrown))
   }, [])
-
-  const speedSender = useMemo(
-    () => coalesce((speed: number) => send({ speed })),
-    [send]
-  )
-
-  const settle = useCallback(() => {
-    if (!dragging.current && !speedSender.busy) setDraft(null)
-  }, [speedSender])
-
-  const setSpeed = useCallback(
-    (speed: number) => {
-      const next = clampSpeed(speed)
-      setError(null)
-      setDraft(next)
-      speedSender.push(next).catch(report).finally(settle)
-    },
-    [speedSender, report, settle]
+  const speed = useCoalescedValue(
+    useCallback(
+      (value: number) => driveThrottle(address, { speed: value }),
+      [address]
+    )
   )
 
   const drive = useCallback(
     (request: DriveRequest) => {
       setError(null)
-      send(request).catch(report)
+      driveThrottle(address, request).catch(report)
     },
-    [send, report]
+    [address, report]
   )
 
-  const emergencyStop = useCallback(() => {
-    const wasSending = speedSender.busy
-    speedSender.cancel()
-    setDraft(null)
+  const emergencyStop = () => {
+    const wasSending = speed.sender.busy
+    speed.cancel()
     drive({ emergency_stop: true })
     if (wasSending) {
-      speedSender
+      speed.sender
         .push(0)
         .catch(report)
         .finally(() => drive({ emergency_stop: true }))
     }
-  }, [speedSender, drive, report])
+  }
 
   return {
-    speed: draft ?? throttle.speed,
+    speed: speed.draft ?? throttle.speed,
     error,
-    setSpeed,
-    startDrag: () => {
-      dragging.current = true
+    setSpeed: (value) => {
+      setError(null)
+      speed.set(clampSpeed(value)).catch(report)
     },
-    endDrag: () => {
-      dragging.current = false
-      settle()
-    },
+    startDrag: speed.startDrag,
+    endDrag: speed.endDrag,
     drive,
     emergencyStop,
   }

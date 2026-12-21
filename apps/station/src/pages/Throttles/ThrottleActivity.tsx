@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from 'react'
 
 import PacketTicker from '../../components/PacketTicker'

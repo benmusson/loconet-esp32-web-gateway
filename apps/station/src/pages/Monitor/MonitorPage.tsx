@@ -1,10 +1,15 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import {
   Badge,
   Button,
   Card,
   Input,
+  SectionHeader,
   Table,
   ToggleGroup,
+  useNow,
+  useScrolledPast,
+  useScrolling,
   useStore,
 } from '@esp32-web/ui'
 import { useMemo, useState } from 'react'
@@ -12,9 +17,6 @@ import { useMemo, useState } from 'react'
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
-import useNow from '../../hooks/useNow'
-import useScrolledPast from '../../hooks/useScrolledPast'
-import useScrolling from '../../hooks/useScrolling'
 import {
   gatewayStore,
   LOG_LIMIT,
@@ -69,38 +71,35 @@ export default function MonitorPage() {
 
   return (
     <div className="page monitor-page">
-      <header className="monitor-head">
-        <div>
-          <h2 className="ui-section-title">Monitor</h2>
-          <p className="ui-section-description">
-            Newest first. {log.length} of up to {LOG_LIMIT} packets kept in this
-            browser.
-          </p>
-        </div>
-        <div className="monitor-live">
-          <Badge
-            tone={paused ? 'warning' : rate > 0 ? 'success' : 'outline'}
-            dot
-          >
-            {paused
-              ? `Paused, ${waiting} new`
-              : held
-                ? `${waiting} new above`
-                : `${rate.toFixed(1)} packets/s`}
-          </Badge>
-          <Button
-            size="sm"
-            variant={paused ? 'primary' : 'outline'}
-            icon={paused ? 'play' : 'pause'}
-            onClick={() => setPaused(paused ? null : log)}
-          >
-            {paused ? 'Resume' : 'Pause'}
-          </Button>
-          <Button size="sm" icon="trash" onClick={clear}>
-            Clear
-          </Button>
-        </div>
-      </header>
+      <SectionHeader
+        title="Monitor"
+        description={`Newest first. ${log.length} of up to ${LOG_LIMIT} packets kept in this browser.`}
+        actions={
+          <div className="monitor-live">
+            <Badge
+              tone={paused ? 'warning' : rate > 0 ? 'success' : 'outline'}
+              dot
+            >
+              {paused
+                ? `Paused, ${waiting} new`
+                : held
+                  ? `${waiting} new above`
+                  : `${rate.toFixed(1)} packets/s`}
+            </Badge>
+            <Button
+              size="sm"
+              variant={paused ? 'primary' : 'outline'}
+              icon={paused ? 'play' : 'pause'}
+              onClick={() => setPaused(paused ? null : log)}
+            >
+              {paused ? 'Resume' : 'Pause'}
+            </Button>
+            <Button size="sm" icon="trash" onClick={clear}>
+              Clear
+            </Button>
+          </div>
+        }
+      />
       <div className="monitor-toolbar">
         <div className="search-field">
           <StationIcon name="search" size={14} />

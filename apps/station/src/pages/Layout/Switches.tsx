@@ -1,10 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Badge, Section } from '@esp32-web/ui'
-import { sortedBy } from '@loconet-gateway/common'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
+import sortedBy from '../../utils/sortedBy'
 import AddSwitchForm from './AddSwitchForm'
 import SwitchTile from './SwitchTile'
 

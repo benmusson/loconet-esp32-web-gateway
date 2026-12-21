@@ -1,4 +1,5 @@
-import type { OpenApiDocument, SchemaObject } from '@loconet-gateway/common'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { OpenApiDocument, SchemaObject } from '../../types/openApi'
 import unescapePointer from '../unescapePointer'
 
 /**

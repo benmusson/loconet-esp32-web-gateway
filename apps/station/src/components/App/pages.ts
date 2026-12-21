@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ComponentType } from 'react'
 
 import ApiPage from '../../pages/Api'

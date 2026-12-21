@@ -1,11 +1,11 @@
-import { Badge, useResource } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { Badge } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { useState } from 'react'
-
 import StationIcon from '../../components/StationIcon'
 import useGateway from '../../hooks/useGateway'
+import useTrainConfig from '../../hooks/useTrainConfig'
 import useTrainDriver from '../../hooks/useTrainDriver'
-import { trainSettingsResource } from '../../store'
 import directionLabel from '../../utils/directionLabel'
 import modeLabel from '../../utils/modeLabel'
 import trainStateLook from '../../utils/trainStateLook'
@@ -123,7 +123,7 @@ function TrainSummary({
  */
 export default function TrainPanel() {
   const train = useGateway((state) => state.train)
-  const config = useResource(trainSettingsResource).data?.config
+  const config = useTrainConfig()
   if (!train) return <p className="muted">No train reported.</p>
   return (
     <TrainSummary

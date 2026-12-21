@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
 import countLayout from '../../utils/countLayout'

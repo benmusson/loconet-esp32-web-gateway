@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 .power-control {
   --lamp: var(--ui-muted-foreground);
   display: flex;

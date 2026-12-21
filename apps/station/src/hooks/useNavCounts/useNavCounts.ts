@@ -1,4 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { PageId } from '../../components/App/pages'
+import { sensorsOnCount, throttleCount } from '../../store'
 import trainStateLook from '../../utils/trainStateLook'
 import useGateway from '../useGateway'
 
@@ -7,12 +9,8 @@ import useGateway from '../useGateway'
  * state.
  */
 export default function useNavCounts(): Partial<Record<PageId, string>> {
-  const throttles = useGateway((state) => Object.keys(state.throttles).length)
-  const sensorsOn = useGateway(
-    (state) =>
-      Object.values(state.sensors).filter((sensor) => sensor.state === 'on')
-        .length
-  )
+  const throttles = useGateway(throttleCount)
+  const sensorsOn = useGateway(sensorsOnCount)
   const train = useGateway((state) => state.train?.state)
   const power = useGateway((state) => state.power.state)
   return {

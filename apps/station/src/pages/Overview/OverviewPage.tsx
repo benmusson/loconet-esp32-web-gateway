@@ -1,5 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import PageHeader from '../../components/PageHeader'
 import useGateway from '../../hooks/useGateway'
+import { sensorsOnCount, throttleCount } from '../../store'
 import LayoutSummary from '../Layout/LayoutSummary'
 import BusPanel from './BusPanel'
 import GatewayPanel from './GatewayPanel'
@@ -15,12 +17,8 @@ import './overview.css'
  * the gateway's health and bus traffic.
  */
 export default function OverviewPage() {
-  const sensorsOn = useGateway(
-    (state) =>
-      Object.values(state.sensors).filter((sensor) => sensor.state === 'on')
-        .length
-  )
-  const throttles = useGateway((state) => Object.keys(state.throttles).length)
+  const sensorsOn = useGateway(sensorsOnCount)
+  const throttles = useGateway(throttleCount)
 
   return (
     <div className="page overview">

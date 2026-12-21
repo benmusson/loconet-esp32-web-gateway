@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 .palette {
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);

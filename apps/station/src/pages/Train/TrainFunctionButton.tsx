@@ -1,8 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { TrainFunction } from '@loconet-gateway/api'
+
 import useMomentaryPress from '../../hooks/useMomentaryPress'
-import type { TrainButton } from '../../utils/trainButtons'
 
 export interface TrainFunctionButtonProps {
-  button: TrainButton
+  button: TrainFunction
   on: boolean
   onChange: (on: boolean) => void
 }

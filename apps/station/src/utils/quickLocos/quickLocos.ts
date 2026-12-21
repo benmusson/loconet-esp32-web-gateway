@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Slot, Throttle } from '@loconet-gateway/api'
 
 import isLocoSlot from '../isLocoSlot'

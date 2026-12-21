@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import Diagnostics from './Diagnostics'
 import FirmwareUpdate from './FirmwareUpdate'
 import NetworkSettings from './NetworkSettings'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 :root {
   --station-accent: oklch(0.72 0.15 65);
   --station-accent-surface: color-mix(

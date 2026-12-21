@@ -1,4 +1,5 @@
-import type { SchemaObject } from '@loconet-gateway/common'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { SchemaObject } from '../../types/openApi'
 
 /**
  * The limits a schema puts on its values, in words, such as `0 to 126` or `1 to 32 characters`.

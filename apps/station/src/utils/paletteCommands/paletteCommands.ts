@@ -1,6 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Power, SwitchDirection } from '@loconet-gateway/api'
 import type { PowerCommand } from '@loconet-gateway/common'
 
+import inAddressRange, {
+  LOCO_ADDRESSES,
+  SWITCH_ADDRESSES,
+} from '../addressRange'
 import type { TrainActions } from '../trainActions'
 
 export type PaletteAction =
@@ -124,7 +129,7 @@ const switchWords: Record<string, SwitchDirection> = {
 function locoCommands(words: string[]): PaletteCommand[] {
   const [verb, second] = words
   const address = Number(words.at(-1))
-  if (!Number.isInteger(address) || address < 0 || address > 9999) return []
+  if (!inAddressRange(address, LOCO_ADDRESSES)) return []
   if (verb === 'release' && words.length === 2) {
     return [
       {
@@ -150,39 +155,43 @@ function locoCommands(words: string[]): PaletteCommand[] {
   return []
 }
 
+function switchCommand(
+  address: number,
+  direction: SwitchDirection,
+  hint: string
+): PaletteCommand {
+  return {
+    id: `switch-${address}-${direction}`,
+    label: `${direction === 'thrown' ? 'Throw' : 'Close'} switch ${address}`,
+    hint: `${hint} ${address}`,
+    action: { kind: 'switch', address, direction },
+  }
+}
+
 function addressCommands(words: string[]): PaletteCommand[] {
   const loco = locoCommands(words)
   if (loco.length > 0) return loco
   const number = Number(words.at(-1))
-  if (!Number.isInteger(number) || number < 0) return []
   const verb = words.length > 1 ? words[0] : ''
   const direction = switchWords[verb]
-  if (direction && number >= 1 && number <= 2048) {
-    return [
-      {
-        id: `switch-${number}-${direction}`,
-        label: `${direction === 'thrown' ? 'Throw' : 'Close'} switch ${number}`,
-        hint: `${verb} ${number}`,
-        action: { kind: 'switch', address: number, direction },
-      },
-    ]
+  if (direction && inAddressRange(number, SWITCH_ADDRESSES)) {
+    return [switchCommand(number, direction, verb)]
   }
-  if ((verb === '' || verb === 'drive' || verb === 'loco') && number <= 9999) {
+  if (
+    (verb === '' || verb === 'drive' || verb === 'loco') &&
+    inAddressRange(number, LOCO_ADDRESSES)
+  ) {
     const drive: PaletteCommand = {
       id: `drive-${number}`,
       label: `Drive loco ${number}`,
       hint: `drive ${number}`,
       action: { kind: 'drive', address: number },
     }
-    if (verb !== '' || number < 1 || number > 2048) return [drive]
+    if (verb !== '' || !inAddressRange(number, SWITCH_ADDRESSES)) return [drive]
     return [
       drive,
-      ...(['thrown', 'closed'] as const).map((side) => ({
-        id: `switch-${number}-${side}`,
-        label: `${side === 'thrown' ? 'Throw' : 'Close'} switch ${number}`,
-        hint: `${side === 'thrown' ? 'throw' : 'close'} ${number}`,
-        action: { kind: 'switch' as const, address: number, direction: side },
-      })),
+      switchCommand(number, 'thrown', 'throw'),
+      switchCommand(number, 'closed', 'close'),
     ]
   }
   return []

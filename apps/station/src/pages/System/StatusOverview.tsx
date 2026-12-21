@@ -1,5 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Badge, Card, DescriptionList, Section } from '@esp32-web/ui'
-import { formatAge, humanize } from '@loconet-gateway/common'
+import { formatDuration } from '@loconet-gateway/common'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import Stat from '../../components/Stat'
@@ -7,9 +8,10 @@ import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import useZoneLabel from '../../hooks/useZoneLabel'
 import busErrors from '../../utils/busErrors'
+import formatAge from '../../utils/formatAge'
 import formatBytes from '../../utils/formatBytes'
 import formatDateTime from '../../utils/formatDateTime'
-import formatElapsed from '../../utils/formatElapsed'
+import humanize from '../../utils/humanize'
 import signalQuality from '../../utils/signalQuality'
 
 /**
@@ -40,7 +42,7 @@ export default function StatusOverview() {
         <Stat
           label="Running for"
           icon="clock"
-          value={formatElapsed(system.uptime_ms)}
+          value={formatDuration(system.uptime_ms)}
           detail={`Last restart: ${humanize(system.reset_reason).toLowerCase()}`}
         />
         <Stat

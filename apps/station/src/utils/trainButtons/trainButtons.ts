@@ -1,10 +1,5 @@
-import type { TrainConfig } from '@loconet-gateway/api'
-
-export interface TrainButton {
-  number: number
-  label: string
-  momentary: boolean
-}
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { TrainConfig, TrainFunction } from '@loconet-gateway/api'
 
 /**
  * The train's named functions: its lights first, then the configured buttons, each function once.
@@ -12,7 +7,7 @@ export interface TrainButton {
  */
 export default function trainButtons(
   config: TrainConfig | null
-): TrainButton[] {
+): TrainFunction[] {
   if (!config) return []
   const lights =
     config.lights_function === null

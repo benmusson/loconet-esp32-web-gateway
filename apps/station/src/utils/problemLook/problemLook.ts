@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainProblem } from '@loconet-gateway/api'
 
 import stallText from '../stallText'

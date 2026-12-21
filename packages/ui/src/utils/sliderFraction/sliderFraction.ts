@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The share of the range from `min` to `max` that `value` covers, from 0 to 1.
  */

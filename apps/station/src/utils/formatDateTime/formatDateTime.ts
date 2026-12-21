@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A date and time as the gateway gives it, written the way the browser's locale writes dates,
  * such as `Dec 20, 2026, 5:13 AM`; the text itself when it is not a date.

@@ -1,8 +1,7 @@
-import { useResource } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useMemo } from 'react'
-
-import { trainSettingsResource } from '../../store'
 import trainButtons from '../../utils/trainButtons'
+import useTrainConfig from '../useTrainConfig'
 
 /**
  * The names of the Christmas Train's functions, such as Lights and Bell, when the loco is the
@@ -12,7 +11,7 @@ import trainButtons from '../../utils/trainButtons'
 export default function useTrainFunctionNames(
   address: number
 ): ReadonlyMap<number, string> | undefined {
-  const config = useResource(trainSettingsResource).data?.config ?? null
+  const config = useTrainConfig()
   return useMemo(() => {
     if (!config || config.address !== address) return undefined
     return new Map(

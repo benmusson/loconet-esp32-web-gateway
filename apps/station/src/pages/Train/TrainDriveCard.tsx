@@ -1,9 +1,12 @@
-import { Button, Card, Slider, ToggleGroup } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { Button, Card, Slider } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText, SPEED_MAX } from '@loconet-gateway/common'
+import { ErrorText } from '@loconet-gateway/common'
 
+import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
 import useTrainDriver from '../../hooks/useTrainDriver'
+import { SPEED_MAX } from '../../utils/clampSpeed'
 import trainButtons from '../../utils/trainButtons'
 import TrainFunctionButton from './TrainFunctionButton'
 
@@ -48,15 +51,10 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
         onDragStart={driver.startDrag}
         onDragEnd={driver.endDrag}
       />
-      <ToggleGroup
-        block
+      <DirectionToggle
         aria-label="Train direction"
         value={train.direction}
         onValueChange={driver.setDirection}
-        items={[
-          { value: 'reverse', label: 'Reverse', icon: 'arrowLeft' },
-          { value: 'forward', label: 'Forward', iconEnd: 'arrowRight' },
-        ]}
       />
       {buttons.length > 0 && (
         <div className="train-buttons">

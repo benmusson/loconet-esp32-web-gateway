@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A wall-clock time as hours and minutes in this browser's time zone, such as `04:32`.
  * @param time Milliseconds since the epoch.

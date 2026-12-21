@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 import { packet } from '../../../../common/test/fixtures'
 import type { LogEntry } from '../../../src/store'

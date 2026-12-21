@@ -1,8 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type {
   JsonValue,
   OpenApiDocument,
   SchemaObject,
-} from '@loconet-gateway/common'
+} from '../../types/openApi'
 import constraintsText from '../constraintsText'
 import refName from '../refName'
 import resolveRef from '../resolveRef'

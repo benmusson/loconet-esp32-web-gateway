@@ -1,10 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
-import { SPEED_MAX, sortedBy } from '@loconet-gateway/common'
 
 import useGateway from '../../hooks/useGateway'
 import useLiveThrottle from '../../hooks/useLiveThrottle'
 import useThrottleDriver from '../../hooks/useThrottleDriver'
+import { SPEED_MAX } from '../../utils/clampSpeed'
+import sortedBy from '../../utils/sortedBy'
 import AcquireForm from '../Throttles/AcquireForm'
 import QuickAcquire from '../Throttles/QuickAcquire'
 
