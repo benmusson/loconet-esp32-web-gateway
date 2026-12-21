@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Direction } from '@loconet-gateway/api'
 import type { KeyboardEvent } from 'react'
-
+import speedPercent from '../../features/throttles/utils/speedPercent'
 import { SPEED_MAX } from '../../utils/clampSpeed'
-import speedPercent from '../../utils/speedPercent'
 
 const ARC = 'M16.7 85 A50 50 0 1 1 103.3 85'
 

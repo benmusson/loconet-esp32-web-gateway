@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-gateway/api'
 
-import type { LearnedSpot } from '../../utils/learnSpots'
+import type { LearnedSpot } from '../../features/setup/utils/learnSpots'
 import type { ConfigErrors } from '../../utils/validateConfig'
 
 export interface SetupStepProps {

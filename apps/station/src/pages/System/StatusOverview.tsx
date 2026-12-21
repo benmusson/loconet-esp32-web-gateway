@@ -4,15 +4,15 @@ import { formatDuration } from '@loconet-gateway/common'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import Stat from '../../components/Stat'
+import busErrors from '../../features/system/utils/busErrors'
+import formatBytes from '../../features/system/utils/formatBytes'
+import formatDateTime from '../../features/system/utils/formatDateTime'
+import signalQuality from '../../features/system/utils/signalQuality'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import useZoneLabel from '../../hooks/useZoneLabel'
-import busErrors from '../../utils/busErrors'
 import formatAge from '../../utils/formatAge'
-import formatBytes from '../../utils/formatBytes'
-import formatDateTime from '../../utils/formatDateTime'
 import humanize from '../../utils/humanize'
-import signalQuality from '../../utils/signalQuality'
 
 /**
  * Key figures, then firmware, memory, network and bus counters from the latest status.

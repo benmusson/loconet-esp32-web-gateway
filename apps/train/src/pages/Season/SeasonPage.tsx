@@ -2,7 +2,7 @@
 import type { TrainConfig } from '@loconet-gateway/api'
 
 import GuestLock from '../../components/GuestLock'
-import TestLap from '../../components/TestLap'
+import TestLap from '../../features/season/components/TestLap'
 import useSettings from '../../hooks/useSettings'
 import BackupRestore from './BackupRestore'
 import HoursSwitch from './HoursSwitch'

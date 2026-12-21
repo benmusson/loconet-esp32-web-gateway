@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import SwitchTile from '../../features/layout/components/SwitchTile'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import sortedBy from '../../utils/sortedBy'
-import SwitchTile from '../Layout/SwitchTile'
 
 /**
  * The switches seen on the bus with their buttons.

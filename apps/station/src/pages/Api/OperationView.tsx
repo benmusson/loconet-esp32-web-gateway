@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import RichText from '../../components/RichText'
+import RichText from '../../features/api/components/RichText'
+import type { Operation } from '../../features/api/utils/operationsByTag'
 import type { OpenApiDocument } from '../../types/openApi'
-import type { Operation } from '../../utils/operationsByTag'
 import BodyView from './BodyView'
 import SchemaView from './SchemaView'
 

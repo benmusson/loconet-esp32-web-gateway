@@ -2,10 +2,10 @@
 import { memo } from 'react'
 
 import StationIcon from '../../components/StationIcon'
+import formatOpcode from '../../features/monitor/utils/formatOpcode'
 import type { LogEntry } from '../../store'
 import fieldEntries from '../../utils/fieldEntries'
 import formatClock from '../../utils/formatClock'
-import formatOpcode from '../../utils/formatOpcode'
 import messageFamily from '../../utils/messageFamily'
 import transmitLabel from '../../utils/transmitLabel'
 

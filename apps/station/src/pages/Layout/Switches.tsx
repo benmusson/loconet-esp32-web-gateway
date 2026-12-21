@@ -3,11 +3,11 @@ import { Badge, Section } from '@esp32-web/ui'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
+import SwitchTile from '../../features/layout/components/SwitchTile'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import sortedBy from '../../utils/sortedBy'
 import AddSwitchForm from './AddSwitchForm'
-import SwitchTile from './SwitchTile'
 
 /**
  * Every switch seen on the bus plus any added here, each with buttons to set it.

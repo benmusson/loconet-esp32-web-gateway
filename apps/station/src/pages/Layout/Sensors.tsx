@@ -3,9 +3,9 @@ import { Badge, Section, ToggleGroup } from '@esp32-web/ui'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
+import useZoneNames from '../../features/layout/hooks/useZoneNames'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
-import useZoneNames from '../../hooks/useZoneNames'
 import formatAge from '../../utils/formatAge'
 import sortedBy from '../../utils/sortedBy'
 

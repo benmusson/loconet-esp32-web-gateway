@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import useZoneNames from '../../features/layout/hooks/useZoneNames'
 import useGateway from '../../hooks/useGateway'
-import useZoneNames from '../../hooks/useZoneNames'
 import sortedBy from '../../utils/sortedBy'
 
 /**

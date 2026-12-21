@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
-
+import AcquireForm from '../../features/throttles/components/AcquireForm'
+import QuickAcquire from '../../features/throttles/components/QuickAcquire'
+import useLiveThrottle from '../../features/throttles/hooks/useLiveThrottle'
+import useThrottleDriver from '../../features/throttles/hooks/useThrottleDriver'
 import useGateway from '../../hooks/useGateway'
-import useLiveThrottle from '../../hooks/useLiveThrottle'
-import useThrottleDriver from '../../hooks/useThrottleDriver'
 import { SPEED_MAX } from '../../utils/clampSpeed'
 import sortedBy from '../../utils/sortedBy'
-import AcquireForm from '../Throttles/AcquireForm'
-import QuickAcquire from '../Throttles/QuickAcquire'
 
 function ThrottleRow({ throttle: stored }: { throttle: Throttle }) {
   const throttle = useLiveThrottle(stored)

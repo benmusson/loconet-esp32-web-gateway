@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { formatDuration } from '@loconet-gateway/common'
-
+import busErrors from '../../features/system/utils/busErrors'
+import formatBytes from '../../features/system/utils/formatBytes'
+import signalQuality from '../../features/system/utils/signalQuality'
 import useGateway from '../../hooks/useGateway'
-import busErrors from '../../utils/busErrors'
-import formatBytes from '../../utils/formatBytes'
-import signalQuality from '../../utils/signalQuality'
 
 /**
  * The gateway's health in brief: Wi-Fi, memory, uptime, bus errors and clients.

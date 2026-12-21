@@ -2,13 +2,12 @@
 import { Icon, Section } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
 import { type CSSProperties, useMemo } from 'react'
-
+import useHistorySince from '../../features/train/hooks/useHistorySince'
+import formatSpan from '../../features/train/utils/formatSpan'
+import hitsByAddress from '../../features/train/utils/hitsByAddress'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
-import useHistorySince from '../../hooks/useHistorySince'
 import formatAge from '../../utils/formatAge'
-import formatSpan from '../../utils/formatSpan'
-import hitsByAddress from '../../utils/hitsByAddress'
 
 const HITS_SHOWN = 3
 

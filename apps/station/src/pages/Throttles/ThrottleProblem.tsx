@@ -3,9 +3,9 @@ import { Alert, Button, useAsyncAction } from '@esp32-web/ui'
 import type { Throttle } from '@loconet-gateway/api'
 
 import { ErrorText } from '@loconet-gateway/common'
+import isAcquiring from '../../features/throttles/utils/isAcquiring'
+import throttleErrorText from '../../features/throttles/utils/throttleErrorText'
 import { acquire } from '../../store'
-import isAcquiring from '../../utils/isAcquiring'
-import throttleErrorText from '../../utils/throttleErrorText'
 
 /**
  * What to show for a throttle that is not driving: progress while acquiring, or the reason it

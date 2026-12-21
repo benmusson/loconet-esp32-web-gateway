@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import PageHeader from '../../components/PageHeader'
+import LayoutSummary from '../../features/layout/components/LayoutSummary'
 import useGateway from '../../hooks/useGateway'
 import { sensorsOnCount, throttleCount } from '../../store'
-import LayoutSummary from '../Layout/LayoutSummary'
 import BusPanel from './BusPanel'
 import GatewayPanel from './GatewayPanel'
 import Panel from './Panel'

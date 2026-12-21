@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { Body } from '../../features/api/utils/operationsByTag'
 import type { OpenApiDocument } from '../../types/openApi'
-import type { Body } from '../../utils/operationsByTag'
 import SchemaView from './SchemaView'
 
 export interface BodyViewProps {

@@ -3,13 +3,13 @@ import { Button, Card, Field, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 
 import NumberField from '../../components/NumberField'
-import useTrain from '../../hooks/useTrain'
-import { turnPowerOn } from '../../store'
-import { RANGES } from '../../utils/configLimits'
 import speedLevel, {
   type SpeedLevel,
   timetableSpeeds,
-} from '../../utils/timetableSpeeds'
+} from '../../features/setup/utils/timetableSpeeds'
+import useTrain from '../../hooks/useTrain'
+import { turnPowerOn } from '../../store'
+import { RANGES } from '../../utils/configLimits'
 import type { SetupStepProps } from './setupStep'
 import TrackPicture from './TrackPicture'
 import TrainSpotted from './TrainSpotted'

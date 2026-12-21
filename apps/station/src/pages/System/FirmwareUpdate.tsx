@@ -4,11 +4,13 @@ import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
 
 import StationIcon from '../../components/StationIcon'
-import useFirmwareUpdate from '../../hooks/useFirmwareUpdate'
+import useFirmwareUpdate from '../../features/system/hooks/useFirmwareUpdate'
+import firmwareStep, {
+  FIRMWARE_STEPS,
+} from '../../features/system/utils/firmwareStep'
+import formatBytes from '../../features/system/utils/formatBytes'
+import latestRelease from '../../features/system/utils/latestRelease'
 import useGateway from '../../hooks/useGateway'
-import firmwareStep, { FIRMWARE_STEPS } from '../../utils/firmwareStep'
-import formatBytes from '../../utils/formatBytes'
-import latestRelease from '../../utils/latestRelease'
 import FirmwareResult from './FirmwareResult'
 
 /**
