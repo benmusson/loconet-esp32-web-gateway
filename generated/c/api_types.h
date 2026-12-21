@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f20bcda2d63f75ab1a3e722178d64b1192f607c77c465c4e9f90a75aad947cc4 */
+/* Input sha256: e5f27eb3a04195646e7621093e482d0d97a9090a8a8302c0d45924ded5eb7ba0 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
