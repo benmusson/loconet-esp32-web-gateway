@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.map-house-wall {
+  stroke-width: 0.6;
+}
+
+.map-tint-0 .map-house-wall {
+  fill: #9c4434;
+  stroke: #57231a;
+}
+
+.map-tint-1 .map-house-wall {
+  fill: #e6d8b8;
+  stroke: #6b5a4a;
+}
+
+.map-tint-2 .map-house-wall {
+  fill: #58776a;
+  stroke: #2b3f36;
+}
+
+.map-tint-3 .map-house-wall {
+  fill: #405b82;
+  stroke: #1f3050;
+}
+
+.map-tint-1 .map-roof,
+.map-tint-3 .map-roof {
+  fill: #3d3f4a;
+}
+
+.map-tint-2 .map-roof {
+  fill: #6a4a3a;
+}
+
+.map-shopfront {
+  fill: #1f3d2e;
+  stroke: #c9a24a;
+  stroke-width: 0.5;
+}
+
+.map-tint-0 .map-shopfront {
+  fill: #23324f;
+}
+
+.map-tint-2 .map-shopfront {
+  fill: #5a1f1a;
+}
+
+.map-fascia {
+  fill: #c9a24a;
+}
+
+.map-glazing {
+  stroke: #6b4a22;
+  stroke-width: 0.5;
+}
+
+.map-sill-snow {
+  stroke: var(--map-snow);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.map-brush-leaves {
+  stroke-linejoin: round;
+}
+
+.map-brush-0 .map-brush-leaves {
+  fill: #2b5e43;
+}
+
+.map-brush-1 .map-brush-leaves {
+  fill: #3f7a5a;
+}
+
+.map-brush-2 .map-brush-leaves {
+  fill: #6e9a86;
+}
+
+.map-brush-frost {
+  fill: var(--map-snow);
+  stroke: var(--map-snow);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.map-shadow {
+  fill: rgb(20 24 48 / 0.22);
+}
+
+.map-horse {
+  fill: #3a2a22;
+}
+
+.map-horse-legs {
+  stroke: #3a2a22;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.map-shaft {
+  stroke: #5b3a24;
+  stroke-width: 0.8;
+}
+
+.map-coach {
+  stroke: #c9a24a;
+  stroke-width: 0.6;
+}
+
+.map-coach-0 .map-coach {
+  fill: #7a2020;
+}
+
+.map-coach-1 .map-coach {
+  fill: #1f3d5e;
+}
+
+.map-coach-roof {
+  stroke: #1d1a18;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.map-wheel-ring {
+  fill: none;
+  stroke: #2b2420;
+  stroke-width: 1.2;
+}
+
+.map-coach-lamp {
+  fill: #ffe39a;
+}
+
+.map-rock {
+  fill: #6f6266;
+  stroke: #3d3540;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.map-rock-shade {
+  fill: #4a404d;
+}
+
+.map-rock-snow,
+.map-rock-drift {
+  fill: var(--map-snow);
+}
+
+.map-rock-ledge {
+  stroke: var(--map-snow);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.map-lane-bed {
+  fill: none;
+  stroke: color-mix(in oklab, var(--map-snow-near) 70%, #3a3550);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-lane-stones {
+  fill: none;
+  stroke: color-mix(in oklab, var(--map-snow-far) 80%, #ffffff);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 4;
+  opacity: 0.6;
+}
+
+.map-pond-bank {
+  fill: var(--map-snow);
+  opacity: 0.9;
+}

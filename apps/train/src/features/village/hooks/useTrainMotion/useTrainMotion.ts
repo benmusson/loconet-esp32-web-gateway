@@ -2,13 +2,10 @@
 import type { TrainConfig } from '@loconet-web-gateway/api'
 import { type RefObject, useEffect } from 'react'
 
-import { type TrainAppState, trainStore } from '../../../../store'
-import isPowered from '../../../../utils/isPowered'
 import carKeyframes, { type CarPlacement } from '../../utils/carKeyframes'
-import pathPoint from '../../utils/pathPoint'
 import type { TrackGeometry } from '../../utils/trackPoint'
-import trainFraction from '../../utils/trainFraction'
-import trainPath, { type PathPoint } from '../../utils/trainPath'
+import type { PathPoint } from '../../utils/trainPath'
+import watchTrainPath from '../../utils/watchTrainPath'
 
 export interface MovingPart extends CarPlacement {
   element: HTMLElement | null
@@ -21,20 +18,6 @@ export interface TrainMotion {
   reduced: boolean
   active: boolean
 }
-
-const halted = ({ train, power }: TrainAppState) =>
-  !isPowered(power.state) || train?.state === 'stalled'
-
-const positionInputs = (state: TrainAppState) => [
-  state.train,
-  state.trainAt,
-  state.zoneEntries,
-  state.departure,
-  state.power.state,
-]
-
-const sameInputs = (a: unknown[], b: unknown[]) =>
-  a.every((value, index) => value === b[index])
 
 function move(
   parts: MovingPart[],
@@ -69,40 +52,21 @@ export default function useTrainMotion({
 }: TrainMotion): void {
   useEffect(() => {
     if (!active) return
-    let drawn: { start: number; path: PathPoint[] } | null = null
     let running: Animation[] = []
-    let seen = positionInputs(trainStore.getState())
-
-    const plan = () => {
-      const state = trainStore.getState()
-      const start = Date.now()
-      const shown = drawn ? pathPoint(drawn.path, start - drawn.start) : null
-      const path =
-        halted(state) && shown !== null
-          ? [{ ms: 0, fraction: shown }]
-          : trainPath({
-              at: (time) => trainFraction(state, config, time, reduced),
-              start,
-              shown: reduced ? null : shown,
-              direction: state.train?.direction ?? 'forward',
-            })
-      drawn = path && { start, path }
-      for (const animation of running) animation.cancel()
-      running = path ? move(parts.current, path, geometry) : []
-      for (const { element } of parts.current) {
-        if (element) element.style.visibility = path ? 'visible' : 'hidden'
-      }
-    }
-
-    plan()
-    const unsubscribe = trainStore.subscribe(() => {
-      const next = positionInputs(trainStore.getState())
-      if (sameInputs(seen, next)) return
-      seen = next
-      plan()
+    const stop = watchTrainPath({
+      config,
+      geometry,
+      reduced,
+      onPath: (path) => {
+        for (const animation of running) animation.cancel()
+        running = path ? move(parts.current, path, geometry) : []
+        for (const { element } of parts.current) {
+          if (element) element.style.visibility = path ? 'visible' : 'hidden'
+        }
+      },
     })
     return () => {
-      unsubscribe()
+      stop()
       for (const animation of running) animation.cancel()
     }
   }, [parts, config, geometry, reduced, active])

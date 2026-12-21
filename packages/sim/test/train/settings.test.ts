@@ -21,7 +21,7 @@ describe('settings', () => {
       village.config.zones
         .filter((zone) => zone.station)
         .map((zone) => zone.name)
-    ).toEqual(['Eastgate', 'Westbury'])
+    ).toEqual(['Westgate', 'Eastbury'])
   })
 
   it('waits less with --fast and drops the buttons with --no-functions', () => {

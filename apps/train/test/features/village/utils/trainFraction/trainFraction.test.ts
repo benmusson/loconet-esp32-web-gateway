@@ -2,10 +2,14 @@
 import { train, trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
+import { VILLAGE_TRACK } from '../../../../../src/features/village/utils/trackPoint'
 import trainFraction from '../../../../../src/features/village/utils/trainFraction'
 import { PLATFORM } from '../../../../../src/features/village/utils/zoneProgress'
+import zoneSpan from '../../../../../src/features/village/utils/zoneSpan'
 
 const config = trainConfig()
+const span = (zone: number) => zoneSpan(zone, config.zones, VILLAGE_TRACK)
+const width = (zone: number) => span(zone).end - span(zone).start
 
 function at(overrides: NonNullable<Parameters<typeof train>[0]>, now = 2_000) {
   return trainFraction(
@@ -16,6 +20,7 @@ function at(overrides: NonNullable<Parameters<typeof train>[0]>, now = 2_000) {
       departure: null,
     },
     config,
+    VILLAGE_TRACK,
     now
   )
 }
@@ -26,17 +31,19 @@ describe('trainFraction', () => {
   })
   it('moves along its zone going forward', () => {
     const fraction = at({ state: 'running', zone: 1, speed: 40 }) ?? 0
-    expect(fraction).toBeGreaterThan(0)
-    expect(fraction).toBeLessThan(1 / 8)
+    expect(fraction).toBeGreaterThan(span(1).start)
+    expect(fraction).toBeLessThan(span(1).end)
   })
   it('moves from the end of its zone in reverse', () => {
     const fraction =
       at({ state: 'running', zone: 1, speed: 40, direction: 'reverse' }) ?? 0
-    expect(fraction).toBeLessThan(1 / 8)
-    expect(fraction).toBeGreaterThan(1 / 16)
+    expect(fraction).toBeLessThan(span(1).end)
+    expect(fraction).toBeGreaterThan(span(1).center)
   })
   it('stands at the platform while boarding', () => {
-    expect(at({ state: 'boarding', zone: 2 })).toBeCloseTo((1 + PLATFORM) / 8)
+    expect(at({ state: 'boarding', zone: 2 })).toBeCloseTo(
+      span(2).start + width(2) * PLATFORM
+    )
   })
   it('sits in the middle of the zone with less motion', () => {
     expect(
@@ -48,9 +55,10 @@ describe('trainFraction', () => {
           departure: null,
         },
         config,
+        VILLAGE_TRACK,
         0,
         true
       )
-    ).toBeCloseTo(2.5 / 8)
+    ).toBeCloseTo(span(3).center)
   })
 })

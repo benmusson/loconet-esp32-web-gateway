@@ -10,7 +10,6 @@ export type BuildingKind =
   | 'townhouse'
   | 'mill'
   | 'bridge'
-  | 'tunnel'
   | 'pond'
   | 'grove'
   | 'tower'
@@ -18,7 +17,6 @@ export type BuildingKind =
 const byWord: [RegExp, BuildingKind][] = [
   [/church|chapel|cathedral|abbey|vicar/i, 'church'],
   [/bridge|viaduct|river|brook|stream/i, 'bridge'],
-  [/tunnel|hill|cutting/i, 'tunnel'],
   [/pond|lake|skat|ice|rink/i, 'pond'],
   [/farm|forest|wood|grove|tree|orchard|park/i, 'grove'],
   [/mill|works|brewery|factory/i, 'mill'],
@@ -36,13 +34,17 @@ const FALLBACKS: BuildingKind[] = ['cottage', 'shop', 'townhouse']
  * The building drawn beside a zone on the village map, chosen from words in its name, such as a
  * church for `St Mary's Church` or a bakery for `Bakery`. Names without a clue get cottages,
  * shops and townhouses in turn, so neighbours never look the same.
+ * A station always gets its station house.
  * @param name The zone's name.
  * @param number The zone number, counted from 1.
+ * @param station Whether the zone is a station.
  */
 export default function buildingFor(
   name: string,
-  number: number
+  number: number,
+  station = false
 ): BuildingKind {
+  if (station) return 'station'
   return (
     byWord.find(([words]) => words.test(name))?.[1] ??
     FALLBACKS[(number - 1) % FALLBACKS.length]

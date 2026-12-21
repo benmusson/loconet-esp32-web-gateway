@@ -1,39 +1,29 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackGeometry } from '../../utils/trackPoint'
-import MapTunnelPortals from '../MapTunnelPortals'
 
 export interface MapTopLayerProps {
   geometry: TrackGeometry
   viewBox: string
-  tunnels: number[]
   lost: 'locating' | 'stopped' | null
 }
 
 /**
- * What the map draws over the train, in the map's own units: the tunnels' portals, so the train
- * slips inside, and a note while the train has not been found.
+ * What the map draws over the train, in the map's own units: a note in the middle of the village
+ * while the train has not been found.
  */
 export default function MapTopLayer({
   geometry,
   viewBox,
-  tunnels,
   lost,
 }: MapTopLayerProps) {
+  const x = geometry.width / 2
+  const y = geometry.height / 2
   return (
     <svg className="map-top-layer" viewBox={viewBox} aria-hidden>
-      {tunnels.map((center) => (
-        <MapTunnelPortals key={center} center={center} geometry={geometry} />
-      ))}
       {lost && (
         <g className="map-lost">
-          <rect
-            x={geometry.centerX - 84}
-            y={geometry.centerY - 70}
-            width="168"
-            height="34"
-            rx="17"
-          />
-          <text x={geometry.centerX} y={geometry.centerY - 52}>
+          <rect x={x - 84} y={y - 17} width="168" height="34" rx="17" />
+          <text x={x} y={y + 1}>
             {lost === 'locating'
               ? 'Finding the train…'
               : 'Start the train to find it'}
