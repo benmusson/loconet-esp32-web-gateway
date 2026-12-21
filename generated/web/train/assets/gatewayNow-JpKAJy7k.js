@@ -1,1 +1,0 @@
-function e(e,t=Date.now()){return e===null?null:t-e}export{e as t};

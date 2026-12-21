@@ -644,6 +644,7 @@
                     "type": "boolean"
                   },
                   "functions": {
+                    "additionalProperties": false,
                     "description": "Function number (0 to 28) to its new state.",
                     "type": "object",
                     "patternProperties": {
@@ -2837,6 +2838,7 @@
             "$ref": "#/components/schemas/Direction"
           },
           "functions": {
+            "additionalProperties": false,
             "description": "Function number (0 to 28) to its new state.",
             "type": "object",
             "patternProperties": {
