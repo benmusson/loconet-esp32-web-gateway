@@ -1,0 +1,2943 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LocoNet Web Gateway",
+    "version": "1.0.0",
+    "summary": "Watch and operate a LocoNet bus over HTTP and a WebSocket.",
+    "description": "Every write returns at once: the gateway queues the LocoNet messages and reports their outcome as events on `/api/events`. Layout state is built from bus traffic, so an item appears only after the gateway has seen a message about it. Field names and values follow the LocoNet Personal Use Edition 1.0 specification. Times are milliseconds since the gateway started.",
+    "license": {
+      "name": "GPL-3.0-or-later",
+      "identifier": "GPL-3.0-or-later"
+    }
+  },
+  "tags": [
+    {
+      "name": "status",
+      "description": "Gateway health and counters."
+    },
+    {
+      "name": "layout",
+      "description": "Track power, command station slots, switches and sensors, as seen on the bus."
+    },
+    {
+      "name": "throttles",
+      "description": "Locos the gateway drives on behalf of API clients."
+    },
+    {
+      "name": "train",
+      "description": "One train running a loop of block-detected zones: a timetable between stations, stall detection and opening hours."
+    },
+    {
+      "name": "events",
+      "description": "Live state and bus traffic over a WebSocket."
+    },
+    {
+      "name": "system",
+      "description": "Network settings, firmware updates and diagnostics."
+    }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "Gateway status",
+        "operationId": "getStatus",
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/power": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Track power",
+        "operationId": "getPower",
+        "responses": {
+          "200": {
+            "description": "Track power",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Power"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Switch track power on or off, or stop every loco",
+        "description": "Sends OPC_GPON, OPC_GPOFF or OPC_IDLE. The power state changes when the message is seen on the bus.",
+        "operationId": "setPower",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "anyOf": [
+                      {
+                        "const": "on",
+                        "type": "string"
+                      },
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "emergency_stop",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Power"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/slots": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Command station slots seen on the bus",
+        "operationId": "listSlots",
+        "responses": {
+          "200": {
+            "description": "Slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Slot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/slots/scan": {
+      "post": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Ask the command station for every loco slot",
+        "description": "Sends OPC_RQ_SL_DATA for slots 1 to 119, paced so the bus stays usable. The answers arrive as slot events.",
+        "operationId": "scanSlots",
+        "responses": {
+          "202": {
+            "description": "Scan started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "slots"
+                  ],
+                  "properties": {
+                    "slots": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/slots/{slot}": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "One slot",
+        "operationId": "getSlot",
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 127,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Slot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/switches": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Switches seen on the bus",
+        "operationId": "listSwitches",
+        "responses": {
+          "200": {
+            "description": "Switches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Switch"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/switches/{address}": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "One switch",
+        "operationId": "getSwitch",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 2048,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Switch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Switch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Set a switch",
+        "description": "Sends OPC_SW_REQ with the output on, then the same request with the output off 200 ms later, as hand throttles do.",
+        "operationId": "setSwitch",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 2048,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "direction"
+                ],
+                "properties": {
+                  "direction": {
+                    "$ref": "#/components/schemas/SwitchDirection"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "address",
+                    "direction"
+                  ],
+                  "properties": {
+                    "address": {
+                      "minimum": 1,
+                      "maximum": 2048,
+                      "type": "integer"
+                    },
+                    "direction": {
+                      "$ref": "#/components/schemas/SwitchDirection"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sensors": {
+      "get": {
+        "tags": [
+          "layout"
+        ],
+        "summary": "Sensor inputs seen on the bus (OPC_INPUT_REP)",
+        "operationId": "listSensors",
+        "responses": {
+          "200": {
+            "description": "Sensors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Sensor"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/throttles": {
+      "get": {
+        "tags": [
+          "throttles"
+        ],
+        "summary": "Throttles the gateway holds",
+        "operationId": "listThrottles",
+        "responses": {
+          "200": {
+            "description": "Throttles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Throttle"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "throttles"
+        ],
+        "summary": "Acquire a loco",
+        "description": "Starts acquiring the loco and returns the throttle in state `requesting`. Follow its throttle events: it ends `in_use`, or `failed` with an error. With `steal`, a loco in use by another throttle is taken over. Acquiring a loco the gateway already drives returns its throttle unchanged.",
+        "operationId": "acquireThrottle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address"
+                ],
+                "properties": {
+                  "address": {
+                    "minimum": 0,
+                    "maximum": 9999,
+                    "description": "Loco address. 0 is the analog loco.",
+                    "type": "integer"
+                  },
+                  "steal": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already driving this loco",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Throttle"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Acquiring",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Throttle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/throttles/{address}": {
+      "get": {
+        "tags": [
+          "throttles"
+        ],
+        "summary": "One throttle",
+        "operationId": "getThrottle",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Loco address. 0 is the analog loco.",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Throttle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "throttles"
+        ],
+        "summary": "Drive a loco",
+        "description": "Changes any of speed, direction and functions. Direction is sent first, then speed, then functions. `emergency_stop: true` stops the loco at once and takes priority over `speed`.",
+        "operationId": "driveThrottle",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Loco address. 0 is the analog loco.",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "speed": {
+                    "minimum": 0,
+                    "maximum": 126,
+                    "type": "integer"
+                  },
+                  "direction": {
+                    "$ref": "#/components/schemas/Direction"
+                  },
+                  "emergency_stop": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "functions": {
+                    "description": "Function number (0 to 28) to its new state.",
+                    "type": "object",
+                    "patternProperties": {
+                      "^([0-9]|1[0-9]|2[0-8])$": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Throttle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "throttles"
+        ],
+        "summary": "Release a loco",
+        "description": "Stops the loco, marks its slot common so another throttle can take it, and removes the throttle. A failed or lost throttle stays listed until it is released this way.",
+        "operationId": "releaseThrottle",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Loco address. 0 is the analog loco.",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Released"
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/train": {
+      "get": {
+        "tags": [
+          "train"
+        ],
+        "summary": "The train: where it is and what it is doing",
+        "operationId": "getTrain",
+        "responses": {
+          "200": {
+            "description": "Train",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Drive the train by hand",
+        "description": "A speed or direction switches to manual mode and ends the timetable; functions alone leave the mode as it is, so a visitor can ring the bell while the timetable runs. Stall detection stays on while the train moves.",
+        "operationId": "driveTrain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainDrive"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/train/start": {
+      "post": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Start the timetable",
+        "description": "Acquires the loco, turns its lights on and runs trips between stations: a varied direction, pace and number of laps for each trip, and a varied wait at each station. If the gateway doesn’t know where the train is, it runs forward at leisurely speed until a zone reports it. Also restarts a stalled train.",
+        "operationId": "startTrain",
+        "responses": {
+          "202": {
+            "description": "Starting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The send queue or throttle table is full; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/train/finish": {
+      "post": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Finish at the next station",
+        "description": "The train skips any laps left, runs on to the next station in its direction, stops there and the timetable ends. If it is already at a station, is not running the timetable, or no zone is a station, it stops at once.",
+        "operationId": "finishTrain",
+        "responses": {
+          "202": {
+            "description": "Finishing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/train/stop": {
+      "post": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Stop the train now",
+        "operationId": "stopTrain",
+        "responses": {
+          "202": {
+            "description": "Stopping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/train/settings": {
+      "get": {
+        "tags": [
+          "train"
+        ],
+        "summary": "The train, its zones, timetable and hours",
+        "operationId": "getTrainSettings",
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Save the train, its zones, timetable and hours",
+        "description": "Takes effect at once and is kept across restarts. A running train is stopped first.",
+        "operationId": "setTrainSettings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "WebSocket: live state and bus traffic",
+        "description": "Upgrade to a WebSocket. The first message is a `Snapshot`; every later message is one `Event`. The gateway ignores messages from the client, but a client should send something every 10 s so idle connections are closed before this one.",
+        "operationId": "events",
+        "responses": {
+          "101": {
+            "description": "Switching protocols",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/network": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Saved network settings",
+        "operationId": "getNetwork",
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Change network settings and restart",
+        "description": "If the gateway can't join the new network within 5 attempts, it restores the previous one and restarts again, so a typo can't lock it out.",
+        "operationId": "setNetwork",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ssid"
+                ],
+                "properties": {
+                  "ssid": {
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "password": {
+                    "maxLength": 64,
+                    "description": "Leave out to keep the saved password.",
+                    "type": "string"
+                  },
+                  "hostname": {
+                    "maxLength": 32,
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Saved; restarting in 1 s"
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/firmware": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Install new firmware",
+        "description": "Upload the app image (`.bin`) as the request body. The gateway restarts into it; the new image must keep a working network for 15 s, or the gateway rolls back to the previous one.",
+        "operationId": "installFirmware",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Installed; restarting in 1 s",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "bytes",
+                    "partition"
+                  ],
+                  "properties": {
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "partition": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/restart": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Restart the gateway",
+        "operationId": "restart",
+        "responses": {
+          "202": {
+            "description": "Restarting in 1 s"
+          }
+        }
+      }
+    },
+    "/api/system/log": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Recent log output",
+        "operationId": "getLog",
+        "responses": {
+          "200": {
+            "description": "The last 16 KB of log lines",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/crash-dump": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Download the last crash dump",
+        "description": "An ELF core dump; read it with `idf.py coredump-info -c crash-dump.elf`.",
+        "operationId": "getCrashDump",
+        "responses": {
+          "200": {
+            "description": "Core dump",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Delete the crash dump",
+        "operationId": "deleteCrashDump",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "anyOf": [
+                  {
+                    "const": "bad_request",
+                    "type": "string"
+                  },
+                  {
+                    "const": "not_found",
+                    "type": "string"
+                  },
+                  {
+                    "const": "conflict",
+                    "type": "string"
+                  },
+                  {
+                    "const": "queue_full",
+                    "type": "string"
+                  },
+                  {
+                    "const": "throttles_full",
+                    "type": "string"
+                  },
+                  {
+                    "const": "internal",
+                    "type": "string"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Direction": {
+        "anyOf": [
+          {
+            "const": "forward",
+            "type": "string"
+          },
+          {
+            "const": "reverse",
+            "type": "string"
+          }
+        ]
+      },
+      "SwitchDirection": {
+        "anyOf": [
+          {
+            "const": "closed",
+            "type": "string"
+          },
+          {
+            "const": "thrown",
+            "type": "string"
+          }
+        ]
+      },
+      "SpeedSteps": {
+        "anyOf": [
+          {
+            "const": "28",
+            "type": "string"
+          },
+          {
+            "const": "28_trinary",
+            "type": "string"
+          },
+          {
+            "const": "14",
+            "type": "string"
+          },
+          {
+            "const": "128",
+            "type": "string"
+          }
+        ]
+      },
+      "Power": {
+        "type": "object",
+        "required": [
+          "state",
+          "updated_ms"
+        ],
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "const": "on",
+                "type": "string"
+              },
+              {
+                "const": "off",
+                "type": "string"
+              },
+              {
+                "const": "emergency_stop",
+                "type": "string"
+              },
+              {
+                "const": "unknown",
+                "type": "string"
+              }
+            ]
+          },
+          "updated_ms": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Slot": {
+        "type": "object",
+        "required": [
+          "slot",
+          "status",
+          "address",
+          "speed",
+          "direction",
+          "functions",
+          "track",
+          "throttle_id",
+          "updated_ms"
+        ],
+        "properties": {
+          "slot": {
+            "minimum": 1,
+            "maximum": 127,
+            "type": "integer"
+          },
+          "status": {
+            "type": "object",
+            "required": [
+              "activity",
+              "consist",
+              "speed_steps",
+              "advanced_consisting"
+            ],
+            "properties": {
+              "activity": {
+                "anyOf": [
+                  {
+                    "const": "free",
+                    "type": "string"
+                  },
+                  {
+                    "const": "common",
+                    "type": "string"
+                  },
+                  {
+                    "const": "idle",
+                    "type": "string"
+                  },
+                  {
+                    "const": "in_use",
+                    "type": "string"
+                  }
+                ]
+              },
+              "consist": {
+                "anyOf": [
+                  {
+                    "const": "none",
+                    "type": "string"
+                  },
+                  {
+                    "const": "top",
+                    "type": "string"
+                  },
+                  {
+                    "const": "mid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "member",
+                    "type": "string"
+                  }
+                ]
+              },
+              "speed_steps": {
+                "$ref": "#/components/schemas/SpeedSteps"
+              },
+              "advanced_consisting": {
+                "type": "boolean"
+              }
+            }
+          },
+          "address": {
+            "minimum": 0,
+            "maximum": 16383,
+            "type": "integer"
+          },
+          "speed": {
+            "minimum": 0,
+            "maximum": 127,
+            "description": "The slot's speed byte: 0 stop, 1 emergency stop, 2 to 127 moving.",
+            "type": "integer"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "functions": {
+            "minItems": 13,
+            "maxItems": 13,
+            "description": "F0 to F12. F9 to F12 are null until an OPC_LOCO_F912 for this slot is seen.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "track": {
+            "type": "object",
+            "required": [
+              "power",
+              "running",
+              "loconet_1_1",
+              "programming_busy"
+            ],
+            "properties": {
+              "power": {
+                "type": "boolean"
+              },
+              "running": {
+                "type": "boolean"
+              },
+              "loconet_1_1": {
+                "type": "boolean"
+              },
+              "programming_busy": {
+                "type": "boolean"
+              }
+            }
+          },
+          "throttle_id": {
+            "minimum": 0,
+            "maximum": 16383,
+            "type": "integer"
+          },
+          "updated_ms": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          }
+        }
+      },
+      "Switch": {
+        "type": "object",
+        "required": [
+          "address",
+          "direction",
+          "updated_ms"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 1,
+            "maximum": 2048,
+            "type": "integer"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/SwitchDirection"
+          },
+          "updated_ms": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          }
+        }
+      },
+      "Sensor": {
+        "type": "object",
+        "required": [
+          "address",
+          "source",
+          "state",
+          "updated_ms"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 1,
+            "maximum": 2048,
+            "type": "integer"
+          },
+          "source": {
+            "description": "The I bit: which DS54 input reported.",
+            "anyOf": [
+              {
+                "const": "aux",
+                "type": "string"
+              },
+              {
+                "const": "switch",
+                "type": "string"
+              }
+            ]
+          },
+          "state": {
+            "anyOf": [
+              {
+                "const": "on",
+                "type": "string"
+              },
+              {
+                "const": "off",
+                "type": "string"
+              }
+            ]
+          },
+          "updated_ms": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          }
+        }
+      },
+      "Throttle": {
+        "type": "object",
+        "required": [
+          "address",
+          "state",
+          "error",
+          "slot",
+          "speed",
+          "emergency_stop",
+          "direction",
+          "functions",
+          "speed_steps"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Loco address. 0 is the analog loco.",
+            "type": "integer"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "const": "requesting",
+                "type": "string"
+              },
+              {
+                "const": "claiming",
+                "type": "string"
+              },
+              {
+                "const": "in_use",
+                "type": "string"
+              },
+              {
+                "const": "failed",
+                "type": "string"
+              },
+              {
+                "const": "lost",
+                "type": "string"
+              },
+              {
+                "const": "released",
+                "type": "string"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "const": "no_free_slot",
+                "type": "string"
+              },
+              {
+                "const": "in_use",
+                "type": "string"
+              },
+              {
+                "const": "refused",
+                "type": "string"
+              },
+              {
+                "const": "timeout",
+                "type": "string"
+              },
+              {
+                "const": "send_failed",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "maximum": 119,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed": {
+            "minimum": 0,
+            "maximum": 126,
+            "type": "integer"
+          },
+          "emergency_stop": {
+            "type": "boolean"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "functions": {
+            "minItems": 29,
+            "maxItems": 29,
+            "description": "F0 to F28.",
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "speed_steps": {
+            "$ref": "#/components/schemas/SpeedSteps"
+          }
+        }
+      },
+      "Packet": {
+        "type": "object",
+        "required": [
+          "ts",
+          "opcode",
+          "name",
+          "bytes",
+          "fields"
+        ],
+        "properties": {
+          "ts": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          },
+          "opcode": {
+            "minimum": 0,
+            "maximum": 255,
+            "type": "integer"
+          },
+          "name": {
+            "description": "loconet_opcode_to_string, such as SW_REQ, or UNKNOWN.",
+            "type": "string"
+          },
+          "bytes": {
+            "maxLength": 380,
+            "description": "Hex bytes separated by spaces, checksum included.",
+            "type": "string"
+          },
+          "fields": {
+            "description": "Decoded fields for messages loconet-c can decode; empty otherwise.",
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {}
+            }
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "firmware",
+          "system",
+          "network",
+          "loconet",
+          "clients"
+        ],
+        "properties": {
+          "firmware": {
+            "type": "object",
+            "required": [
+              "version",
+              "idf",
+              "built"
+            ],
+            "properties": {
+              "version": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "idf": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "built": {
+                "maxLength": 32,
+                "type": "string"
+              }
+            }
+          },
+          "system": {
+            "type": "object",
+            "required": [
+              "uptime_ms",
+              "free_heap",
+              "min_free_heap",
+              "reset_reason",
+              "partition",
+              "ota_state",
+              "crash_dump",
+              "time"
+            ],
+            "properties": {
+              "uptime_ms": {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              "free_heap": {
+                "type": "integer"
+              },
+              "min_free_heap": {
+                "type": "integer"
+              },
+              "reset_reason": {
+                "type": "string"
+              },
+              "partition": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "ota_state": {
+                "anyOf": [
+                  {
+                    "const": "new",
+                    "type": "string"
+                  },
+                  {
+                    "const": "pending_verify",
+                    "type": "string"
+                  },
+                  {
+                    "const": "valid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "invalid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "aborted",
+                    "type": "string"
+                  },
+                  {
+                    "const": "undefined",
+                    "type": "string"
+                  }
+                ]
+              },
+              "crash_dump": {
+                "type": "boolean"
+              },
+              "time": {
+                "description": "Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network.",
+                "anyOf": [
+                  {
+                    "maxLength": 19,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "network": {
+            "type": "object",
+            "required": [
+              "hostname",
+              "station",
+              "access_point"
+            ],
+            "properties": {
+              "hostname": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "station": {
+                "type": "object",
+                "required": [
+                  "configured",
+                  "connected",
+                  "ssid",
+                  "ip",
+                  "rssi"
+                ],
+                "properties": {
+                  "configured": {
+                    "type": "boolean"
+                  },
+                  "connected": {
+                    "type": "boolean"
+                  },
+                  "ssid": {
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "ip": {
+                    "maxLength": 15,
+                    "type": "string"
+                  },
+                  "rssi": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "access_point": {
+                "type": "object",
+                "required": [
+                  "active",
+                  "ssid",
+                  "ip"
+                ],
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "ssid": {
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "ip": {
+                    "maxLength": 15,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "loconet": {
+            "type": "object",
+            "required": [
+              "received",
+              "sent",
+              "bad_checksums",
+              "dropped_packets",
+              "busy_messages",
+              "collisions",
+              "throttle_id",
+              "last_packet_ms"
+            ],
+            "properties": {
+              "received": {
+                "type": "integer"
+              },
+              "sent": {
+                "type": "integer"
+              },
+              "bad_checksums": {
+                "type": "integer"
+              },
+              "dropped_packets": {
+                "type": "integer"
+              },
+              "busy_messages": {
+                "type": "integer"
+              },
+              "collisions": {
+                "type": "integer"
+              },
+              "throttle_id": {
+                "type": "integer"
+              },
+              "last_packet_ms": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "description": "Milliseconds since the gateway started.",
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "clients": {
+            "description": "Connected WebSocket clients.",
+            "type": "integer"
+          }
+        }
+      },
+      "NetworkSettings": {
+        "type": "object",
+        "required": [
+          "ssid",
+          "hostname"
+        ],
+        "properties": {
+          "ssid": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "required": [
+          "type",
+          "ts",
+          "status",
+          "power",
+          "slots",
+          "switches",
+          "sensors",
+          "throttles",
+          "train",
+          "packets"
+        ],
+        "properties": {
+          "type": {
+            "const": "snapshot",
+            "type": "string"
+          },
+          "ts": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "power": {
+            "$ref": "#/components/schemas/Power"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            }
+          },
+          "switches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Switch"
+            }
+          },
+          "sensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sensor"
+            }
+          },
+          "throttles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Throttle"
+            }
+          },
+          "train": {
+            "$ref": "#/components/schemas/TrainStatus"
+          },
+          "packets": {
+            "description": "The most recent packets, oldest first, up to 64.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Packet"
+            }
+          }
+        }
+      },
+      "PacketEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "packet"
+        ],
+        "properties": {
+          "type": {
+            "const": "packet",
+            "type": "string"
+          },
+          "packet": {
+            "$ref": "#/components/schemas/Packet"
+          }
+        }
+      },
+      "TransmitEvent": {
+        "description": "The outcome of a message the gateway sent.",
+        "type": "object",
+        "required": [
+          "type",
+          "ts",
+          "result",
+          "packet"
+        ],
+        "properties": {
+          "type": {
+            "const": "transmit",
+            "type": "string"
+          },
+          "ts": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "const": "ok",
+                "type": "string"
+              },
+              {
+                "const": "bus_busy",
+                "type": "string"
+              },
+              {
+                "const": "no_echo",
+                "type": "string"
+              },
+              {
+                "const": "disconnected",
+                "type": "string"
+              },
+              {
+                "const": "cancelled",
+                "type": "string"
+              }
+            ]
+          },
+          "packet": {
+            "$ref": "#/components/schemas/Packet"
+          }
+        }
+      },
+      "PowerEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "power"
+        ],
+        "properties": {
+          "type": {
+            "const": "power",
+            "type": "string"
+          },
+          "power": {
+            "$ref": "#/components/schemas/Power"
+          }
+        }
+      },
+      "SlotEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "slot"
+        ],
+        "properties": {
+          "type": {
+            "const": "slot",
+            "type": "string"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/Slot"
+          }
+        }
+      },
+      "SwitchEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "switch"
+        ],
+        "properties": {
+          "type": {
+            "const": "switch",
+            "type": "string"
+          },
+          "switch": {
+            "$ref": "#/components/schemas/Switch"
+          }
+        }
+      },
+      "SensorEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "sensor"
+        ],
+        "properties": {
+          "type": {
+            "const": "sensor",
+            "type": "string"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/Sensor"
+          }
+        }
+      },
+      "TrainZone": {
+        "type": "object",
+        "required": [
+          "name",
+          "sensor",
+          "station",
+          "approach_speed",
+          "stop_delay_s",
+          "timeout_s"
+        ],
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "maxLength": 23,
+            "type": "string"
+          },
+          "sensor": {
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "The OPC_INPUT_REP address of the zone’s block detector.",
+            "type": "integer"
+          },
+          "station": {
+            "default": false,
+            "description": "Timetable trips run between stations. The train slows in the zone before a station, whichever way it is heading, and stops in it.",
+            "type": "boolean"
+          },
+          "approach_speed": {
+            "minimum": 0,
+            "maximum": 126,
+            "type": "integer",
+            "default": 20
+          },
+          "stop_delay_s": {
+            "minimum": 0,
+            "maximum": 600,
+            "default": 3,
+            "description": "Seconds at approach speed between entering the station and stopping.",
+            "type": "integer"
+          },
+          "timeout_s": {
+            "minimum": 5,
+            "maximum": 600,
+            "default": 30,
+            "description": "Seconds the train may take to cross the zone at regular speed before it counts as stalled. Scaled up for slower speeds.",
+            "type": "integer"
+          }
+        }
+      },
+      "TrainFunction": {
+        "type": "object",
+        "required": [
+          "number",
+          "label",
+          "momentary"
+        ],
+        "properties": {
+          "number": {
+            "minimum": 0,
+            "maximum": 28,
+            "type": "integer"
+          },
+          "label": {
+            "minLength": 1,
+            "maxLength": 15,
+            "type": "string"
+          },
+          "momentary": {
+            "default": false,
+            "description": "On only while the button is held, like a horn.",
+            "type": "boolean"
+          }
+        }
+      },
+      "TrainTimetable": {
+        "type": "object",
+        "required": [
+          "regular_speed",
+          "leisurely_speed",
+          "express_speed",
+          "dwell_min_s",
+          "dwell_max_s",
+          "reverse_percent",
+          "extra_laps_percent",
+          "extra_laps_max",
+          "pace_percent"
+        ],
+        "properties": {
+          "regular_speed": {
+            "minimum": 1,
+            "maximum": 126,
+            "default": 40,
+            "type": "integer"
+          },
+          "leisurely_speed": {
+            "minimum": 1,
+            "maximum": 126,
+            "default": 25,
+            "type": "integer"
+          },
+          "express_speed": {
+            "minimum": 1,
+            "maximum": 126,
+            "default": 60,
+            "type": "integer"
+          },
+          "dwell_min_s": {
+            "minimum": 0,
+            "maximum": 3600,
+            "default": 15,
+            "description": "The shortest wait at a station.",
+            "type": "integer"
+          },
+          "dwell_max_s": {
+            "minimum": 0,
+            "maximum": 3600,
+            "default": 45,
+            "description": "The longest wait at a station. At least dwell_min_s.",
+            "type": "integer"
+          },
+          "reverse_percent": {
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Chance the train changes direction at a station.",
+            "default": 30,
+            "type": "integer"
+          },
+          "extra_laps_percent": {
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Chance the train runs extra laps, passing its destination, before it arrives.",
+            "default": 25,
+            "type": "integer"
+          },
+          "extra_laps_max": {
+            "minimum": 1,
+            "maximum": 3,
+            "default": 2,
+            "type": "integer"
+          },
+          "pace_percent": {
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Chance a trip runs at leisurely or express speed instead of regular.",
+            "default": 50,
+            "type": "integer"
+          }
+        }
+      },
+      "TrainHours": {
+        "description": "The timetable starts at opening time and finishes at the next station at closing time. Closing may be after midnight.",
+        "type": "object",
+        "required": [
+          "enabled",
+          "open",
+          "close",
+          "time_zone"
+        ],
+        "properties": {
+          "enabled": {
+            "default": false,
+            "type": "boolean"
+          },
+          "open": {
+            "minLength": 5,
+            "maxLength": 5,
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Local time as HH:MM.",
+            "type": "string",
+            "default": "17:00"
+          },
+          "close": {
+            "minLength": 5,
+            "maxLength": 5,
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Local time as HH:MM.",
+            "type": "string",
+            "default": "21:00"
+          },
+          "time_zone": {
+            "minLength": 1,
+            "maxLength": 47,
+            "default": "UTC0",
+            "description": "A POSIX TZ string, such as CST6CDT,M3.2.0,M11.1.0.",
+            "type": "string"
+          }
+        }
+      },
+      "TrainConfig": {
+        "type": "object",
+        "required": [
+          "address",
+          "speed_limit",
+          "lights_function",
+          "zones",
+          "functions",
+          "timetable",
+          "hours",
+          "guest_mode"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Loco address. 0 is the analog loco.",
+            "type": "integer",
+            "default": 2
+          },
+          "speed_limit": {
+            "minimum": 0,
+            "maximum": 126,
+            "type": "integer",
+            "default": 80
+          },
+          "lights_function": {
+            "default": 0,
+            "description": "Turned on when the timetable starts and off when it finishes.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "maximum": 28,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zones": {
+            "minItems": 1,
+            "maxItems": 8,
+            "default": [
+              {
+                "name": "Zone 1",
+                "sensor": 1,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Station 1",
+                "sensor": 2,
+                "station": true,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Zone 3",
+                "sensor": 3,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Station 2",
+                "sensor": 4,
+                "station": true,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Zone 5",
+                "sensor": 5,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Zone 6",
+                "sensor": 6,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Zone 7",
+                "sensor": 7,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              },
+              {
+                "name": "Zone 8",
+                "sensor": 8,
+                "station": false,
+                "approach_speed": 20,
+                "stop_delay_s": 3,
+                "timeout_s": 30
+              }
+            ],
+            "description": "In the order the train passes them running forward. Running in reverse passes them the other way.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainZone"
+            }
+          },
+          "functions": {
+            "maxItems": 8,
+            "default": [
+              {
+                "number": 0,
+                "label": "Lights",
+                "momentary": false
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainFunction"
+            }
+          },
+          "timetable": {
+            "$ref": "#/components/schemas/TrainTimetable"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/TrainHours"
+          },
+          "guest_mode": {
+            "default": false,
+            "description": "The Christmas Train app hides its settings.",
+            "type": "boolean"
+          }
+        }
+      },
+      "TrainSettings": {
+        "type": "object",
+        "required": [
+          "saved",
+          "config"
+        ],
+        "properties": {
+          "saved": {
+            "description": "False until a configuration has been saved: the defaults are in use.",
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/TrainConfig"
+          }
+        }
+      },
+      "TrainZoneStats": {
+        "type": "object",
+        "required": [
+          "entered_ms",
+          "last_ms",
+          "average_ms"
+        ],
+        "properties": {
+          "entered_ms": {
+            "description": "When the train last entered this zone.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_ms": {
+            "description": "The last time the train crossed this zone without stopping, scaled to regular speed.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "average_ms": {
+            "description": "A running average of crossings, scaled to regular speed.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrainPace": {
+        "anyOf": [
+          {
+            "const": "leisurely",
+            "type": "string"
+          },
+          {
+            "const": "regular",
+            "type": "string"
+          },
+          {
+            "const": "express",
+            "type": "string"
+          }
+        ]
+      },
+      "TrainTrip": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "direction",
+          "pace",
+          "laps",
+          "departs_in_ms",
+          "arrives_in_ms"
+        ],
+        "properties": {
+          "from": {
+            "description": "The station the trip leaves from. Null for a first trip that starts between stations.",
+            "anyOf": [
+              {
+                "minimum": 1,
+                "maximum": 8,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "minimum": 1,
+            "maximum": 8,
+            "type": "integer"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "pace": {
+            "$ref": "#/components/schemas/TrainPace"
+          },
+          "laps": {
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Extra laps before arriving. Counts down as the train passes its destination.",
+            "type": "integer"
+          },
+          "departs_in_ms": {
+            "description": "Null once the train has left.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "arrives_in_ms": {
+            "description": "An estimate from the zone times. Null until the gateway has timed the zones on the way.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "description": "Milliseconds since the gateway started.",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrainStatus": {
+        "type": "object",
+        "required": [
+          "state",
+          "mode",
+          "finishing",
+          "direction",
+          "zone",
+          "next_zone",
+          "speed",
+          "functions",
+          "timetable",
+          "trips",
+          "problem",
+          "zones",
+          "running_ms",
+          "message",
+          "hours",
+          "time"
+        ],
+        "properties": {
+          "state": {
+            "description": "arriving: slowing in the zone before a station or stopping in it. boarding: stopped at a station until the next departure.",
+            "anyOf": [
+              {
+                "const": "stopped",
+                "type": "string"
+              },
+              {
+                "const": "starting",
+                "type": "string"
+              },
+              {
+                "const": "locating",
+                "type": "string"
+              },
+              {
+                "const": "running",
+                "type": "string"
+              },
+              {
+                "const": "arriving",
+                "type": "string"
+              },
+              {
+                "const": "boarding",
+                "type": "string"
+              },
+              {
+                "const": "stalled",
+                "type": "string"
+              }
+            ]
+          },
+          "mode": {
+            "description": "The timetable runs trips between stations; manual mode follows PATCH requests.",
+            "anyOf": [
+              {
+                "const": "timetable",
+                "type": "string"
+              },
+              {
+                "const": "manual",
+                "type": "string"
+              }
+            ]
+          },
+          "finishing": {
+            "description": "Heading to the next station to stop there and end the timetable.",
+            "type": "boolean"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "zone": {
+            "description": "The last zone the train entered.",
+            "anyOf": [
+              {
+                "minimum": 1,
+                "maximum": 8,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_zone": {
+            "description": "The zone the train reaches next in its direction.",
+            "anyOf": [
+              {
+                "minimum": 1,
+                "maximum": 8,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed": {
+            "minimum": 0,
+            "maximum": 126,
+            "type": "integer"
+          },
+          "functions": {
+            "minItems": 29,
+            "maxItems": 29,
+            "description": "F0 to F28.",
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "timetable": {
+            "maxItems": 4,
+            "description": "The trip under way or next to leave, then the ones after it. Empty outside timetable mode.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainTrip"
+            }
+          },
+          "trips": {
+            "minimum": 0,
+            "description": "Timetable trips completed since start-up.",
+            "type": "integer"
+          },
+          "problem": {
+            "description": "Why the train stopped or what went wrong, for apps to word in their own way. power_off: track power went off while the train ran. zone_skipped is informational; the train keeps going.",
+            "anyOf": [
+              {
+                "const": "stalled",
+                "type": "string"
+              },
+              {
+                "const": "not_found",
+                "type": "string"
+              },
+              {
+                "const": "power_off",
+                "type": "string"
+              },
+              {
+                "const": "no_control",
+                "type": "string"
+              },
+              {
+                "const": "taken_over",
+                "type": "string"
+              },
+              {
+                "const": "zone_skipped",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zones": {
+            "maxItems": 8,
+            "description": "One entry per configured zone, in order. Kept by the gateway since it started.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainZoneStats"
+            }
+          },
+          "running_ms": {
+            "minimum": 0,
+            "description": "Milliseconds since the gateway started.",
+            "type": "integer"
+          },
+          "message": {
+            "description": "Why the train stopped or what it is doing, in plain words.",
+            "anyOf": [
+              {
+                "maxLength": 95,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours": {
+            "type": "object",
+            "required": [
+              "scheduled",
+              "open"
+            ],
+            "properties": {
+              "scheduled": {
+                "description": "Hours are enabled and the gateway knows the time.",
+                "type": "boolean"
+              },
+              "open": {
+                "description": "The current time is between opening and closing.",
+                "type": "boolean"
+              }
+            }
+          },
+          "time": {
+            "description": "The gateway’s local time, once set from the network.",
+            "anyOf": [
+              {
+                "minLength": 5,
+                "maxLength": 5,
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Local time as HH:MM.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrainDrive": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "minimum": 0,
+            "maximum": 126,
+            "type": "integer"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "functions": {
+            "description": "Function number (0 to 28) to its new state.",
+            "type": "object",
+            "patternProperties": {
+              "^([0-9]|1[0-9]|2[0-8])$": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "ThrottleEvent": {
+        "description": "A throttle changed. State `released` means it was removed.",
+        "type": "object",
+        "required": [
+          "type",
+          "throttle"
+        ],
+        "properties": {
+          "type": {
+            "const": "throttle",
+            "type": "string"
+          },
+          "throttle": {
+            "$ref": "#/components/schemas/Throttle"
+          }
+        }
+      },
+      "TrainEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "train"
+        ],
+        "properties": {
+          "type": {
+            "const": "train",
+            "type": "string"
+          },
+          "train": {
+            "$ref": "#/components/schemas/TrainStatus"
+          }
+        }
+      },
+      "StatusEvent": {
+        "description": "Sent every 5 s.",
+        "type": "object",
+        "required": [
+          "type",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "const": "status",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        }
+      },
+      "Event": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PacketEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TransmitEvent"
+          },
+          {
+            "$ref": "#/components/schemas/PowerEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SlotEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SwitchEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SensorEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ThrottleEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TrainEvent"
+          },
+          {
+            "$ref": "#/components/schemas/StatusEvent"
+          }
+        ]
+      },
+      "Message": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          {
+            "$ref": "#/components/schemas/Event"
+          }
+        ]
+      }
+    }
+  }
+}

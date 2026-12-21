@@ -20,6 +20,8 @@ page works in setup mode with no internet connection.
 | `main/` | The gateway firmware: LocoNet state, throttles, the control layer, the API handlers and the mapping from LocoNet state to the API's types |
 | `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
 | `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
+| `generated/` | Everything generated from `apps/` and `packages/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
+| `tools/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
 | `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
@@ -28,12 +30,13 @@ page works in setup mode with no internet connection.
 | `apps/e2e/` | Smoothness tests for both apps on emulated iPhones, iPads, an Android phone and a desktop |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
+| `tools/host-tests/` | `npm run test:host`, which builds and runs the host tests and the contract check |
 | `hardware/` | The board's design files, datasheets and reference |
 
 ## Build and flash
 
-The build needs ESP-IDF 5.5 and Node.js 24. `idf.py build` installs the npm packages, generates the API
-routes, builds the UI and embeds it.
+The firmware build needs only ESP-IDF 5.5. The generated C files and the built web apps are committed in
+`generated/`, so `idf.py build` uses them as they are.
 
 ```powershell
 git clone https://github.com/benmusson/loconet-esp32-web-gateway.git
@@ -144,21 +147,35 @@ Invoke-RestMethod -Method Delete "$gateway/api/throttles/3"
 
 ## Development
 
-The API is defined in `apps/api/src`: schemas in `schemas/`, routes in `routes/`. `idf.py build` runs
-`npm run generate -w @loconet-gateway/api`, which writes `openapi.json` and four C files to the build
-directory. `api_types.h` and `api_types.c` hold a struct or enum for each schema and the functions that encode
-and decode it. `api_routes.h` and `api_routes.c` hold the route table, the declaration of each typed handler
-and the functions that send its replies. None of these files are committed.
+Working on the UI or the API needs Node.js 24. After changing anything in `apps/` or `packages/`, run
+`npm run generate` and commit what it changes in `generated/`:
+
+- `generated/c/`: `api_types.h` and `api_types.c` hold a struct or enum for each schema and the functions that
+  encode and decode it. `api_routes.h` and `api_routes.c` hold the route table, the declaration of each typed
+  handler and the functions that send its replies.
+- `generated/ts/operations.ts`: each operation's method and path, for the web apps' client.
+- `generated/openapi.json`: the OpenAPI document the gateway serves.
+- `generated/web/`: the built Christmas Train and Command Station apps, served at `/` and `/station/`.
+
+The files in `generated/` are never edited by hand. Each source file starts with a line saying so and the
+SHA-256 of its inputs; `generated/api.sha256` and `generated/web.sha256` hold the same hashes for the API and
+the web apps. The inputs are listed in `tools/generate/inputs/`. `npm run generate` only writes files whose
+content changed.
+
+Every firmware or host test build hashes the inputs again. When they match the stamps, it uses `generated/`
+as it is. When they don't and npm is installed, it runs `npm ci` if needed and `npm run generate`. Without
+npm it stops with `API or UI sources changed: run npm run generate`. CI fails when `npm run generate`
+changes anything in `generated/`.
 
 The web apps call the API through `gateway` in `apps/common`, which `createClient` builds from the route
-table's types and `apps/api/src/operations.ts`. That file holds only each operation's method and path, so the
-apps don't bundle the schemas. `npm run generate:client -w @loconet-gateway/api` rewrites it, and a test fails
-when it is out of date.
+table's types and the operations table, imported as `@loconet-gateway/api/operations`. The table holds only
+each operation's method and path, so the apps don't bundle the schemas.
 
 ```powershell
 npm install
 npm test
 npx biome check .
+npm run generate
 ```
 
 To work on the UI against a running gateway:
@@ -189,7 +206,7 @@ $env:GATEWAY = "http://localhost:5300"
 npm run dev -w @loconet-gateway/train
 ```
 
-`npm run smooth` builds both apps and measures how smoothly they scroll, change pages, sit idle and
+`npm run smooth` runs `npm run generate` and measures how smoothly both apps scroll, change pages, sit idle and
 cope with the phone's URL bar coming and going, on an iPhone, an iPad both ways round, a
 CPU-throttled Android phone and a desktop. It fails when a measurement goes over its budget in
 `apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers; `results.json` the detail,
@@ -208,17 +225,18 @@ mobile WebKit, so pages there scroll from script one step per frame.
 1. Add the schemas to `apps/api/src/schemas` and the route to a file in `apps/api/src/routes`. A route that
    takes a body or path parameters needs a 400 response. Every string the gateway receives needs a
    `maxLength` and every array a `maxItems`; generation stops and names the field when one is missing.
-2. Run `npm run generate:client -w @loconet-gateway/api`. The new operation is now on `gateway`, with its
-   parameters, body and response typed.
-3. Build. `api_routes.h` declares the handler with typed arguments, such as
+2. Run `npm run generate`. The new operation is now on `gateway`, with its parameters, body and response
+   typed, and `generated/c/api_routes.h` declares the handler with typed arguments, such as
    `esp_err_t api_drive_train(httpd_req_t *req, const ApiTrainDrive *body)`, and a reply function for each
-   success status, such as `api_drive_train_accepted(req, &status)`. Write the handler in `main/api_<tag>.c`.
-   It runs only after the body and parameters have been read and checked; a request that breaks a rule gets a
-   400 that names the field and the rule, such as `speed: must be at most 126`.
+   success status, such as `api_drive_train_accepted(req, &status)`.
+3. Write the handler in `main/api_<tag>.c`. It runs only after the body and parameters have been read and
+   checked; a request that breaks a rule gets a 400 that names the field and the rule, such as
+   `speed: must be at most 126`.
 4. Where the gateway keeps its own structs, such as layout state in loconet-c's types, convert them in
    `main/api_map_*.c` so the compiler checks every field. Data that exists for the API uses the generated type
    itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new setting or status field
    needs C only where it is used.
+5. Commit the changes in `generated/` with the source.
 
 ### Generated C
 
@@ -233,7 +251,8 @@ storage. A record of numbered booleans, such as the functions in a drive request
 free-form object is an `ApiJson` built while it is encoded. A union of objects with a `type` literal is a
 tagged union, such as `ApiEvent`.
 
-The structs are encoded and decoded by the `api_codec` component from field tables in `api_types.c`. Decoding
+The structs are encoded and decoded by the `api_codec` component from field tables in
+`generated/c/api_types.c`. Decoding
 checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
 listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
@@ -241,19 +260,19 @@ one, a lenient decoder that keeps the default of a missing field. The train's se
 are `api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has
 brought an older shape up to date.
 
-The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc and run
-them, so they need Node.js to generate the C first. The contract check then validates the encoders' output
-against the API schemas:
+The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc or
+clang and run them. The contract check then validates the encoders' output against the API schemas.
+`npm run test:host` does both and needs cmake and a C compiler; on Windows, run it in WSL or a Linux
+container. Without npm:
 
-```powershell
+```sh
 cmake -S test -B build/host
 cmake --build build/host
 ./build/host/gateway_tests
-./build/host/contract_fixtures > build/fixtures.json
-npm run check-contract -w @loconet-gateway/api -- ../../build/fixtures.json
 ```
 
-C is formatted with clang-format 21 (`.clang-format`), TypeScript with Biome (`biome.json`).
+C is formatted with clang-format 21 (`.clang-format`), TypeScript with Biome (`biome.json`). Both skip
+`generated/`; the generator writes C that clang-format leaves as it is.
 
 ## Remote maintenance
 

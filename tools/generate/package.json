@@ -1,0 +1,19 @@
+{
+  "name": "@loconet-gateway/generate",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Writes everything in generated/: the API's C, TypeScript and OpenAPI files, and the built web apps, each stamped with a hash of its inputs.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "generate": "tsx src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@esp32-web/api-tools": "*",
+    "@loconet-gateway/api": "*"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

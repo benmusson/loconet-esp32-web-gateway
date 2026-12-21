@@ -1,4 +1,4 @@
-import { createReadStream, existsSync } from 'node:fs'
+import { createReadStream } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 
@@ -8,27 +8,16 @@ import { proxyRequest, proxyUpgrade } from './proxy.ts'
 
 const port = Number(process.env.PORT ?? 4310)
 const gateway = new URL(process.env.GATEWAY ?? 'http://localhost:5310')
-const appDist = (app: string) =>
-  fileURLToPath(new URL(`../../../${app}/dist/`, import.meta.url))
+const generated = (path: string) =>
+  fileURLToPath(new URL(`../../../../generated/${path}`, import.meta.url))
 
 const mounts: Mount[] = [
-  { prefix: '/', root: appDist('train') },
-  { prefix: '/station/', root: appDist('station') },
+  { prefix: '/', root: generated('web/train/') },
+  { prefix: '/station/', root: generated('web/station/') },
 ]
-const openApi = fileURLToPath(
-  new URL('../../generated/openapi.json', import.meta.url)
-)
+const openApi = generated('openapi.json')
 
-const unbuilt = mounts.filter((mount) => !existsSync(`${mount.root}index.html`))
-if (unbuilt.length) {
-  console.error(
-    `Build the apps first (npm run build): nothing in ${unbuilt.map((mount) => mount.root).join(', ')}`
-  )
-  process.exit(1)
-}
-
-const isGatewayPath = (path: string) =>
-  path.startsWith('/api/') || (path === '/openapi.json' && !existsSync(openApi))
+const isGatewayPath = (path: string) => path.startsWith('/api/')
 
 const server = createServer((request, response) => {
   const path = (request.url ?? '/').split(/[?#]/)[0]

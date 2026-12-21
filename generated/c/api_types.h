@@ -1,0 +1,863 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Generated from apps/api/src by npm run generate. Do not edit. */
+/* Input sha256: a922960141823aebb1e349cfdf0702a2a027cb9c5226be4cc658d1ee135c69d6 */
+
+#ifndef API_TYPES_H
+#define API_TYPES_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "api_codec.h"
+#include "cJSON.h"
+
+typedef struct ApiStatusFirmware {
+    char version[33];
+    char idf[33];
+    char built[33];
+} ApiStatusFirmware;
+
+cJSON *api_status_firmware_to_json(const ApiStatusFirmware *value);
+
+typedef enum ApiStatusSystemOtaState {
+    API_STATUS_SYSTEM_OTA_STATE_NEW = 0,
+    API_STATUS_SYSTEM_OTA_STATE_PENDING_VERIFY,
+    API_STATUS_SYSTEM_OTA_STATE_VALID,
+    API_STATUS_SYSTEM_OTA_STATE_INVALID,
+    API_STATUS_SYSTEM_OTA_STATE_ABORTED,
+    API_STATUS_SYSTEM_OTA_STATE_UNDEFINED,
+} ApiStatusSystemOtaState;
+
+#define API_STATUS_SYSTEM_OTA_STATE_COUNT 6
+
+extern const char *const api_status_system_ota_state_names[API_STATUS_SYSTEM_OTA_STATE_COUNT];
+
+typedef struct ApiStatusSystem {
+    /** @brief Milliseconds since the gateway started. */
+    int64_t uptime_ms;
+    int64_t free_heap;
+    int64_t min_free_heap;
+    const char *reset_reason;
+    char partition[33];
+    ApiStatusSystemOtaState ota_state;
+    bool crash_dump;
+    bool has_time;
+    /** @brief Local date and time as YYYY-MM-DDTHH:MM:SS, once set from the network. */
+    char time[20];
+} ApiStatusSystem;
+
+cJSON *api_status_system_to_json(const ApiStatusSystem *value);
+
+typedef struct ApiStatusNetworkStation {
+    bool configured;
+    bool connected;
+    char ssid[33];
+    char ip[16];
+    int64_t rssi;
+} ApiStatusNetworkStation;
+
+cJSON *api_status_network_station_to_json(const ApiStatusNetworkStation *value);
+
+typedef struct ApiStatusNetworkAccessPoint {
+    bool active;
+    char ssid[33];
+    char ip[16];
+} ApiStatusNetworkAccessPoint;
+
+cJSON *api_status_network_access_point_to_json(const ApiStatusNetworkAccessPoint *value);
+
+typedef struct ApiStatusNetwork {
+    char hostname[33];
+    ApiStatusNetworkStation station;
+    ApiStatusNetworkAccessPoint access_point;
+} ApiStatusNetwork;
+
+cJSON *api_status_network_to_json(const ApiStatusNetwork *value);
+
+typedef struct ApiStatusLoconet {
+    int64_t received;
+    int64_t sent;
+    int64_t bad_checksums;
+    int64_t dropped_packets;
+    int64_t busy_messages;
+    int64_t collisions;
+    int64_t throttle_id;
+    bool has_last_packet_ms;
+    int64_t last_packet_ms;
+} ApiStatusLoconet;
+
+cJSON *api_status_loconet_to_json(const ApiStatusLoconet *value);
+
+typedef struct ApiStatus {
+    ApiStatusFirmware firmware;
+    ApiStatusSystem system;
+    ApiStatusNetwork network;
+    ApiStatusLoconet loconet;
+    /** @brief Connected WebSocket clients. */
+    int64_t clients;
+} ApiStatus;
+
+cJSON *api_status_to_json(const ApiStatus *value);
+
+typedef enum ApiPowerState {
+    API_POWER_STATE_ON = 0,
+    API_POWER_STATE_OFF,
+    API_POWER_STATE_EMERGENCY_STOP,
+    API_POWER_STATE_UNKNOWN,
+} ApiPowerState;
+
+#define API_POWER_STATE_COUNT 4
+
+extern const char *const api_power_state_names[API_POWER_STATE_COUNT];
+
+typedef struct ApiPower {
+    ApiPowerState state;
+    bool has_updated_ms;
+    int64_t updated_ms;
+} ApiPower;
+
+cJSON *api_power_to_json(const ApiPower *value);
+
+typedef enum ApiSetPowerBodyState {
+    API_SET_POWER_BODY_STATE_ON = 0,
+    API_SET_POWER_BODY_STATE_OFF,
+    API_SET_POWER_BODY_STATE_EMERGENCY_STOP,
+} ApiSetPowerBodyState;
+
+#define API_SET_POWER_BODY_STATE_COUNT 3
+
+extern const char *const api_set_power_body_state_names[API_SET_POWER_BODY_STATE_COUNT];
+
+typedef struct ApiSetPowerBody {
+    ApiSetPowerBodyState state;
+} ApiSetPowerBody;
+
+bool api_set_power_body_from_json(const cJSON *json, ApiSetPowerBody *out, ApiError *error);
+
+typedef enum ApiSlotStatusActivity {
+    API_SLOT_STATUS_ACTIVITY_FREE = 0,
+    API_SLOT_STATUS_ACTIVITY_COMMON,
+    API_SLOT_STATUS_ACTIVITY_IDLE,
+    API_SLOT_STATUS_ACTIVITY_IN_USE,
+} ApiSlotStatusActivity;
+
+#define API_SLOT_STATUS_ACTIVITY_COUNT 4
+
+extern const char *const api_slot_status_activity_names[API_SLOT_STATUS_ACTIVITY_COUNT];
+
+typedef enum ApiSlotStatusConsist {
+    API_SLOT_STATUS_CONSIST_NONE = 0,
+    API_SLOT_STATUS_CONSIST_TOP,
+    API_SLOT_STATUS_CONSIST_MID,
+    API_SLOT_STATUS_CONSIST_MEMBER,
+} ApiSlotStatusConsist;
+
+#define API_SLOT_STATUS_CONSIST_COUNT 4
+
+extern const char *const api_slot_status_consist_names[API_SLOT_STATUS_CONSIST_COUNT];
+
+typedef enum ApiSpeedSteps {
+    API_SPEED_STEPS_28 = 0,
+    API_SPEED_STEPS_28_TRINARY,
+    API_SPEED_STEPS_14,
+    API_SPEED_STEPS_128,
+} ApiSpeedSteps;
+
+#define API_SPEED_STEPS_COUNT 4
+
+extern const char *const api_speed_steps_names[API_SPEED_STEPS_COUNT];
+
+typedef struct ApiSlotStatus {
+    ApiSlotStatusActivity activity;
+    ApiSlotStatusConsist consist;
+    ApiSpeedSteps speed_steps;
+    bool advanced_consisting;
+} ApiSlotStatus;
+
+cJSON *api_slot_status_to_json(const ApiSlotStatus *value);
+
+typedef enum ApiDirection {
+    API_DIRECTION_FORWARD = 0,
+    API_DIRECTION_REVERSE,
+} ApiDirection;
+
+#define API_DIRECTION_COUNT 2
+
+extern const char *const api_direction_names[API_DIRECTION_COUNT];
+
+typedef struct ApiSlotTrack {
+    bool power;
+    bool running;
+    bool loconet_1_1;
+    bool programming_busy;
+} ApiSlotTrack;
+
+cJSON *api_slot_track_to_json(const ApiSlotTrack *value);
+
+typedef struct ApiSlot {
+    uint8_t slot;
+    ApiSlotStatus status;
+    uint16_t address;
+    /** @brief The slot's speed byte: 0 stop, 1 emergency stop, 2 to 127 moving. */
+    uint8_t speed;
+    ApiDirection direction;
+    bool has_functions[13];
+    /** @brief F0 to F12. F9 to F12 are null until an OPC_LOCO_F912 for this slot is seen. */
+    bool functions[13];
+    ApiSlotTrack track;
+    uint16_t throttle_id;
+    /** @brief Milliseconds since the gateway started. */
+    int64_t updated_ms;
+} ApiSlot;
+
+cJSON *api_slot_to_json(const ApiSlot *value);
+
+/** @brief ApiSlot items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiSlotList {
+    void *context;
+    bool (*next)(void *context, ApiSlot *out);
+} ApiSlotList;
+
+cJSON *api_slot_list_to_json(const ApiSlotList *value);
+
+typedef struct ApiScanSlotsResponse {
+    int64_t slots;
+} ApiScanSlotsResponse;
+
+cJSON *api_scan_slots_response_to_json(const ApiScanSlotsResponse *value);
+
+typedef enum ApiSwitchDirection {
+    API_SWITCH_DIRECTION_CLOSED = 0,
+    API_SWITCH_DIRECTION_THROWN,
+} ApiSwitchDirection;
+
+#define API_SWITCH_DIRECTION_COUNT 2
+
+extern const char *const api_switch_direction_names[API_SWITCH_DIRECTION_COUNT];
+
+typedef struct ApiSwitch {
+    uint16_t address;
+    ApiSwitchDirection direction;
+    /** @brief Milliseconds since the gateway started. */
+    int64_t updated_ms;
+} ApiSwitch;
+
+cJSON *api_switch_to_json(const ApiSwitch *value);
+
+/** @brief ApiSwitch items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiSwitchList {
+    void *context;
+    bool (*next)(void *context, ApiSwitch *out);
+} ApiSwitchList;
+
+cJSON *api_switch_list_to_json(const ApiSwitchList *value);
+
+typedef struct ApiSetSwitchBody {
+    ApiSwitchDirection direction;
+} ApiSetSwitchBody;
+
+bool api_set_switch_body_from_json(const cJSON *json, ApiSetSwitchBody *out, ApiError *error);
+
+typedef struct ApiSetSwitchResponse {
+    uint16_t address;
+    ApiSwitchDirection direction;
+} ApiSetSwitchResponse;
+
+cJSON *api_set_switch_response_to_json(const ApiSetSwitchResponse *value);
+
+/** @brief The I bit: which DS54 input reported. */
+typedef enum ApiSensorSource {
+    API_SENSOR_SOURCE_AUX = 0,
+    API_SENSOR_SOURCE_SWITCH,
+} ApiSensorSource;
+
+#define API_SENSOR_SOURCE_COUNT 2
+
+extern const char *const api_sensor_source_names[API_SENSOR_SOURCE_COUNT];
+
+typedef enum ApiSensorState {
+    API_SENSOR_STATE_ON = 0,
+    API_SENSOR_STATE_OFF,
+} ApiSensorState;
+
+#define API_SENSOR_STATE_COUNT 2
+
+extern const char *const api_sensor_state_names[API_SENSOR_STATE_COUNT];
+
+typedef struct ApiSensor {
+    uint16_t address;
+    /** @brief The I bit: which DS54 input reported. */
+    ApiSensorSource source;
+    ApiSensorState state;
+    /** @brief Milliseconds since the gateway started. */
+    int64_t updated_ms;
+} ApiSensor;
+
+cJSON *api_sensor_to_json(const ApiSensor *value);
+
+/** @brief ApiSensor items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiSensorList {
+    void *context;
+    bool (*next)(void *context, ApiSensor *out);
+} ApiSensorList;
+
+cJSON *api_sensor_list_to_json(const ApiSensorList *value);
+
+typedef enum ApiThrottleState {
+    API_THROTTLE_STATE_REQUESTING = 0,
+    API_THROTTLE_STATE_CLAIMING,
+    API_THROTTLE_STATE_IN_USE,
+    API_THROTTLE_STATE_FAILED,
+    API_THROTTLE_STATE_LOST,
+    API_THROTTLE_STATE_RELEASED,
+} ApiThrottleState;
+
+#define API_THROTTLE_STATE_COUNT 6
+
+extern const char *const api_throttle_state_names[API_THROTTLE_STATE_COUNT];
+
+typedef enum ApiThrottleError {
+    API_THROTTLE_ERROR_NO_FREE_SLOT = 0,
+    API_THROTTLE_ERROR_IN_USE,
+    API_THROTTLE_ERROR_REFUSED,
+    API_THROTTLE_ERROR_TIMEOUT,
+    API_THROTTLE_ERROR_SEND_FAILED,
+} ApiThrottleError;
+
+#define API_THROTTLE_ERROR_COUNT 5
+
+extern const char *const api_throttle_error_names[API_THROTTLE_ERROR_COUNT];
+
+typedef struct ApiThrottle {
+    /** @brief Loco address. 0 is the analog loco. */
+    uint16_t address;
+    ApiThrottleState state;
+    bool has_error;
+    ApiThrottleError error;
+    bool has_slot;
+    uint8_t slot;
+    uint8_t speed;
+    bool emergency_stop;
+    ApiDirection direction;
+    /** @brief F0 to F28. */
+    bool functions[29];
+    ApiSpeedSteps speed_steps;
+} ApiThrottle;
+
+cJSON *api_throttle_to_json(const ApiThrottle *value);
+
+/** @brief ApiThrottle items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiThrottleList {
+    void *context;
+    bool (*next)(void *context, ApiThrottle *out);
+} ApiThrottleList;
+
+cJSON *api_throttle_list_to_json(const ApiThrottleList *value);
+
+typedef struct ApiAcquireThrottleBody {
+    /** @brief Loco address. 0 is the analog loco. */
+    uint16_t address;
+    bool has_steal;
+    bool steal;
+} ApiAcquireThrottleBody;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiAcquireThrottleBody api_acquire_throttle_body_default;
+
+bool api_acquire_throttle_body_from_json(const cJSON *json, ApiAcquireThrottleBody *out, ApiError *error);
+
+typedef struct ApiDriveThrottleBody {
+    bool has_speed;
+    uint8_t speed;
+    bool has_direction;
+    ApiDirection direction;
+    bool has_emergency_stop;
+    bool has_functions;
+    /** @brief Function number (0 to 28) to its new state. */
+    ApiFlags functions;
+} ApiDriveThrottleBody;
+
+bool api_drive_throttle_body_from_json(const cJSON *json, ApiDriveThrottleBody *out, ApiError *error);
+
+/**
+ * @brief arriving: slowing in the zone before a station or stopping in it. boarding: stopped at a station until the
+ * next departure.
+ */
+typedef enum ApiTrainStatusState {
+    API_TRAIN_STATUS_STATE_STOPPED = 0,
+    API_TRAIN_STATUS_STATE_STARTING,
+    API_TRAIN_STATUS_STATE_LOCATING,
+    API_TRAIN_STATUS_STATE_RUNNING,
+    API_TRAIN_STATUS_STATE_ARRIVING,
+    API_TRAIN_STATUS_STATE_BOARDING,
+    API_TRAIN_STATUS_STATE_STALLED,
+} ApiTrainStatusState;
+
+#define API_TRAIN_STATUS_STATE_COUNT 7
+
+extern const char *const api_train_status_state_names[API_TRAIN_STATUS_STATE_COUNT];
+
+/** @brief The timetable runs trips between stations; manual mode follows PATCH requests. */
+typedef enum ApiTrainStatusMode {
+    API_TRAIN_STATUS_MODE_TIMETABLE = 0,
+    API_TRAIN_STATUS_MODE_MANUAL,
+} ApiTrainStatusMode;
+
+#define API_TRAIN_STATUS_MODE_COUNT 2
+
+extern const char *const api_train_status_mode_names[API_TRAIN_STATUS_MODE_COUNT];
+
+typedef enum ApiTrainPace {
+    API_TRAIN_PACE_LEISURELY = 0,
+    API_TRAIN_PACE_REGULAR,
+    API_TRAIN_PACE_EXPRESS,
+} ApiTrainPace;
+
+#define API_TRAIN_PACE_COUNT 3
+
+extern const char *const api_train_pace_names[API_TRAIN_PACE_COUNT];
+
+typedef struct ApiTrainTrip {
+    bool has_from;
+    /** @brief The station the trip leaves from. Null for a first trip that starts between stations. */
+    uint8_t from;
+    uint8_t to;
+    ApiDirection direction;
+    ApiTrainPace pace;
+    /** @brief Extra laps before arriving. Counts down as the train passes its destination. */
+    uint8_t laps;
+    bool has_departs_in_ms;
+    /** @brief Null once the train has left. */
+    int64_t departs_in_ms;
+    bool has_arrives_in_ms;
+    /** @brief An estimate from the zone times. Null until the gateway has timed the zones on the way. */
+    int64_t arrives_in_ms;
+} ApiTrainTrip;
+
+cJSON *api_train_trip_to_json(const ApiTrainTrip *value);
+
+/**
+ * @brief Why the train stopped or what went wrong, for apps to word in their own way. power_off: track power went off
+ * while the train ran. zone_skipped is informational; the train keeps going.
+ */
+typedef enum ApiTrainStatusProblem {
+    API_TRAIN_STATUS_PROBLEM_STALLED = 0,
+    API_TRAIN_STATUS_PROBLEM_NOT_FOUND,
+    API_TRAIN_STATUS_PROBLEM_POWER_OFF,
+    API_TRAIN_STATUS_PROBLEM_NO_CONTROL,
+    API_TRAIN_STATUS_PROBLEM_TAKEN_OVER,
+    API_TRAIN_STATUS_PROBLEM_ZONE_SKIPPED,
+} ApiTrainStatusProblem;
+
+#define API_TRAIN_STATUS_PROBLEM_COUNT 6
+
+extern const char *const api_train_status_problem_names[API_TRAIN_STATUS_PROBLEM_COUNT];
+
+typedef struct ApiTrainZoneStats {
+    bool has_entered_ms;
+    /** @brief When the train last entered this zone. */
+    int64_t entered_ms;
+    bool has_last_ms;
+    /** @brief The last time the train crossed this zone without stopping, scaled to regular speed. */
+    int64_t last_ms;
+    bool has_average_ms;
+    /** @brief A running average of crossings, scaled to regular speed. */
+    int64_t average_ms;
+} ApiTrainZoneStats;
+
+cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *value);
+
+typedef struct ApiTrainStatusHours {
+    /** @brief Hours are enabled and the gateway knows the time. */
+    bool scheduled;
+    /** @brief The current time is between opening and closing. */
+    bool open;
+} ApiTrainStatusHours;
+
+cJSON *api_train_status_hours_to_json(const ApiTrainStatusHours *value);
+
+typedef struct ApiTrainStatus {
+    /**
+     * @brief arriving: slowing in the zone before a station or stopping in it. boarding: stopped at a station until the
+     * next departure.
+     */
+    ApiTrainStatusState state;
+    /** @brief The timetable runs trips between stations; manual mode follows PATCH requests. */
+    ApiTrainStatusMode mode;
+    /** @brief Heading to the next station to stop there and end the timetable. */
+    bool finishing;
+    ApiDirection direction;
+    bool has_zone;
+    /** @brief The last zone the train entered. */
+    uint8_t zone;
+    bool has_next_zone;
+    /** @brief The zone the train reaches next in its direction. */
+    uint8_t next_zone;
+    uint8_t speed;
+    /** @brief F0 to F28. */
+    bool functions[29];
+    /** @brief The trip under way or next to leave, then the ones after it. Empty outside timetable mode. */
+    ApiTrainTrip timetable[4];
+    size_t timetable_count;
+    /** @brief Timetable trips completed since start-up. */
+    int64_t trips;
+    bool has_problem;
+    /**
+     * @brief Why the train stopped or what went wrong, for apps to word in their own way. power_off: track power went
+     * off while the train ran. zone_skipped is informational; the train keeps going.
+     */
+    ApiTrainStatusProblem problem;
+    /** @brief One entry per configured zone, in order. Kept by the gateway since it started. */
+    ApiTrainZoneStats zones[8];
+    size_t zones_count;
+    /** @brief Milliseconds since the gateway started. */
+    int64_t running_ms;
+    bool has_message;
+    /** @brief Why the train stopped or what it is doing, in plain words. */
+    char message[96];
+    ApiTrainStatusHours hours;
+    bool has_time;
+    /** @brief The gateway’s local time, once set from the network. */
+    char time[6];
+} ApiTrainStatus;
+
+cJSON *api_train_status_to_json(const ApiTrainStatus *value);
+
+typedef struct ApiTrainDrive {
+    bool has_speed;
+    uint8_t speed;
+    bool has_direction;
+    ApiDirection direction;
+    bool has_functions;
+    /** @brief Function number (0 to 28) to its new state. */
+    ApiFlags functions;
+} ApiTrainDrive;
+
+cJSON *api_train_drive_to_json(const ApiTrainDrive *value);
+
+bool api_train_drive_from_json(const cJSON *json, ApiTrainDrive *out, ApiError *error);
+
+typedef struct ApiTrainZone {
+    char name[24];
+    /** @brief The OPC_INPUT_REP address of the zone’s block detector. */
+    uint16_t sensor;
+    /**
+     * @brief Timetable trips run between stations. The train slows in the zone before a station, whichever way it is
+     * heading, and stops in it.
+     */
+    bool station;
+    uint8_t approach_speed;
+    /** @brief Seconds at approach speed between entering the station and stopping. */
+    uint16_t stop_delay_s;
+    /**
+     * @brief Seconds the train may take to cross the zone at regular speed before it counts as stalled. Scaled up for
+     * slower speeds.
+     */
+    uint16_t timeout_s;
+} ApiTrainZone;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainZone api_train_zone_default;
+
+cJSON *api_train_zone_to_json(const ApiTrainZone *value);
+
+bool api_train_zone_from_json(const cJSON *json, ApiTrainZone *out, ApiError *error);
+
+typedef struct ApiTrainFunction {
+    uint8_t number;
+    char label[16];
+    /** @brief On only while the button is held, like a horn. */
+    bool momentary;
+} ApiTrainFunction;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainFunction api_train_function_default;
+
+cJSON *api_train_function_to_json(const ApiTrainFunction *value);
+
+bool api_train_function_from_json(const cJSON *json, ApiTrainFunction *out, ApiError *error);
+
+typedef struct ApiTrainTimetable {
+    uint8_t regular_speed;
+    uint8_t leisurely_speed;
+    uint8_t express_speed;
+    /** @brief The shortest wait at a station. */
+    uint16_t dwell_min_s;
+    /** @brief The longest wait at a station. At least dwell_min_s. */
+    uint16_t dwell_max_s;
+    /** @brief Chance the train changes direction at a station. */
+    uint8_t reverse_percent;
+    /** @brief Chance the train runs extra laps, passing its destination, before it arrives. */
+    uint8_t extra_laps_percent;
+    uint8_t extra_laps_max;
+    /** @brief Chance a trip runs at leisurely or express speed instead of regular. */
+    uint8_t pace_percent;
+} ApiTrainTimetable;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainTimetable api_train_timetable_default;
+
+cJSON *api_train_timetable_to_json(const ApiTrainTimetable *value);
+
+bool api_train_timetable_from_json(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_train_timetable_from_json_lenient(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
+
+/**
+ * @brief The timetable starts at opening time and finishes at the next station at closing time. Closing may be after
+ * midnight.
+ */
+typedef struct ApiTrainHours {
+    bool enabled;
+    /** @brief Local time as HH:MM. */
+    char open[6];
+    /** @brief Local time as HH:MM. */
+    char close[6];
+    /** @brief A POSIX TZ string, such as CST6CDT,M3.2.0,M11.1.0. */
+    char time_zone[48];
+} ApiTrainHours;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainHours api_train_hours_default;
+
+cJSON *api_train_hours_to_json(const ApiTrainHours *value);
+
+bool api_train_hours_from_json(const cJSON *json, ApiTrainHours *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_train_hours_from_json_lenient(const cJSON *json, ApiTrainHours *out, ApiError *error);
+
+typedef struct ApiTrainConfig {
+    /** @brief Loco address. 0 is the analog loco. */
+    uint16_t address;
+    uint8_t speed_limit;
+    bool has_lights_function;
+    /** @brief Turned on when the timetable starts and off when it finishes. */
+    uint8_t lights_function;
+    /** @brief In the order the train passes them running forward. Running in reverse passes them the other way. */
+    ApiTrainZone zones[8];
+    size_t zones_count;
+    ApiTrainFunction functions[8];
+    size_t functions_count;
+    ApiTrainTimetable timetable;
+    ApiTrainHours hours;
+    /** @brief The Christmas Train app hides its settings. */
+    bool guest_mode;
+} ApiTrainConfig;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrainConfig api_train_config_default;
+
+cJSON *api_train_config_to_json(const ApiTrainConfig *value);
+
+bool api_train_config_from_json(const cJSON *json, ApiTrainConfig *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_train_config_from_json_lenient(const cJSON *json, ApiTrainConfig *out, ApiError *error);
+
+typedef struct ApiTrainSettings {
+    /** @brief False until a configuration has been saved: the defaults are in use. */
+    bool saved;
+    ApiTrainConfig config;
+} ApiTrainSettings;
+
+cJSON *api_train_settings_to_json(const ApiTrainSettings *value);
+
+typedef struct ApiPacket {
+    /** @brief Milliseconds since the gateway started. */
+    int64_t ts;
+    uint8_t opcode;
+    /** @brief loconet_opcode_to_string, such as SW_REQ, or UNKNOWN. */
+    const char *name;
+    /** @brief Hex bytes separated by spaces, checksum included. */
+    char bytes[381];
+    /** @brief Decoded fields for messages loconet-c can decode; empty otherwise. */
+    ApiJson fields;
+} ApiPacket;
+
+cJSON *api_packet_to_json(const ApiPacket *value);
+
+/** @brief ApiPacket items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiPacketList {
+    void *context;
+    bool (*next)(void *context, ApiPacket *out);
+} ApiPacketList;
+
+cJSON *api_packet_list_to_json(const ApiPacketList *value);
+
+typedef struct ApiSnapshot {
+    /** @brief Milliseconds since the gateway started. */
+    int64_t ts;
+    ApiStatus status;
+    ApiPower power;
+    ApiSlotList slots;
+    ApiSwitchList switches;
+    ApiSensorList sensors;
+    ApiThrottleList throttles;
+    ApiTrainStatus train;
+    /** @brief The most recent packets, oldest first, up to 64. */
+    ApiPacketList packets;
+} ApiSnapshot;
+
+cJSON *api_snapshot_to_json(const ApiSnapshot *value);
+
+typedef struct ApiPacketEvent {
+    ApiPacket packet;
+} ApiPacketEvent;
+
+cJSON *api_packet_event_to_json(const ApiPacketEvent *value);
+
+typedef enum ApiTransmitEventResult {
+    API_TRANSMIT_EVENT_RESULT_OK = 0,
+    API_TRANSMIT_EVENT_RESULT_BUS_BUSY,
+    API_TRANSMIT_EVENT_RESULT_NO_ECHO,
+    API_TRANSMIT_EVENT_RESULT_DISCONNECTED,
+    API_TRANSMIT_EVENT_RESULT_CANCELLED,
+} ApiTransmitEventResult;
+
+#define API_TRANSMIT_EVENT_RESULT_COUNT 5
+
+extern const char *const api_transmit_event_result_names[API_TRANSMIT_EVENT_RESULT_COUNT];
+
+/** @brief The outcome of a message the gateway sent. */
+typedef struct ApiTransmitEvent {
+    /** @brief Milliseconds since the gateway started. */
+    int64_t ts;
+    ApiTransmitEventResult result;
+    ApiPacket packet;
+} ApiTransmitEvent;
+
+cJSON *api_transmit_event_to_json(const ApiTransmitEvent *value);
+
+typedef struct ApiPowerEvent {
+    ApiPower power;
+} ApiPowerEvent;
+
+cJSON *api_power_event_to_json(const ApiPowerEvent *value);
+
+typedef struct ApiSlotEvent {
+    ApiSlot slot;
+} ApiSlotEvent;
+
+cJSON *api_slot_event_to_json(const ApiSlotEvent *value);
+
+typedef struct ApiSwitchEvent {
+    ApiSwitch switch_;
+} ApiSwitchEvent;
+
+cJSON *api_switch_event_to_json(const ApiSwitchEvent *value);
+
+typedef struct ApiSensorEvent {
+    ApiSensor sensor;
+} ApiSensorEvent;
+
+cJSON *api_sensor_event_to_json(const ApiSensorEvent *value);
+
+/** @brief A throttle changed. State `released` means it was removed. */
+typedef struct ApiThrottleEvent {
+    ApiThrottle throttle;
+} ApiThrottleEvent;
+
+cJSON *api_throttle_event_to_json(const ApiThrottleEvent *value);
+
+typedef struct ApiTrainEvent {
+    ApiTrainStatus train;
+} ApiTrainEvent;
+
+cJSON *api_train_event_to_json(const ApiTrainEvent *value);
+
+/** @brief Sent every 5 s. */
+typedef struct ApiStatusEvent {
+    ApiStatus status;
+} ApiStatusEvent;
+
+cJSON *api_status_event_to_json(const ApiStatusEvent *value);
+
+typedef enum ApiMessageType {
+    API_MESSAGE_SNAPSHOT = 0,
+    API_MESSAGE_PACKET,
+    API_MESSAGE_TRANSMIT,
+    API_MESSAGE_POWER,
+    API_MESSAGE_SLOT,
+    API_MESSAGE_SWITCH,
+    API_MESSAGE_SENSOR,
+    API_MESSAGE_THROTTLE,
+    API_MESSAGE_TRAIN,
+    API_MESSAGE_STATUS,
+} ApiMessageType;
+
+typedef struct ApiMessage {
+    ApiMessageType type;
+    union {
+        ApiSnapshot snapshot;
+        ApiPacketEvent packet;
+        ApiTransmitEvent transmit;
+        ApiPowerEvent power;
+        ApiSlotEvent slot;
+        ApiSwitchEvent switch_;
+        ApiSensorEvent sensor;
+        ApiThrottleEvent throttle;
+        ApiTrainEvent train;
+        ApiStatusEvent status;
+    } as;
+} ApiMessage;
+
+cJSON *api_message_to_json(const ApiMessage *value);
+
+typedef struct ApiNetworkSettings {
+    const char *ssid;
+    const char *hostname;
+} ApiNetworkSettings;
+
+cJSON *api_network_settings_to_json(const ApiNetworkSettings *value);
+
+typedef struct ApiSetNetworkBody {
+    char ssid[33];
+    bool has_password;
+    /** @brief Leave out to keep the saved password. */
+    char password[65];
+    bool has_hostname;
+    char hostname[33];
+} ApiSetNetworkBody;
+
+bool api_set_network_body_from_json(const cJSON *json, ApiSetNetworkBody *out, ApiError *error);
+
+typedef struct ApiInstallFirmwareResponse {
+    int64_t bytes;
+    const char *partition;
+} ApiInstallFirmwareResponse;
+
+cJSON *api_install_firmware_response_to_json(const ApiInstallFirmwareResponse *value);
+
+typedef enum ApiEventType {
+    API_EVENT_PACKET = 0,
+    API_EVENT_TRANSMIT,
+    API_EVENT_POWER,
+    API_EVENT_SLOT,
+    API_EVENT_SWITCH,
+    API_EVENT_SENSOR,
+    API_EVENT_THROTTLE,
+    API_EVENT_TRAIN,
+    API_EVENT_STATUS,
+} ApiEventType;
+
+typedef struct ApiEvent {
+    ApiEventType type;
+    union {
+        ApiPacketEvent packet;
+        ApiTransmitEvent transmit;
+        ApiPowerEvent power;
+        ApiSlotEvent slot;
+        ApiSwitchEvent switch_;
+        ApiSensorEvent sensor;
+        ApiThrottleEvent throttle;
+        ApiTrainEvent train;
+        ApiStatusEvent status;
+    } as;
+} ApiEvent;
+
+cJSON *api_event_to_json(const ApiEvent *value);
+
+#endif

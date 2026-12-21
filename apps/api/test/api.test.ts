@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import {
   componentSchemas,
   composedDefault,
@@ -6,12 +5,10 @@ import {
   toCRoutes,
   toCTypes,
   toOpenApi,
-  toTsOperations,
 } from '@esp32-web/api-tools'
 import { Ajv } from 'ajv'
 import { describe, expect, it } from 'vitest'
 
-import { operationsCommand } from '../scripts/operationsCommand'
 import { api, TrainConfig } from '../src'
 
 function compiled() {
@@ -61,11 +58,5 @@ describe('api', () => {
       api.routes.length + model.routes.flatMap((route) => route.replies).length
     )
     expect(types.header).toContain('bool api_train_config_from_json_lenient(')
-  })
-  it('has an up-to-date operations module', () => {
-    const path = new URL('../src/operations.ts', import.meta.url)
-    expect(readFileSync(path, 'utf8')).toBe(
-      toTsOperations(api, operationsCommand)
-    )
   })
 })

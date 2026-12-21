@@ -59,6 +59,15 @@ describe('toCRoutes', () => {
     expect(header.startsWith('/* SPDX-License-Identifier: MIT */')).toBe(true)
     expect(source.startsWith('/* SPDX-License-Identifier: MIT */')).toBe(true)
   })
+  it('puts the notice after the license', () => {
+    const noticed = toCRoutes(toCModel(testApi()), {
+      ...options,
+      notice: ['Generated.'],
+    })
+    expect(noticed.header).toContain(
+      '/* SPDX-License-Identifier: MIT */\n/* Generated. */\n\n'
+    )
+  })
   it('rejects a parameter before the last segment', () => {
     const api = testApi()
     api.routes[0].path = '/api/items/{id}/parts'

@@ -1,6 +1,6 @@
-set(GATEWAY_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
+get_filename_component(GATEWAY_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(GATEWAY_GENERATED "${CMAKE_CURRENT_BINARY_DIR}/generated")
-file(MAKE_DIRECTORY "${GATEWAY_GENERATED}")
+file(MAKE_DIRECTORY "${GATEWAY_GENERATED}/c")
 
 idf_component_register(
     SRCS
@@ -40,7 +40,7 @@ idf_component_register(
         "api_throttles.c"
         "api_system.c"
         "api_train.c"
-    INCLUDE_DIRS "." "${GATEWAY_GENERATED}"
+    INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
         loconet-esp32
         api_codec
@@ -59,43 +59,19 @@ idf_component_register(
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
-    find_program(NPM NAMES npm.cmd npm REQUIRED)
-    set(npm_installed "${GATEWAY_ROOT}/node_modules/.package-lock.json")
-    file(GLOB_RECURSE api_sources CONFIGURE_DEPENDS "${GATEWAY_ROOT}/apps/api/src/*" "${GATEWAY_ROOT}/packages/api-tools/src/*")
-    file(GLOB_RECURSE web_sources CONFIGURE_DEPENDS
-        "${GATEWAY_ROOT}/apps/train/src/*"
-        "${GATEWAY_ROOT}/apps/station/src/*"
-        "${GATEWAY_ROOT}/apps/common/src/*"
-        "${GATEWAY_ROOT}/packages/ui/src/*")
-
-    add_custom_command(
-        OUTPUT "${npm_installed}"
-        COMMAND "${NPM}" ci --no-audit --no-fund
-        DEPENDS "${GATEWAY_ROOT}/package-lock.json"
-        WORKING_DIRECTORY "${GATEWAY_ROOT}"
-        COMMENT "Installing npm packages"
-        VERBATIM)
-
-    set(api_generated
-        "${GATEWAY_GENERATED}/api_types.h"
-        "${GATEWAY_GENERATED}/api_types.c"
-        "${GATEWAY_GENERATED}/api_routes.h"
-        "${GATEWAY_GENERATED}/api_routes.c"
-        "${GATEWAY_GENERATED}/openapi.json")
-    add_custom_command(
-        OUTPUT ${api_generated}
-        COMMAND "${NPM}" run generate -w @loconet-gateway/api -- "${GATEWAY_GENERATED}"
-        DEPENDS ${api_sources} "${npm_installed}"
-        WORKING_DIRECTORY "${GATEWAY_ROOT}"
-        COMMENT "Generating the API types, codecs, routes and OpenAPI document"
-        VERBATIM)
-    target_sources(${COMPONENT_LIB} PRIVATE "${GATEWAY_GENERATED}/api_types.c" "${GATEWAY_GENERATED}/api_routes.c")
+    include("${GATEWAY_ROOT}/tools/generate/cmake/generated.cmake")
+    generated_check(
+        NAME gateway_generated
+        ROOT "${GATEWAY_ROOT}"
+        STAMPS api web
+        COPY c/api_types.h c/api_types.c c/api_routes.h c/api_routes.c openapi.json web.sha256
+        OUTPUT "${GATEWAY_GENERATED}")
+    add_dependencies(${COMPONENT_LIB} gateway_generated)
+    target_sources(${COMPONENT_LIB} PRIVATE "${GATEWAY_GENERATED}/c/api_types.c" "${GATEWAY_GENERATED}/c/api_routes.c")
 
     web_server_embed_assets(
         TARGET ${COMPONENT_LIB}
-        MOUNTS "/=${GATEWAY_ROOT}/apps/train/dist" "/station/=${GATEWAY_ROOT}/apps/station/dist"
+        MOUNTS "/=${GATEWAY_ROOT}/generated/web/train" "/station/=${GATEWAY_ROOT}/generated/web/station"
         EXTRA "/openapi.json=${GATEWAY_GENERATED}/openapi.json"
-        BUILD_COMMAND "${NPM}" run build -w @loconet-gateway/train -w @loconet-gateway/station
-        WORKING_DIRECTORY "${GATEWAY_ROOT}"
-        DEPENDS ${web_sources} "${npm_installed}" "${GATEWAY_GENERATED}/openapi.json")
+        DEPENDS "${GATEWAY_GENERATED}/web.sha256" "${GATEWAY_GENERATED}/openapi.json")
 endif()

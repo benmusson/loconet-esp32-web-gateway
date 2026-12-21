@@ -7,6 +7,7 @@ import {
   unionDefinitions,
 } from '../utils/cDefinitions'
 import cFieldTable from '../utils/cFieldTable'
+import { fileHeader } from '../utils/cText'
 
 export interface CTypesOptions {
   /** The header's file name, such as `api_types.h`. */
@@ -15,6 +16,8 @@ export interface CTypesOptions {
   guard: string
   /** The SPDX license identifier for the generated files. */
   license: string
+  /** Comment lines after the license line, such as where the files came from. */
+  notice?: string[]
 }
 
 export interface CTypes {
@@ -69,16 +72,16 @@ function typeSource(
  * Generate the C wire types of an API and their codecs: one struct or enum per type, with functions that encode
  * it to cJSON and decode and check it, built on the api_codec component.
  * @param model The types, from toCModel.
- * @param options The file names, guard and license.
+ * @param options The file names, guard, license and notice.
  * @returns The header and the source file.
  */
 export default function toCTypes(
   model: CModel,
   options: CTypesOptions
 ): CTypes {
-  const spdx = `/* SPDX-License-Identifier: ${options.license} */`
+  const start = fileHeader(options.license, options.notice)
   const header = [
-    spdx,
+    ...start,
     '',
     `#ifndef ${options.guard}`,
     `#define ${options.guard}`,
@@ -97,7 +100,7 @@ export default function toCTypes(
   const defined = new Set<string>()
   const fieldLists = listsInFields(model.types)
   const source = [
-    spdx,
+    ...start,
     '',
     `#include "${options.headerName}"`,
     '',

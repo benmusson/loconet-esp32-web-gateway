@@ -42,3 +42,16 @@ export function docComment(text: string, indent = ''): string[] {
   const lines = wrapWords(`@brief ${safe}`, 120 - prefix.length)
   return [`${indent}/**`, ...lines.map((line) => prefix + line), `${indent} */`]
 }
+
+/**
+ * The comment lines a generated C file starts with: the SPDX license line, then one line for each line of a notice.
+ * @param license The SPDX license identifier.
+ * @param notice Lines to add after the license, such as where the file came from.
+ * @returns The comment's lines.
+ */
+export function fileHeader(license: string, notice: string[] = []): string[] {
+  return [
+    `/* SPDX-License-Identifier: ${license} */`,
+    ...notice.map((line) => `/* ${line.replace(/\*\//g, '* /')} */`),
+  ]
+}

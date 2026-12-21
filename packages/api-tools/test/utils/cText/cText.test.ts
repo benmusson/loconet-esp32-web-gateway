@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cString, docComment } from '../../../src/utils/cText'
+import { cString, docComment, fileHeader } from '../../../src/utils/cText'
 
 describe('cText', () => {
   it('escapes C string literals', () => {
@@ -12,5 +12,12 @@ describe('cText', () => {
     const lines = docComment('word '.repeat(40))
     expect(lines[0]).toBe('/**')
     expect(lines.every((line) => line.length <= 120)).toBe(true)
+  })
+  it('starts a file with the license and a line for each notice line', () => {
+    expect(fileHeader('MIT', ['Generated.', 'a */ b'])).toEqual([
+      '/* SPDX-License-Identifier: MIT */',
+      '/* Generated. */',
+      '/* a * / b */',
+    ])
   })
 })
