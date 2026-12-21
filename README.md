@@ -27,7 +27,6 @@ page works in setup mode with no internet connection.
 | `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
 | `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
 | `apps/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
-| `apps/e2e/` | Smoothness tests for both apps on emulated iPhones, iPads, an Android phone and a desktop |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
 | `flasher/` | The browser flasher page, published with each release |
@@ -221,23 +220,6 @@ npm run dev -w @loconet-gateway/train
 
 `npm test -w @loconet-gateway/sim` checks every response and event the simulator sends against the
 API schemas.
-
-`npm run smooth` builds the apps and measures how smoothly they scroll, change pages, sit idle and
-cope with the phone's URL bar coming and going, against the simulator running the timetable, on an
-iPhone, an iPad both ways round, a CPU-throttled Android phone and a desktop. Install the browsers
-once with `npx playwright install chromium webkit`. A run fails when a measurement goes over its
-budget in `apps/e2e/src/budgets.ts`. `apps/e2e/report/summary.md` has the numbers, `results.json`
-the detail and `artifacts/` the frames, videos and traces of anything that failed.
-
-- A page: add its route to the app in `apps/e2e/src/apps/`. Every scenario runs on it.
-- A scenario: add its budget to `budgets.ts` and a spec in `apps/e2e/test/` that calls
-  `testEachView` with a function that opens the view, measures it and returns its checks.
-- A known problem: write it up in `apps/e2e/FINDINGS.md` and list the check in
-  `apps/e2e/src/report/knownIssues.ts`, which reports it without failing the run.
-
-WebKit on Windows and Linux paints in software, so its frame times are held to a multiple of a
-plain page's measured on the same machine rather than to 60 fps, and Playwright cannot swipe in
-mobile WebKit, so pages there scroll from script one step per frame.
 
 ### Adding an endpoint
 

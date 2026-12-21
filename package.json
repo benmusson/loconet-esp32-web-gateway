@@ -17,8 +17,7 @@
     "test:host": "npm run test:host -w @loconet-gateway/tools --",
     "typecheck": "npm exec --workspaces -- tsc",
     "check": "biome ci . && npm run typecheck",
-    "format": "biome check --write .",
-    "smooth": "npm run generate && npm run smooth -w @loconet-gateway/e2e"
+    "format": "biome check --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
