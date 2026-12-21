@@ -26,7 +26,7 @@ if (root) {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <LazyMotion features={motionFeatures} strict>
-          <RouterProvider router={router} />
+          <RouterProvider router={router} useTransitions={false} />
         </LazyMotion>
       </QueryClientProvider>
     </StrictMode>
