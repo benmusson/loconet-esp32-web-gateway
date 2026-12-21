@@ -58,20 +58,20 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           . "$IDF_PATH/export.sh"
-          idf.py ${TAG:+-DPROJECT_VER="${TAG#v}"} build
-          cd build
+          idf.py -C firmware ${TAG:+-DPROJECT_VER="${TAG#v}"} build
+          cd firmware/build
           esptool.py --chip esp32 merge_bin -o loconet-esp32-web-gateway-merged.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: |
-            build/loconet-esp32-web-gateway.bin
-            build/loconet-esp32-web-gateway-merged.bin
-            build/loconet-esp32-web-gateway.elf
-            build/bootloader/bootloader.bin
-            build/partition_table/partition-table.bin
-            build/ota_data_initial.bin
-            build/flash_args
+            firmware/build/loconet-esp32-web-gateway.bin
+            firmware/build/loconet-esp32-web-gateway-merged.bin
+            firmware/build/loconet-esp32-web-gateway.elf
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/ota_data_initial.bin
+            firmware/build/flash_args
 
   format:
     runs-on: ubuntu-latest

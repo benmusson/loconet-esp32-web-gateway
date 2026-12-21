@@ -10,10 +10,11 @@ FetchContent_MakeAvailable(loconet cjson)
 add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
 target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
 
-get_filename_component(GATEWAY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
-set(GATEWAY_MAIN ${GATEWAY_ROOT}/main)
+get_filename_component(GATEWAY_FIRMWARE "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+get_filename_component(GATEWAY_ROOT "${GATEWAY_FIRMWARE}/.." ABSOLUTE)
+set(GATEWAY_MAIN ${GATEWAY_FIRMWARE}/main)
 set(GATEWAY_GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
-set(API_CODEC ${GATEWAY_ROOT}/components/api_codec)
+set(API_CODEC ${GATEWAY_FIRMWARE}/components/api_codec)
 
 include(${GATEWAY_ROOT}/tools/generate/cmake/generated.cmake)
 generated_check(

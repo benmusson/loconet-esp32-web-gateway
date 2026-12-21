@@ -49,7 +49,7 @@ if (missing.length > 0) {
   process.exit(1)
 }
 
-run('cmake', ['-S', 'test', '-B', build, ...configureArguments])
+run('cmake', ['-S', 'firmware/test', '-B', build, ...configureArguments])
 run('cmake', ['--build', build, '-j'])
 run(join(build, 'gateway_tests'))
 const { matched, failures } = checkContract(

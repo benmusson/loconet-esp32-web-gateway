@@ -46,13 +46,13 @@ for flashing at 0x0 and `flash_args`, and publishes the flasher page from `flash
 ## Build and flash
 
 The firmware build needs only ESP-IDF 5.5. The generated C files and the built web apps are committed in
-`generated/`, so `idf.py build` uses them as they are.
+`generated/`, so `idf.py -C firmware build` uses them as they are.
 
 ```powershell
 git clone https://github.com/benmusson/loconet-esp32-web-gateway.git
 cd loconet-esp32-web-gateway
-idf.py build
-idf.py -p COM6 -b 460800 flash monitor
+idf.py -C firmware build
+idf.py -C firmware -p COM6 -b 460800 flash monitor
 ```
 
 DIP switches 6 and 8 must be ON to flash. Use 460800 baud; the board's CP2102 corrupts data at 921600.
@@ -230,11 +230,11 @@ API schemas.
    typed, and `generated/c/api_routes.h` declares the handler with typed arguments, such as
    `esp_err_t api_drive_train(httpd_req_t *req, const ApiTrainDrive *body)`, and a reply function for each
    success status, such as `api_drive_train_accepted(req, &status)`.
-3. Write the handler in `main/api_<tag>.c`. It runs only after the body and parameters have been read and
+3. Write the handler in `firmware/main/api_<tag>.c`. It runs only after the body and parameters have been read and
    checked; a request that breaks a rule gets a 400 that names the field and the rule, such as
    `speed: must be at most 126`.
 4. Where the gateway keeps its own structs, such as layout state in loconet-c's types, convert them in
-   `main/api_map_*.c` so the compiler checks every field. Data that exists for the API uses the generated type
+   `firmware/main/api_map_*.c` so the compiler checks every field. Data that exists for the API uses the generated type
    itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new setting or status field
    needs C only where it is used.
 5. Commit the changes in `generated/` with the source.
@@ -258,7 +258,7 @@ checks every bound the schema gives; string lengths are counted in bytes. The C 
 listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
 one, a lenient decoder that keeps the default of a missing field. The train's settings are an `ApiTrainConfig`, its defaults
-are `api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has
+are `api_train_config_default`, and its saved settings are read leniently after `firmware/main/train_saved_migrate.c` has
 brought an older shape up to date.
 
 The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc or
@@ -268,7 +268,7 @@ container. Arguments after `--` go to cmake, so `npm run test:host -- -DGATEWAY_
 address and undefined behaviour sanitizers, as CI does. Without npm:
 
 ```sh
-cmake -S test -B build/host
+cmake -S firmware/test -B build/host
 cmake --build build/host
 ./build/host/gateway_tests
 ```
@@ -281,7 +281,7 @@ C is formatted with clang-format 21 (`.clang-format`), TypeScript with Biome (`b
 Update the firmware over the network:
 
 ```powershell
-curl.exe -X POST --data-binary "@build/loconet-esp32-web-gateway.bin" http://loconet-gw.local/api/system/firmware
+curl.exe -X POST --data-binary "@firmware/build/loconet-esp32-web-gateway.bin" http://loconet-gw.local/api/system/firmware
 ```
 
 The gateway restarts into the other OTA slot. `GET /api/status` shows `system.ota_state` as
@@ -294,7 +294,7 @@ dump with the ELF of the build that crashed:
 
 ```powershell
 curl.exe -o crash-dump.elf http://loconet-gw.local/api/system/crash-dump
-idf.py coredump-info -c crash-dump.elf
+idf.py -C firmware coredump-info -c crash-dump.elf
 curl.exe -X DELETE http://loconet-gw.local/api/system/crash-dump
 ```
 
@@ -310,8 +310,8 @@ Changes to the bootloader or partition table still need a serial flash.
 
 ## Flash layout
 
-16 MB: `nvs` (16 KB), `otadata`, `phy_init`, two 4 MB OTA app slots and a 64 KB `coredump` partition. The
-rest is unused.
+16 MB, from `firmware/partitions.csv`: `nvs` (16 KB), `otadata`, `phy_init`, two 4 MB OTA app slots and a
+64 KB `coredump` partition. The rest is unused.
 
 ## Hardware
 
