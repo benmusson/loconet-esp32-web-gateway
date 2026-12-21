@@ -1,3 +1,4 @@
+import mapTransform from '../../utils/mapTransform'
 import trackPoint, { type TrackGeometry } from '../../utils/trackPoint'
 import tunnelStretch from '../../utils/tunnelStretch'
 
@@ -12,9 +13,7 @@ function Portal({
 }) {
   const point = trackPoint(fraction, geometry)
   return (
-    <g
-      transform={`translate(${point.x.toFixed(1)} ${point.y.toFixed(1)}) rotate(${(point.angle + facing).toFixed(1)})`}
-    >
+    <g transform={mapTransform(point, point.angle + facing)}>
       <path className="map-portal" d="M-2 -15H6V15H-2Q-6 0 -2 -15Z" />
       <path className="map-portal-hole" d="M-2 -9Q-7 0 -2 9H2V-9Z" />
     </g>

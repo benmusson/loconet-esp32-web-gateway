@@ -17,10 +17,12 @@
   --map-window: #ffd66b;
   --map-pond: #cfe7f1;
   --map-snow: #ffffff;
-  --map-current: #c0342c;
   --map-next: #d99a00;
   --map-night: 0;
   --map-flake: #a9bccb;
+  --map-brass: #c9a24a;
+  --map-gold: #f2c14e;
+  --map-cream: #f6efd6;
   position: relative;
   margin: 0;
   overflow: hidden;
@@ -49,8 +51,7 @@
   --map-window: #ffc95e;
   --map-pond: #a9c3e0;
   --map-snow: #f2f6fb;
-  --map-current: #e0483f;
-  --map-next: #f2c14e;
+  --map-next: var(--map-gold);
   --map-night: 1;
   --map-flake: #ffffff;
 }
@@ -103,12 +104,12 @@
 }
 
 .map-moon-disc {
-  fill: #f6efd6;
+  fill: var(--map-cream);
   opacity: var(--map-night);
 }
 
 .map-moon-halo {
-  fill: #f6efd6;
+  fill: var(--map-cream);
   opacity: calc(var(--map-night) * 0.18);
 }
 
@@ -118,17 +119,17 @@
 
 .map-plaque-board {
   fill: #3b2a1e;
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 1.2;
 }
 
 .map-plaque-chains {
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 0.9;
 }
 
 .map-plaque-text {
-  fill: #f6efd6;
+  fill: var(--map-cream);
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-size: 12px;
   font-weight: 700;
@@ -138,19 +139,19 @@
 
 .map-plaque[data-station] .map-plaque-board {
   fill: #1f2a44;
-  stroke: #f2c14e;
+  stroke: var(--map-gold);
   stroke-width: 1.8;
 }
 
 .map-plaque[data-station] .map-plaque-text {
-  fill: #f2c14e;
+  fill: var(--map-gold);
   font-size: 13px;
   letter-spacing: 0.04em;
 }
 
 .map-plaque[data-current] .map-plaque-board {
   fill: #a8231f;
-  stroke: #f2c14e;
+  stroke: var(--map-gold);
 }
 
 .map-plaque[data-next] .map-plaque-board {
@@ -265,7 +266,7 @@
 }
 
 .map-sign-wide {
-  fill: #c9a24a;
+  fill: var(--map-brass);
 }
 
 .map-toy-red {
@@ -280,14 +281,15 @@
   fill: #4f86d9;
 }
 
-.map-station-canopy {
+.map-station-canopy,
+.map-canopy {
   fill: #2f5d43;
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 0.6;
 }
 
 .map-station-canopy-trim {
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 1;
   stroke-dasharray: 1.5 1.5;
 }
@@ -310,8 +312,7 @@
   fill: var(--map-tree);
 }
 
-.map-tree-snow,
-.map-house-snow {
+.map-tree-snow {
   fill: var(--map-snow);
 }
 
@@ -374,7 +375,7 @@
 }
 
 .map-sign {
-  fill: #c9a24a;
+  fill: var(--map-brass);
   stroke: #5b4520;
   stroke-width: 0.5;
 }
@@ -387,12 +388,6 @@
   fill: #f4efe2;
   stroke: #8a6d2a;
   stroke-width: 0.9;
-}
-
-.map-canopy {
-  fill: #2f5d43;
-  stroke: #c9a24a;
-  stroke-width: 0.6;
 }
 
 .map-wheel {
@@ -467,7 +462,7 @@
 }
 
 .map-star {
-  fill: #f2c14e;
+  fill: var(--map-gold);
   stroke: #a37a12;
   stroke-width: 0.4;
 }
@@ -477,7 +472,7 @@
 }
 
 .map-bauble-1 {
-  fill: #f2c14e;
+  fill: var(--map-gold);
 }
 
 .map-bauble-2 {
@@ -582,25 +577,26 @@
   fill: #f4f1ea;
 }
 
-.map-loco {
+.map-loco,
+.map-tender {
   fill: #1f4a35;
-  stroke: #f6efd6;
+  stroke: var(--map-cream);
   stroke-width: 1.1;
 }
 
 .map-loco-band {
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 1;
 }
 
 .map-loco-cab {
   fill: #1a3d2c;
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 0.8;
 }
 
 .map-loco-dome {
-  fill: #c9a24a;
+  fill: var(--map-brass);
 }
 
 .map-loco-chimney {
@@ -615,19 +611,13 @@
   fill: #8a8f96;
 }
 
-.map-tender {
-  fill: #1f4a35;
-  stroke: #f6efd6;
-  stroke-width: 1.1;
-}
-
 .map-coal {
   fill: #1d1d1d;
 }
 
 .map-carriage {
   fill: #7a2020;
-  stroke: #f6efd6;
+  stroke: var(--map-cream);
   stroke-width: 1.2;
 }
 
@@ -635,12 +625,8 @@
   fill: #e9e4d8;
 }
 
-.map-carriage-window {
-  fill: #ffd98a;
-}
-
 .map-carriage-line {
-  stroke: #c9a24a;
+  stroke: var(--map-brass);
   stroke-width: 0.7;
 }
 
@@ -658,7 +644,7 @@
 }
 
 .map-lost rect {
-  fill: #f6efd6;
+  fill: var(--map-cream);
   stroke: #8a6a24;
 }
 
@@ -700,7 +686,7 @@
 
 .map-arrival-sign {
   fill: #3b2a1e;
-  stroke: #f2c14e;
+  stroke: var(--map-gold);
   stroke-width: 1.4;
 }
 
@@ -709,7 +695,7 @@
 }
 
 .map-arrival-text {
-  fill: #f6efd6;
+  fill: var(--map-cream);
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-size: 11px;
   font-weight: 700;

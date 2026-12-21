@@ -12,6 +12,7 @@ import buildingFor from '../../utils/buildingFor'
 import describeStatus from '../../utils/describeStatus'
 import isMoving from '../../utils/isMoving'
 import isPowered from '../../utils/isPowered'
+import isTimetableRunning from '../../utils/isTimetableRunning'
 import numberedZones from '../../utils/numberedZones'
 import trainSound from '../../utils/trainSound'
 import zoneName from '../../utils/zoneName'
@@ -73,10 +74,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
     config.lights_function !== null &&
     (train.functions[config.lights_function] ?? false)
   const lost = train.zone === null || train.zone > zoneCount
-  const running =
-    train.mode === 'timetable' &&
-    train.state !== 'stopped' &&
-    train.state !== 'stalled'
+  const running = isTimetableRunning(train)
   const zones = numberedZones(config.zones).map(({ zone, number }) => ({
     zone,
     number,

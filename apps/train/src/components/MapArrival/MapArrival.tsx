@@ -1,3 +1,5 @@
+import mapTransform from '../../utils/mapTransform'
+
 export interface MapArrivalProps {
   x: number
   y: number
@@ -13,7 +15,7 @@ export default function MapArrival({ x, y, active }: MapArrivalProps) {
     <g
       className="map-arrival"
       data-active={active || undefined}
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+      transform={mapTransform({ x, y })}
       aria-hidden
     >
       <circle className="map-arrival-glow" r="22" fill="url(#map-glow)" />

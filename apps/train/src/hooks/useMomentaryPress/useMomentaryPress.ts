@@ -1,8 +1,8 @@
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useEffect, useRef } from 'react'
 
-export const HOLD_LIMIT_MS = 10_000
-export const MIN_PRESS_MS = 800
+const HOLD_LIMIT_MS = 10_000
+const MIN_PRESS_MS = 800
 
 function isPressKey(event: KeyboardEvent) {
   return event.key === ' ' || event.key === 'Enter'

@@ -1,3 +1,5 @@
+import mapTransform from '../../utils/mapTransform'
+
 export interface MapStationProps {
   x: number
   y: number
@@ -24,7 +26,7 @@ export default function MapStation({
       className="map-station"
       data-next={nextStop || undefined}
       data-boarding={trainHere || undefined}
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`}
+      transform={mapTransform({ x, y }, angle)}
       aria-hidden
     >
       <rect

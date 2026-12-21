@@ -1,9 +1,9 @@
 import { Alert, Button, Card, Icon, useAsyncAction } from '@esp32-web/ui'
-import { ErrorText, gatewayNow } from '@loconet-gateway/common'
+import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'
 
 import useTrain from '../../hooks/useTrain'
-import { driveTrain, saveSettings, trainStore } from '../../store'
+import { driveLap, driveTrain, gatewayClock, saveSettings } from '../../store'
 import learnedLapComplete from '../../utils/learnedLapComplete'
 import learnSpots from '../../utils/learnSpots'
 import type { SetupStepProps } from './setupStep'
@@ -38,16 +38,8 @@ export default function SetupLap({
       await saveSettings(config)
       onLearned([])
       setFinished(false)
-      setStartedAt(gatewayNow(trainStore.getState().clockOffset) ?? 0)
-      const lights =
-        config.lights_function === null
-          ? undefined
-          : { [String(config.lights_function)]: true }
-      await driveTrain({
-        speed: config.timetable.regular_speed,
-        direction: 'forward',
-        functions: lights,
-      })
+      setStartedAt(gatewayClock())
+      await driveLap(config)
     })
 
   const stop = () =>

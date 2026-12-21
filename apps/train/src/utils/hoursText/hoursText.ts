@@ -20,15 +20,6 @@ export function opensText(
 }
 
 /**
- * When the station closes, such as `Closes 9:00 pm`.
- * @param hours The opening hours.
- * @param locale A BCP 47 locale; the browser's when left out.
- */
-export function closesText(hours: TrainHours, locale?: string): string {
-  return `Closes ${formatClock(hours.close, locale)}`
-}
-
-/**
  * The opening hours in a line, such as `Open 5:00 pm to 9:00 pm`.
  * @param hours The opening hours.
  * @param locale A BCP 47 locale; the browser's when left out.
@@ -53,5 +44,7 @@ export function hoursNowText(
   locale?: string
 ): string | null {
   if (!hours.enabled) return null
-  return open ? closesText(hours, locale) : opensText(hours, time, locale)
+  return open
+    ? `Closes ${formatClock(hours.close, locale)}`
+    : opensText(hours, time, locale)
 }

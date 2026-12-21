@@ -57,8 +57,6 @@ const loops = {
   burst: { keyframes: rise(2, -18, 0.6, 2.4), duration: 800 },
 } satisfies Record<string, LoopSpec>
 
-export type LoopName = keyof typeof loops
-
 export default loops
 
 /**

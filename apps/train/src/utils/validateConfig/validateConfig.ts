@@ -1,26 +1,59 @@
 import type { TrainConfig } from '@loconet-gateway/api'
 
+import {
+  BUTTON_LABEL_LENGTH,
+  BUTTON_LIMIT,
+  RANGES,
+  type Range,
+  ZONE_LIMIT,
+  ZONE_NAME_LENGTH,
+} from '../configLimits'
+
 export type ConfigErrors = Record<string, string>
 
 const CLOCK_TIME = /^([01][0-9]|2[0-3]):[0-5][0-9]$/
 
 const SPEEDS = ['leisurely_speed', 'regular_speed', 'express_speed'] as const
 
-const PERCENTS = [
-  'reverse_percent',
-  'extra_laps_percent',
-  'pace_percent',
-] as const
+const ZONE_RANGES = {
+  approach_speed: RANGES.speed,
+  stop_delay_s: RANGES.stopDelay,
+  timeout_s: RANGES.zoneTimeout,
+}
+
+const TIMETABLE_RANGES = {
+  dwell_min_s: RANGES.dwell,
+  dwell_max_s: RANGES.dwell,
+  reverse_percent: RANGES.percent,
+  extra_laps_percent: RANGES.percent,
+  pace_percent: RANGES.percent,
+  extra_laps_max: RANGES.extraLaps,
+}
 
 function wholeNumber(
   errors: ConfigErrors,
   path: string,
   value: number,
-  min: number,
-  max: number
+  { min, max }: Range
 ): void {
   if (!Number.isInteger(value) || value < min || value > max) {
     errors[path] = `Enter a whole number from ${min} to ${max}.`
+  }
+}
+
+function wholeNumbers<T extends Record<keyof R, number>, R extends object>(
+  errors: ConfigErrors,
+  path: string,
+  values: T,
+  ranges: R
+): void {
+  for (const field of Object.keys(ranges) as (keyof R & string)[]) {
+    wholeNumber(
+      errors,
+      `${path}.${field}`,
+      values[field],
+      ranges[field] as Range
+    )
   }
 }
 
@@ -36,39 +69,46 @@ function text(
 
 function validateZones(config: TrainConfig, errors: ConfigErrors): void {
   if (config.zones.length === 0) errors.zones = 'Add at least one zone.'
-  if (config.zones.length > 8) errors.zones = 'Use 8 zones or fewer.'
+  if (config.zones.length > ZONE_LIMIT) {
+    errors.zones = `Use ${ZONE_LIMIT} zones or fewer.`
+  }
   if (!config.zones.some((zone) => zone.station)) {
     errors.zones ??= 'Pick at least one station.'
   }
   const sensors = config.zones.map((zone) => zone.sensor)
   config.zones.forEach((zone, index) => {
     const path = `zones.${index}`
-    text(errors, `${path}.name`, zone.name, 23)
-    wholeNumber(errors, `${path}.sensor`, zone.sensor, 1, 2048)
+    text(errors, `${path}.name`, zone.name, ZONE_NAME_LENGTH)
+    wholeNumber(errors, `${path}.sensor`, zone.sensor, RANGES.sensor)
     if (sensors.indexOf(zone.sensor) !== index) {
       errors[`${path}.sensor`] ??= 'Another zone uses this track spot.'
     }
-    wholeNumber(errors, `${path}.approach_speed`, zone.approach_speed, 0, 126)
-    wholeNumber(errors, `${path}.stop_delay_s`, zone.stop_delay_s, 0, 600)
-    wholeNumber(errors, `${path}.timeout_s`, zone.timeout_s, 5, 600)
+    wholeNumbers(errors, path, zone, ZONE_RANGES)
   })
 }
 
 function validateTrain(config: TrainConfig, errors: ConfigErrors): void {
-  wholeNumber(errors, 'address', config.address, 0, 9999)
-  wholeNumber(errors, 'speed_limit', config.speed_limit, 0, 126)
+  wholeNumber(errors, 'address', config.address, RANGES.address)
+  wholeNumber(errors, 'speed_limit', config.speed_limit, RANGES.speed)
   if (config.lights_function !== null) {
-    wholeNumber(errors, 'lights_function', config.lights_function, 0, 28)
+    wholeNumber(
+      errors,
+      'lights_function',
+      config.lights_function,
+      RANGES.functionNumber
+    )
   }
 }
 
 function validateFunctions(config: TrainConfig, errors: ConfigErrors): void {
-  if (config.functions.length > 8) errors.functions = 'Use 8 buttons or fewer.'
+  if (config.functions.length > BUTTON_LIMIT) {
+    errors.functions = `Use ${BUTTON_LIMIT} buttons or fewer.`
+  }
   const numbers = config.functions.map((button) => button.number)
   config.functions.forEach((button, index) => {
     const path = `functions.${index}`
-    text(errors, `${path}.label`, button.label, 15)
-    wholeNumber(errors, `${path}.number`, button.number, 0, 28)
+    text(errors, `${path}.label`, button.label, BUTTON_LABEL_LENGTH)
+    wholeNumber(errors, `${path}.number`, button.number, RANGES.functionNumber)
     if (numbers.indexOf(button.number) !== index) {
       errors[`${path}.number`] ??=
         'Another button uses this button on the train.'
@@ -80,29 +120,18 @@ function validateTimetable(config: TrainConfig, errors: ConfigErrors): void {
   const { timetable } = config
   for (const field of SPEEDS) {
     const path = `timetable.${field}`
-    wholeNumber(errors, path, timetable[field], 1, 126)
+    wholeNumber(errors, path, timetable[field], RANGES.tripSpeed)
     if (!errors[path] && timetable[field] > config.speed_limit) {
       errors[path] = 'Keep it at or below the top speed.'
     }
   }
-  wholeNumber(errors, 'timetable.dwell_min_s', timetable.dwell_min_s, 0, 3600)
-  wholeNumber(errors, 'timetable.dwell_max_s', timetable.dwell_max_s, 0, 3600)
+  wholeNumbers(errors, 'timetable', timetable, TIMETABLE_RANGES)
   if (
     !errors['timetable.dwell_max_s'] &&
     timetable.dwell_max_s < timetable.dwell_min_s
   ) {
     errors['timetable.dwell_max_s'] = 'Make it at least the shortest wait.'
   }
-  for (const field of PERCENTS) {
-    wholeNumber(errors, `timetable.${field}`, timetable[field], 0, 100)
-  }
-  wholeNumber(
-    errors,
-    'timetable.extra_laps_max',
-    timetable.extra_laps_max,
-    1,
-    3
-  )
 }
 
 function validateHours(config: TrainConfig, errors: ConfigErrors): void {

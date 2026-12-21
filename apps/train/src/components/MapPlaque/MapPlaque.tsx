@@ -1,3 +1,4 @@
+import mapTransform from '../../utils/mapTransform'
 import plaqueWidth from '../../utils/plaqueWidth'
 
 export interface MapPlaqueProps {
@@ -30,7 +31,7 @@ export default function MapPlaque({
       data-current={current || undefined}
       data-next={next || undefined}
       data-station={station || undefined}
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+      transform={mapTransform({ x, y })}
     >
       {hanging && (
         <path

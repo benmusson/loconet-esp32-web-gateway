@@ -45,7 +45,6 @@
     .ui-card-title,
     .setup-header h1,
     .status-card-headline,
-    .tonight-title,
     .season-card h2
   ) {
   font-family: var(--serif);
@@ -95,13 +94,7 @@
   }
 }
 
-:root[data-theme="christmas"] .train-app .map-zone-label {
-  font-family: var(--serif);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-:root[data-theme="christmas"] .train-app :is(.status-card, .tonight) {
+:root[data-theme="christmas"] .train-app .status-card {
   --ui-muted-foreground: #6b5d4f;
   --ui-warning: #8a5a00;
   --ui-success: #2f6b4a;

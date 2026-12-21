@@ -1,5 +1,5 @@
 import offsetPoint from '../offsetPoint'
-import trackPoint, { LANDSCAPE, type TrackGeometry } from '../trackPoint'
+import trackPoint, { type TrackGeometry } from '../trackPoint'
 import zoneSpan from '../zoneSpan'
 
 export interface ZoneScenery {
@@ -9,7 +9,7 @@ export interface ZoneScenery {
   arrival: { x: number; y: number }
 }
 
-export const BUILDING_DISTANCE = 48
+const BUILDING_DISTANCE = 48
 const PLAQUE_DISTANCE = 23
 const PLAQUE_BELOW = 23
 const PLATFORM_DISTANCE = 17
@@ -24,12 +24,12 @@ const ARRIVAL_HALF_WIDTH = 36
  * just above the building, or below it where the nameplate is above, and never past the edge.
  * @param zone The zone number, counted from 1.
  * @param zoneCount How many zones the loop has.
- * @param geometry The track's shape; wide unless given.
+ * @param geometry The track's shape.
  */
 export default function zoneScenery(
   zone: number,
   zoneCount: number,
-  geometry: TrackGeometry = LANDSCAPE
+  geometry: TrackGeometry
 ): ZoneScenery {
   const { center } = zoneSpan(zone, zoneCount)
   const point = trackPoint(center, geometry)

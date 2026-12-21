@@ -1,7 +1,10 @@
 import { Input, Switch } from '@esp32-web/ui'
 import type { TrainZone } from '@loconet-gateway/api'
 
+import NumberInput from '../../components/NumberInput'
+import { RANGES, ZONE_NAME_LENGTH } from '../../utils/configLimits'
 import numberedZones from '../../utils/numberedZones'
+import replaceAt from '../../utils/replaceAt'
 import type { SetupStepProps } from './setupStep'
 
 /**
@@ -14,10 +17,7 @@ export default function SetupStops({
   onChange,
 }: SetupStepProps) {
   const update = (index: number, zone: TrainZone) =>
-    onChange({
-      ...config,
-      zones: config.zones.map((current, at) => (at === index ? zone : current)),
-    })
+    onChange({ ...config, zones: replaceAt(config.zones, index, zone) })
   return (
     <>
       <p className="setup-intro">
@@ -36,7 +36,7 @@ export default function SetupStops({
                 </span>
                 <Input
                   value={zone.name}
-                  maxLength={23}
+                  maxLength={ZONE_NAME_LENGTH}
                   aria-label={`Name of place ${number}`}
                   aria-invalid={errors[`${path}.name`] ? true : undefined}
                   onChange={(event) =>
@@ -63,21 +63,12 @@ export default function SetupStops({
           {numberedZones(config.zones).map(({ zone, number }) => (
             <li key={number}>
               <span>{zone.name}</span>
-              <Input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={2048}
-                value={Number.isNaN(zone.sensor) ? '' : zone.sensor}
+              <NumberInput
+                {...RANGES.sensor}
+                value={zone.sensor}
                 aria-label={`Track spot of ${zone.name}`}
-                onChange={(event) =>
-                  update(number - 1, {
-                    ...zone,
-                    sensor:
-                      event.target.value === ''
-                        ? Number.NaN
-                        : Number(event.target.value),
-                  })
+                onValueChange={(sensor) =>
+                  update(number - 1, { ...zone, sensor })
                 }
               />
             </li>

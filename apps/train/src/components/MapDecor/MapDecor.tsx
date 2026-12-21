@@ -1,4 +1,5 @@
 import type { TrackGeometry } from '../../utils/trackPoint'
+import MapFir from '../MapFir'
 
 type Spot = [x: number, y: number, scale: number]
 
@@ -58,16 +59,6 @@ function Cottage() {
   )
 }
 
-function Fir() {
-  return (
-    <>
-      <path className="map-tree-leaves" d="M0 -15 8 -4H4L10 5H-10L-4 -4H-8Z" />
-      <path className="map-tree-snow" d="M0 -15 4 -9.5H-4Z" />
-      <rect className="map-tree-trunk" x="-1.5" y="5" width="3" height="4" />
-    </>
-  )
-}
-
 /**
  * Scenery that makes the village feel full: extra cottages and firs of different sizes in the
  * open snow. Dimmer than the zone buildings so they stay in front.
@@ -86,13 +77,7 @@ export default function MapDecor({ geometry }: { geometry: TrackGeometry }) {
         </g>
       ))}
       {layout.firs.map(([x, y, scale]) => (
-        <g
-          key={`fir-${x}-${y}`}
-          className="map-tree"
-          transform={`translate(${x} ${y}) scale(${scale})`}
-        >
-          <Fir />
-        </g>
+        <MapFir key={`fir-${x}-${y}`} x={x} y={y} scale={scale} />
       ))}
     </g>
   )

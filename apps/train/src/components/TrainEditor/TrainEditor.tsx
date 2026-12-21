@@ -1,6 +1,7 @@
 import { Card, Field, Select } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
 
+import { FUNCTION_NUMBERS, RANGES } from '../../utils/configLimits'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
 
@@ -12,7 +13,7 @@ export interface TrainEditorProps {
 
 const lightsChoices = [
   { value: 'none', label: 'No lights' },
-  ...Array.from({ length: 29 }, (_, number) => ({
+  ...FUNCTION_NUMBERS.map((number) => ({
     value: String(number),
     label: `Button ${number} on the train`,
   })),
@@ -32,8 +33,7 @@ export default function TrainEditor({
         <NumberField
           label="Train number"
           value={config.address}
-          min={0}
-          max={9999}
+          {...RANGES.address}
           error={errors.address}
           onValueChange={(address) => onChange({ ...config, address })}
         />
@@ -41,8 +41,7 @@ export default function TrainEditor({
           label="Top speed"
           hint="The fastest anyone can drive it"
           value={config.speed_limit}
-          min={0}
-          max={126}
+          {...RANGES.speed}
           error={errors.speed_limit}
           onValueChange={(speed_limit) => onChange({ ...config, speed_limit })}
         />

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { trainConfig } from '../../../../common/test/fixtures'
 import hoursText, {
-  closesText,
   hoursNowText,
   opensText,
 } from '../../../src/utils/hoursText'
@@ -18,9 +17,6 @@ describe('hoursText', () => {
     expect(opensText(hours, '09:00', 'en-GB')).toBe('Opens 17:00')
     expect(opensText(hours, '22:00', 'en-GB')).toBe('Opens tomorrow at 17:00')
     expect(opensText(hours, null, 'en-US')).toBe('Opens 5:00 pm')
-  })
-  it('says when it closes', () => {
-    expect(closesText(hours, 'en-US')).toBe('Closes 9:00 pm')
   })
   it('gives what matters now', () => {
     expect(hoursNowText(hours, true, '18:00', 'en-GB')).toBe('Closes 21:00')

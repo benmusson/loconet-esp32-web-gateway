@@ -1,8 +1,10 @@
 import { Input, Switch } from '@esp32-web/ui'
 import type { TrainZone } from '@loconet-gateway/api'
 
+import { RANGES, ZONE_NAME_LENGTH } from '../../utils/configLimits'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
+import NumberInput from '../NumberInput'
 
 export interface ZoneRowProps {
   zone: TrainZone
@@ -38,7 +40,7 @@ export default function ZoneRow({
           </span>
           <Input
             value={zone.name}
-            maxLength={23}
+            maxLength={ZONE_NAME_LENGTH}
             aria-label={`Name of zone ${number}`}
             aria-invalid={error('name') ? true : undefined}
             onChange={(event) =>
@@ -50,23 +52,12 @@ export default function ZoneRow({
           <span className="zone-row-caption" aria-hidden>
             Track spot
           </span>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={2048}
-            value={Number.isNaN(zone.sensor) ? '' : zone.sensor}
+          <NumberInput
+            {...RANGES.sensor}
+            value={zone.sensor}
             aria-label={`Track spot of zone ${number}`}
             aria-invalid={error('sensor') ? true : undefined}
-            onChange={(event) =>
-              onChange({
-                ...zone,
-                sensor:
-                  event.target.value === ''
-                    ? Number.NaN
-                    : Number(event.target.value),
-              })
-            }
+            onValueChange={(sensor) => onChange({ ...zone, sensor })}
           />
         </div>
         <Switch
@@ -89,8 +80,7 @@ export default function ZoneRow({
                 label="Arrival speed"
                 hint="In the zone before and into the station"
                 value={zone.approach_speed}
-                min={0}
-                max={126}
+                {...RANGES.speed}
                 error={error('approach_speed')}
                 onValueChange={(approach_speed) =>
                   onChange({ ...zone, approach_speed })
@@ -99,8 +89,7 @@ export default function ZoneRow({
               <NumberField
                 label="Seconds before stopping"
                 value={zone.stop_delay_s}
-                min={0}
-                max={600}
+                {...RANGES.stopDelay}
                 error={error('stop_delay_s')}
                 onValueChange={(stop_delay_s) =>
                   onChange({ ...zone, stop_delay_s })
@@ -112,8 +101,7 @@ export default function ZoneRow({
             label="Seconds to cross this zone"
             hint="At regular speed. Longer than this and the train is stopped."
             value={zone.timeout_s}
-            min={5}
-            max={600}
+            {...RANGES.zoneTimeout}
             error={error('timeout_s')}
             onValueChange={(timeout_s) => onChange({ ...zone, timeout_s })}
           />

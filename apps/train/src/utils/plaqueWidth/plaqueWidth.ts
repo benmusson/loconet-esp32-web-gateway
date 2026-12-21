@@ -1,4 +1,4 @@
-export const PLAQUE_LETTERS = 14
+const PLAQUE_LETTERS = 14
 
 /**
  * The text on a zone's nameplate, shortened to fit, and how wide the plate is drawn.

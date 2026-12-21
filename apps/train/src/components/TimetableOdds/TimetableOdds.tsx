@@ -1,5 +1,6 @@
 import type { TrainTimetable } from '@loconet-gateway/api'
 
+import { RANGES } from '../../utils/configLimits'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
 
@@ -13,21 +14,22 @@ const FIELDS = [
   {
     field: 'reverse_percent',
     label: 'Chance of changing direction, %',
-    min: 0,
-    max: 100,
+    range: RANGES.percent,
   },
   {
     field: 'extra_laps_percent',
     label: 'Chance of extra laps, %',
-    min: 0,
-    max: 100,
+    range: RANGES.percent,
   },
-  { field: 'extra_laps_max', label: 'Most extra laps', min: 1, max: 3 },
+  {
+    field: 'extra_laps_max',
+    label: 'Most extra laps',
+    range: RANGES.extraLaps,
+  },
   {
     field: 'pace_percent',
     label: 'Chance of leisurely or express, %',
-    min: 0,
-    max: 100,
+    range: RANGES.percent,
   },
 ] as const
 
@@ -44,13 +46,12 @@ export default function TimetableOdds({
     <details className="timetable-odds">
       <summary>Fine tuning</summary>
       <div className="field-row">
-        {FIELDS.map(({ field, label, min, max }) => (
+        {FIELDS.map(({ field, label, range }) => (
           <NumberField
             key={field}
             label={label}
             value={timetable[field]}
-            min={min}
-            max={max}
+            {...range}
             error={errors[`timetable.${field}`]}
             onValueChange={(value) =>
               onChange({ ...timetable, [field]: value })

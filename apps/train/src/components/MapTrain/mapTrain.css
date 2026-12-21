@@ -49,7 +49,7 @@
   left: -7px;
   width: 14px;
   height: 14px;
-  border: 1.6px solid #f2c14e;
+  border: 1.6px solid var(--map-gold);
 }
 
 .map-sound-steam {

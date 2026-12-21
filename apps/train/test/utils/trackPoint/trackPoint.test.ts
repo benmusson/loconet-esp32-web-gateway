@@ -1,36 +1,42 @@
 import { describe, expect, it } from 'vitest'
 
 import trackPoint, {
+  LANDSCAPE,
   PORTRAIT,
-  TRACK,
   trackLength,
 } from '../../../src/utils/trackPoint'
 
-const { centerX, centerY, straight, radius } = TRACK
+const { centerX, centerY, straight, radius } = LANDSCAPE
 const perimeter = 2 * straight + 2 * Math.PI * radius
 
 describe('trackPoint', () => {
   it('starts at the left end of the top straight heading right', () => {
-    expect(trackPoint(0)).toEqual({
+    expect(trackPoint(0, LANDSCAPE)).toEqual({
       x: centerX - straight / 2,
       y: centerY - radius,
       angle: 0,
     })
   })
   it('reaches the right end of the loop half way round the first bend', () => {
-    const point = trackPoint((straight + (Math.PI * radius) / 2) / perimeter)
+    const point = trackPoint(
+      (straight + (Math.PI * radius) / 2) / perimeter,
+      LANDSCAPE
+    )
     expect(point.x).toBeCloseTo(centerX + straight / 2 + radius)
     expect(point.y).toBeCloseTo(centerY)
     expect(point.angle).toBeCloseTo(90)
   })
   it('runs back along the bottom straight', () => {
-    const point = trackPoint((straight * 1.5 + Math.PI * radius) / perimeter)
+    const point = trackPoint(
+      (straight * 1.5 + Math.PI * radius) / perimeter,
+      LANDSCAPE
+    )
     expect(point.x).toBeCloseTo(centerX)
     expect(point).toMatchObject({ y: centerY + radius, angle: 180 })
   })
   it('wraps fractions outside 0..1', () => {
-    expect(trackPoint(1.25)).toEqual(trackPoint(0.25))
-    expect(trackPoint(-0.75)).toEqual(trackPoint(0.25))
+    expect(trackPoint(1.25, LANDSCAPE)).toEqual(trackPoint(0.25, LANDSCAPE))
+    expect(trackPoint(-0.75, LANDSCAPE)).toEqual(trackPoint(0.25, LANDSCAPE))
   })
 })
 

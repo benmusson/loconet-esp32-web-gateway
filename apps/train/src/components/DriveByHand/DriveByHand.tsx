@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import useManualSpeed from '../../hooks/useManualSpeed'
 import { driveTrain } from '../../store'
+import isTimetableRunning from '../../utils/isTimetableRunning'
 import speedWords from '../../utils/speedWords'
 import './driveByHand.css'
 
@@ -20,39 +21,30 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'reverse', label: 'Backward' },
 ]
 
-function timetableRunning(train: TrainStatus): boolean {
-  return (
-    train.mode === 'timetable' &&
-    train.state !== 'stopped' &&
-    train.state !== 'stalled'
-  )
-}
-
 /**
  * Driving by hand: a big throttle with Slower, Stop and Faster and a choice of direction, folded
  * away until opened. While the timetable runs the controls wait for "Take over", so nobody stops
- * it by accident. It opens by
- * itself while someone drives and closes on a tap outside.
+ * it by accident. It opens by itself while someone drives and closes on a tap outside.
  */
 export default function DriveByHand({ train, config }: DriveByHandProps) {
   const manual = useManualSpeed(config.speed_limit)
   const [open, setOpen] = useState(false)
   const [takenOver, setTakenOver] = useState(false)
   const [interrupted, setInterrupted] = useState(false)
-  const wasRunning = useRef(timetableRunning(train))
+  const wasRunning = useRef(isTimetableRunning(train))
   const panel = useRef<HTMLDetailsElement>(null)
   const driving = train.mode === 'manual' && train.speed > 0
-  const locked = timetableRunning(train) && !takenOver
+  const locked = isTimetableRunning(train) && !takenOver
   const speed = manual.speed ?? train.speed
   const limit = Math.max(1, config.speed_limit)
   const words = speedWords(speed, limit)
   const turn = useAsyncAction()
 
   useEffect(() => {
-    if (!timetableRunning(train)) setTakenOver(false)
+    if (!isTimetableRunning(train)) setTakenOver(false)
     if (train.mode === 'timetable') setInterrupted(false)
     else if (wasRunning.current && train.speed > 0) setInterrupted(true)
-    wasRunning.current = timetableRunning(train)
+    wasRunning.current = isTimetableRunning(train)
   }, [train])
 
   useEffect(() => {

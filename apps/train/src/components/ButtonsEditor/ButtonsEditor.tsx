@@ -1,6 +1,13 @@
 import { Button, Card, Field, Input, Switch } from '@esp32-web/ui'
 import type { TrainFunction } from '@loconet-gateway/api'
 
+import {
+  BUTTON_LABEL_LENGTH,
+  BUTTON_LIMIT,
+  FUNCTION_NUMBERS,
+  RANGES,
+} from '../../utils/configLimits'
+import replaceAt from '../../utils/replaceAt'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import NumberField from '../NumberField'
 
@@ -9,8 +16,6 @@ export interface ButtonsEditorProps {
   errors: ConfigErrors
   onChange: (buttons: TrainFunction[]) => void
 }
-
-const BUTTON_LIMIT = 8
 
 /**
  * The extra buttons shown on the home screen, such as a bell or a whistle.
@@ -21,11 +26,9 @@ export default function ButtonsEditor({
   onChange,
 }: ButtonsEditorProps) {
   const update = (index: number, button: TrainFunction) =>
-    onChange(buttons.map((current, at) => (at === index ? button : current)))
+    onChange(replaceAt(buttons, index, button))
   const used = new Set(buttons.map((button) => button.number))
-  const free = Array.from({ length: 29 }, (_, number) => number).find(
-    (number) => !used.has(number)
-  )
+  const free = FUNCTION_NUMBERS.find((number) => !used.has(number))
 
   return (
     <Card description="Extra buttons on the home screen, such as a bell or a whistle. Hold buttons work only while pressed.">
@@ -37,7 +40,7 @@ export default function ButtonsEditor({
               <Field label="Label" error={errors[`${path}.label`]}>
                 <Input
                   value={button.label}
-                  maxLength={15}
+                  maxLength={BUTTON_LABEL_LENGTH}
                   aria-invalid={errors[`${path}.label`] ? true : undefined}
                   onChange={(event) =>
                     update(index, { ...button, label: event.target.value })
@@ -47,8 +50,7 @@ export default function ButtonsEditor({
               <NumberField
                 label="Button on the train"
                 value={button.number}
-                min={0}
-                max={28}
+                {...RANGES.functionNumber}
                 error={errors[`${path}.number`]}
                 onValueChange={(number) => update(index, { ...button, number })}
               />

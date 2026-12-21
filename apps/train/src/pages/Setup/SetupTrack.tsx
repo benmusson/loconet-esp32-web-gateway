@@ -4,6 +4,7 @@ import { ErrorText } from '@loconet-gateway/common'
 import NumberField from '../../components/NumberField'
 import useTrain from '../../hooks/useTrain'
 import { turnPowerOn } from '../../store'
+import { RANGES } from '../../utils/configLimits'
 import speedLevel, {
   type SpeedLevel,
   timetableSpeeds,
@@ -60,8 +61,7 @@ export default function SetupTrack({
               label="Train number"
               hint="The address set in the train."
               value={config.address}
-              min={0}
-              max={9999}
+              {...RANGES.address}
               error={errors.address}
               onValueChange={(address) => onChange({ ...config, address })}
             />
