@@ -7,8 +7,9 @@ import settingsView from '../../../../../src/features/settings/utils/settingsVie
 describe('settingsView', () => {
   const config = trainConfig()
 
-  it('opens the timetable, a place or a button', () => {
+  it('opens the timetable, the clock, a place or a button', () => {
     expect(settingsView(['timetable'], config)).toEqual({ page: 'timetable' })
+    expect(settingsView(['clock'], config)).toEqual({ page: 'clock' })
     expect(settingsView(['places', '8'], config)).toEqual({
       page: 'place',
       number: 8,

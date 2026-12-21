@@ -8,7 +8,7 @@ import { createTrainWorld, type TrainWorld } from '../../src/train/world.ts'
 export interface FakeWorld {
   world: TrainWorld
   events: Event[]
-  clock: { ms: number; power: boolean; date: Date }
+  clock: { ms: number; power: boolean; date: Date | null }
   advance: (ms: number, step?: number) => void
 }
 
@@ -17,18 +17,19 @@ const TICK_MS = 100
 /**
  * A simulated train on a fake clock that collects its events as the gateway would send them.
  * @param flags The simulator's flags, without dashes.
- * @param date The wall clock time it starts at.
+ * @param date The wall clock time it starts at, or null for a clock that is not set.
  */
 export function fakeWorld(
   flags: string[] = [],
-  date = new Date('2026-12-20T20:00:00Z')
+  date: Date | null = new Date('2026-12-20T20:00:00Z')
 ): FakeWorld {
   const clock = { ms: 1000, power: true, date }
   const events: Event[] = []
   const world: TrainWorld = createTrainWorld({
     flags: (name) => flags.includes(name),
     now: () => clock.ms,
-    clock: () => new Date(clock.date.getTime() + clock.ms),
+    clock: () =>
+      clock.date === null ? null : new Date(clock.date.getTime() + clock.ms),
     powered: () => clock.power,
     seed: 12345,
     io: {

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: f07df19f5bf28507c403c817225f8487814eea341ad95199026b5fd167824219 */
+/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
 
 #include "api_types.h"
 
@@ -46,6 +46,17 @@ static const ApiCodecEnum api_status_system_ota_state_enum = {
     .count = API_STATUS_SYSTEM_OTA_STATE_COUNT,
 };
 
+const char *const api_clock_source_names[API_CLOCK_SOURCE_COUNT] = {
+    [API_CLOCK_SOURCE_NETWORK] = "network",
+    [API_CLOCK_SOURCE_MANUAL] = "manual",
+    [API_CLOCK_SOURCE_UNSET] = "unset",
+};
+
+static const ApiCodecEnum api_clock_source_enum = {
+    .names = api_clock_source_names,
+    .count = API_CLOCK_SOURCE_COUNT,
+};
+
 static const ApiCodecField api_status_system_fields[] = {
     {
         .name = "uptime_ms",
@@ -89,6 +100,12 @@ static const ApiCodecField api_status_system_fields[] = {
         .flags = API_CODEC_NULLABLE,
         API_CODEC_MEMBER(ApiStatusSystem, time),
         .has_offset = offsetof(ApiStatusSystem, has_time),
+    },
+    {
+        .name = "clock",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiStatusSystem, clock),
+        .rule.enumeration = &api_clock_source_enum,
     },
 };
 
@@ -1082,6 +1099,45 @@ cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *const value) {
     return api_codec_encode(&api_train_zone_stats_codec, value);
 }
 
+const char *const api_weekday_names[API_WEEKDAY_COUNT] = {
+    [API_WEEKDAY_MONDAY] = "monday",
+    [API_WEEKDAY_TUESDAY] = "tuesday",
+    [API_WEEKDAY_WEDNESDAY] = "wednesday",
+    [API_WEEKDAY_THURSDAY] = "thursday",
+    [API_WEEKDAY_FRIDAY] = "friday",
+    [API_WEEKDAY_SATURDAY] = "saturday",
+    [API_WEEKDAY_SUNDAY] = "sunday",
+};
+
+static const ApiCodecEnum api_weekday_enum = {
+    .names = api_weekday_names,
+    .count = API_WEEKDAY_COUNT,
+};
+
+static const ApiCodecField api_train_opening_fields[] = {
+    {
+        .name = "day",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainOpening, day),
+        .rule.enumeration = &api_weekday_enum,
+    },
+    {
+        .name = "time",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTrainOpening, time),
+    },
+};
+
+static const ApiCodecType api_train_opening_codec = {
+    .fields = api_train_opening_fields,
+    .field_count = sizeof(api_train_opening_fields) / sizeof(api_train_opening_fields[0]),
+    .size = sizeof(ApiTrainOpening),
+};
+
+cJSON *api_train_opening_to_json(const ApiTrainOpening *const value) {
+    return api_codec_encode(&api_train_opening_codec, value);
+}
+
 static const ApiCodecField api_train_status_hours_fields[] = {
     {
         .name = "scheduled",
@@ -1092,6 +1148,21 @@ static const ApiCodecField api_train_status_hours_fields[] = {
         .name = "open",
         .kind = API_CODEC_BOOL,
         API_CODEC_MEMBER(ApiTrainStatusHours, open),
+    },
+    {
+        .name = "opens",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatusHours, opens),
+        .has_offset = offsetof(ApiTrainStatusHours, has_opens),
+        .rule.type = &api_train_opening_codec,
+    },
+    {
+        .name = "closes",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatusHours, closes),
+        .has_offset = offsetof(ApiTrainStatusHours, has_closes),
     },
 };
 
@@ -1225,6 +1296,14 @@ static const ApiCodecField api_train_status_fields[] = {
         API_CODEC_MEMBER(ApiTrainStatus, time),
         .has_offset = offsetof(ApiTrainStatus, has_time),
     },
+    {
+        .name = "day",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, day),
+        .has_offset = offsetof(ApiTrainStatus, has_day),
+        .rule.enumeration = &api_weekday_enum,
+    },
 };
 
 static const ApiCodecType api_train_status_codec = {
@@ -1279,6 +1358,119 @@ bool api_train_drive_from_json(const cJSON *const json, ApiTrainDrive *const out
 }
 
 static const ApiCodecText api_text_1 = {.min_length = 1};
+
+static const ApiCodecField api_train_function_fields[] = {
+    {
+        .name = "number",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainFunction, number),
+        .rule.range = &api_range_0_28,
+    },
+    {
+        .name = "label",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTrainFunction, label),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "momentary",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainFunction, momentary),
+    },
+    {
+        .name = "lights",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainFunction, lights),
+    },
+};
+
+const ApiTrainFunction api_train_function_default = {
+    .momentary = false,
+    .lights = false,
+};
+
+static const ApiCodecType api_train_function_codec = {
+    .fields = api_train_function_fields,
+    .field_count = sizeof(api_train_function_fields) / sizeof(api_train_function_fields[0]),
+    .size = sizeof(ApiTrainFunction),
+    .defaults = &api_train_function_default,
+};
+
+cJSON *api_train_function_to_json(const ApiTrainFunction *const value) {
+    return api_codec_encode(&api_train_function_codec, value);
+}
+
+bool api_train_function_from_json(const cJSON *const json, ApiTrainFunction *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_function_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecArray api_train_loco_functions_array = {
+    .min_items = 0,
+    .max_items = 8,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainLoco, functions_count),
+};
+
+static const ApiCodecField api_train_loco_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainLoco, address),
+        .rule.range = &api_range_0_9999,
+    },
+    {
+        .name = "speed_limit",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainLoco, speed_limit),
+        .rule.range = &api_range_0_126,
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiTrainLoco, functions),
+        .array = &api_train_loco_functions_array,
+        .rule.type = &api_train_function_codec,
+    },
+};
+
+const ApiTrainLoco api_train_loco_default = {
+    .address = 2,
+    .speed_limit = 80,
+    .functions =
+        {
+            {
+                .number = 0,
+                .label = "Lights",
+                .momentary = false,
+                .lights = true,
+            },
+        },
+    .functions_count = 1,
+};
+
+static const ApiCodecType api_train_loco_codec = {
+    .fields = api_train_loco_fields,
+    .field_count = sizeof(api_train_loco_fields) / sizeof(api_train_loco_fields[0]),
+    .size = sizeof(ApiTrainLoco),
+    .defaults = &api_train_loco_default,
+};
+
+cJSON *api_train_loco_to_json(const ApiTrainLoco *const value) {
+    return api_codec_encode(&api_train_loco_codec, value);
+}
+
+bool api_train_loco_from_json(const cJSON *const json, ApiTrainLoco *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_loco_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_train_loco_from_json_lenient(const cJSON *const json, ApiTrainLoco *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_loco_codec, json, out, API_CODEC_LENIENT, error);
+}
 
 static const ApiCodecRange api_range_1_2048 = {.minimum = 1, .maximum = 2048};
 
@@ -1348,46 +1540,6 @@ cJSON *api_train_zone_to_json(const ApiTrainZone *const value) {
 
 bool api_train_zone_from_json(const cJSON *const json, ApiTrainZone *const out, ApiError *const error) {
     return api_codec_decode(&api_train_zone_codec, json, out, API_CODEC_STRICT, error);
-}
-
-static const ApiCodecField api_train_function_fields[] = {
-    {
-        .name = "number",
-        .kind = API_CODEC_UNSIGNED,
-        API_CODEC_MEMBER(ApiTrainFunction, number),
-        .rule.range = &api_range_0_28,
-    },
-    {
-        .name = "label",
-        .kind = API_CODEC_TEXT,
-        API_CODEC_MEMBER(ApiTrainFunction, label),
-        .rule.text = &api_text_1,
-    },
-    {
-        .name = "momentary",
-        .kind = API_CODEC_BOOL,
-        .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainFunction, momentary),
-    },
-};
-
-const ApiTrainFunction api_train_function_default = {
-    .momentary = false,
-};
-
-static const ApiCodecType api_train_function_codec = {
-    .fields = api_train_function_fields,
-    .field_count = sizeof(api_train_function_fields) / sizeof(api_train_function_fields[0]),
-    .size = sizeof(ApiTrainFunction),
-    .defaults = &api_train_function_default,
-};
-
-cJSON *api_train_function_to_json(const ApiTrainFunction *const value) {
-    return api_codec_encode(&api_train_function_codec, value);
-}
-
-bool api_train_function_from_json(const cJSON *const json, ApiTrainFunction *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_function_codec, json, out, API_CODEC_STRICT, error);
 }
 
 static const ApiCodecRange api_range_1_126 = {.minimum = 1, .maximum = 126};
@@ -1501,6 +1653,59 @@ bool api_train_timetable_from_json_lenient(
 
 static const ApiCodecText api_text_5_clock_time = {.min_length = 5, .pattern = &api_codec_clock_time};
 
+static const ApiCodecField api_train_day_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainDay, enabled),
+    },
+    {
+        .name = "open",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainDay, open),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "close",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainDay, close),
+        .rule.text = &api_text_5_clock_time,
+    },
+};
+
+const ApiTrainDay api_train_day_default = {
+    .enabled = true,
+    .open = "17:00",
+    .close = "21:00",
+};
+
+static const ApiCodecType api_train_day_codec = {
+    .fields = api_train_day_fields,
+    .field_count = sizeof(api_train_day_fields) / sizeof(api_train_day_fields[0]),
+    .size = sizeof(ApiTrainDay),
+    .defaults = &api_train_day_default,
+};
+
+cJSON *api_train_day_to_json(const ApiTrainDay *const value) {
+    return api_codec_encode(&api_train_day_codec, value);
+}
+
+bool api_train_day_from_json(const cJSON *const json, ApiTrainDay *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_day_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_train_day_from_json_lenient(const cJSON *const json, ApiTrainDay *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_day_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecArray api_train_hours_days_array = {
+    .min_items = 7,
+    .max_items = 7,
+};
+
 static const ApiCodecField api_train_hours_fields[] = {
     {
         .name = "enabled",
@@ -1509,18 +1714,12 @@ static const ApiCodecField api_train_hours_fields[] = {
         API_CODEC_MEMBER(ApiTrainHours, enabled),
     },
     {
-        .name = "open",
-        .kind = API_CODEC_TEXT,
+        .name = "days",
+        .kind = API_CODEC_OBJECT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainHours, open),
-        .rule.text = &api_text_5_clock_time,
-    },
-    {
-        .name = "close",
-        .kind = API_CODEC_TEXT,
-        .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainHours, close),
-        .rule.text = &api_text_5_clock_time,
+        API_CODEC_ITEMS(ApiTrainHours, days),
+        .array = &api_train_hours_days_array,
+        .rule.type = &api_train_day_codec,
     },
     {
         .name = "time_zone",
@@ -1533,8 +1732,44 @@ static const ApiCodecField api_train_hours_fields[] = {
 
 const ApiTrainHours api_train_hours_default = {
     .enabled = false,
-    .open = "17:00",
-    .close = "21:00",
+    .days =
+        {
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+            {
+                .enabled = true,
+                .open = "17:00",
+                .close = "21:00",
+            },
+        },
     .time_zone = "UTC0",
 };
 
@@ -1564,35 +1799,13 @@ static const ApiCodecArray api_train_config_zones_array = {
     .count_offset = offsetof(ApiTrainConfig, zones_count),
 };
 
-static const ApiCodecArray api_train_config_functions_array = {
-    .min_items = 0,
-    .max_items = 8,
-    .counted = true,
-    .count_offset = offsetof(ApiTrainConfig, functions_count),
-};
-
 static const ApiCodecField api_train_config_fields[] = {
     {
-        .name = "address",
-        .kind = API_CODEC_UNSIGNED,
+        .name = "train",
+        .kind = API_CODEC_OBJECT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainConfig, address),
-        .rule.range = &api_range_0_9999,
-    },
-    {
-        .name = "speed_limit",
-        .kind = API_CODEC_UNSIGNED,
-        .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainConfig, speed_limit),
-        .rule.range = &api_range_0_126,
-    },
-    {
-        .name = "lights_function",
-        .kind = API_CODEC_UNSIGNED,
-        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainConfig, lights_function),
-        .has_offset = offsetof(ApiTrainConfig, has_lights_function),
-        .rule.range = &api_range_0_28,
+        API_CODEC_MEMBER(ApiTrainConfig, train),
+        .rule.type = &api_train_loco_codec,
     },
     {
         .name = "zones",
@@ -1601,14 +1814,6 @@ static const ApiCodecField api_train_config_fields[] = {
         API_CODEC_ITEMS(ApiTrainConfig, zones),
         .array = &api_train_config_zones_array,
         .rule.type = &api_train_zone_codec,
-    },
-    {
-        .name = "functions",
-        .kind = API_CODEC_OBJECT,
-        .flags = API_CODEC_DEFAULTED,
-        API_CODEC_ITEMS(ApiTrainConfig, functions),
-        .array = &api_train_config_functions_array,
-        .rule.type = &api_train_function_codec,
     },
     {
         .name = "timetable",
@@ -1627,10 +1832,21 @@ static const ApiCodecField api_train_config_fields[] = {
 };
 
 const ApiTrainConfig api_train_config_default = {
-    .address = 2,
-    .speed_limit = 80,
-    .has_lights_function = true,
-    .lights_function = 0,
+    .train =
+        {
+            .address = 2,
+            .speed_limit = 80,
+            .functions =
+                {
+                    {
+                        .number = 0,
+                        .label = "Lights",
+                        .momentary = false,
+                        .lights = true,
+                    },
+                },
+            .functions_count = 1,
+        },
     .zones =
         {
             {
@@ -1699,15 +1915,6 @@ const ApiTrainConfig api_train_config_default = {
             },
         },
     .zones_count = 8,
-    .functions =
-        {
-            {
-                .number = 0,
-                .label = "Lights",
-                .momentary = false,
-            },
-        },
-    .functions_count = 1,
     .timetable =
         {
             .regular_speed = 40,
@@ -1723,8 +1930,44 @@ const ApiTrainConfig api_train_config_default = {
     .hours =
         {
             .enabled = false,
-            .open = "17:00",
-            .close = "21:00",
+            .days =
+                {
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                    {
+                        .enabled = true,
+                        .open = "17:00",
+                        .close = "21:00",
+                    },
+                },
             .time_zone = "UTC0",
         },
 };
@@ -2222,6 +2465,106 @@ static const ApiCodecType api_set_network_body_codec = {
 
 bool api_set_network_body_from_json(const cJSON *const json, ApiSetNetworkBody *const out, ApiError *const error) {
     return api_codec_decode(&api_set_network_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecText api_text_1_server_name = {.min_length = 1, .pattern = &api_codec_server_name};
+
+static const ApiCodecField api_time_settings_fields[] = {
+    {
+        .name = "network",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTimeSettings, network),
+    },
+    {
+        .name = "server",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTimeSettings, server),
+        .rule.text = &api_text_1_server_name,
+    },
+};
+
+const ApiTimeSettings api_time_settings_default = {
+    .network = true,
+    .server = "pool.ntp.org",
+};
+
+static const ApiCodecType api_time_settings_codec = {
+    .fields = api_time_settings_fields,
+    .field_count = sizeof(api_time_settings_fields) / sizeof(api_time_settings_fields[0]),
+    .size = sizeof(ApiTimeSettings),
+    .defaults = &api_time_settings_default,
+};
+
+cJSON *api_time_settings_to_json(const ApiTimeSettings *const value) {
+    return api_codec_encode(&api_time_settings_codec, value);
+}
+
+bool api_time_settings_from_json(const cJSON *const json, ApiTimeSettings *const out, ApiError *const error) {
+    return api_codec_decode(&api_time_settings_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_time_settings_from_json_lenient(const cJSON *const json, ApiTimeSettings *const out, ApiError *const error) {
+    return api_codec_decode(&api_time_settings_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecField api_gateway_clock_fields[] = {
+    {
+        .name = "time",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiGatewayClock, time),
+        .has_offset = offsetof(ApiGatewayClock, has_time),
+    },
+    {
+        .name = "source",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiGatewayClock, source),
+        .rule.enumeration = &api_clock_source_enum,
+    },
+    {
+        .name = "settings",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiGatewayClock, settings),
+        .rule.type = &api_time_settings_codec,
+    },
+};
+
+static const ApiCodecType api_gateway_clock_codec = {
+    .fields = api_gateway_clock_fields,
+    .field_count = sizeof(api_gateway_clock_fields) / sizeof(api_gateway_clock_fields[0]),
+    .size = sizeof(ApiGatewayClock),
+};
+
+cJSON *api_gateway_clock_to_json(const ApiGatewayClock *const value) {
+    return api_codec_encode(&api_gateway_clock_codec, value);
+}
+
+static const ApiCodecRange api_range_1704067200000_max = {.minimum = 1704067200000, .maximum = INT64_MAX};
+
+static const ApiCodecField api_clock_set_fields[] = {
+    {
+        .name = "unix_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiClockSet, unix_ms),
+        .rule.range = &api_range_1704067200000_max,
+    },
+};
+
+static const ApiCodecType api_clock_set_codec = {
+    .fields = api_clock_set_fields,
+    .field_count = sizeof(api_clock_set_fields) / sizeof(api_clock_set_fields[0]),
+    .size = sizeof(ApiClockSet),
+};
+
+cJSON *api_clock_set_to_json(const ApiClockSet *const value) {
+    return api_codec_encode(&api_clock_set_codec, value);
+}
+
+bool api_clock_set_from_json(const cJSON *const json, ApiClockSet *const out, ApiError *const error) {
+    return api_codec_decode(&api_clock_set_codec, json, out, API_CODEC_STRICT, error);
 }
 
 static const ApiCodecField api_install_firmware_response_fields[] = {

@@ -4,8 +4,10 @@ import { NavBar } from '@loconet-web-gateway/ui'
 
 import Screen from '../../components/Screen'
 import ButtonDetail from '../../features/settings/components/ButtonDetail'
+import ClockDetail from '../../features/settings/components/ClockDetail'
 import PlaceDetail from '../../features/settings/components/PlaceDetail'
 import TimetableDetail from '../../features/settings/components/TimetableDetail'
+import lightsAt from '../../features/settings/utils/lightsAt'
 import settingsHash from '../../features/settings/utils/settingsHash'
 import type { SettingsView } from '../../features/settings/utils/settingsView'
 import replaceAt from '../../utils/replaceAt'
@@ -28,6 +30,7 @@ function DetailContent({
   errors,
   onChange,
 }: SettingsDetailProps) {
+  if (view.page === 'clock') return <ClockDetail />
   if (view.page === 'timetable') {
     return (
       <TimetableDetail
@@ -55,22 +58,22 @@ function DetailContent({
       />
     )
   }
+  const { train } = config
+  const changeButtons = (functions: TrainConfig['train']['functions']) =>
+    onChange({ ...config, train: { ...train, functions } })
   return (
     <ButtonDetail
-      button={config.functions[index]}
+      button={train.functions[index]}
       index={index}
       errors={errors}
       onChange={(button) =>
-        onChange({
-          ...config,
-          functions: replaceAt(config.functions, index, button),
-        })
+        changeButtons(replaceAt(train.functions, index, button))
+      }
+      onLightsChange={(lights) =>
+        changeButtons(lightsAt(train.functions, lights ? index : null))
       }
       onRemove={() => {
-        onChange({
-          ...config,
-          functions: config.functions.filter((_, at) => at !== index),
-        })
+        changeButtons(train.functions.filter((_, at) => at !== index))
         backToSettings()
       }}
     />
@@ -81,18 +84,20 @@ function detailTitle(
   view: SettingsDetailProps['view'],
   config: TrainConfig
 ): string {
+  if (view.page === 'clock') return 'Clock'
   if (view.page === 'timetable') return 'Speeds and chances'
   if (view.page === 'place') {
     return config.zones[view.number - 1].name.trim() || `Place ${view.number}`
   }
   return (
-    config.functions[view.number - 1].label.trim() || `Button ${view.number}`
+    config.train.functions[view.number - 1].label.trim() ||
+    `Button ${view.number}`
   )
 }
 
 /**
  * A settings page one step in from the first, with a back button to it: the timetable's speeds
- * and chances, one place, or one button.
+ * and chances, the clock, one place, or one button.
  */
 export default function SettingsDetail(props: SettingsDetailProps) {
   return (

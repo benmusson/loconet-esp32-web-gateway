@@ -28,7 +28,7 @@ import { acquireLink, type Link, linkView, updateLink } from './link.ts'
 import { trainSlot, trainThrottle } from './loco.ts'
 import { advancePhysics, createPhysics } from './physics.ts'
 import { createSettings, type Flags } from './settings.ts'
-import { localMinute } from './timeZone.ts'
+import { localWeekMinute } from './timeZone.ts'
 
 const MS_PER_ZONE = 7000
 const FAST_MS_PER_ZONE = 2000
@@ -49,7 +49,7 @@ export interface TrainWorldIo {
 export interface TrainWorldOptions {
   flags: Flags
   now: () => number
-  clock: () => Date
+  clock: () => Date | null
   powered: () => boolean
   io: TrainWorldIo
   seed?: number
@@ -117,7 +117,9 @@ export function createTrainWorld(options: TrainWorldOptions): TrainWorld {
     const motion = link.state === 'held' && powered() ? train.sent : null
     advancePhysics(physics, train.config, motion, at - last, enter)
     last = at
-    const minute = localMinute(train.config.hours.time_zone, clock())
+    const date = clock()
+    const minute =
+      date === null ? null : localWeekMinute(train.config.hours.time_zone, date)
     apply(trainTick(train, at, minute, linkView(link, !powered())))
   }
 
@@ -144,7 +146,8 @@ export function createTrainWorld(options: TrainWorldOptions): TrainWorld {
       apply(configure(train, config))
       return { saved: true, config }
     },
-    throttle: () => trainThrottle(train.config.address, link, train.sent),
-    slot: () => trainSlot(train.config.address, train.sent, powered(), now()),
+    throttle: () => trainThrottle(train.config.train.address, link, train.sent),
+    slot: () =>
+      trainSlot(train.config.train.address, train.sent, powered(), now()),
   }
 }

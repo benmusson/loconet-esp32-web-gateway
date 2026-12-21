@@ -7,6 +7,7 @@ export type SettingsView =
   | { page: 'timetable' }
   | { page: 'place'; number: number }
   | { page: 'button'; number: number }
+  | { page: 'clock' }
 
 /**
  * The settings page a path names, such as `places/2` for the second place, or the first page for
@@ -20,6 +21,7 @@ export default function settingsView(
 ): SettingsView {
   const [section, id] = path
   if (section === 'timetable' && path.length === 1) return { page: 'timetable' }
+  if (section === 'clock' && path.length === 1) return { page: 'clock' }
   const number = Number(id)
   const within = (count: number) =>
     path.length === 2 &&
@@ -29,7 +31,7 @@ export default function settingsView(
   if (section === 'places' && within(config.zones.length)) {
     return { page: 'place', number }
   }
-  if (section === 'buttons' && within(config.functions.length)) {
+  if (section === 'buttons' && within(config.train.functions.length)) {
     return { page: 'button', number }
   }
   return { page: 'root' }

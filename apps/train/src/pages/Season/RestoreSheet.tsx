@@ -61,7 +61,8 @@ export default function RestoreSheet({
             {backup?.saved ? `Saved ${backup.saved}. ` : ''}
             {config.zones.length} places (
             {config.zones.map((zone) => zone.name).join(', ')}), {stations}{' '}
-            {stations === 1 ? 'station' : 'stations'}, train {config.address}.
+            {stations === 1 ? 'station' : 'stations'}, train{' '}
+            {config.train.address}.
           </p>
           <p>Restoring replaces the settings in use now.</p>
         </>

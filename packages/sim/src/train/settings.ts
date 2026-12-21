@@ -29,11 +29,11 @@ const freshConfig = (): TrainConfig => Value.Create(TrainConfig)
 
 function villageButtons(flags: Flags, fresh: TrainConfig) {
   if (flags('no-functions')) return []
-  if (!flags('extra-buttons')) return fresh.functions
+  if (!flags('extra-buttons')) return fresh.train.functions
   return [
-    ...fresh.functions,
-    { number: 1, label: 'Bell', momentary: true },
-    { number: 2, label: 'Whistle', momentary: true },
+    ...fresh.train.functions,
+    { number: 1, label: 'Bell', momentary: true, lights: false },
+    { number: 2, label: 'Whistle', momentary: true, lights: false },
   ]
 }
 
@@ -56,8 +56,7 @@ export function villageConfig(flags: Flags): TrainConfig {
       stop_delay_s: 2,
       timeout_s: 30,
     })),
-    lights_function: flags('no-functions') ? null : fresh.lights_function,
-    functions: villageButtons(flags, fresh),
+    train: { ...fresh.train, functions: villageButtons(flags, fresh) },
     timetable: {
       ...fresh.timetable,
       dwell_min_s: fast ? 4 : 15,

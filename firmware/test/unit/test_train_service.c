@@ -1,12 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stddef.h>
+#include <string.h>
 
 #include "test.h"
 #include "train_clock.h"
 #include "train_harness.h"
 
 #define MINUTE(hours, minutes) ((hours) * 60 + (minutes))
+#define MONDAY 0
+#define TUESDAY 1
+#define FRIDAY 4
+#define SATURDAY 5
+#define SUNDAY 6
+#define ON(day, hours, minutes) train_clock_week_minute(day, MINUTE(hours, minutes))
 
 static TrainOutput tick_at(const int minute, const TrainLink link) {
     return train_tick(&train, now, minute, link);
@@ -17,11 +24,19 @@ static void cross_into(const uint8_t zone, const int seconds) {
     enter(zone);
 }
 
+static TrainHours every_day(const int open, const int close) {
+    TrainHours hours = api_train_config_default.hours;
+    hours.enabled = true;
+    for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
+        train_clock_text(open, hours.days[day].open);
+        train_clock_text(close, hours.days[day].close);
+    }
+    return hours;
+}
+
 static void reset_with_hours(const int open, const int close) {
     TrainConfig config = calm_config();
-    config.hours.enabled = true;
-    train_clock_text(open, config.hours.open);
-    train_clock_text(close, config.hours.close);
+    config.hours = every_day(open, close);
     reset_with(&config);
 }
 
@@ -97,11 +112,54 @@ static void finishing_before_setting_off_parks_with_the_lights_off(void) {
 }
 
 static void the_hours_may_cross_midnight(void) {
-    const TrainHours evening = {.enabled = true, .open = "17:00", .close = "21:00"};
-    const TrainHours night = {.enabled = true, .open = "22:00", .close = "02:00"};
-    TEST_ASSERT(train_hours_contain(&evening, MINUTE(18, 0)) && !train_hours_contain(&evening, MINUTE(21, 0)));
-    TEST_ASSERT(train_hours_contain(&night, MINUTE(23, 0)) && train_hours_contain(&night, MINUTE(1, 0)));
-    TEST_ASSERT(!train_hours_contain(&night, MINUTE(12, 0)) && !train_hours_contain(&night, MINUTE(2, 0)));
+    const TrainHours evening = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    const TrainHours night = every_day(MINUTE(22, 0), MINUTE(2, 0));
+    TEST_ASSERT(train_hours_day_open(&evening, ON(FRIDAY, 18, 0)) == FRIDAY);
+    TEST_ASSERT(train_hours_day_open(&evening, ON(FRIDAY, 21, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_hours_day_open(&night, ON(FRIDAY, 23, 0)) == FRIDAY);
+    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 1, 0)) == FRIDAY);
+    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 12, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_hours_day_open(&night, ON(SATURDAY, 2, 0)) == TRAIN_NO_DAY);
+}
+
+static void sunday_night_runs_into_monday(void) {
+    TrainHours hours = every_day(MINUTE(22, 0), MINUTE(1, 30));
+    for (int day = MONDAY; day < SUNDAY; day++) hours.days[day].enabled = false;
+    TEST_ASSERT(train_hours_day_open(&hours, ON(SUNDAY, 23, 0)) == SUNDAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 1, 0)) == SUNDAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 1, 30)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(SATURDAY, 23, 0)) == TRAIN_NO_DAY);
+}
+
+static void each_day_has_its_own_hours(void) {
+    TrainHours hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    hours.days[TUESDAY].enabled = false;
+    strcpy(hours.days[SATURDAY].open, "10:00");
+    TEST_ASSERT(train_hours_day_open(&hours, ON(TUESDAY, 18, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(SATURDAY, 11, 0)) == SATURDAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(FRIDAY, 11, 0)) == TRAIN_NO_DAY);
+    TEST_ASSERT(train_hours_day_open(&hours, ON(MONDAY, 17, 0)) == MONDAY);
+}
+
+static void the_next_opening_skips_days_off(void) {
+    TrainHours hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == ON(MONDAY, 17, 0));
+    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 21, 0)) == ON(TUESDAY, 17, 0));
+    for (int day = MONDAY; day < SUNDAY; day++) hours.days[day].enabled = false;
+    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == ON(SUNDAY, 17, 0));
+    TEST_ASSERT(train_hours_next_open(&hours, ON(SUNDAY, 18, 0)) == ON(SUNDAY, 17, 0));
+    hours.days[SUNDAY].enabled = false;
+    TEST_ASSERT(train_hours_next_open(&hours, ON(MONDAY, 12, 0)) == TRAIN_MINUTE_UNKNOWN);
+}
+
+static void a_day_off_keeps_the_train_still(void) {
+    TrainConfig config = calm_config();
+    config.hours = every_day(MINUTE(17, 0), MINUTE(21, 0));
+    config.hours.days[TUESDAY].enabled = false;
+    reset_with(&config);
+    tick_at(ON(TUESDAY, 16, 59), released);
+    tick_at(ON(TUESDAY, 17, 0), released);
+    TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && train.hours_known && !train.hours_open);
 }
 
 static void the_timetable_runs_during_opening_hours(void) {
@@ -132,9 +190,9 @@ static void the_hours_may_run_past_midnight(void) {
     tick_at(MINUTE(22, 0), released);
     TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE);
     tick_at(MINUTE(23, 59), released);
-    tick_at(MINUTE(0, 0), released);
+    tick_at(ON(TUESDAY, 0, 0), released);
     TEST_ASSERT(train.mode == TRAIN_MODE_TIMETABLE && train.hours_open);
-    tick_at(MINUTE(2, 0), released);
+    tick_at(ON(TUESDAY, 2, 0), released);
     TEST_ASSERT(train.mode == TRAIN_MODE_MANUAL && !train.hours_open && (train.functions & LIGHTS) == 0);
 }
 
@@ -196,6 +254,10 @@ static const Test tests[] = {
     {"finishing while boarding parks at once", finishing_while_boarding_parks_at_once},
     {"finishing before setting off parks with the lights off", finishing_before_setting_off_parks_with_the_lights_off},
     {"the hours may cross midnight", the_hours_may_cross_midnight},
+    {"sunday night runs into monday", sunday_night_runs_into_monday},
+    {"each day has its own hours", each_day_has_its_own_hours},
+    {"the next opening skips days off", the_next_opening_skips_days_off},
+    {"a day off keeps the train still", a_day_off_keeps_the_train_still},
     {"the timetable runs during opening hours", the_timetable_runs_during_opening_hours},
     {"the hours may run past midnight", the_hours_may_run_past_midnight},
     {"the hours wait for the clock", the_hours_wait_for_the_clock},

@@ -2,9 +2,12 @@
 
 #include <stdio.h>
 
+#include "train_clock.h"
 #include "train_saved.h"
 
 #define TRAIN_SAVED_FIRST_VERSION 1
+#define TRAIN_SAVED_DEFAULT_LIGHTS 0
+#define TRAIN_FUNCTION_LIMIT ((int)(sizeof(((TrainLoco *)0)->functions) / sizeof(ApiTrainFunction)))
 
 typedef void (*TrainSavedMigration)(cJSON *json);
 
@@ -56,9 +59,96 @@ static void train_saved_from_2(cJSON *const json) {
     cJSON_DeleteItemFromObjectCaseSensitive(json, "guest_mode");
 }
 
+static void train_saved_daily_hours(cJSON *const json) {
+    cJSON *const hours = cJSON_GetObjectItemCaseSensitive(json, "hours");
+    if (!cJSON_IsObject(hours)) return;
+    cJSON *const open = cJSON_DetachItemFromObjectCaseSensitive(hours, "open");
+    cJSON *const close = cJSON_DetachItemFromObjectCaseSensitive(hours, "close");
+    cJSON *const days = cJSON_CreateArray();
+    for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
+        cJSON *const hours_of_day = cJSON_CreateObject();
+        cJSON_AddBoolToObject(hours_of_day, "enabled", true);
+        if (open) cJSON_AddItemToObject(hours_of_day, "open", cJSON_Duplicate(open, true));
+        if (close) cJSON_AddItemToObject(hours_of_day, "close", cJSON_Duplicate(close, true));
+        cJSON_AddItemToArray(days, hours_of_day);
+    }
+    cJSON_Delete(open);
+    cJSON_Delete(close);
+    cJSON_DeleteItemFromObjectCaseSensitive(hours, "days");
+    cJSON_AddItemToObject(hours, "days", days);
+}
+
+static cJSON *train_saved_function(cJSON *const functions, const int number) {
+    cJSON *function;
+    cJSON_ArrayForEach(function, functions) {
+        const cJSON *const function_number = cJSON_GetObjectItemCaseSensitive(function, "number");
+        if (cJSON_IsNumber(function_number) && function_number->valueint == number) return function;
+    }
+    return NULL;
+}
+
+static void train_saved_mark_lights(cJSON *const function) {
+    cJSON_DeleteItemFromObjectCaseSensitive(function, "momentary");
+    cJSON_DeleteItemFromObjectCaseSensitive(function, "lights");
+    cJSON_AddBoolToObject(function, "momentary", false);
+    cJSON_AddBoolToObject(function, "lights", true);
+}
+
+static cJSON *train_saved_lights_button(const int number) {
+    cJSON *const button = cJSON_CreateObject();
+    cJSON_AddNumberToObject(button, "number", number);
+    cJSON_AddStringToObject(button, "label", "Lights");
+    return button;
+}
+
+static void train_saved_add_lights(cJSON *const functions, const int number) {
+    if (cJSON_GetArraySize(functions) >= TRAIN_FUNCTION_LIMIT) return;
+    cJSON *const lights = train_saved_lights_button(number);
+    train_saved_mark_lights(lights);
+    cJSON_AddItemToArray(functions, lights);
+}
+
+static cJSON *train_saved_functions(cJSON *const loco) {
+    cJSON *const functions = cJSON_GetObjectItemCaseSensitive(loco, "functions");
+    if (cJSON_IsArray(functions)) return functions;
+    cJSON_DeleteItemFromObjectCaseSensitive(loco, "functions");
+    cJSON *const defaults = cJSON_AddArrayToObject(loco, "functions");
+    cJSON_AddItemToArray(defaults, train_saved_lights_button(TRAIN_SAVED_DEFAULT_LIGHTS));
+    return defaults;
+}
+
+static void train_saved_lights(cJSON *const json, cJSON *const loco) {
+    cJSON *const lights = cJSON_DetachItemFromObjectCaseSensitive(json, "lights_function");
+    const bool none = cJSON_IsNull(lights);
+    const int number = cJSON_IsNumber(lights) ? lights->valueint : TRAIN_SAVED_DEFAULT_LIGHTS;
+    cJSON_Delete(lights);
+    cJSON *const functions = train_saved_functions(loco);
+    if (none) return;
+    cJSON *const existing = train_saved_function(functions, number);
+    if (existing) {
+        train_saved_mark_lights(existing);
+    } else {
+        train_saved_add_lights(functions, number);
+    }
+}
+
+static void train_saved_loco(cJSON *const json) {
+    cJSON *const loco = train_saved_object(json, "train");
+    train_saved_move(json, "address", loco, "address");
+    train_saved_move(json, "speed_limit", loco, "speed_limit");
+    train_saved_move(json, "functions", loco, "functions");
+    train_saved_lights(json, loco);
+}
+
+static void train_saved_from_3(cJSON *const json) {
+    train_saved_daily_hours(json);
+    train_saved_loco(json);
+}
+
 static const TrainSavedMigration train_saved_migrations[TRAIN_SAVED_VERSION] = {
     [1] = train_saved_from_1,
     [2] = train_saved_from_2,
+    [3] = train_saved_from_3,
 };
 
 static int train_saved_version(const cJSON *const json) {

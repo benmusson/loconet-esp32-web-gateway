@@ -89,30 +89,30 @@ function validateZones(config: TrainConfig, errors: ConfigErrors): void {
 }
 
 function validateTrain(config: TrainConfig, errors: ConfigErrors): void {
-  wholeNumber(errors, 'address', config.address, RANGES.address)
-  wholeNumber(errors, 'speed_limit', config.speed_limit, RANGES.speed)
-  if (config.lights_function !== null) {
-    wholeNumber(
-      errors,
-      'lights_function',
-      config.lights_function,
-      RANGES.functionNumber
-    )
-  }
+  const { train } = config
+  wholeNumber(errors, 'train.address', train.address, RANGES.address)
+  wholeNumber(errors, 'train.speed_limit', train.speed_limit, RANGES.speed)
 }
 
 function validateFunctions(config: TrainConfig, errors: ConfigErrors): void {
-  if (config.functions.length > BUTTON_LIMIT) {
-    errors.functions = `Use ${BUTTON_LIMIT} buttons or fewer.`
+  const { functions } = config.train
+  if (functions.length > BUTTON_LIMIT) {
+    errors['train.functions'] = `Use ${BUTTON_LIMIT} buttons or fewer.`
   }
-  const numbers = config.functions.map((button) => button.number)
-  config.functions.forEach((button, index) => {
-    const path = `functions.${index}`
+  if (functions.filter((button) => button.lights).length > 1) {
+    errors['train.functions'] ??= 'Pick one button for the lights.'
+  }
+  const numbers = functions.map((button) => button.number)
+  functions.forEach((button, index) => {
+    const path = `train.functions.${index}`
     text(errors, `${path}.label`, button.label, BUTTON_LABEL_LENGTH)
     wholeNumber(errors, `${path}.number`, button.number, RANGES.functionNumber)
     if (numbers.indexOf(button.number) !== index) {
       errors[`${path}.number`] ??=
         'Another button uses this button on the train.'
+    }
+    if (button.lights && button.momentary) {
+      errors[`${path}.momentary`] = 'The lights can’t be a hold button.'
     }
   })
 }
@@ -122,7 +122,7 @@ function validateTimetable(config: TrainConfig, errors: ConfigErrors): void {
   for (const field of SPEEDS) {
     const path = `timetable.${field}`
     wholeNumber(errors, path, timetable[field], RANGES.tripSpeed)
-    if (!errors[path] && timetable[field] > config.speed_limit) {
+    if (!errors[path] && timetable[field] > config.train.speed_limit) {
       errors[path] = 'Keep it at or below the top speed.'
     }
   }
@@ -137,11 +137,15 @@ function validateTimetable(config: TrainConfig, errors: ConfigErrors): void {
 
 function validateHours(config: TrainConfig, errors: ConfigErrors): void {
   const { hours } = config
-  if (!CLOCK_TIME.test(hours.open)) errors['hours.open'] = 'Pick a time.'
-  if (!CLOCK_TIME.test(hours.close)) errors['hours.close'] = 'Pick a time.'
-  if (hours.enabled && hours.open === hours.close) {
-    errors['hours.close'] ??= 'Pick a closing time after the opening time.'
-  }
+  hours.days.forEach((day, index) => {
+    const path = `hours.days.${index}`
+    if (!CLOCK_TIME.test(day.open)) errors[`${path}.open`] = 'Pick a time.'
+    if (!CLOCK_TIME.test(day.close)) errors[`${path}.close`] = 'Pick a time.'
+    if (hours.enabled && day.enabled && day.open === day.close) {
+      errors[`${path}.close`] ??=
+        'Pick a closing time other than the opening time.'
+    }
+  })
   if (hours.time_zone.trim() === '') {
     errors['hours.time_zone'] = 'Pick a time zone.'
   }
@@ -149,7 +153,7 @@ function validateHours(config: TrainConfig, errors: ConfigErrors): void {
 
 /**
  * Everything wrong with a train configuration, keyed by field path such as `zones.2.sensor` or
- * `hours.open`, in words to show beside the field. Empty when it can be saved.
+ * `hours.days.4.close`, in words to show beside the field. Empty when it can be saved.
  * @param config The configuration to check.
  */
 export default function validateConfig(config: TrainConfig): ConfigErrors {

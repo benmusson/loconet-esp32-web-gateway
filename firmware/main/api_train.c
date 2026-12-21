@@ -62,10 +62,9 @@ esp_err_t api_get_train_settings(httpd_req_t *const req) {
 }
 
 esp_err_t api_set_train_settings(httpd_req_t *const req, const TrainConfig *const body) {
+    const char *const problem = train_config_problem(body);
+    if (problem) return api_reply_bad_request(req, problem);
     const ControlResult result = control_configure_train(body);
-    if (result == CONTROL_BAD_REQUEST) {
-        return api_reply_bad_request(req, "Two zones share a sensor, or dwell_min_s is more than dwell_max_s");
-    }
     if (result != CONTROL_OK) return api_reply_control_error(req, result);
     ApiTrainSettings reply;
     api_train_settings(&reply);

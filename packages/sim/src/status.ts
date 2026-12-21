@@ -1,11 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { counters, packets } from './bus.ts'
-import { localIsoTime, now } from './clock.ts'
+import { now } from './clock.ts'
+import { THROTTLE_ID } from './throttleId.ts'
+import { trainWorld } from './train/index.ts'
+import { localIsoTime } from './train/timeZone.ts'
+import { wallClock } from './wallClock.ts'
 import { clientCount } from './webSocket.ts'
 
-/** The throttle ID the gateway uses on the bus. */
-export const THROTTLE_ID = 4080
+/** The gateway's local date and time in the train's time zone, or null while its clock is unset. */
+export function gatewayTime(): string | null {
+  const date = wallClock.date()
+  const zone = trainWorld.settings().config.hours.time_zone
+  return date === null ? null : localIsoTime(zone, date)
+}
 
 /** The gateway's status, as `GET /api/status` and the status event carry it. */
 export function status() {
@@ -23,7 +31,8 @@ export function status() {
       partition: 'ota_0',
       ota_state: 'valid',
       crash_dump: false,
-      time: localIsoTime(),
+      time: gatewayTime(),
+      clock: wallClock.source(),
     },
     network: {
       hostname: 'loconet-gw',

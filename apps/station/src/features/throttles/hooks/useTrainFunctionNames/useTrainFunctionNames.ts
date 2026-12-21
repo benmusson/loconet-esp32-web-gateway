@@ -14,7 +14,7 @@ export default function useTrainFunctionNames(
 ): ReadonlyMap<number, string> | undefined {
   const config = useTrainConfig()
   return useMemo(() => {
-    if (!config || config.address !== address) return undefined
+    if (!config || config.train.address !== address) return undefined
     return new Map(
       trainButtons(config).map((button) => [button.number, button.label])
     )

@@ -31,7 +31,7 @@ export default function PaletteSearch({ onClose }: PaletteSearchProps) {
   const throttles = useGateway((state) => state.throttles)
   const power = useGateway((state) => state.power.state)
   const train = useGateway((state) => state.train)
-  const trainLoco = useTrainConfig()?.address ?? null
+  const trainLoco = useTrainConfig()?.train.address ?? null
   const context = {
     power,
     train: train ? trainActions(train) : undefined,

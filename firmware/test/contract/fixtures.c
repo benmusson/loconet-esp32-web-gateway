@@ -95,6 +95,7 @@ static ApiStatus example_status(void) {
         .crash_dump = false,
         .has_time = true,
         .time = "2026-12-20T17:05:00",
+        .clock = API_CLOCK_SOURCE_NETWORK,
     };
     const ApiStatusNetworkStation station = {
         .configured = true,
@@ -209,7 +210,7 @@ static cJSON *snapshot_json(const ApiStatus *const status) {
     return api_snapshot_to_json(&snapshot);
 }
 
-#define FIXTURE_MINUTE (17 * 60 + 5)
+#define FIXTURE_MINUTE (4 * 24 * 60 + 17 * 60 + 5)
 #define FIXTURE_CROSSING_MS 8000
 #define FIXTURE_STEP_LIMIT 64
 
@@ -278,6 +279,12 @@ static cJSON *train_statuses(void) {
     cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
     train_tick(&reverse, now_ms + 600000, FIXTURE_MINUTE, fixture_held);
     cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 600000));
+    Train closed = fixture_train(0, 1000);
+    train_tick(&closed, 2000, FIXTURE_MINUTE + 5 * 60, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&closed, 2000));
+    Train unset = fixture_train(0, 1000);
+    train_tick(&unset, 2000, TRAIN_MINUTE_UNKNOWN, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&unset, 2000));
     return array;
 }
 
@@ -296,11 +303,24 @@ static cJSON *train_settings(void) {
         .extra_laps_max = 3,
         .pace_percent = 100,
     };
-    config.hours = (TrainHours){.enabled = true, .open = "22:00", .close = "01:30", .time_zone = "CST6CDT"};
-    config.has_lights_function = false;
+    config.hours.enabled = true;
+    config.hours.days[0] = (ApiTrainDay){.enabled = true, .open = "22:00", .close = "01:30"};
+    config.hours.days[6].enabled = false;
+    strcpy(config.hours.time_zone, "CST6CDT");
+    config.train.functions[0].lights = false;
     config.zones_count = 4;
     cJSON_AddItemToArray(array, settings_json(true, &config));
     return array;
+}
+
+static cJSON *clock_json(void) {
+    const ApiGatewayClock clock = {
+        .has_time = true,
+        .time = "2026-12-20T17:05:00",
+        .source = API_CLOCK_SOURCE_MANUAL,
+        .settings = api_time_settings_default,
+    };
+    return api_gateway_clock_to_json(&clock);
 }
 
 int main(void) {
@@ -315,6 +335,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Status", one(api_status_to_json(&status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
+    cJSON_AddItemToObject(fixtures, "GatewayClock", one(clock_json()));
     cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
     cJSON_AddItemToObject(fixtures, "Event", events(&status));
     char *const text = cJSON_Print(fixtures);

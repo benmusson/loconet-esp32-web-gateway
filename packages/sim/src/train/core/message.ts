@@ -11,7 +11,7 @@ const zoneName = (train: Train, zone: number | null) =>
  */
 export function messageText(train: Train): string | null {
   const zone = zoneName(train, train.message_zone)
-  const address = train.config.address
+  const { address } = train.config.train
   switch (train.message) {
     case 'stalled':
       return `Stopped: the train didn't reach ${zone} in time`

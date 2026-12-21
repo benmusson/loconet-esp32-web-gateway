@@ -1,13 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "api_reply.h"
 #include "api_routes.h"
 #include "crash_dump.h"
 #include "device.h"
 #include "log_ring.h"
+#include "network_time.h"
 #include "ota_update.h"
+#include "status.h"
 #include "wifi_manager.h"
 
 #define API_RESTART_DELAY_MS 1000
@@ -26,6 +29,39 @@ esp_err_t api_set_network(httpd_req_t *const req, const ApiSetNetworkBody *const
     if (saved == ESP_ERR_INVALID_ARG) return api_reply_bad_request(req, "The network settings were refused");
     if (saved != ESP_OK) return api_reply_internal(req, esp_err_to_name(saved));
     return api_set_network_accepted(req);
+}
+
+static void api_read_clock(ApiGatewayClock *const out) {
+    *out = (ApiGatewayClock){.has_time = false};
+    status_read_clock(&out->has_time, out->time, &out->source);
+    NetworkTimeSettings settings;
+    network_time_settings(&settings);
+    out->settings.network = settings.network;
+    strlcpy(out->settings.server, settings.server, sizeof(out->settings.server));
+}
+
+esp_err_t api_get_time(httpd_req_t *const req) {
+    ApiGatewayClock reply;
+    api_read_clock(&reply);
+    return api_get_time_ok(req, &reply);
+}
+
+esp_err_t api_set_time(httpd_req_t *const req, const ApiClockSet *const body) {
+    const esp_err_t set = network_time_set(body->unix_ms);
+    if (set != ESP_OK) return api_reply_internal(req, esp_err_to_name(set));
+    ApiGatewayClock reply;
+    api_read_clock(&reply);
+    return api_set_time_ok(req, &reply);
+}
+
+esp_err_t api_set_time_settings(httpd_req_t *const req, const ApiTimeSettings *const body) {
+    NetworkTimeSettings settings = {.network = body->network};
+    strlcpy(settings.server, body->server, sizeof(settings.server));
+    const esp_err_t saved = network_time_configure(&settings);
+    if (saved != ESP_OK) return api_reply_internal(req, esp_err_to_name(saved));
+    ApiGatewayClock reply;
+    api_read_clock(&reply);
+    return api_set_time_settings_ok(req, &reply);
 }
 
 esp_err_t api_install_firmware(httpd_req_t *const req) {

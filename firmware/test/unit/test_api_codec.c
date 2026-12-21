@@ -39,6 +39,25 @@ static bool config_rejected(const char *const object, const char *const name, cJ
     return !decoded;
 }
 
+static bool day_rejected(const char *const name, cJSON *const value) {
+    cJSON *const json = api_train_config_to_json(&api_train_config_default);
+    cJSON *const hours = cJSON_GetObjectItemCaseSensitive(json, "hours");
+    cJSON *const day = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(hours, "days"), 2);
+    cJSON_ReplaceItemInObjectCaseSensitive(day, name, value);
+    ApiTrainConfig config;
+    const bool decoded = api_train_config_from_json(json, &config, &error);
+    cJSON_Delete(json);
+    return !decoded;
+}
+
+static bool time_settings_rejected(const char *const text) {
+    cJSON *const json = cJSON_Parse(text);
+    ApiTimeSettings body;
+    const bool decoded = api_time_settings_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    return !decoded;
+}
+
 static bool network_rejected(const char *const text, const char *const message) {
     cJSON *const json = cJSON_Parse(text);
     ApiSetNetworkBody body;
@@ -98,15 +117,23 @@ static void a_nested_error_names_its_path(void) {
 }
 
 static void config_values_are_checked(void) {
-    TEST_ASSERT(config_rejected("hours", "open", cJSON_CreateString("24:00")));
-    TEST_ASSERT(strcmp(error.message, "hours.open: must be a time as HH:MM") == 0);
-    TEST_ASSERT(config_rejected("hours", "close", cJSON_CreateString("7:00")));
+    TEST_ASSERT(day_rejected("open", cJSON_CreateString("24:00")));
+    TEST_ASSERT(strcmp(error.message, "hours.days[2].open: must be a time as HH:MM") == 0);
+    TEST_ASSERT(day_rejected("close", cJSON_CreateString("7:00")));
+    TEST_ASSERT(config_rejected("hours", "days", cJSON_CreateArray()));
     TEST_ASSERT(config_rejected("timetable", "extra_laps_max", cJSON_CreateNumber(4)));
     TEST_ASSERT(strcmp(error.message, "timetable.extra_laps_max: must be at most 3") == 0);
     TEST_ASSERT(config_rejected("timetable", "extra_laps_max", cJSON_CreateNumber(0)));
     TEST_ASSERT(config_rejected(NULL, "zones", cJSON_CreateArray()));
     TEST_ASSERT(strcmp(error.message, "zones: must not be empty") == 0);
-    TEST_ASSERT(!config_rejected("hours", "close", cJSON_CreateString("01:30")));
+    TEST_ASSERT(!day_rejected("close", cJSON_CreateString("01:30")));
+}
+
+static void time_settings_are_checked(void) {
+    TEST_ASSERT(!time_settings_rejected("{\"network\":true,\"server\":\"time.Example-1.org\"}"));
+    TEST_ASSERT(time_settings_rejected("{\"network\":true,\"server\":\"pool.ntp.org/x\"}"));
+    TEST_ASSERT(strcmp(error.message, "server: must be letters, digits, . and -") == 0);
+    TEST_ASSERT(time_settings_rejected("{\"network\":false,\"server\":\"\"}"));
 }
 
 static void network_settings_are_checked(void) {
@@ -124,12 +151,14 @@ static void network_settings_are_checked(void) {
 
 static void lenient_decoding_keeps_defaults(void) {
     ApiTrainConfig config;
-    TEST_ASSERT(!decode_config("{\"address\":3}", API_CODEC_STRICT, &config));
-    TEST_ASSERT(strcmp(error.message, "speed_limit: is required") == 0);
-    TEST_ASSERT(decode_config("{\"address\":3,\"timetable\":{\"regular_speed\":35}}", API_CODEC_LENIENT, &config));
-    TEST_ASSERT(config.address == 3 && config.speed_limit == 80 && config.zones_count == 8);
+    TEST_ASSERT(!decode_config("{\"train\":{\"address\":3}}", API_CODEC_STRICT, &config));
+    TEST_ASSERT(strcmp(error.message, "train.speed_limit: is required") == 0);
+    TEST_ASSERT(
+        decode_config("{\"train\":{\"address\":3},\"timetable\":{\"regular_speed\":35}}", API_CODEC_LENIENT, &config)
+    );
+    TEST_ASSERT(config.train.address == 3 && config.train.speed_limit == 80 && config.zones_count == 8);
     TEST_ASSERT(config.timetable.regular_speed == 35 && config.timetable.express_speed == 60);
-    TEST_ASSERT(strcmp(config.hours.open, "17:00") == 0 && config.has_lights_function);
+    TEST_ASSERT(strcmp(config.hours.days[4].open, "17:00") == 0 && config.train.functions[0].lights);
 }
 
 static void lenient_decoding_still_needs_values_without_defaults(void) {
@@ -167,6 +196,7 @@ static const Test tests[] = {
     {.name = "a nested error names its path", .run = a_nested_error_names_its_path},
     {.name = "config values are checked", .run = config_values_are_checked},
     {.name = "network settings are checked", .run = network_settings_are_checked},
+    {.name = "time settings are checked", .run = time_settings_are_checked},
     {.name = "lenient decoding keeps defaults", .run = lenient_decoding_keeps_defaults},
     {
         .name = "lenient decoding still needs values without defaults",

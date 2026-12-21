@@ -10,14 +10,13 @@ function holding(...numbers: number[]) {
   return train({ functions })
 }
 
-const config = trainConfig({
-  functions: [
-    { number: 1, label: 'Bell', momentary: true },
-    { number: 2, label: 'Whistle', momentary: true },
-    { number: 3, label: 'Coupler', momentary: true },
-    { number: 4, label: 'Smoke', momentary: false },
-  ],
-})
+const config = trainConfig()
+config.train.functions = [
+  { number: 1, label: 'Bell', momentary: true, lights: false },
+  { number: 2, label: 'Whistle', momentary: true, lights: false },
+  { number: 3, label: 'Coupler', momentary: true, lights: false },
+  { number: 4, label: 'Smoke', momentary: false, lights: false },
+]
 
 describe('trainSound', () => {
   it('is null when no hold button is pressed', () => {

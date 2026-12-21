@@ -29,6 +29,19 @@ static void status_read_firmware(ApiStatusFirmware *const out) {
     snprintf(out->built, sizeof(out->built), "%s %s", app->date, app->time);
 }
 
+static const ApiClockSource status_clock_sources[] = {
+    [NETWORK_TIME_UNSET] = API_CLOCK_SOURCE_UNSET,
+    [NETWORK_TIME_NETWORK] = API_CLOCK_SOURCE_NETWORK,
+    [NETWORK_TIME_MANUAL] = API_CLOCK_SOURCE_MANUAL,
+};
+
+void status_read_clock(bool *const has_time, char time[STATUS_TIME_SIZE], ApiClockSource *const source) {
+    struct tm local;
+    *has_time = network_time_local(&local);
+    if (*has_time) strftime(time, STATUS_TIME_SIZE, "%Y-%m-%dT%H:%M:%S", &local);
+    *source = status_clock_sources[network_time_source()];
+}
+
 static void status_read_system(ApiStatusSystem *const out) {
     *out = (ApiStatusSystem){
         .uptime_ms = device_uptime_ms(),
@@ -39,9 +52,7 @@ static void status_read_system(ApiStatusSystem *const out) {
         .crash_dump = crash_dump_present(),
     };
     strlcpy(out->partition, ota_update_partition(), sizeof(out->partition));
-    struct tm local;
-    out->has_time = network_time_local(&local);
-    if (out->has_time) strftime(out->time, sizeof(out->time), "%Y-%m-%dT%H:%M:%S", &local);
+    status_read_clock(&out->has_time, out->time, &out->clock);
 }
 
 static void status_read_network(ApiStatusNetwork *const out) {

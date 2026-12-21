@@ -4,7 +4,7 @@ import type { TrainStatus } from '@loconet-web-gateway/api'
 
 import { FUNCTION_COUNT } from './constants.ts'
 import { estimatePlan } from './estimate.ts'
-import { clockText } from './hours.ts'
+import { clockText, hoursView, weekdayOf } from './hours.ts'
 import { messageText } from './message.ts'
 import { zoneAhead, zoneCount } from './route.ts'
 import type { Train } from './types.ts'
@@ -53,6 +53,7 @@ export const trainStatus = (train: Train, now: number): TrainStatus => ({
     .map((stats) => ({ ...stats })),
   running_ms: train.running_ms,
   message: messageText(train),
-  hours: { scheduled: train.hours_known, open: train.hours_open },
+  hours: hoursView(train.config.hours, train.hours_known, train.minute),
   time: train.minute === null ? null : clockText(train.minute),
+  day: train.minute === null ? null : weekdayOf(train.minute),
 })

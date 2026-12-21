@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest'
 import stepErrors from '../../../../../src/features/setup/utils/stepErrors'
 
 describe('stepErrors', () => {
-  const config = trainConfig({ speed_limit: 50 })
+  const config = trainConfig()
+  config.train.speed_limit = 50
   config.zones[0] = { ...config.zones[0], name: '' }
-  config.hours = { ...config.hours, open: '' }
+  config.hours.days[2] = { ...config.hours.days[2], open: '' }
 
   it('checks the train and its speeds on the track step', () => {
     expect(stepErrors('track', config)).toEqual({
@@ -28,7 +29,7 @@ describe('stepErrors', () => {
   })
   it('checks the opening hours on the hours step', () => {
     expect(stepErrors('hours', config)).toEqual({
-      'hours.open': 'Pick a time.',
+      'hours.days.2.open': 'Pick a time.',
     })
   })
   it('lets the welcome and lap steps through', () => {
@@ -39,7 +40,7 @@ describe('stepErrors', () => {
     expect(Object.keys(stepErrors('done', config))).toEqual([
       'zones.0.name',
       'timetable.express_speed',
-      'hours.open',
+      'hours.days.2.open',
     ])
   })
 })

@@ -4,7 +4,11 @@ import type {
   TrainDrive,
   TrainStatus,
 } from '@loconet-web-gateway/api'
-import { gateway, gatewayNow } from '@loconet-web-gateway/common'
+import {
+  gateway,
+  gatewayNow,
+  lightsFunction,
+} from '@loconet-web-gateway/common'
 
 import { settingsResource } from './resources'
 import { trainStore } from './trainStore'
@@ -52,10 +56,8 @@ export async function driveTrain(drive: TrainDrive) {
  * @param config The train configuration.
  */
 export async function driveLap(config: TrainConfig) {
-  const lights =
-    config.lights_function === null
-      ? undefined
-      : { [String(config.lights_function)]: true }
+  const number = lightsFunction(config.train)
+  const lights = number === null ? undefined : { [String(number)]: true }
   await driveTrain({
     speed: config.timetable.regular_speed,
     direction: 'forward',

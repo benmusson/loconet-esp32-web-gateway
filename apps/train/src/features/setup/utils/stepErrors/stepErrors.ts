@@ -8,7 +8,7 @@ import type { WizardStep } from '../nextStep'
 
 const checkedFields: Record<WizardStep, RegExp> = {
   welcome: /^$/,
-  track: /^(address|speed_limit|timetable\.\w+_speed)$/,
+  track: /^(train\.(address|speed_limit)|timetable\.\w+_speed)$/,
   lap: /^$/,
   stops: /^zones(\.\d+\.(name|sensor))?$/,
   hours: /^hours\./,

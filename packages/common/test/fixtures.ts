@@ -21,6 +21,7 @@ export function status(overrides: Partial<Status['system']> = {}): Status {
       ota_state: 'valid',
       crash_dump: false,
       time: '2026-12-20T17:05:00',
+      clock: 'network',
       ...overrides,
     },
     network: {
@@ -124,8 +125,9 @@ export function train(overrides: Partial<TrainStatus> = {}): TrainStatus {
     problem: null,
     zones: [],
     message: null,
-    hours: { scheduled: false, open: false },
+    hours: { scheduled: false, open: false, opens: null, closes: null },
     time: '17:05',
+    day: 'friday',
     ...overrides,
   }
 }
@@ -143,9 +145,14 @@ const zoneNames = [
 
 export function trainConfig(overrides: Partial<TrainConfig> = {}): TrainConfig {
   return {
-    address: 2,
-    speed_limit: 80,
-    lights_function: 0,
+    train: {
+      address: 2,
+      speed_limit: 80,
+      functions: [
+        { number: 0, label: 'Lights', momentary: false, lights: true },
+        { number: 1, label: 'Bell', momentary: true, lights: false },
+      ],
+    },
     zones: zoneNames.map((name, index) => ({
       name,
       sensor: index + 1,
@@ -154,7 +161,6 @@ export function trainConfig(overrides: Partial<TrainConfig> = {}): TrainConfig {
       stop_delay_s: 2,
       timeout_s: 30,
     })),
-    functions: [{ number: 1, label: 'Bell', momentary: true }],
     timetable: {
       regular_speed: 40,
       leisurely_speed: 25,
@@ -168,8 +174,11 @@ export function trainConfig(overrides: Partial<TrainConfig> = {}): TrainConfig {
     },
     hours: {
       enabled: true,
-      open: '17:00',
-      close: '21:00',
+      days: Array.from({ length: 7 }, () => ({
+        enabled: true,
+        open: '17:00',
+        close: '21:00',
+      })),
       time_zone: 'CST6CDT,M3.2.0,M11.1.0',
     },
     ...overrides,

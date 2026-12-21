@@ -3,7 +3,6 @@ import type { TrainConfig } from '@loconet-web-gateway/api'
 
 import HoursGroup from '../../components/HoursGroup'
 import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
-import ButtonsGroup from '../../features/settings/components/ButtonsGroup'
 import PlacesGroup from '../../features/settings/components/PlacesGroup'
 import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
 import TimetableGroup from '../../features/settings/components/TimetableGroup'
@@ -20,7 +19,8 @@ export interface SettingsRootProps {
 
 /**
  * The first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places, the opening hours, the train, its buttons and the way to the Command Station.
+ * the places, the opening hours, the train and its buttons, the clock and the way to the Command
+ * Station.
  */
 export default function SettingsRoot({
   config,
@@ -47,11 +47,10 @@ export default function SettingsRoot({
         errors={errors}
         onChange={(hours) => onChange({ ...config, hours })}
       />
-      <TrainGroup config={config} errors={errors} onChange={onChange} />
-      <ButtonsGroup
-        buttons={config.functions}
+      <TrainGroup
+        train={config.train}
         errors={errors}
-        onChange={(functions) => onChange({ ...config, functions })}
+        onChange={(train) => onChange({ ...config, train })}
       />
       <AdvancedGroup />
     </>

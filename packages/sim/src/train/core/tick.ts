@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { finish, start } from './commands.ts'
-import { hoursContain } from './hours.ts'
+import { dayOpen } from './hours.ts'
 import { halt, isMoving, locate, run } from './motion.ts'
 import { paceSpeed } from './route.ts'
 import { beginTimetable, depart, reachStop, stall } from './timetable.ts'
@@ -98,7 +98,7 @@ function tickHours(train: Train, minute: number | null, now: number): boolean {
   const minuteChanged = minute !== train.minute
   train.minute = minute
   const known = train.config.hours.enabled && minute !== null
-  const open = known && hoursContain(train.config.hours, minute)
+  const open = known && dayOpen(train.config.hours, minute) !== null
   const opens = known && train.hours_known && open && !train.hours_open
   const closes = known && train.hours_known && !open && train.hours_open
   train.hours_known = known
@@ -129,7 +129,7 @@ function tickPower(train: Train, link: TrainLink): boolean {
  * Advance timers and the opening hours, and say what to send.
  * @param train The train.
  * @param now The gateway's clock.
- * @param minute The local minute of the day, or null before the clock is set.
+ * @param minute The local minute of the week from Monday 00:00, or null before the clock is set.
  * @param link What the gateway's throttle for the train is doing.
  */
 export function trainTick(

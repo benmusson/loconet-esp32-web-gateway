@@ -123,11 +123,6 @@ void train_reach_stop(Train *const train, const int64_t now_ms) {
     train->deadline_ms = now_ms + (int64_t)train->plan[0].dwell_s * TRAIN_MS_PER_S;
 }
 
-uint32_t train_lights_mask(const Train *const train) {
-    const TrainConfig *const config = &train->config;
-    return config->has_lights_function ? LOCONET_FUNCTION(config->lights_function) : 0;
-}
-
 void train_end_timetable(Train *const train) {
     train->mode = TRAIN_MODE_MANUAL;
     train->finishing = false;
@@ -137,7 +132,7 @@ void train_end_timetable(Train *const train) {
 void train_park(Train *const train) {
     train_halt(train, train->state == TRAIN_STALLED ? TRAIN_STALLED : TRAIN_STOPPED);
     train_end_timetable(train);
-    if (train->finish_lights_off) train->functions &= ~train_lights_mask(train);
+    if (train->finish_lights_off) train->functions &= ~train_lights_mask(&train->config.train);
     train->finish_lights_off = false;
 }
 

@@ -35,7 +35,9 @@ describe('validateConfig', () => {
     expect(validateConfig(config).zones).toBe('Pick at least one station.')
   })
   it('keeps the timetable speeds within the speed limit', () => {
-    expect(validateConfig(trainConfig({ speed_limit: 45 }))).toEqual({
+    const config = trainConfig()
+    config.train.speed_limit = 45
+    expect(validateConfig(config)).toEqual({
       'timetable.express_speed': 'Keep it at or below the top speed.',
     })
   })
@@ -55,32 +57,48 @@ describe('validateConfig', () => {
     })
   })
   it('rejects empty number fields', () => {
-    expect(validateConfig(trainConfig({ address: Number.NaN })).address).toBe(
+    const config = trainConfig()
+    config.train.address = Number.NaN
+    expect(validateConfig(config)['train.address']).toBe(
       'Enter a whole number from 0 to 9999.'
     )
   })
   it('checks button labels and function numbers', () => {
-    const config = trainConfig({
-      functions: [
-        { number: 1, label: 'Bell', momentary: true },
-        { number: 1, label: 'A very long label here', momentary: false },
-      ],
-    })
+    const config = trainConfig()
+    config.train.functions = [
+      { number: 1, label: 'Bell', momentary: true, lights: false },
+      {
+        number: 1,
+        label: 'A very long label here',
+        momentary: false,
+        lights: false,
+      },
+    ]
     expect(validateConfig(config)).toEqual({
-      'functions.1.label': 'Use 15 characters or fewer.',
-      'functions.1.number': 'Another button uses this button on the train.',
+      'train.functions.1.label': 'Use 15 characters or fewer.',
+      'train.functions.1.number':
+        'Another button uses this button on the train.',
     })
   })
-  it('checks the opening hours', () => {
+  it('allows one lights button, and not a hold one', () => {
     const config = trainConfig()
-    config.hours = {
-      enabled: true,
-      open: '18:00',
-      close: '18:00',
-      time_zone: '',
-    }
+    config.train.functions = config.train.functions.map((button) => ({
+      ...button,
+      lights: true,
+    }))
     expect(validateConfig(config)).toEqual({
-      'hours.close': 'Pick a closing time after the opening time.',
+      'train.functions': 'Pick one button for the lights.',
+      'train.functions.1.momentary': 'The lights can’t be a hold button.',
+    })
+  })
+  it('checks the opening hours of each day', () => {
+    const config = trainConfig()
+    config.hours.days[4] = { enabled: true, open: '18:00', close: '18:00' }
+    config.hours.days[5] = { enabled: false, open: '18:00', close: '18:00' }
+    config.hours.days[6] = { enabled: true, open: '22:00', close: '01:00' }
+    config.hours.time_zone = ''
+    expect(validateConfig(config)).toEqual({
+      'hours.days.4.close': 'Pick a closing time other than the opening time.',
       'hours.time_zone': 'Pick a time zone.',
     })
   })

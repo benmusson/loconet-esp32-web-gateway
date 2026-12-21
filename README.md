@@ -80,8 +80,10 @@ zones are passed in order. The gateway itself runs the train, so it keeps going 
 - Stall detection: if the train doesn't cross its zone within the zone's timeout, scaled up for slower
   speeds, the gateway stops it and says where. If track power goes off, it stops the train and says so
   instead. If it doesn't know where the train is, it runs forward at leisurely speed until a zone reports it.
-- Opening hours: the timetable starts at opening time and finishes at closing time, in the configured time
-  zone, using network time.
+- Opening hours: on each day of the week that is on, the timetable starts at opening time and finishes at
+  closing time, in the configured time zone. A closing time before the opening time is after midnight.
+- Clock: set by a network time server (pool.ntp.org unless changed, or off), or by hand from a phone when the
+  gateway has no internet.
 - Statistics: crossing times per zone, scaled to regular speed, kept on the gateway.
 - Driving by hand ends the timetable; stall detection stays on while the train moves. Function buttons alone
   leave the timetable running.
@@ -140,6 +142,8 @@ message about it. Times are milliseconds since the gateway started.
 | GET, PUT | `/api/train/settings` | The train, its zones, timetable and opening hours |
 | GET | `/api/events` | WebSocket: snapshot, then events |
 | GET, PUT | `/api/system/network` | Wi-Fi settings; PUT saves and restarts |
+| GET, POST | `/api/system/time` | The clock and how it was set; POST `{"unix_ms": ...}` sets it by hand |
+| PUT | `/api/system/time/settings` | Network time on or off, and its server |
 | POST | `/api/system/firmware` | Install firmware (body: the `.bin`) |
 | POST | `/api/system/restart` | Restart |
 | GET | `/api/system/log` | Recent log output |

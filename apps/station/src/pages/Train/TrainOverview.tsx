@@ -60,7 +60,9 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
                 Finishing at the next station
               </Badge>
             )}
-            {config && <Badge tone="outline">Loco {config.address}</Badge>}
+            {config && (
+              <Badge tone="outline">Loco {config.train.address}</Badge>
+            )}
           </div>
           {train.message && !train.problem && train.state !== 'stalled' && (
             <p className="train-message">{train.message}</p>
@@ -82,7 +84,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
       <ProblemNotice
         train={train}
         zones={zones}
-        address={config?.address ?? null}
+        address={config?.train.address ?? null}
         driver={driver}
       />
       <div className="stat-grid">
@@ -93,7 +95,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
           meter={train.speed / SPEED_MAX}
           detail={
             config
-              ? `Regular ${config.timetable.regular_speed}, limit ${config.speed_limit}`
+              ? `Regular ${config.timetable.regular_speed}, limit ${config.train.speed_limit}`
               : `of ${SPEED_MAX}`
           }
           tone={moving ? 'success' : undefined}

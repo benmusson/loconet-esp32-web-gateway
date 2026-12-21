@@ -44,6 +44,9 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   setTrainSettings: { body: villageConfig(() => false) },
   getNetwork: {},
   setNetwork: { body: { ssid: 'Home' } },
+  getTime: {},
+  setTime: { body: { unix_ms: Date.UTC(2026, 11, 20, 22) } },
+  setTimeSettings: { body: { network: true, server: 'time.example.org' } },
   installFirmware: { body: 'firmware' },
   restart: {},
   getLog: {},
@@ -113,6 +116,38 @@ describe('the simulated gateway', () => {
     expect(
       responseErrors(routeFor('setTrainSettings'), save.status, save.body)
     ).toBeNull()
+    const twoLights = {
+      ...config,
+      train: {
+        ...config.train,
+        functions: [
+          { number: 0, label: 'Lights', momentary: false, lights: true },
+          { number: 1, label: 'Lamps', momentary: false, lights: true },
+        ],
+      },
+    }
+    const lights = await call('put', '/api/train/settings', twoLights)
+    expect(lights).toMatchObject({
+      status: 400,
+      body: { error: { message: 'More than one function is the lights' } },
+    })
+  })
+
+  it('sets the clock by hand and reports how it was set', async () => {
+    const unixMs = Date.UTC(2026, 11, 24, 23, 30)
+    const set = await call('post', '/api/system/time', { unix_ms: unixMs })
+    expect(set.body).toMatchObject({ source: 'manual' })
+    expect(set.body.time.slice(0, 16)).toBe('2026-12-24T18:30')
+    const status = await call('get', '/api/status')
+    expect(status.body.system.clock).toBe('manual')
+    const synced = await call('put', '/api/system/time/settings', {
+      network: true,
+      server: 'pool.ntp.org',
+    })
+    expect(synced.body).toMatchObject({
+      source: 'network',
+      settings: { network: true, server: 'pool.ntp.org' },
+    })
   })
 
   it('checks path parameters and knows only the routes of the API', async () => {

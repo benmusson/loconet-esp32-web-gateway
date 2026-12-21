@@ -11,24 +11,26 @@ export interface ButtonDetailProps {
   index: number
   errors: ConfigErrors
   onChange: (button: TrainFunction) => void
+  onLightsChange: (lights: boolean) => void
   onRemove: () => void
 }
 
 /**
- * One extra button: its label on the home screen, which button on the train it presses, and
- * whether it works only while held.
+ * One of the train's buttons: its label on the home screen, which button on the train it
+ * presses, whether it is the lights and whether it works only while held.
  */
 export default function ButtonDetail({
   button,
   index,
   errors,
   onChange,
+  onLightsChange,
   onRemove,
 }: ButtonDetailProps) {
-  const error = (field: string) => errors[`functions.${index}.${field}`]
+  const error = (field: string) => errors[`train.functions.${index}.${field}`]
   return (
     <>
-      <List footer="A hold button works only while it is pressed, like a whistle.">
+      <List footer="The timetable turns the lights on when it starts and off when it finishes. A hold button works only while it is pressed, like a whistle.">
         <Row label="Label" field error={error('label')}>
           <input
             className="ui-row-input"
@@ -52,8 +54,14 @@ export default function ButtonDetail({
           onValueChange={(number) => onChange({ ...button, number })}
         />
         <SwitchRow
+          label="Lights"
+          checked={button.lights}
+          onCheckedChange={onLightsChange}
+        />
+        <SwitchRow
           label="Hold to use"
           checked={button.momentary}
+          disabled={button.lights}
           onCheckedChange={(momentary) => onChange({ ...button, momentary })}
         />
       </List>

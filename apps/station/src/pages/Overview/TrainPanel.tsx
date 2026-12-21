@@ -130,7 +130,7 @@ export default function TrainPanel() {
     <TrainSummary
       train={train}
       zones={config?.zones ?? NO_ZONES}
-      address={config?.address ?? null}
+      address={config?.train.address ?? null}
     />
   )
 }

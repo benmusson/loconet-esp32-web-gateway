@@ -188,6 +188,9 @@ extern const ApiCodecPattern api_codec_clock_time;
 /** @brief A hostname label: lowercase letters, digits and -, not starting with -. */
 extern const ApiCodecPattern api_codec_hostname;
 
+/** @brief A server's name or address: letters, digits, . and -. */
+extern const ApiCodecPattern api_codec_server_name;
+
 #ifdef __cplusplus
 }
 #endif

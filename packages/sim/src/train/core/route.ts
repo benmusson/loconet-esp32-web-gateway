@@ -92,7 +92,7 @@ export const hasStation = (config: TrainConfig) =>
  * @param speed The speed.
  */
 export const limitedSpeed = (config: TrainConfig, speed: number) =>
-  Math.min(speed, config.speed_limit)
+  Math.min(speed, config.train.speed_limit)
 
 /**
  * The speed of a timetable pace, within the speed limit.

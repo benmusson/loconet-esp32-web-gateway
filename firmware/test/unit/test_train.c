@@ -181,7 +181,7 @@ static void try_again_restarts_a_stalled_train(void) {
 
 static void the_speed_limit_caps_every_speed(void) {
     reset();
-    train.config.speed_limit = 10;
+    train.config.train.speed_limit = 10;
     drive_at(100);
     TEST_ASSERT(train.speed == 10);
 }

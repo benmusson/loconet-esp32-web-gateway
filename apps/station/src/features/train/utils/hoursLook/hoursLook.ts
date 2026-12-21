@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainHours, TrainStatus } from '@loconet-web-gateway/api'
-import { formatLocalTime } from '@loconet-web-gateway/common'
+import { formatLocalTime, hoursSummary } from '@loconet-web-gateway/common'
 
 export interface HoursLook {
   value: string
@@ -14,8 +14,8 @@ function nowText(time: string | null, zone: string): string {
 }
 
 /**
- * The train's opening hours as a figure, such as `5 pm to 9 pm`, with the gateway's time and
- * whether it is open now.
+ * The train's opening hours as a figure, such as `5:00 pm to 9:00 pm every day`, with the
+ * gateway's time and whether it is open now.
  * @param hours The configured hours, or null before the settings load.
  * @param train The train's time and whether its hours are open.
  * @param zone A short label for the gateway's time zone, or an empty string.
@@ -29,7 +29,7 @@ export default function hoursLook(
   const open = train.hours.scheduled && train.hours.open
   if (!hours?.enabled) return { value: 'Not set', detail: now, open: false }
   return {
-    value: `${formatLocalTime(hours.open)} to ${formatLocalTime(hours.close)}`,
+    value: hoursSummary(hours),
     detail: train.hours.scheduled
       ? `${now} · ${open ? 'open' : 'closed'}`
       : now,

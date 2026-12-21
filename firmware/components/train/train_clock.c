@@ -20,3 +20,7 @@ uint16_t train_clock_minute(const char *const text) {
     const int minutes = (text[3] - '0') * 10 + (text[4] - '0');
     return (uint16_t)(hours * TRAIN_MINUTES_PER_HOUR + minutes);
 }
+
+int train_clock_week_minute(const int day, const int minute_of_day) {
+    return day * TRAIN_MINUTES_PER_DAY + minute_of_day;
+}
