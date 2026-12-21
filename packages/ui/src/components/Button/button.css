@@ -31,7 +31,7 @@
   pointer-events: none;
 }
 
-.ui-button:active {
+.ui-button:is([data-pressed], a:active) {
   opacity: 0.82;
   transform: scale(calc(1 - 0.03 * var(--ui-motion)));
   transition-duration: 0s;

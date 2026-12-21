@@ -32,8 +32,8 @@ describe('Stepper', () => {
         onValueChange={() => {}}
       />
     )
-    expect(html).toMatch(/aria-label="More" disabled/)
-    expect(html).not.toMatch(/aria-label="Less" disabled/)
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="More"/)
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Less"/)
   })
   it('shows an empty, invalid value', () => {
     const html = renderToStaticMarkup(

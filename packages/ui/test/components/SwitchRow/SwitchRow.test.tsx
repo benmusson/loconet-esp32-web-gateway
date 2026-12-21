@@ -15,7 +15,7 @@ describe('SwitchRow', () => {
       />
     )
     expect(html).toContain('role="switch"')
-    expect(html).toContain('aria-checked="true"')
+    expect(html).toContain('checked=""')
     expect(html).toContain('Open every day')
     expect(html).toContain('5:00 pm to 9:00 pm')
   })

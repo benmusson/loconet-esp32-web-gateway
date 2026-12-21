@@ -395,8 +395,8 @@
   color: var(--xmas-gold);
 }
 
-.ui-toggle[aria-pressed="true"],
-:root[data-theme="christmas"] .ui-toggle[aria-pressed="true"] {
+.ui-toggle[data-selected],
+:root[data-theme="christmas"] .ui-toggle[data-selected] {
   border-color: var(--station-accent);
   background: color-mix(in oklab, var(--station-accent) 22%, var(--ui-card));
   color: var(--ui-foreground);

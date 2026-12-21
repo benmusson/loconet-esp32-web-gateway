@@ -2,7 +2,7 @@
 
 import { ErrorText } from '@loconet-web-gateway/common'
 import { errorMessage, useStateQuery } from '@loconet-web-gateway/ui'
-import { type KeyboardEvent, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import StationIcon from '../../../../components/StationIcon'
@@ -27,6 +27,8 @@ export interface PaletteSearchProps {
  */
 export default function PaletteSearch({ onClose }: PaletteSearchProps) {
   const navigate = useNavigate()
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => input.current?.focus(), [])
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -79,6 +81,7 @@ export default function PaletteSearch({ onClose }: PaletteSearchProps) {
       <div className="palette-search">
         <StationIcon name="search" size={16} />
         <input
+          ref={input}
           value={query}
           placeholder="Loco or switch address, page or command"
           aria-label="Command"

@@ -17,8 +17,10 @@ export default function TrainFunctionButton({
   on,
   onChange,
 }: TrainFunctionButtonProps) {
-  const press = useMomentaryPress(onChange)
-  const handlers = button.momentary ? press : { onClick: () => onChange(!on) }
+  const { pressProps } = useMomentaryPress(onChange)
+  const handlers = button.momentary
+    ? pressProps
+    : { onClick: () => onChange(!on) }
 
   return (
     <button

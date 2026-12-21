@@ -39,7 +39,7 @@
 }
 
 :root[data-theme="christmas"] .ui-button[data-variant="primary"],
-:root[data-theme="christmas"] .ui-toggle[aria-pressed="true"] {
+:root[data-theme="christmas"] .ui-toggle[data-selected] {
   border-color: var(--xmas-gold);
 }
 
@@ -51,7 +51,7 @@
   box-shadow: 0 0 6px 1px var(--tone);
 }
 
-:root[data-theme="christmas"] .ui-slider::-webkit-slider-runnable-track {
+:root[data-theme="christmas"] .ui-slider-track::before {
   background:
     repeating-linear-gradient(
       -45deg,
@@ -62,24 +62,7 @@
     var(--ui-muted);
 }
 
-:root[data-theme="christmas"] .ui-slider::-moz-range-progress {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--xmas-red) 0 6px,
-    var(--xmas-snow) 6px 12px
-  );
-}
-
-:root[data-theme="christmas"] .ui-slider::-webkit-slider-thumb {
-  border-color: var(--xmas-gold);
-  background: radial-gradient(
-    circle at 35% 35%,
-    oklch(0.75 0.17 27),
-    var(--xmas-red) 60%
-  );
-}
-
-:root[data-theme="christmas"] .ui-slider::-moz-range-thumb {
+:root[data-theme="christmas"] .ui-slider-thumb {
   border-color: var(--xmas-gold);
   background: radial-gradient(
     circle at 35% 35%,

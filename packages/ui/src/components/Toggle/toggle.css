@@ -22,17 +22,17 @@
   transition-timing-function: var(--ui-ease);
 }
 
-.ui-toggle:hover {
+.ui-toggle[data-hovered] {
   background: var(--ui-muted);
 }
 
-.ui-toggle[aria-pressed="true"] {
+.ui-toggle[data-selected] {
   border-color: var(--ui-primary);
   background: var(--ui-primary);
   color: var(--ui-primary-foreground);
 }
 
-.ui-toggle:disabled {
+.ui-toggle[data-disabled] {
   opacity: 0.5;
   pointer-events: none;
 }
@@ -80,6 +80,6 @@
 }
 
 .ui-toggle-group .ui-toggle:focus-visible,
-.ui-toggle-group .ui-toggle[aria-pressed="true"] {
+.ui-toggle-group .ui-toggle[data-selected] {
   position: relative;
 }

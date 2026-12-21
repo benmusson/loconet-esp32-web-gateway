@@ -29,6 +29,7 @@ export const routes: RouteObject[] = [
     id: 'app',
     path: '/',
     Component: App,
+    HydrateFallback: () => null,
     children: [
       { id: 'home', index: true },
       {

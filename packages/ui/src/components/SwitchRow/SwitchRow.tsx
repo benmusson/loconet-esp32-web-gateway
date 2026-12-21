@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { ReactNode } from 'react'
+import { type ReactNode, useId, useRef } from 'react'
+import { mergeProps, usePress, useSwitch, VisuallyHidden } from 'react-aria'
+import { useToggleState } from 'react-stately'
 
+import letPressPropagate from '../../utils/letPressPropagate'
 import '../Row/row.css'
 import '../Switch/switch.css'
 
@@ -25,27 +28,46 @@ export default function SwitchRow({
   disabled,
   onCheckedChange,
 }: SwitchRowProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const labelId = useId()
+  const props = {
+    'aria-labelledby': labelId,
+    isSelected: checked,
+    isDisabled: disabled,
+    onChange: onCheckedChange,
+  }
+  const state = useToggleState(props)
+  const { inputProps, labelProps, isSelected, isPressed, isDisabled } =
+    useSwitch(props, state, input)
+  const { pressProps, isPressed: touched } = usePress({
+    isDisabled,
+    onPressStart: letPressPropagate,
+  })
   return (
     <li className="ui-row">
-      <button
-        type="button"
-        role="switch"
+      <label
         className="ui-row-main"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onCheckedChange(!checked)}
+        data-selected={isSelected || undefined}
+        data-pressed={isPressed || touched || undefined}
+        data-disabled={isDisabled || undefined}
+        {...mergeProps(labelProps, pressProps)}
       >
+        <VisuallyHidden>
+          <input ref={input} {...inputProps} />
+        </VisuallyHidden>
         {leading && <span className="ui-row-leading">{leading}</span>}
         <span className="ui-row-body">
           <span className="ui-row-text">
-            <span className="ui-row-label">{label}</span>
+            <span id={labelId} className="ui-row-label">
+              {label}
+            </span>
             {detail && <span className="ui-row-detail">{detail}</span>}
           </span>
           <span className="ui-switch-track" aria-hidden>
             <span className="ui-switch-thumb" />
           </span>
         </span>
-      </button>
+      </label>
     </li>
   )
 }

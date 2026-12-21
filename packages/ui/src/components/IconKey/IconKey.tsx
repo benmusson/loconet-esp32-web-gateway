@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { type MouseEvent, useRef } from 'react'
+import { mergeProps, useButton } from 'react-aria'
+
 import useMomentaryPress from '../../hooks/useMomentaryPress'
 import classNames from '../../utils/classNames'
+import letPressPropagate from '../../utils/letPressPropagate'
 import Icon, { type IconName } from '../Icon'
 import './iconKey.css'
 
@@ -33,17 +37,30 @@ export default function IconKey({
   state,
   className,
 }: IconKeyProps) {
-  const press = useMomentaryPress(onChange)
-  const handlers = momentary ? press : { onClick: () => onChange(!on) }
+  const ref = useRef<HTMLButtonElement>(null)
+  const hold = useMomentaryPress(onChange)
+  const { buttonProps, isPressed } = useButton(
+    {
+      isDisabled: disabled,
+      'aria-pressed': on && !disabled,
+      onPress: momentary ? undefined : () => onChange(!on),
+      onPressStart: letPressPropagate,
+    },
+    ref
+  )
+  const pressed = isPressed || (momentary && hold.isPressed)
   return (
     <button
-      type="button"
+      ref={ref}
       className={classNames('ui-icon-key', className)}
       data-momentary={momentary || undefined}
       data-wide={wide || undefined}
-      aria-pressed={on && !disabled}
-      disabled={disabled}
-      {...handlers}
+      data-pressed={pressed || undefined}
+      {...mergeProps(
+        buttonProps,
+        momentary && !disabled ? hold.pressProps : {},
+        { onContextMenu: (event: MouseEvent) => event.preventDefault() }
+      )}
     >
       <span className="ui-icon-key-face">
         <Icon name={icon} size={30} />

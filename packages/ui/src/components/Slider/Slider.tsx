@@ -1,5 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef } from 'react'
+import {
+  mergeProps,
+  useFocusRing,
+  useNumberFormatter,
+  useSlider,
+  useSliderThumb,
+  VisuallyHidden,
+} from 'react-aria'
+import { useSliderState } from 'react-stately'
 
 import classNames from '../../utils/classNames'
 import sliderFraction from '../../utils/sliderFraction'
@@ -13,7 +22,7 @@ export interface SliderProps {
   size?: 'md' | 'lg'
   disabled?: boolean
   className?: string
-  'aria-label'?: string
+  'aria-label': string
   'aria-valuetext'?: string
   onValueChange: (value: number) => void
   onDragStart?: () => void
@@ -21,8 +30,9 @@ export interface SliderProps {
 }
 
 /**
- * A range slider on a native input, so keyboard and touch work as users expect.
- * `size="lg"` gives a finger-sized thumb.
+ * A range slider on React Aria, so keyboard, touch and screen readers work as users expect.
+ * `size="lg"` gives a finger-sized thumb. `onDragStart` and `onDragEnd` mark a drag of the thumb
+ * or a press on the track.
  */
 export default function Slider({
   value,
@@ -35,25 +45,66 @@ export default function Slider({
   onValueChange,
   onDragStart,
   onDragEnd,
+  'aria-valuetext': valueText,
   ...aria
 }: SliderProps) {
-  const fill = `${sliderFraction(value, min, max) * 100}%`
+  const track = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const numberFormatter = useNumberFormatter()
+  const props = {
+    ...aria,
+    value,
+    minValue: min,
+    maxValue: max,
+    step,
+    isDisabled: disabled,
+    onChange: (next: number | number[]) =>
+      onValueChange(Array.isArray(next) ? next[0] : next),
+  }
+  const state = useSliderState({ ...props, numberFormatter })
+  const { groupProps, trackProps } = useSlider(props, state, track)
+  const { thumbProps, inputProps, isDragging } = useSliderThumb(
+    { index: 0, trackRef: track, inputRef: input, ...aria },
+    state
+  )
+  const { focusProps, isFocusVisible } = useFocusRing()
+  const fraction = sliderFraction(value, min, max)
+  const drags = useRef({ onDragStart, onDragEnd })
+  drags.current = { onDragStart, onDragEnd }
+  const wasDragging = useRef(false)
+
+  useEffect(() => {
+    if (isDragging === wasDragging.current) return
+    wasDragging.current = isDragging
+    if (isDragging) drags.current.onDragStart?.()
+    else drags.current.onDragEnd?.()
+  }, [isDragging])
+
   return (
-    <input
-      type="range"
+    <div
       className={classNames('ui-slider', className)}
       data-size={size}
-      style={{ '--fill': fill } as CSSProperties}
-      value={value}
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      onChange={(event) => onValueChange(Number(event.target.value))}
-      onPointerDown={onDragStart}
-      onPointerUp={onDragEnd}
-      onPointerCancel={onDragEnd}
-      {...aria}
-    />
+      data-disabled={disabled || undefined}
+      style={{ '--fill': `${fraction * 100}%` } as CSSProperties}
+      {...groupProps}
+    >
+      <div ref={track} className="ui-slider-track" {...trackProps}>
+        <div
+          className="ui-slider-thumb"
+          data-focus-visible={isFocusVisible || undefined}
+          {...thumbProps}
+          style={{ left: `calc(${fraction} * (100% - var(--thumb)))` }}
+        >
+          <VisuallyHidden>
+            <input
+              ref={input}
+              {...mergeProps(inputProps, focusProps, {
+                'aria-valuetext': valueText ?? inputProps['aria-valuetext'],
+              })}
+            />
+          </VisuallyHidden>
+        </div>
+      </div>
+    </div>
   )
 }

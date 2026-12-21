@@ -1,24 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-.ui-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: var(--ui-radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.ui-switch:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .ui-switch-track {
   position: relative;
   flex: none;
@@ -43,10 +23,10 @@
   transition: translate var(--ui-duration-quick) var(--ui-ease-out);
 }
 
-[role="switch"][aria-checked="true"] .ui-switch-track {
+[data-selected] > .ui-row-body > .ui-switch-track {
   background: var(--ui-switch-on, var(--ui-primary));
 }
 
-[role="switch"][aria-checked="true"] .ui-switch-thumb {
+[data-selected] > .ui-row-body > .ui-switch-track > .ui-switch-thumb {
   translate: 20px 0;
 }

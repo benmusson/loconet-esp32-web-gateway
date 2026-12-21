@@ -175,11 +175,11 @@
   cursor: pointer;
 }
 
-:is([aria-disabled], button:disabled).ui-row-main {
+:is([aria-disabled], [data-disabled], button:disabled).ui-row-main {
   cursor: default;
 }
 
-:is(a[href], button:enabled).ui-row-main:active {
+:is(a[href], button:enabled, label).ui-row-main[data-pressed] {
   background: var(--ui-fill);
   transition-duration: 0s;
 }
@@ -189,7 +189,8 @@ label.ui-row-main:has(input[type="file"]):active {
   transition-duration: 0s;
 }
 
-:is([aria-disabled], button:disabled).ui-row-main .ui-row-body {
+:is([aria-disabled], [data-disabled], button:disabled).ui-row-main
+  .ui-row-body {
   opacity: 0.45;
 }
 

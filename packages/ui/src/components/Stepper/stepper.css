@@ -33,7 +33,7 @@
     opacity var(--ui-duration-press) var(--ui-ease-out);
 }
 
-.ui-stepper-button:active {
+.ui-stepper-button[data-pressed] {
   opacity: 0.7;
   transform: scale(calc(1 - 0.08 * var(--ui-motion)));
   transition-duration: 0s;

@@ -1,5 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+.palette-underlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+}
+
 .palette {
+  display: flex;
+  flex-direction: column;
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   margin: 12vh auto auto;
@@ -10,15 +21,6 @@
   background: var(--ui-card);
   color: var(--ui-foreground);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.35);
-}
-
-.palette[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.palette::backdrop {
-  background: rgb(0 0 0 / 0.6);
 }
 
 .palette-search {

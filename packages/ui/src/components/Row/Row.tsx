@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ReactNode } from 'react'
+import { usePress } from 'react-aria'
 import { Link } from 'react-router'
 
 import classNames from '../../utils/classNames'
+import letPressPropagate from '../../utils/letPressPropagate'
 import Icon from '../Icon'
 import './row.css'
 
@@ -76,6 +78,13 @@ export default function Row({
   children,
 }: RowProps) {
   const titled = Boolean(label || detail)
+  const pressable = Boolean((href || onClick) && !disabled)
+  const { pressProps, isPressed } = usePress({
+    isDisabled: !pressable,
+    onPress: href ? undefined : onClick,
+    onPressStart: letPressPropagate,
+  })
+  const pressing = { ...pressProps, 'data-pressed': isPressed || undefined }
   const content = (
     <>
       {leading && <span className="ui-row-leading">{leading}</span>}
@@ -105,7 +114,12 @@ export default function Row({
         {content}
       </span>
     ) : (
-      <Link className="ui-row-main" to={href} reloadDocument={reloadDocument}>
+      <Link
+        className="ui-row-main"
+        to={href}
+        reloadDocument={reloadDocument}
+        {...pressing}
+      >
         {content}
       </Link>
     )
@@ -116,7 +130,7 @@ export default function Row({
       disabled={disabled}
       aria-pressed={accessory === 'check' ? Boolean(checked) : undefined}
       aria-expanded={accessory === 'expand' ? Boolean(expanded) : undefined}
-      onClick={onClick}
+      {...pressing}
     >
       {content}
     </button>

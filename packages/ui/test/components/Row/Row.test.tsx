@@ -16,7 +16,7 @@ describe('Row', () => {
         />
       )
     )
-    expect(html).toContain('<a class="ui-row-main" href="/places/1"')
+    expect(html).toMatch(/<a class="ui-row-main"[^>]* href="\/places\/1"/)
     expect(html).toContain('<span class="ui-row-value">Station</span>')
     expect(html).toContain('data-accessory="chevron"')
   })
