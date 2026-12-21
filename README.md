@@ -28,7 +28,7 @@ page works in setup mode with no internet connection.
 | `packages/host-tests/` | `npm run test:host`, which runs the host tests and the contract check |
 | `packages/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
 | `generated/` | Everything generated from `packages/` and `apps/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
-| `hardware/` | The board's design files, datasheets and reference |
+| `hardware/` | The board's schematic, fabrication files and reference |
 
 ## Install
 
@@ -337,7 +337,7 @@ flash), a CP2102 USB-C serial port, a LocoNet interface on two RJ12 jacks, a MAX
 LEDs and an 8-way DIP switch. It needs a command station or another device on the bus to supply the LocoNet pull-up.
 
 [hardware/README.md](hardware/README.md) covers the GPIO map, the LocoNet and RS485 circuits, the strapping
-pins, the Windows driver and the design files. DIP switches 6 and 8 must be ON at power-up and for flashing.
+pins, the USB driver and the design files. DIP switches 6 and 8 must be ON at power-up and for flashing.
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).

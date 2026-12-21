@@ -1,8 +1,8 @@
 # ESP32 LocoNet/RS485 board v1
 
 The board connects an ESP32-WROOM-32D to a LocoNet bus and an RS485 bus. It runs the
-loconet-esp32-web-gateway firmware in this repository. Gideon Maina designed it in KiCad 5.1.12
-(schematic rev 01, dated 2022-09-10). The PCB is 86 x 68 mm and its silkscreen reads
+loconet-esp32-web-gateway firmware in this repository. Ben Musson commissioned it from Gideon
+Maina, who designed it in KiCad 5.1.12 (schematic rev 01, dated 2022-09-10). The PCB is 86 x 68 mm and its silkscreen reads
 "RS485-LocoNet R1.0".
 
 Everything below comes from the schematic, BOM, pick-and-place file and Gerber files in
@@ -256,12 +256,9 @@ None of the J6 lines has a pull-up, pull-down or protection on the board.
 
 ## Windows driver
 
-`hardware/drivers/CP210x_Universal_Windows_Driver` holds the Silicon Labs CP210x VCP universal
-driver (version 11.3.0, for Windows 10 1803 and later and Windows 11) and its licence,
-`SLAB_License_Agreement_VCP_Windows.txt`. Most current Windows versions install a CP210x driver
-automatically. If no COM port appears when you plug the board in, install this one by
-right-clicking `silabser.inf` and choosing Install, or point Device Manager's Update driver at
-the folder.
+Windows 10 and 11 install a CP210x driver automatically. If no COM port appears when you plug
+the board in, install the CP210x Universal Windows Driver from
+[Silicon Labs](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers).
 
 ## Design files
 
@@ -271,7 +268,6 @@ the folder.
 | `docs/Gerber Files/Gerber Files.zip` | PCB fabrication: copper, mask, paste, silkscreen, outline and drill files for both layers |
 | `docs/BOM/Bill of Materials - BOM.xlsx` | Assembly: parts with manufacturer part numbers and suppliers (Digikey, LCSC) |
 | `docs/PickAndPlace File/PickAndPlace File - Top Layer.csv` | Assembly: SMD placement for the top side |
-| `docs/STEP File/ESP32_LocoNet_RS485_Board_v1.step` | Mechanical: 3D model of the assembled board for enclosure design |
 | `docs/Pictures/` | 3D renders of the top and bottom of the board, with dimensions |
 
 Measured from the top-left corner of the component side, with the USB-C connector at the top
