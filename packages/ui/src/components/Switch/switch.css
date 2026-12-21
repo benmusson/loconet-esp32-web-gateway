@@ -22,29 +22,31 @@
 .ui-switch-track {
   position: relative;
   flex: none;
-  width: 44px;
-  height: 26px;
+  width: 51px;
+  height: 31px;
   border-radius: var(--ui-radius-full);
-  background: var(--ui-input);
-  transition: background-color 0.15s var(--ui-ease);
+  background: var(--ui-switch-off);
+  transition: background-color var(--ui-duration-quick) var(--ui-ease-out);
 }
 
 .ui-switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
-  background: var(--ui-card);
-  box-shadow: var(--ui-shadow-md);
-  transition: translate 0.15s var(--ui-ease);
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgb(0 0 0 / 0.15),
+    0 3px 1px rgb(0 0 0 / 0.06);
+  transition: translate var(--ui-duration-quick) var(--ui-ease-out);
 }
 
-.ui-switch[aria-checked="true"] .ui-switch-track {
-  background: var(--ui-primary);
+[role="switch"][aria-checked="true"] .ui-switch-track {
+  background: var(--ui-switch-on, var(--ui-primary));
 }
 
-.ui-switch[aria-checked="true"] .ui-switch-thumb {
-  translate: 18px 0;
+[role="switch"][aria-checked="true"] .ui-switch-thumb {
+  translate: 20px 0;
 }

@@ -1,0 +1,199 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-row {
+  display: block;
+}
+
+.ui-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0 var(--ui-space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  -webkit-touch-callout: none;
+  transition: background-color var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+:is(a, button).ui-row-main {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ui-row-leading {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.ui-row-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  flex-wrap: wrap;
+  min-height: var(--ui-control-sm);
+  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-2) 0;
+  border-bottom: 0.5px solid var(--ui-separator);
+}
+
+.ui-row:last-child .ui-row-body {
+  border-bottom: 0;
+}
+
+.ui-row-text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  padding-block: var(--ui-space-1);
+}
+
+.ui-row-label {
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.ui-row-detail {
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+  line-height: var(--ui-leading-footnote);
+  text-wrap: pretty;
+}
+
+.ui-row-error {
+  color: var(--ui-danger);
+  font-size: var(--ui-text-footnote);
+  line-height: var(--ui-leading-footnote);
+  text-wrap: pretty;
+}
+
+.ui-row-error[data-own-line] {
+  flex-basis: 100%;
+  margin-top: calc(-1 * var(--ui-space-2));
+}
+
+.ui-row-value {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-body);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ui-leading-body);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ui-row-accessory {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 20px;
+  margin-right: calc(-1 * var(--ui-space-1));
+  color: color-mix(in oklab, var(--ui-muted-foreground) 70%, transparent);
+}
+
+.ui-row-accessory[data-accessory="check"] {
+  color: var(--ui-highlight);
+}
+
+.ui-row-accessory[data-accessory="expand"] svg {
+  transition: rotate var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.ui-row[data-expanded] .ui-row-accessory[data-accessory="expand"] svg {
+  rotate: 180deg;
+}
+
+.ui-row[data-tone="accent"] .ui-row-label {
+  color: var(--ui-highlight);
+}
+
+.ui-row[data-tone="danger"] .ui-row-label {
+  color: var(--ui-danger);
+}
+
+.ui-row-input,
+.ui-row-select {
+  flex: 1;
+  min-width: 0;
+  height: var(--ui-control-sm);
+  margin: calc(-1 * var(--ui-space-2)) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--ui-text-body));
+  appearance: none;
+}
+
+.ui-row-input::placeholder {
+  color: var(--ui-muted-foreground);
+}
+
+.ui-row-input[data-align="end"],
+.ui-row-select {
+  color: var(--ui-muted-foreground);
+  text-align: right;
+  text-align-last: right;
+}
+
+.ui-row-input[aria-invalid="true"] {
+  color: var(--ui-danger);
+}
+
+.ui-row-input[type="time"] {
+  flex: none;
+  width: 7em;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-fill);
+  color: var(--ui-foreground);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ui-row-select {
+  max-width: 60%;
+  padding-right: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right center;
+  cursor: pointer;
+}
+
+:is(a[aria-disabled], button:disabled).ui-row-main {
+  cursor: default;
+}
+
+:is(a[href], button:enabled).ui-row-main:active {
+  background: var(--ui-fill);
+  transition-duration: 0s;
+}
+
+label.ui-row-main:has(input[type="file"]):active {
+  background: var(--ui-fill);
+  transition-duration: 0s;
+}
+
+:is(a[aria-disabled], button:disabled).ui-row-main .ui-row-body {
+  opacity: 0.45;
+}
+
+.ui-row-input:focus-visible,
+.ui-row-select:focus-visible {
+  outline: none;
+}

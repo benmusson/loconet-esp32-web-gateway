@@ -88,6 +88,10 @@
   --ui-highlight: var(--ui-warning);
   --ui-highlight-foreground: var(--ui-card);
   --ui-scrim: rgb(0 0 0 / 0.4);
+  --ui-separator: var(--ui-border);
+  --ui-fill: color-mix(in oklab, var(--ui-foreground) 9%, transparent);
+  --ui-switch-off: color-mix(in oklab, var(--ui-foreground) 38%, transparent);
+  --ui-readable-width: 680px;
   --ui-safe-top: env(safe-area-inset-top, 0px);
   --ui-safe-right: env(safe-area-inset-right, 0px);
   --ui-safe-bottom: env(safe-area-inset-bottom, 0px);
