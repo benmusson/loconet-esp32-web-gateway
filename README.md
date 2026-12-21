@@ -181,7 +181,15 @@ changes anything in `generated/`.
 
 The web apps call the API through `gateway` in `packages/common`, which `createClient` builds from the route
 table's types and the operations table, imported as `@loconet-web-gateway/api/operations`. The table holds only
-each operation's method and path, so the apps don't bundle the schemas.
+each operation's method and path. The train app checks its settings against the `TrainConfig` schema, which
+loads with the settings pages.
+
+Both apps route with React Router on plain paths, such as `/settings/places/2` and `/station/monitor`. The
+firmware answers a path without a file extension with the index.html of the app it falls under, so a reload
+or a saved link opens the same page. TanStack Query holds the gateway's state. The event WebSocket writes each
+message into the query cache, and fetched settings refresh after every reconnect.
+Motion animates page changes, Vaul draws the bottom sheets, React Aria handles presses and form controls, and
+the icons are Lucide's.
 
 ```powershell
 npm install
