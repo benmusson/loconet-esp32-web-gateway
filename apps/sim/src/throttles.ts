@@ -1,4 +1,4 @@
-import { type Handler, reply } from './http.ts'
+import { errorReply, type Handler, reply } from './http.ts'
 import { trainThrottle } from './train/index.ts'
 import { broadcast } from './webSocket.ts'
 
@@ -33,7 +33,7 @@ const throttle = (address: number) => ({
 
 /** Every throttle the gateway holds, the train's first. */
 export const allThrottles = () => [
-  trainThrottle(),
+  ...[trainThrottle()].filter((throttle) => throttle !== null),
   ...[...throttles.keys()].map(throttle),
 ]
 
@@ -71,6 +71,13 @@ function release(address: number) {
   return reply(204)
 }
 
+function getThrottle(address: number) {
+  const held = allThrottles().find((throttle) => throttle.address === address)
+  return held
+    ? reply(200, held)
+    : errorReply(404, 'not_found', `No throttle for loco ${address}`)
+}
+
 /** The throttles under `/api/throttles`. */
 export const handleThrottles: Handler = async ({ method, path, body }) => {
   if (path === '/api/throttles' && method === 'GET') {
@@ -81,6 +88,7 @@ export const handleThrottles: Handler = async ({ method, path, body }) => {
   }
   if (!path.startsWith('/api/throttles/')) return undefined
   const address = Number(path.split('/').pop())
+  if (method === 'GET') return getThrottle(address)
   if (method === 'PATCH') {
     return drive(address, (await body()) as ThrottlePatch)
   }

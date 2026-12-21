@@ -1,0 +1,148 @@
+import type { AddressInfo } from 'node:net'
+import type { ApiRoute } from '@esp32-web/api-tools'
+import { api } from '@loconet-gateway/api'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { createSimServer } from '../src/server.ts'
+import { tickTrain } from '../src/train/index.ts'
+import { villageConfig } from '../src/train/settings.ts'
+import { responseErrors, schemaErrors } from './apiSchemas.ts'
+
+interface Example {
+  path?: string
+  body?: unknown
+}
+
+const EXAMPLES: Record<string, Example | 'websocket'> = {
+  getStatus: {},
+  getPower: {},
+  setPower: { body: { state: 'on' } },
+  listSlots: {},
+  scanSlots: {},
+  getSlot: { path: '/api/slots/5' },
+  listSwitches: {},
+  getSwitch: { path: '/api/switches/12' },
+  setSwitch: { path: '/api/switches/12', body: { direction: 'thrown' } },
+  listSensors: {},
+  listThrottles: {},
+  acquireThrottle: { body: { address: 3 } },
+  getThrottle: { path: '/api/throttles/3' },
+  driveThrottle: { path: '/api/throttles/3', body: { speed: 10 } },
+  releaseThrottle: { path: '/api/throttles/3' },
+  getTrain: {},
+  driveTrain: { body: { functions: { 1: true } } },
+  startTrain: {},
+  finishTrain: {},
+  stopTrain: {},
+  getTrainSettings: {},
+  setTrainSettings: { body: villageConfig(() => false) },
+  events: 'websocket',
+  getNetwork: {},
+  setNetwork: { body: { ssid: 'Home' } },
+  installFirmware: { body: 'firmware' },
+  restart: {},
+  getLog: {},
+  getCrashDump: {},
+  deleteCrashDump: {},
+}
+
+const server = createSimServer()
+let base = ''
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(0, resolve))
+  base = `localhost:${(server.address() as AddressInfo).port}`
+})
+
+afterAll(() => {
+  server.closeAllConnections()
+  server.close()
+})
+
+async function call(method: string, path: string, body?: unknown) {
+  const response = await fetch(`http://${base}${path}`, {
+    method: method.toUpperCase(),
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const text = await response.text()
+  const type = response.headers.get('content-type') ?? ''
+  const parsed = type.includes('json') ? JSON.parse(text) : text || undefined
+  return { status: response.status, body: parsed }
+}
+
+const routeFor = (operationId: string) =>
+  api.routes.find((route) => route.operationId === operationId) as ApiRoute
+
+describe('the simulated gateway', () => {
+  it('has an example for every route of the API', () => {
+    const missing = api.routes
+      .map((route) => route.operationId)
+      .filter((operationId) => !(operationId in EXAMPLES))
+    expect(missing).toEqual([])
+  })
+
+  it('answers every route as the API declares', async () => {
+    for (const route of api.routes) {
+      const example = EXAMPLES[route.operationId]
+      if (example === 'websocket') continue
+      const answer = await call(
+        route.method,
+        example.path ?? route.path,
+        example.body
+      )
+      expect(
+        responseErrors(route, answer.status, answer.body),
+        route.operationId
+      ).toBeNull()
+    }
+  })
+
+  it('refuses a bad drive request and bad settings', async () => {
+    const drive = await call('patch', '/api/train', { speed: 300 })
+    expect(
+      responseErrors(routeFor('driveTrain'), drive.status, drive.body)
+    ).toBeNull()
+    expect(drive.status).toBe(400)
+    const config = villageConfig(() => false)
+    const shared = {
+      ...config,
+      zones: config.zones.map((zone) => ({ ...zone, sensor: 1 })),
+    }
+    const save = await call('put', '/api/train/settings', shared)
+    expect(save.status).toBe(400)
+    expect(
+      responseErrors(routeFor('setTrainSettings'), save.status, save.body)
+    ).toBeNull()
+  })
+
+  it('sends a snapshot and events the API allows', async () => {
+    const messages: unknown[] = []
+    const socket = new WebSocket(`ws://${base}/api/events`)
+    socket.addEventListener('message', (event) =>
+      messages.push(JSON.parse(String(event.data)))
+    )
+    await new Promise((resolve) => socket.addEventListener('open', resolve))
+    const ticker = setInterval(tickTrain, 50)
+    await call('post', '/api/train/start')
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    await call('patch', '/api/train', { speed: 20, direction: 'reverse' })
+    await call('put', '/api/power', { state: 'off' })
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await call('put', '/api/power', { state: 'on' })
+    await call('put', '/api/switches/13', { direction: 'closed' })
+    await call('post', '/api/train/stop')
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    clearInterval(ticker)
+    socket.close()
+    expect(schemaErrors('Snapshot', messages[0])).toBeNull()
+    const types = new Set(
+      messages.map((message) => (message as { type: string }).type)
+    )
+    expect([...types]).toEqual(
+      expect.arrayContaining(['train', 'throttle', 'slot', 'power', 'packet'])
+    )
+    for (const message of messages) {
+      expect(schemaErrors('Message', message)).toBeNull()
+    }
+  }, 10_000)
+})

@@ -10,7 +10,7 @@ export interface Packet {
   fields: Record<string, unknown>
 }
 
-export type PowerState = 'on' | 'off' | 'idle'
+export type PowerState = 'on' | 'off' | 'emergency_stop' | 'unknown'
 export type Direction = 'closed' | 'thrown'
 
 interface Sensor {
