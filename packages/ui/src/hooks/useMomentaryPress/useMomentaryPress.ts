@@ -12,7 +12,7 @@ function isPressKey(event: KeyboardEvent) {
 /**
  * Handlers for a button that is on only while held, by finger, mouse or keyboard (Space or
  * Enter). `onChange` is called once when the press starts and once when it ends. A quick tap
- * still lasts 800 ms, so a bell rings out. The press ends however the finger or pointer leaves,
+ * still lasts 800 ms, so a sound plays out. The press ends however the finger or pointer leaves,
  * when the page is hidden, and after ten seconds at most.
  * @param onChange Called with true when pressed and false when released.
  */

@@ -4,11 +4,11 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
+  height: var(--ui-field-height);
+  min-width: var(--ui-field-height);
+  padding: 0 var(--ui-space-3);
   border: 1px solid var(--ui-input);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-control);
   background: var(--ui-card);
   color: inherit;
   font: inherit;

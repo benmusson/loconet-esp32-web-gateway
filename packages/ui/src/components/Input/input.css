@@ -2,14 +2,14 @@
 .ui-input {
   width: 100%;
   min-width: 0;
-  height: 36px;
+  height: var(--ui-field-height);
   padding: 0 10px;
   border: 1px solid var(--ui-input);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-control);
   background: var(--ui-card);
   color: inherit;
   font: inherit;
-  font-size: 16px;
+  font-size: max(16px, var(--ui-font-root));
   box-shadow: var(--ui-shadow-sm);
 }
 
@@ -49,6 +49,6 @@
 
 @media (min-width: 640px) {
   .ui-input {
-    font-size: 14px;
+    font-size: var(--ui-font-root);
   }
 }

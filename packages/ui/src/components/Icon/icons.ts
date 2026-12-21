@@ -21,6 +21,11 @@ export const icons = {
   chevronUp: [path('m18 15-6-6-6 6')],
   clock: [['circle', { cx: '12', cy: '12', r: '10' }], path('M12 6v6l4 2')],
   cloud: [path('M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z')],
+  ellipsis: [
+    ['circle', { cx: '12', cy: '12', r: '1' }],
+    ['circle', { cx: '19', cy: '12', r: '1' }],
+    ['circle', { cx: '5', cy: '12', r: '1' }],
+  ],
   flag: [
     path('M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'),
     path('M4 22v-7'),

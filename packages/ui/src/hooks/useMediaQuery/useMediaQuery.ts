@@ -2,7 +2,8 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
 /**
- * Whether a CSS media query matches, kept current as the window changes.
+ * Whether a CSS media query matches, kept current as the window changes. Off when rendered
+ * without a window.
  * @param query A media query, such as `(max-width: 719px)`.
  */
 export default function useMediaQuery(query: string): boolean {
@@ -14,5 +15,9 @@ export default function useMediaQuery(query: string): boolean {
     },
     [query]
   )
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  )
 }

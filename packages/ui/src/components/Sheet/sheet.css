@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  margin-inline: auto;
+  border-top: 0.5px solid var(--ui-material-edge);
+  border-radius: var(--ui-radius-sheet) var(--ui-radius-sheet) 0 0;
+  background: var(--ui-sheet-surface, var(--ui-material));
+  -webkit-backdrop-filter: var(--ui-material-blur);
+  backdrop-filter: var(--ui-material-blur);
+  box-shadow: var(--ui-elevation-3);
+  color: var(--ui-foreground);
+  touch-action: none;
+  will-change: transform;
+}
+
+.ui-sheet:focus {
+  outline: none;
+}
+
+.ui-sheet[data-modal] {
+  position: absolute;
+  max-height: calc(100% - var(--ui-safe-top) - var(--ui-space-10));
+  transform: translate3d(0, 100%, 0);
+}
+
+.ui-sheet-grabber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  height: var(--ui-space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+
+.ui-sheet-grabber::before {
+  content: "";
+  width: 36px;
+  height: 5px;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-foreground) 32%, transparent);
+}
+
+.ui-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-sheet[data-expanded] .ui-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.ui-sheet-content {
+  padding-bottom: var(--ui-safe-bottom);
+}
+
+.ui-sheet-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.ui-sheet-dialog::backdrop {
+  background: transparent;
+}
+
+.ui-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-scrim);
+  animation: ui-sheet-scrim-in var(--ui-duration-quick) var(--ui-ease-out);
+  transition: opacity var(--ui-duration-sheet) var(--ui-ease-out);
+}
+
+.ui-sheet-dialog:not([data-open]) .ui-sheet-scrim {
+  opacity: 0;
+}
+
+@keyframes ui-sheet-scrim-in {
+  from {
+    opacity: 0;
+  }
+}

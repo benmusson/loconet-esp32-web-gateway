@@ -5,10 +5,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 12px;
+  height: var(--ui-control-md);
+  padding: 0 var(--ui-space-4);
   border: 1px solid transparent;
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-control);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -17,9 +17,12 @@
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition-property: background-color, border-color, color, translate;
-  transition-duration: 0.15s;
-  transition-timing-function: var(--ui-ease);
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition-property:
+    background-color, border-color, color, transform, opacity;
+  transition-duration: var(--ui-duration-quick);
+  transition-timing-function: var(--ui-ease-out);
 }
 
 .ui-button:disabled,
@@ -29,7 +32,9 @@
 }
 
 .ui-button:active {
-  translate: 0 1px;
+  opacity: 0.82;
+  transform: scale(calc(1 - 0.03 * var(--ui-motion)));
+  transition-duration: 0s;
 }
 
 .ui-button svg {
@@ -89,18 +94,18 @@
 }
 
 .ui-button[data-size="sm"] {
-  height: 32px;
-  padding: 0 10px;
+  height: var(--ui-control-sm);
+  padding: 0 var(--ui-space-3);
 }
 
 .ui-button[data-size="lg"] {
-  height: 48px;
-  padding: 0 18px;
-  font-size: 15px;
+  height: var(--ui-control-lg);
+  padding: 0 var(--ui-space-5);
+  font-size: var(--ui-control-text-lg);
 }
 
 .ui-button[data-icon-only] {
-  width: 36px;
+  width: var(--ui-control-md);
   padding: 0;
 }
 
@@ -109,11 +114,11 @@
 }
 
 .ui-button[data-icon-only][data-size="sm"] {
-  width: 32px;
+  width: var(--ui-control-sm);
 }
 
 .ui-button[data-icon-only][data-size="lg"] {
-  width: 48px;
+  width: var(--ui-control-lg);
 }
 
 .ui-button[data-block] {

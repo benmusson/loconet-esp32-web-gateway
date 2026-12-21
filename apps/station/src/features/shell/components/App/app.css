@@ -9,6 +9,14 @@
   --station-lit: oklch(0.8 0.16 80);
   --station-sidebar: 248px;
   --station-header-height: 0px;
+  --ui-font-root: 14px;
+  --ui-leading-root: 20px;
+  --ui-control-sm: 32px;
+  --ui-control-md: 36px;
+  --ui-control-lg: 48px;
+  --ui-control-text-lg: 15px;
+  --ui-field-height: 36px;
+  --ui-radius-control: var(--ui-radius-md);
 }
 
 :root[data-theme="dark"] {
