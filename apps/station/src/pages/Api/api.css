@@ -229,6 +229,8 @@
 
 .api-group {
   scroll-margin-top: calc(var(--station-header-height) + 16px);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 .api-group .ui-section-title {
