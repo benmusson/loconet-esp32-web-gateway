@@ -5,7 +5,7 @@ packages/api-tools/src
 packages/api-tools/package.json
 packages/api-tools/tsconfig.json
 tools/generate/src
-tools/generate/package.json
+tools/package.json
 package-lock.json
 package.json
 tsconfig.base.json

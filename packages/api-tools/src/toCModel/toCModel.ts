@@ -5,29 +5,34 @@ import type {
   CApi,
   CParam,
   CReply,
+  CRoute,
   CStruct,
 } from '../types'
 import checkDecodable from '../utils/checkDecodable'
 import { pascalCase } from '../utils/cNames'
+import { handlerName } from '../utils/cSymbols'
 import cTypeBuilder, { type CTypeBuilder } from '../utils/cTypeBuilder'
-import handlerName from '../utils/handlerName'
 import integerType from '../utils/integerType'
+import { isJsonContent } from '../utils/jsonContent'
 import markUsage from '../utils/markUsage'
 import maxJsonLength from '../utils/maxJsonLength'
 import orderTypes from '../utils/orderTypes'
 import pathParameters from '../utils/pathParameters'
+import routeName from '../utils/routeName'
 import { isLiteralUnion, node, type SchemaNode } from '../utils/schemaNodes'
 import statusText from '../utils/statusText'
 
-const json = 'application/json'
 const minimumBodyLimit = 256
 
-function routeName(route: ApiRoute): string {
-  return `${route.method.toUpperCase()} ${route.path}`
-}
+type ParsedRoute = Omit<CRoute, 'bodyLimit'>
 
-function isJson(contentType: string | undefined): boolean {
-  return (contentType ?? json) === json
+function responses(
+  route: ApiRoute
+): { status: number; response: ApiResponse }[] {
+  return Object.entries(route.responses).map(([status, response]) => ({
+    status: Number(status),
+    response,
+  }))
 }
 
 function param(route: ApiRoute, name: string): CParam {
@@ -49,7 +54,7 @@ function bodyStruct(
   builder: CTypeBuilder,
   route: ApiRoute
 ): CStruct | undefined {
-  if (!route.body || !isJson(route.bodyContentType)) return undefined
+  if (!route.body || !isJsonContent(route.bodyContentType)) return undefined
   const value = builder.value(
     node(route.body),
     `${pascalCase(route.operationId)}Body`,
@@ -83,14 +88,12 @@ function replyBody(
 }
 
 function replies(builder: CTypeBuilder, route: ApiRoute): CReply[] {
-  const success = Object.entries(route.responses as Record<string, ApiResponse>)
-    .map(([status, response]) => ({ status: Number(status), response }))
-    .filter(({ status }) => status < 400)
+  const success = responses(route).filter(({ status }) => status < 400)
   const anonymous = success.filter(
     ({ response }) => response.schema && !node(response.schema).$id
   )
   return success.flatMap(({ status, response }) => {
-    if (!isJson(response.contentType)) return []
+    if (!isJsonContent(response.contentType)) return []
     const hint = `${pascalCase(route.operationId)}Response${anonymous.length > 1 ? status : ''}`
     const body = response.schema
       ? replyBody(builder, route, node(response.schema), hint)
@@ -102,86 +105,85 @@ function replies(builder: CTypeBuilder, route: ApiRoute): CReply[] {
       {
         status,
         statusLine,
-        function: `${handlerName(route.operationId, 'api_')}_${suffix}`,
+        function: `${handlerName(route.operationId)}_${suffix}`,
         body,
       },
     ]
   })
 }
 
-function errorSchemas(api: ApiDefinition): Set<unknown> {
-  const responses = api.routes.flatMap((route) =>
-    Object.entries(route.responses as Record<string, ApiResponse>)
-  )
+function parseRoute(builder: CTypeBuilder, route: ApiRoute): ParsedRoute {
+  const body = bodyStruct(builder, route)
+  const params = pathParameters(route.path).map((name) => param(route, name))
+  if ((body || params.length > 0) && !(400 in route.responses)) {
+    throw new Error(
+      `${routeName(route)} takes a body or parameters, so it needs a 400 response`
+    )
+  }
+  return {
+    operationId: route.operationId,
+    method: route.method,
+    path: route.path,
+    summary: route.summary,
+    websocket: route.websocket ?? false,
+    handler: handlerName(route.operationId),
+    params,
+    body,
+    replies: replies(builder, route),
+  }
+}
+
+function errorOnlySchemas(api: ApiDefinition): Set<unknown> {
+  const all = api.routes.flatMap(responses)
   const success = new Set(
-    responses
-      .filter(([status]) => Number(status) < 400)
-      .map(([, response]) => response.schema)
+    all
+      .filter(({ status }) => status < 400)
+      .map(({ response }) => response.schema)
   )
   return new Set(
-    responses
+    all
       .filter(
-        ([status, response]) =>
-          Number(status) >= 400 && !success.has(response.schema)
+        ({ status, response }) => status >= 400 && !success.has(response.schema)
       )
-      .map(([, response]) => response.schema)
+      .map(({ response }) => response.schema)
   )
 }
 
-function namedSchemas(api: ApiDefinition): SchemaNode[] {
-  const errors = errorSchemas(api)
-  return api.schemas.filter((schema) => !errors.has(schema)).map(node)
+function encodeNamedSchemas(builder: CTypeBuilder, api: ApiDefinition): void {
+  const errorOnly = errorOnlySchemas(api)
+  for (const schema of api.schemas.filter((named) => !errorOnly.has(named))) {
+    const id = String(schema.$id)
+    const type =
+      Array.isArray(schema.anyOf) && !isLiteralUnion(node(schema))
+        ? builder.union(node(schema), id, 'schemas')
+        : builder.value(node(schema), id, id)
+    if (type.kind === 'union') markUsage(type, 'encode')
+    if (type.kind === 'object') markUsage(type.struct, 'encode')
+  }
+}
+
+function bodyLimit(route: ParsedRoute): number {
+  if (!route.body) return 0
+  return Math.max(2 * maxJsonLength(route.body), minimumBodyLimit)
 }
 
 /**
  * The C types and routes for an API: a type for every named schema and every schema a route sends or receives,
  * marked with whether it is encoded, decoded or both, and each route's typed handler, parameters, body and replies.
- * @param api The API definition.
  * Named schemas only error responses use, such as the error body, get no type: api_codec's ApiError and the
- * server's error replies cover them.
+ * server's error replies cover them. A JSON body may be up to twice the longest compact body its schema allows,
+ * and at least 256 bytes.
+ * @param api The API definition.
  * @returns The types in declaration order, and the routes.
  * @throws When a schema uses something the C codec doesn't support, or a received type has no bounds.
  */
 export default function toCModel(api: ApiDefinition): CApi {
   const builder = cTypeBuilder()
-  const routes = api.routes.map((route) => {
-    const body = bodyStruct(builder, route)
-    const params = pathParameters(route.path).map((name) => param(route, name))
-    const hasBadRequest = Object.keys(route.responses).includes('400')
-    if ((body || params.length > 0) && !hasBadRequest) {
-      throw new Error(
-        `${routeName(route)} takes a body or parameters, so it needs a 400 response`
-      )
-    }
-    return {
-      operationId: route.operationId,
-      method: route.method,
-      path: route.path,
-      summary: route.summary,
-      websocket: route.websocket ?? false,
-      handler: handlerName(route.operationId, 'api_'),
-      params,
-      body,
-      bodyLimit: route.bodyLimit ?? 0,
-      replies: replies(builder, route),
-    }
-  })
-  for (const schema of namedSchemas(api)) {
-    const type =
-      Array.isArray(schema.anyOf) && !isLiteralUnion(schema)
-        ? builder.union(schema, String(schema.$id), 'schemas')
-        : builder.value(schema, String(schema.$id), String(schema.$id))
-    if (type.kind === 'union') markUsage(type, 'encode')
-    if (type.kind === 'object') markUsage(type.struct, 'encode')
-  }
+  const routes = api.routes.map((route) => parseRoute(builder, route))
+  encodeNamedSchemas(builder, api)
   checkDecodable(builder.types)
-  for (const route of routes) {
-    if (route.body && route.bodyLimit === 0) {
-      route.bodyLimit = Math.max(
-        2 * maxJsonLength(route.body),
-        minimumBodyLimit
-      )
-    }
+  return {
+    types: orderTypes(builder.types),
+    routes: routes.map((route) => ({ ...route, bodyLimit: bodyLimit(route) })),
   }
-  return { types: orderTypes(builder.types), routes }
 }

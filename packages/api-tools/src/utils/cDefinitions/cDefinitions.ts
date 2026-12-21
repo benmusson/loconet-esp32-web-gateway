@@ -1,12 +1,13 @@
 import type { CEnum, CList, CStruct, CUnion } from '../../types'
 import structLines from '../cInitializer'
 import { cList } from '../cLayout'
-import { memberName, upperCase } from '../cNames'
+import { memberName } from '../cNames'
 import {
+  constantName,
   constantPrefix,
-  enumConstant,
   functionPrefix,
   hasDefaults,
+  hasLenientDecoder,
   typeName,
 } from '../cSymbols'
 import { cString } from '../cText'
@@ -34,7 +35,7 @@ export function enumDefinitions(type: CEnum): string[] {
   return [
     `const char *const ${prefix}_names[${count}] = {`,
     ...type.values.map(
-      (value) => `    [${enumConstant(type, value)}] = ${cString(value)},`
+      (value) => `    [${constantName(type.id, value)}] = ${cString(value)},`
     ),
     '};',
     '',
@@ -81,7 +82,7 @@ export function listDefinitions(type: CList, isField: boolean): string[] {
  */
 export function unionDefinitions(type: CUnion): string[] {
   const cases = type.members.flatMap((member) => [
-    `case ${constantPrefix(type.id)}_${upperCase(member.value)}:`,
+    `case ${constantName(type.id, member.value)}:`,
     `    return ${functionPrefix(member.struct.id)}_to_json(&value->as.${memberName(member.value)});`,
   ])
   return functionBody(
@@ -141,11 +142,12 @@ function wrappers(type: CStruct): string[] {
     [`const ${typeName(type.id)} *const value`],
     [`return api_codec_encode(&${prefix}_codec, value);`]
   )
-  const lenient = type.decode && type.complete && type.defaults
   return [
     ...(type.encode ? ['', ...encoder] : []),
     ...(type.decode ? decoder(type, '', 'API_CODEC_STRICT') : []),
-    ...(lenient ? decoder(type, '_lenient', 'API_CODEC_LENIENT') : []),
+    ...(hasLenientDecoder(type)
+      ? decoder(type, '_lenient', 'API_CODEC_LENIENT')
+      : []),
   ]
 }
 

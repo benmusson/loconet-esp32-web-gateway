@@ -1,0 +1,21 @@
+{
+  "name": "@loconet-gateway/tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "npm run generate, which writes generated/ with each group of files stamped with a hash of its inputs, and npm run test:host, which runs the firmware's host tests and checks the contract fixtures against the API schemas.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "generate": "tsx generate/src/main.ts",
+    "test": "vitest run",
+    "test:host": "tsx host-tests/src/main.ts"
+  },
+  "dependencies": {
+    "@esp32-web/api-tools": "*",
+    "@loconet-gateway/api": "*"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "vite": "8.4.4"
+  }
+}

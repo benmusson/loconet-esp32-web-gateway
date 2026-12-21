@@ -41,10 +41,8 @@ describe('toCModel', () => {
       function: 'api_create_item_created',
     })
   })
-  it('takes a route body limit over the computed one', () => {
-    const api = testApi()
-    api.routes[1].bodyLimit = 64
-    expect(toCModel(api).routes[1].bodyLimit).toBe(64)
+  it('reads no body on routes without one', () => {
+    expect(model.routes[0].bodyLimit).toBe(0)
   })
   it('needs a 400 response on routes that parse input', () => {
     const api = testApi()

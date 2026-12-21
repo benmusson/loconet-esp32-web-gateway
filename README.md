@@ -21,7 +21,7 @@ page works in setup mode with no internet connection.
 | `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
 | `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
 | `generated/` | Everything generated from `apps/` and `packages/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
-| `tools/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
+| `tools/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files; `npm run test:host`, which runs the host tests and the contract check |
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
 | `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
@@ -30,7 +30,6 @@ page works in setup mode with no internet connection.
 | `apps/e2e/` | Smoothness tests for both apps on emulated iPhones, iPads, an Android phone and a desktop |
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
-| `tools/host-tests/` | `npm run test:host`, which builds and runs the host tests and the contract check |
 | `flasher/` | The browser flasher page, published with each release |
 | `hardware/` | The board's design files, datasheets and reference |
 
@@ -42,8 +41,8 @@ Command Station's System page: download `loconet-esp32-web-gateway.bin` from the
 [latest release](https://github.com/benmusson/loconet-esp32-web-gateway/releases/latest) and choose it under
 Firmware.
 
-A tag starting with `v` builds a release with the app image, a merged image for flashing at 0x0 and
-`flash_args`, and publishes the flasher page from `flasher/`.
+A tag starting with `v` runs every check and build, then makes a release with the app image, a merged image
+for flashing at 0x0 and `flash_args`, and publishes the flasher page from `flasher/`.
 
 ## Build and flash
 
@@ -186,9 +185,12 @@ each operation's method and path, so the apps don't bundle the schemas.
 ```powershell
 npm install
 npm test
-npx biome check .
+npm run check
 npm run generate
 ```
+
+`npm run check` runs Biome and type checks every workspace, as CI does; `npm run format` applies Biome's
+formatting and safe fixes.
 
 To work on the UI against a running gateway:
 
@@ -275,7 +277,8 @@ brought an older shape up to date.
 The host tests build the firmware's state machines, the generated codecs and the mapping code with gcc or
 clang and run them. The contract check then validates the encoders' output against the API schemas.
 `npm run test:host` does both and needs cmake and a C compiler; on Windows, run it in WSL or a Linux
-container. Without npm:
+container. Arguments after `--` go to cmake, so `npm run test:host -- -DGATEWAY_SANITIZE=ON` builds with the
+address and undefined behaviour sanitizers, as CI does. Without npm:
 
 ```sh
 cmake -S test -B build/host

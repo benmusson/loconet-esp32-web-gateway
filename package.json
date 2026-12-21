@@ -9,16 +9,16 @@
   "workspaces": [
     "packages/*",
     "apps/*",
-    "tools/*"
+    "tools"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "generate": "npm run generate -w @loconet-gateway/tools",
     "test": "npm run test --workspaces --if-present",
-    "check": "biome check .",
-    "generate": "npm run generate -w @loconet-gateway/generate",
-    "test:host": "npm run host -w @loconet-gateway/host-tests",
-    "smooth": "npm run generate && npm run smooth -w @loconet-gateway/e2e",
-    "format": "biome format --write ."
+    "test:host": "npm run test:host -w @loconet-gateway/tools --",
+    "typecheck": "npm exec --workspaces -- tsc",
+    "check": "biome ci . && npm run typecheck",
+    "format": "biome check --write .",
+    "smooth": "npm run generate && npm run smooth -w @loconet-gateway/e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

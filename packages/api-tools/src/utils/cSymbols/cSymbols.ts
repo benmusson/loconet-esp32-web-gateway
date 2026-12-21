@@ -1,4 +1,4 @@
-import type { CEnum, CField, CIntegerType, CStruct, CValue } from '../../types'
+import type { CField, CIntegerType, CStruct, CValue } from '../../types'
 import { snakeCase, upperCase } from '../cNames'
 
 /**
@@ -29,13 +29,22 @@ export function constantPrefix(id: string): string {
 }
 
 /**
- * The constant for one value of an enum.
- * @param type The enum.
+ * The constant for one value of an enum, or one member of a union's tag.
+ * @param id The enum's or union's id, such as `SpeedSteps`.
  * @param value One of its values, such as `28_trinary`.
  * @returns Such as `API_SPEED_STEPS_28_TRINARY`.
  */
-export function enumConstant(type: CEnum, value: string): string {
-  return `${constantPrefix(type.id)}_${upperCase(value)}`
+export function constantName(id: string, value: string): string {
+  return `${constantPrefix(id)}_${upperCase(value)}`
+}
+
+/**
+ * The C handler the application writes for an operation.
+ * @param operationId Such as `getSlot`.
+ * @returns Such as `api_get_slot`.
+ */
+export function handlerName(operationId: string): string {
+  return functionPrefix(operationId)
 }
 
 function isSigned(type: CIntegerType): boolean {
@@ -116,4 +125,13 @@ export function hasFlag(field: CField): boolean {
  */
 export function hasDefaults(type: CStruct): boolean {
   return type.decode && type.defaults !== undefined
+}
+
+/**
+ * Whether a struct gets a lenient decoder: it is decoded and every required field has a default.
+ * @param type The struct.
+ * @returns Whether it has one.
+ */
+export function hasLenientDecoder(type: CStruct): boolean {
+  return type.decode && type.complete && type.defaults !== undefined
 }

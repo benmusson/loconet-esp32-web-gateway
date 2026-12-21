@@ -7,23 +7,7 @@ import {
   unionDefinitions,
 } from '../utils/cDefinitions'
 import cFieldTable from '../utils/cFieldTable'
-import { fileHeader } from '../utils/cText'
-
-export interface CTypesOptions {
-  /** The header's file name, such as `api_types.h`. */
-  headerName: string
-  /** The include guard, such as `API_TYPES_H`. */
-  guard: string
-  /** The SPDX license identifier for the generated files. */
-  license: string
-  /** Comment lines after the license line, such as where the files came from. */
-  notice?: string[]
-}
-
-export interface CTypes {
-  header: string
-  source: string
-}
+import type { CFile } from '../utils/cText'
 
 function listsInFields(types: CNamed[]): Set<string> {
   const ids = types.flatMap((type) =>
@@ -69,22 +53,18 @@ function typeSource(
 }
 
 /**
- * Generate the C wire types of an API and their codecs: one struct or enum per type, with functions that encode
- * it to cJSON and decode and check it, built on the api_codec component.
+ * Generate `api_types.h` and `api_types.c`: one struct or enum per type, with functions that encode it to cJSON
+ * and decode and check it, built on the api_codec component.
  * @param model The types, from toCModel.
- * @param options The file names, guard, license and notice.
+ * @param start The comment lines both files start with.
  * @returns The header and the source file.
  */
-export default function toCTypes(
-  model: CModel,
-  options: CTypesOptions
-): CTypes {
-  const start = fileHeader(options.license, options.notice)
+export default function toCTypes(model: CModel, start: string[]): CFile {
   const header = [
     ...start,
     '',
-    `#ifndef ${options.guard}`,
-    `#define ${options.guard}`,
+    '#ifndef API_TYPES_H',
+    '#define API_TYPES_H',
     '',
     '#include <stdbool.h>',
     '#include <stddef.h>',
@@ -102,7 +82,7 @@ export default function toCTypes(
   const source = [
     ...start,
     '',
-    `#include "${options.headerName}"`,
+    '#include "api_types.h"',
     '',
     ...model.types.flatMap((type) => [
       ...typeSource(type, defined, fieldLists),

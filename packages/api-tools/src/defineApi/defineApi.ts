@@ -1,10 +1,7 @@
 import type { ApiDefinition, ApiRoute } from '../types'
 import duplicates from '../utils/duplicates'
 import pathParameters from '../utils/pathParameters'
-
-function routeName(route: ApiRoute): string {
-  return `${route.method.toUpperCase()} ${route.path}`
-}
+import routeName from '../utils/routeName'
 
 function routeProblems(route: ApiRoute, tags: Set<string>): string[] {
   const inPath = pathParameters(route.path)

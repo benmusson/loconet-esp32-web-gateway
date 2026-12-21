@@ -1,4 +1,5 @@
 import type { ApiDefinition, ApiRoute } from '../../types'
+import { isJsonContent } from '../jsonContent'
 
 /**
  * The routes a generated client calls: JSON requests, not WebSockets or raw uploads.
@@ -7,9 +8,6 @@ import type { ApiDefinition, ApiRoute } from '../../types'
  */
 export default function clientRoutes(api: ApiDefinition): ApiRoute[] {
   return api.routes.filter(
-    (route) =>
-      !route.websocket &&
-      (route.bodyContentType === undefined ||
-        route.bodyContentType === 'application/json')
+    (route) => !route.websocket && isJsonContent(route.bodyContentType)
   )
 }

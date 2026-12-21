@@ -7,7 +7,8 @@ import type {
   Json,
   JsonObject,
 } from '../types'
-import componentSchemas from '../utils/componentSchemas'
+import componentSchemas, { componentNames } from '../utils/componentSchemas'
+import { jsonContentType } from '../utils/jsonContent'
 import referenceSchemas from '../utils/referenceSchemas'
 
 function content(schema: TSchema, contentType: string, named: Set<string>) {
@@ -18,11 +19,7 @@ function response(entry: ApiResponse, named: Set<string>): JsonObject {
   if (!entry.schema) return { description: entry.description }
   return {
     description: entry.description,
-    content: content(
-      entry.schema,
-      entry.contentType ?? 'application/json',
-      named
-    ),
+    content: content(entry.schema, entry.contentType ?? jsonContentType, named),
   }
 }
 
@@ -54,7 +51,7 @@ function operation(route: ApiRoute, named: Set<string>): JsonObject {
             required: true,
             content: content(
               route.body,
-              route.bodyContentType ?? 'application/json',
+              route.bodyContentType ?? jsonContentType,
               named
             ),
           },
@@ -82,7 +79,7 @@ function paths(api: ApiDefinition, named: Set<string>): JsonObject {
  * @returns The OpenAPI document, ready for `JSON.stringify`.
  */
 export default function toOpenApi(api: ApiDefinition): JsonObject {
-  const named = new Set(api.schemas.map((schema) => schema.$id as string))
+  const named = componentNames(api)
   return {
     openapi: '3.1.0',
     info: {

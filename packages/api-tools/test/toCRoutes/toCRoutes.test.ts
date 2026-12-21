@@ -3,16 +3,10 @@ import toCModel from '../../src/toCModel'
 import toCRoutes from '../../src/toCRoutes'
 import { testApi } from '../testApi'
 
-const options = {
-  headerName: 'api_routes.h',
-  guard: 'API_ROUTES_H',
-  tableName: 'api_routes',
-  typesHeader: 'api_types.h',
-  license: 'MIT',
-}
+const start = ['/* SPDX-License-Identifier: MIT */']
 
 describe('toCRoutes', () => {
-  const { header, source } = toCRoutes(toCModel(testApi()), options)
+  const { header, source } = toCRoutes(toCModel(testApi()), start)
 
   it('declares a typed handler per operation', () => {
     expect(header).toContain(
@@ -55,22 +49,16 @@ describe('toCRoutes', () => {
       source.indexOf('"/api/items/*"')
     )
   })
-  it('starts both files with the license', () => {
-    expect(header.startsWith('/* SPDX-License-Identifier: MIT */')).toBe(true)
-    expect(source.startsWith('/* SPDX-License-Identifier: MIT */')).toBe(true)
-  })
-  it('puts the notice after the license', () => {
-    const noticed = toCRoutes(toCModel(testApi()), {
-      ...options,
-      notice: ['Generated.'],
-    })
-    expect(noticed.header).toContain(
-      '/* SPDX-License-Identifier: MIT */\n/* Generated. */\n\n'
+  it('includes the types and counts the route table', () => {
+    expect(header).toContain('#include "api_types.h"')
+    expect(header).toContain('extern const size_t api_routes_count;')
+    expect(source.startsWith(`${start[0]}\n\n#include "api_routes.h"`)).toBe(
+      true
     )
   })
   it('rejects a parameter before the last segment', () => {
     const api = testApi()
     api.routes[0].path = '/api/items/{id}/parts'
-    expect(() => toCRoutes(toCModel(api), options)).toThrow('last path segment')
+    expect(() => toCRoutes(toCModel(api), start)).toThrow('last path segment')
   })
 })

@@ -1,4 +1,4 @@
-import type { CField, CIntegerType, CStruct } from '../../types'
+import type { CField, CIntegerType, CStruct, CValue } from '../../types'
 import {
   codecKind,
   functionPrefix,
@@ -85,30 +85,32 @@ function arrayRule(struct: CStruct, field: CField): CRule | undefined {
   }
 }
 
-function valueRule(
-  struct: CStruct,
-  field: CField
-): { designator?: string; rule?: CRule } {
-  const value = field.value
+interface ValueRule {
+  designator?: string
+  rule?: CRule
+}
+
+function boundsRule(
+  value: CValue
+): { member: string; rule: CRule } | undefined {
   switch (value.kind) {
     case 'integer': {
-      const rule = struct.decode
-        ? rangeRule(value.minimum, value.maximum, value.type)
-        : undefined
-      return rule ? { designator: `.rule.range = &${rule.name}`, rule } : {}
+      const rule = rangeRule(value.minimum, value.maximum, value.type)
+      return rule && { member: 'range', rule }
     }
     case 'flags': {
       const rule = rangeRule(value.minimum, value.maximum, 'uint8_t')
-      return struct.decode && rule
-        ? { designator: `.rule.range = &${rule.name}`, rule }
-        : {}
+      return rule && { member: 'range', rule }
     }
-    case 'text': {
-      const rule = textRule(value.minLength, value.pattern)
-      return struct.decode
-        ? { designator: `.rule.text = &${rule.name}`, rule }
-        : {}
-    }
+    case 'text':
+      return { member: 'text', rule: textRule(value.minLength, value.pattern) }
+    default:
+      return undefined
+  }
+}
+
+function valueRule(struct: CStruct, value: CValue): ValueRule {
+  switch (value.kind) {
     case 'enum':
       return {
         designator: `.rule.enumeration = &${functionPrefix(value.enum.id)}_enum`,
@@ -123,8 +125,12 @@ function valueRule(
       return {
         designator: `.rule.encode = ${functionPrefix(value.list.id)}_member`,
       }
-    default:
-      return {}
+  }
+  const bounds = struct.decode ? boundsRule(value) : undefined
+  if (!bounds) return {}
+  return {
+    designator: `.rule.${bounds.member} = &${bounds.rule.name}`,
+    rule: bounds.rule,
   }
 }
 
@@ -147,12 +153,12 @@ function entry(
 ): { lines: string[]; rules: CRule[] } {
   const type = typeName(struct.id)
   const array = arrayRule(struct, field)
-  const { designator, rule } = valueRule(struct, field)
+  const { designator, rule } = valueRule(struct, field.value)
   const flagText = flags(field)
   const member = field.array ? 'API_CODEC_ITEMS' : 'API_CODEC_MEMBER'
   const designators = [
     `.name = ${cString(field.name)}`,
-    `.kind = ${field.value.kind === 'list' ? 'API_CODEC_CUSTOM' : codecKind(field.value)}`,
+    `.kind = ${codecKind(field.value)}`,
     ...(flagText ? [`.flags = ${flagText}`] : []),
     ...(hasMemberValue(field) ? [`${member}(${type}, ${field.member})`] : []),
     ...(hasFlag(field)

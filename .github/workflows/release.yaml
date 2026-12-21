@@ -9,45 +9,31 @@ permissions:
   contents: read
 
 jobs:
-  firmware:
-    runs-on: ubuntu-latest
-    container: espressif/idf:v5.5.1
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build
-        shell: bash
-        run: |
-          . "$IDF_PATH/export.sh"
-          idf.py -DPROJECT_VER="${GITHUB_REF_NAME#v}" build
-          cd build
-          esptool.py --chip esp32 merge_bin -o loconet-esp32-web-gateway-merged.bin @flash_args
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release
-          path: |
-            build/loconet-esp32-web-gateway.bin
-            build/loconet-esp32-web-gateway-merged.bin
-            build/flash_args
+  build:
+    uses: ./.github/workflows/build.yaml
+    with:
+      tag: ${{ github.ref_name }}
 
   release:
-    needs: firmware
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: release
-          path: release
+          name: firmware
+          path: firmware
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/* \
+          gh release create "$GITHUB_REF_NAME" \
+            firmware/loconet-esp32-web-gateway.bin firmware/loconet-esp32-web-gateway-merged.bin firmware/flash_args \
             --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
 
   flasher:
-    needs: firmware
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -62,12 +48,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: release
-          path: release
+          name: firmware
+          path: firmware
       - name: Assemble the flasher page
         run: |
           mkdir site
-          cp release/loconet-esp32-web-gateway-merged.bin site/
+          cp firmware/loconet-esp32-web-gateway-merged.bin site/
           jq --arg version "${GITHUB_REF_NAME#v}" '.version = $version' flasher/manifest.json > site/manifest.json
           sed "s|__REPOSITORY_URL__|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" flasher/index.html > site/index.html
       - uses: actions/configure-pages@v5

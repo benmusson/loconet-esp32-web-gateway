@@ -8,11 +8,15 @@ import type {
   CValue,
   JsonObject,
 } from '../../types'
+import {
+  constValue,
+  integerValue,
+  recordValue,
+  stringValue,
+  unsupported,
+} from '../cLeafValue'
 import { memberName, pascalCase } from '../cNames'
 import composedDefault from '../composedDefault'
-import flagKeys from '../flagKeys'
-import integerType from '../integerType'
-import patternSymbol from '../knownPatterns'
 import {
   allowsNull,
   flattenUnion,
@@ -32,10 +36,6 @@ export interface CTypeBuilder {
   list(items: SchemaNode, hint: string, path: string): CList
   /** The tagged union for a union of objects. */
   union(schema: SchemaNode, hint: string, path: string): CUnion
-}
-
-function unsupported(path: string, feature: string): Error {
-  return new Error(`${path}: the C generator doesn't support ${feature}`)
 }
 
 function description(schema: SchemaNode): string | undefined {
@@ -172,52 +172,10 @@ export default function cTypeBuilder(): CTypeBuilder & { types: CNamed[] } {
     return struct
   }
 
-  function recordValue(schema: SchemaNode, path: string): CValue {
-    const entries = Object.entries(
-      schema.patternProperties as Record<string, SchemaNode>
-    )
-    if (entries.length !== 1)
-      throw unsupported(path, 'a record with several key patterns')
-    const [pattern, values] = entries[0]
-    if (Object.keys(values).length === 0) return { kind: 'json' }
-    const keys = flagKeys(pattern)
-    if (values.type !== 'boolean' || !keys) {
-      throw unsupported(
-        path,
-        `a record other than numbers 0 to 31 to booleans (${pattern})`
-      )
-    }
-    return { kind: 'flags', ...keys }
-  }
-
   function objectValue(schema: SchemaNode, hint: string, path: string): CValue {
     if (schema.patternProperties) return recordValue(schema, path)
     if (!schema.properties) return { kind: 'json' }
     return { kind: 'object', struct: structFor(schema, hint, path) }
-  }
-
-  function stringValue(schema: SchemaNode, path: string): CValue {
-    if (typeof schema.maxLength !== 'number') {
-      if (schema.pattern)
-        throw unsupported(path, 'a pattern on a string with no maxLength')
-      return { kind: 'textPointer' }
-    }
-    return {
-      kind: 'text',
-      minLength: typeof schema.minLength === 'number' ? schema.minLength : 0,
-      maxLength: schema.maxLength,
-      pattern:
-        typeof schema.pattern === 'string'
-          ? patternSymbol(schema.pattern, path)
-          : undefined,
-    }
-  }
-
-  function constValue(schema: SchemaNode, path: string): CValue {
-    if (typeof schema.const === 'string')
-      return { kind: 'literal', value: schema.const }
-    if (schema.const === true) return { kind: 'true' }
-    throw unsupported(path, `the literal ${JSON.stringify(schema.const)}`)
   }
 
   function unionValue(schema: SchemaNode, hint: string, path: string): CValue {
@@ -240,18 +198,8 @@ export default function cTypeBuilder(): CTypeBuilder & { types: CNamed[] } {
       switch (schema.type) {
         case 'boolean':
           return { kind: 'bool' }
-        case 'integer': {
-          const minimum =
-            typeof schema.minimum === 'number' ? schema.minimum : undefined
-          const maximum =
-            typeof schema.maximum === 'number' ? schema.maximum : undefined
-          return {
-            kind: 'integer',
-            type: integerType(minimum, maximum),
-            minimum,
-            maximum,
-          }
-        }
+        case 'integer':
+          return integerValue(schema)
         case 'string':
           return stringValue(schema, path)
         case 'object':

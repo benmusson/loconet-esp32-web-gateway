@@ -1,4 +1,4 @@
-# Hash a set of input files the same way tools/generate/src/inputHash.ts does.
+# Hash the files an input list names, exactly as inputHash in tools/generate/src/inputHash.ts does.
 # Run as a script to print a hash: cmake -DROOT=<root> -DINPUTS=<list> -P inputHash.cmake
 function(input_hash output root inputs)
     file(STRINGS "${inputs}" entries)

@@ -2,7 +2,14 @@ name: Build
 
 on:
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag, such as v1.2.0. The firmware's version is the tag without its v.
+        type: string
+        required: true
 
 jobs:
   web:
@@ -14,19 +21,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Lint and format
-        run: npx biome ci .
-      - name: Type check
-        run: |
-          for project in packages/api-tools packages/ui apps/api apps/common apps/station apps/train apps/sim apps/e2e tools/generate tools/host-tests; do
-            npx tsc -p "$project"
-          done
+      - name: Lint, format and type check
+        run: npm run check
       - name: Test
         run: npm test
       - name: Generated files
         run: |
           npm run generate
-          if ! git diff --exit-code generated/ || [ -n "$(git status --porcelain generated/)" ]; then
+          stale=$(git status --porcelain generated/)
+          if [ -n "$stale" ]; then
+            echo "$stale"
             echo "::error::generated/ does not match its sources. Run npm run generate and commit the result."
             exit 1
           fi
@@ -35,21 +39,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build the host tests
-        run: |
-          cmake -S test -B build/host -DGATEWAY_SANITIZE=ON
-          cmake --build build/host -j
-      - name: Unit tests
-        run: build/host/gateway_tests
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: API contract
-        run: |
-          build/host/contract_fixtures > build/fixtures.json
-          npm run check-contract -w @loconet-gateway/api -- ../../build/fixtures.json
+      - name: Host tests and API contract
+        run: npm run test:host -- -DGATEWAY_SANITIZE=ON
 
   firmware:
     runs-on: ubuntu-latest
@@ -58,14 +54,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build
         shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           . "$IDF_PATH/export.sh"
-          idf.py build
+          idf.py ${TAG:+-DPROJECT_VER="${TAG#v}"} build
+          cd build
+          esptool.py --chip esp32 merge_bin -o loconet-esp32-web-gateway-merged.bin @flash_args
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: |
             build/loconet-esp32-web-gateway.bin
+            build/loconet-esp32-web-gateway-merged.bin
             build/loconet-esp32-web-gateway.elf
             build/bootloader/bootloader.bin
             build/partition_table/partition-table.bin

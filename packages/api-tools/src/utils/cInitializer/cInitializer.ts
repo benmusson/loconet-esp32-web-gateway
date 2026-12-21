@@ -1,5 +1,5 @@
 import type { CField, CStruct, CValue, Json, JsonObject } from '../../types'
-import { enumConstant, hasFlag, hasMember } from '../cSymbols'
+import { constantName, hasFlag, hasMember } from '../cSymbols'
 import { cString } from '../cText'
 
 function flags(json: Json): string {
@@ -22,7 +22,7 @@ function scalar(value: CValue, json: Json, path: string): string {
     case 'text':
       return cString(String(json))
     case 'enum':
-      return enumConstant(value.enum, String(json))
+      return constantName(value.enum.id, String(json))
     case 'flags':
       return flags(json)
     default:

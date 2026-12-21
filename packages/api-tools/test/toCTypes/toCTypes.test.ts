@@ -4,14 +4,10 @@ import toCModel from '../../src/toCModel'
 import toCTypes from '../../src/toCTypes'
 import { testApi } from '../testApi'
 
-const options = {
-  headerName: 'api_types.h',
-  guard: 'API_TYPES_H',
-  license: 'MIT',
-}
+const start = ['/* SPDX-License-Identifier: MIT */']
 
 describe('toCTypes', () => {
-  const { header, source } = toCTypes(toCModel(testApi()), options)
+  const { header, source } = toCTypes(toCModel(testApi()), start)
 
   it('declares enums with their names', () => {
     expect(header).toContain('    API_KIND_SMALL = 0,')
@@ -57,16 +53,13 @@ describe('toCTypes', () => {
     api.routes[1].body = Type.Object({
       count: Type.Integer({ minimum: 0, maximum: 9, default: 3 }),
     })
-    const types = toCTypes(toCModel(api), options)
+    const types = toCTypes(toCModel(api), start)
     expect(types.header).toContain('api_create_item_body_from_json_lenient')
   })
-  it('puts the notice after the license in both files', () => {
-    const noticed = toCTypes(toCModel(testApi()), {
-      ...options,
-      notice: ['Generated.'],
-    })
-    const start = '/* SPDX-License-Identifier: MIT */\n/* Generated. */\n\n'
-    expect(noticed.header.startsWith(start)).toBe(true)
-    expect(noticed.source.startsWith(start)).toBe(true)
+  it('starts both files with the given lines', () => {
+    expect(header.startsWith(`${start[0]}\n\n#ifndef API_TYPES_H`)).toBe(true)
+    expect(source.startsWith(`${start[0]}\n\n#include "api_types.h"`)).toBe(
+      true
+    )
   })
 })

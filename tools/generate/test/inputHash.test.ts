@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { inputHash, readInputs } from '../src/inputHash'
+import { inputHash } from '../src/inputHash'
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
@@ -35,36 +35,28 @@ describe('inputHash', () => {
     'other/x.ts': 'x',
     'inputs.txt': 'src\nindex.html\n\nmissing\nsrc\n',
   })
-  const entries = readInputs(join(root, 'inputs.txt'))
+  const list = join(root, 'inputs.txt')
 
-  it('hashes the sorted lines of content hash and path', () => {
+  it('hashes the sorted lines of content hash and path, once per file', () => {
     const manifest = [
       `${sha256('html')} index.html\n`,
       `${sha256('z')} src/a/z.ts\n`,
       `${sha256('b')} src/b.ts\n`,
     ].join('')
-    expect(inputHash(root, entries)).toBe(sha256(manifest))
-  })
-  it('reads one entry per line and skips blank lines', () => {
-    expect(entries).toEqual(['src', 'index.html', 'missing', 'src'])
+    expect(inputHash(root, list)).toBe(sha256(manifest))
   })
   it('changes when a file changes', () => {
-    const before = inputHash(root, entries)
+    const before = inputHash(root, list)
     writeFileSync(join(root, 'src/b.ts'), 'changed')
-    expect(inputHash(root, entries)).not.toBe(before)
+    expect(inputHash(root, list)).not.toBe(before)
     writeFileSync(join(root, 'src/b.ts'), 'b')
   })
   it.skipIf(!cmakeFound)('gives the same hash as CMake', () => {
     const result = spawnSync(
       'cmake',
-      [
-        `-DROOT=${root}`,
-        `-DINPUTS=${join(root, 'inputs.txt')}`,
-        '-P',
-        cmakeScript,
-      ],
+      [`-DROOT=${root}`, `-DINPUTS=${list}`, '-P', cmakeScript],
       { encoding: 'utf8' }
     )
-    expect(result.stderr.trim()).toBe(inputHash(root, entries))
+    expect(result.stderr.trim()).toBe(inputHash(root, list))
   })
 })

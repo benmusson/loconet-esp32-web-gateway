@@ -12,8 +12,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "vitest run",
-    "check-contract": "tsx scripts/checkContract.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@esp32-web/api-tools": "*",

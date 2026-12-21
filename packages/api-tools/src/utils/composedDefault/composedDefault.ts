@@ -1,3 +1,5 @@
+import type { TSchema } from '@sinclair/typebox'
+
 import type { Json, JsonObject } from '../../types'
 
 export interface ComposedDefault {
@@ -28,12 +30,14 @@ function objectDefault(schema: JsonObject): ComposedDefault {
  * @param schema Any schema.
  * @returns The default and whether it is complete.
  */
-export default function composedDefault(schema: JsonObject): ComposedDefault {
+export default function composedDefault(
+  schema: TSchema | JsonObject
+): ComposedDefault {
   if (schema.default !== undefined) {
     return { value: schema.default, complete: true }
   }
   if (schema.type === 'object' && schema.properties) {
-    return objectDefault(schema)
+    return objectDefault(schema as JsonObject)
   }
   return { complete: false }
 }

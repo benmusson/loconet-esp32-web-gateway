@@ -1,12 +1,13 @@
 import type { CEnum, CField, CList, CNamed, CStruct, CUnion } from '../../types'
 import { cList } from '../cLayout'
-import { memberName, upperCase } from '../cNames'
+import { memberName } from '../cNames'
 import {
+  constantName,
   constantPrefix,
-  enumConstant,
   functionPrefix,
   hasDefaults,
   hasFlag,
+  hasLenientDecoder,
   hasMember,
   memberType,
   typeName,
@@ -25,7 +26,7 @@ function enumDeclaration(type: CEnum): string[] {
     `typedef enum ${name} {`,
     ...type.values.map(
       (value, index) =>
-        `    ${enumConstant(type, value)}${index === 0 ? ' = 0' : ''},`
+        `    ${constantName(type.id, value)}${index === 0 ? ' = 0' : ''},`
     ),
     `} ${name};`,
     '',
@@ -87,7 +88,7 @@ function unionDeclaration(type: CUnion): string[] {
   const tag = `${name}Type`
   const constants = type.members.map(
     (member, index) =>
-      `    ${constantPrefix(type.id)}_${upperCase(member.value)}${index === 0 ? ' = 0' : ''},`
+      `    ${constantName(type.id, member.value)}${index === 0 ? ' = 0' : ''},`
   )
   return [
     `typedef enum ${tag} {`,
@@ -110,8 +111,7 @@ function unionDeclaration(type: CUnion): string[] {
 function functionDeclarations(type: CStruct | CList | CUnion): string[] {
   const name = typeName(type.id)
   const prefix = functionPrefix(type.id)
-  const lenient =
-    type.kind === 'struct' && type.decode && type.complete && type.defaults
+  const lenient = type.kind === 'struct' && hasLenientDecoder(type)
   const hasDefault = type.kind === 'struct' && hasDefaults(type)
   const decodeParameters = [
     'const cJSON *json',

@@ -1,3 +1,9 @@
+/** A generated C header and its source file. */
+export interface CFile {
+  header: string
+  source: string
+}
+
 /**
  * A C string literal for a text.
  * @param text Any text.

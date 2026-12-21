@@ -1,33 +1,46 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import checkContract from './checkContract'
+
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const build = join(root, 'build', 'host')
-const compilers = ['cc', 'gcc', 'clang']
+const configureArguments = process.argv.slice(2)
 
-const found = (command: string) =>
+const installed = (command: string) =>
   spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0
 
-function run(command: string, args: string[]) {
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
-  if (result.status !== 0) process.exit(result.status ?? 1)
+function missingTools(): string[] {
+  return [
+    ...(installed('cmake') ? [] : ['cmake']),
+    ...(['cc', 'gcc', 'clang'].some(installed)
+      ? []
+      : ['a C compiler (gcc or clang)']),
+  ]
 }
 
-function output(command: string, args: string[]): string {
-  const result = spawnSync(command, args, { cwd: root, encoding: 'utf8' })
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr)
-    process.exit(result.status ?? 1)
-  }
+function exitOnFailure(status: number | null): void {
+  if (status !== 0) process.exit(status ?? 1)
+}
+
+function run(command: string, args: string[] = []): void {
+  exitOnFailure(
+    spawnSync(command, args, { cwd: root, stdio: 'inherit' }).status
+  )
+}
+
+function output(command: string): string {
+  const result = spawnSync(command, [], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  exitOnFailure(result.status)
   return result.stdout
 }
 
-const missing = [
-  ...(found('cmake') ? [] : ['cmake']),
-  ...(compilers.some(found) ? [] : ['a C compiler (gcc or clang)']),
-]
+const missing = missingTools()
 if (missing.length > 0) {
   console.error(
     `The host tests need ${missing.join(' and ')}. On Windows, run them in WSL or a Linux container.`
@@ -35,18 +48,14 @@ if (missing.length > 0) {
   process.exit(1)
 }
 
-run('cmake', ['-S', 'test', '-B', build])
+run('cmake', ['-S', 'test', '-B', build, ...configureArguments])
 run('cmake', ['--build', build, '-j'])
-run(join(build, 'gateway_tests'), [])
-const fixtures = join(root, 'build', 'fixtures.json')
-mkdirSync(join(root, 'build'), { recursive: true })
-writeFileSync(fixtures, output(join(build, 'contract_fixtures'), []))
-run(process.execPath, [
-  process.env.npm_execpath ?? 'npm',
-  'run',
-  'check-contract',
-  '-w',
-  '@loconet-gateway/api',
-  '--',
-  fixtures,
-])
+run(join(build, 'gateway_tests'))
+const { matched, failures } = checkContract(
+  JSON.parse(output(join(build, 'contract_fixtures')))
+)
+for (const failure of failures) console.error(failure)
+console.log(
+  `${matched} of ${matched + failures.length} fixtures match the API schemas`
+)
+process.exit(failures.length === 0 ? 0 : 1)

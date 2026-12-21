@@ -1,8 +1,8 @@
 import { join } from 'node:path'
 
 import { apiFiles } from './apiFiles'
+import { stampHash } from './inputHash'
 import { generatedFolder, repositoryRoot } from './repository'
-import stampHash from './stampHash'
 import { type Files, syncFiles, writeIfChanged } from './syncFiles'
 import { webApps, webFiles } from './webFiles'
 
