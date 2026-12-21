@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type ReactNode, useState } from 'react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
+import type { ReactNode } from 'react'
 
 import classNames from '../../utils/classNames'
 import './fadeSwap.css'
@@ -10,10 +11,7 @@ export interface FadeSwapProps {
   children: ReactNode
 }
 
-interface Shown {
-  key: string
-  node: ReactNode
-}
+const QUICK = { duration: 0.22, ease: 'easeOut' } as const
 
 /**
  * Content that cross-fades when `swapKey` changes: the new content rises a little into place
@@ -25,34 +23,21 @@ export default function FadeSwap({
   className,
   children,
 }: FadeSwapProps) {
-  const [shown, setShown] = useState<Shown>({ key: swapKey, node: children })
-  const [leaving, setLeaving] = useState<Shown | null>(null)
-  const [changed, setChanged] = useState(false)
-  if (shown.key !== swapKey) {
-    setChanged(true)
-    setLeaving(shown)
-    setShown({ key: swapKey, node: children })
-  }
+  const rise = useReducedMotion() ? 0 : 6
   return (
     <span className={classNames('ui-fade-swap', className)}>
-      {leaving && (
-        <span
-          key={`${leaving.key}-leaving`}
+      <AnimatePresence initial={false}>
+        <m.span
+          key={swapKey}
           className="ui-fade-swap-item"
-          data-leaving
-          aria-hidden
-          onAnimationEnd={() => setLeaving(null)}
+          initial={{ opacity: 0, y: rise }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -rise * 0.66 }}
+          transition={QUICK}
         >
-          {leaving.node}
-        </span>
-      )}
-      <span
-        key={swapKey}
-        className="ui-fade-swap-item"
-        data-entering={changed || undefined}
-      >
-        {children}
-      </span>
+          {children}
+        </m.span>
+      </AnimatePresence>
     </span>
   )
 }

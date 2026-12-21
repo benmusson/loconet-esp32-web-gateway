@@ -1,12 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import {
-  Button,
-  List,
-  Row,
-  ToggleGroup,
-  useAsyncAction,
-} from '@loconet-web-gateway/ui'
+import { Button, List, Row, ToggleGroup } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import RowIcon from '../../components/RowIcon'
@@ -16,7 +10,7 @@ import speedLevel, {
   timetableSpeeds,
 } from '../../features/setup/utils/timetableSpeeds'
 import useTrain from '../../hooks/useTrain'
-import { turnPowerOn } from '../../store'
+import useTrainCommand from '../../hooks/useTrainCommand'
 import { RANGES } from '../../utils/configLimits'
 import type { SetupStepProps } from './setupStep'
 import TrackPicture from './TrackPicture'
@@ -38,7 +32,7 @@ export default function SetupTrack({
   onChange,
 }: SetupStepProps) {
   const power = useTrain((state) => state.power.state)
-  const { busy, error, run } = useAsyncAction()
+  const command = useTrainCommand()
   const [advanced, setAdvanced] = useState(
     Boolean(errors.address || errors['timetable.regular_speed'])
   )
@@ -64,8 +58,8 @@ export default function SetupTrack({
             <Button
               variant="primary"
               size="sm"
-              disabled={busy}
-              onClick={() => run(turnPowerOn)}
+              disabled={command.isPending}
+              onClick={() => command.mutate('power')}
             >
               Turn it on
             </Button>
@@ -73,7 +67,7 @@ export default function SetupTrack({
         </Row>
         <TrainSpotted config={config} />
       </List>
-      <ErrorText error={error} />
+      <ErrorText error={command.error} />
       <List
         footer={
           advanced

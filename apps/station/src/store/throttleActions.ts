@@ -2,8 +2,8 @@
 import type { DriveRequest } from '@loconet-web-gateway/api'
 import { gateway } from '@loconet-web-gateway/common'
 
-import { gatewayStore } from './gatewayStore'
-import { recentLocosStore } from './recentLocos'
+import { dispatch, liveState } from './live'
+import { rememberRecentLoco } from './recentLocos'
 
 /**
  * Ask the gateway for a loco, put the throttle it returns in the store and remember the address.
@@ -12,8 +12,8 @@ import { recentLocosStore } from './recentLocos'
  */
 export async function acquire(address: number, steal: boolean) {
   const throttle = await gateway.acquireThrottle({ address, steal })
-  gatewayStore.dispatch({ type: 'throttleResponse', throttle })
-  recentLocosStore.dispatch(address)
+  dispatch({ type: 'throttleResponse', throttle })
+  rememberRecentLoco(address)
 }
 
 /**
@@ -26,9 +26,9 @@ export async function release(address: number) {
   } catch (error) {
     if ((error as { status?: number }).status !== 404) throw error
   }
-  const throttle = gatewayStore.getState().throttles[address]
+  const throttle = liveState().throttles[address]
   if (throttle) {
-    gatewayStore.dispatch({
+    dispatch({
       type: 'throttleResponse',
       throttle: { ...throttle, state: 'released' },
     })
@@ -42,5 +42,5 @@ export async function release(address: number) {
  */
 export async function driveThrottle(address: number, request: DriveRequest) {
   const throttle = await gateway.driveThrottle(address, request)
-  gatewayStore.dispatch({ type: 'throttleResponse', throttle })
+  dispatch({ type: 'throttleResponse', throttle })
 }

@@ -1,10 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+
+import useBack from '../../hooks/useBack'
 
 import './navBar.css'
 
 export interface NavBarActionProps {
   href?: string
+  back?: boolean
   onClick?: () => void
   disabled?: boolean
   strong?: boolean
@@ -17,21 +21,27 @@ export interface NavBarActionProps {
  */
 export default function NavBarAction({
   href,
+  back,
   onClick,
   disabled,
   strong,
   children,
 }: NavBarActionProps) {
-  if (href) {
+  const goBack = useBack()
+  if (href && !disabled) {
     return (
-      <a
+      <Link
         className="ui-navbar-action"
-        href={disabled ? undefined : href}
-        aria-disabled={disabled || undefined}
+        to={href}
         data-strong={strong || undefined}
+        onClick={(event) => {
+          if (!back) return
+          event.preventDefault()
+          goBack(href)
+        }}
       >
         {children}
-      </a>
+      </Link>
     )
   }
   return (

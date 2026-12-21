@@ -2,7 +2,7 @@
 import type { Direction } from '@loconet-web-gateway/api'
 import { gateway } from '@loconet-web-gateway/common'
 
-import { applyTrainResponse, gatewayStore } from '../../../../store'
+import { applyTrainResponse, liveState } from '../../../../store'
 import oppositeDirection from '../../utils/oppositeDirection'
 import type { TrainCommand } from '../../utils/paletteCommands'
 import type { PaletteResult } from './runPaletteAction'
@@ -25,7 +25,7 @@ const requests = {
 }
 
 async function reverse(): Promise<PaletteResult> {
-  const before = gatewayStore.getState().train?.direction ?? 'forward'
+  const before = liveState().train?.direction ?? 'forward'
   const direction = oppositeDirection(before)
   await applyTrainResponse(gateway.driveTrain({ direction }))
   return {

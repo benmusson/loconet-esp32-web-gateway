@@ -1,15 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { gateway, type PowerCommand } from '@loconet-web-gateway/common'
-import { hashFor } from '@loconet-web-gateway/ui'
 
-import {
-  acquire,
-  driveThrottle,
-  gatewayStore,
-  release,
-} from '../../../../store'
+import { acquire, driveThrottle, liveState, release } from '../../../../store'
 import functionChange from '../../../../utils/functionChange'
+import pagePath from '../../../shell/utils/pagePath'
 import type { PaletteAction } from '../../utils/paletteCommands'
 import runTrainCommand from './runTrainCommand'
 
@@ -27,18 +22,20 @@ const powerWords: Record<PowerCommand, string> = {
 /**
  * Carry out a command palette action and say what it did; switch and power changes can be undone.
  * @param action The chosen action.
+ * @param open Opens a page of the app by its path.
  */
 export default async function runPaletteAction(
-  action: PaletteAction
+  action: PaletteAction,
+  open: (path: string) => void
 ): Promise<PaletteResult> {
-  const state = gatewayStore.getState()
+  const state = liveState()
   switch (action.kind) {
     case 'page':
-      location.hash = hashFor(action.page)
+      open(pagePath(action.page))
       return { message: `Opened ${action.page}` }
     case 'drive':
       await acquire(action.address, false)
-      location.hash = hashFor('throttles')
+      open('/throttles')
       return { message: `Driving loco ${action.address}` }
     case 'release':
       await release(action.address)

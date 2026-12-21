@@ -1,11 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  Button,
-  Input,
-  Section,
-  useDelayedFlag,
-  useResource,
-} from '@loconet-web-gateway/ui'
+import { Button, Input, Section, useDelayedFlag } from '@loconet-web-gateway/ui'
+import { useQuery } from '@tanstack/react-query'
 import { type MouseEvent, useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
@@ -14,7 +9,7 @@ import StationIcon from '../../components/StationIcon'
 import RichText from '../../features/api/components/RichText'
 import filterOperations from '../../features/api/utils/filterOperations'
 import operationsByTag from '../../features/api/utils/operationsByTag'
-import { openApiResource } from '../../store'
+import { openApiQuery } from '../../store'
 import OperationView from './OperationView'
 import './api.css'
 
@@ -31,7 +26,12 @@ function jumpTo(tag: string) {
  * The gateway's OpenAPI document, by tag, with every schema resolved.
  */
 export default function ApiPage() {
-  const { data: document, error, loading } = useResource(openApiResource)
+  const {
+    data: document,
+    error,
+    isFetching: loading,
+    refetch,
+  } = useQuery(openApiQuery)
   const slow = useDelayedFlag(loading && !document)
   const [query, setQuery] = useState('')
   const allGroups = useMemo(
@@ -58,14 +58,14 @@ export default function ApiPage() {
               size="sm"
               icon="refresh"
               disabled={loading}
-              onClick={() => openApiResource.reload()}
+              onClick={() => refetch()}
             >
               Try again
             </Button>
           }
         >
           This page reads <code>/openapi.json</code>, and this gateway didn't
-          serve it ({error}). The simulator doesn't provide{' '}
+          serve it ({error.message}). The simulator doesn't provide{' '}
           <code>/openapi.json</code>; firmware builds do.
         </EmptyPanel>
       </div>

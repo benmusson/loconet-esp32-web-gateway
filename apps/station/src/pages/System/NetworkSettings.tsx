@@ -1,17 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { ErrorText, gateway } from '@loconet-web-gateway/common'
-import {
-  Alert,
-  Button,
-  Card,
-  Field,
-  Input,
-  useAsyncAction,
-  useResource,
-} from '@loconet-web-gateway/ui'
+import { ErrorText, gateway, networkQuery } from '@loconet-web-gateway/common'
+import { Alert, Button, Card, Field, Input } from '@loconet-web-gateway/ui'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
-import { networkResource } from '../../store'
 
 const HOSTNAME_PATTERN = '[a-z0-9][a-z0-9\\-]{0,31}'
 
@@ -24,8 +16,16 @@ export default function NetworkSettings() {
   const [hostname, setHostname] = useState('')
   const [saved, setSaved] = useState(false)
   const [filled, setFilled] = useState(false)
-  const settings = useResource(networkResource)
-  const save = useAsyncAction()
+  const settings = useQuery(networkQuery)
+  const save = useMutation({
+    mutationFn: () =>
+      gateway.setNetwork({
+        ssid,
+        password: password || undefined,
+        hostname: hostname || undefined,
+      }),
+    onSuccess: () => setSaved(true),
+  })
 
   if (settings.data && !filled) {
     setFilled(true)
@@ -33,17 +33,10 @@ export default function NetworkSettings() {
     setHostname(settings.data.hostname)
   }
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!window.confirm('Save and restart the gateway?')) return
-    await save.run(async () => {
-      await gateway.setNetwork({
-        ssid,
-        password: password || undefined,
-        hostname: hostname || undefined,
-      })
-      setSaved(true)
-    })
+    save.mutate()
   }
 
   return (
@@ -83,7 +76,11 @@ export default function NetworkSettings() {
           />
         </Field>
         <div>
-          <Button type="submit" variant="primary" disabled={save.busy || !ssid}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={save.isPending || !ssid}
+          >
             Save and restart
           </Button>
         </div>

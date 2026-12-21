@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
-import { useAsyncAction } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
@@ -19,7 +19,11 @@ export default function useTestLap(config: TrainConfig) {
   const sensors = useTrain((state) => state.sensors)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [stopped, setStopped] = useState(false)
-  const { busy, error, run } = useAsyncAction()
+  const drive = useMutation({
+    mutationFn: (lap: boolean) =>
+      lap ? driveLap(config) : driveTrain({ speed: 0 }),
+  })
+  const { mutate } = drive
   const progress =
     startedAt === null
       ? config.zones.map(() => false)
@@ -39,21 +43,16 @@ export default function useTestLap(config: TrainConfig) {
   })
 
   useEffect(() => {
-    if (done) run(() => driveTrain({ speed: 0 }))
-  }, [done, run])
+    if (done) mutate(false)
+  }, [done, mutate])
 
-  const start = () =>
-    run(async () => {
-      setStopped(false)
-      setStartedAt(gatewayClock())
-      await driveLap(config)
-    })
+  const start = () => {
+    setStopped(false)
+    setStartedAt(gatewayClock())
+    drive.mutate(true)
+  }
 
-  const stop = () =>
-    run(async () => {
-      await driveTrain({ speed: 0 })
-      setStopped(true)
-    })
+  const stop = () => drive.mutate(false, { onSuccess: () => setStopped(true) })
 
   return {
     progress,
@@ -62,8 +61,8 @@ export default function useTestLap(config: TrainConfig) {
     done,
     silent,
     status,
-    busy,
-    error,
+    busy: drive.isPending,
+    error: drive.error,
     start,
     stop,
   }

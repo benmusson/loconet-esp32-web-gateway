@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
 import classNames from '../../utils/classNames'
 import Icon from '../Icon'
@@ -18,6 +19,7 @@ export interface RowProps {
   checked?: boolean
   expanded?: boolean
   href?: string
+  reloadDocument?: boolean
   onClick?: () => void
   disabled?: boolean
   field?: boolean
@@ -64,6 +66,7 @@ export default function Row({
   checked,
   expanded,
   href,
+  reloadDocument,
   onClick,
   disabled,
   field,
@@ -97,13 +100,15 @@ export default function Row({
   )
 
   const main = href ? (
-    <a
-      className="ui-row-main"
-      href={disabled ? undefined : href}
-      aria-disabled={disabled || undefined}
-    >
-      {content}
-    </a>
+    disabled ? (
+      <span className="ui-row-main" aria-disabled>
+        {content}
+      </span>
+    ) : (
+      <Link className="ui-row-main" to={href} reloadDocument={reloadDocument}>
+        {content}
+      </Link>
+    )
   ) : onClick ? (
     <button
       type="button"

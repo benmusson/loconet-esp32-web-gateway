@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { GatewayClock, TimeSettings } from '@loconet-web-gateway/api'
-import { ErrorText, gateway } from '@loconet-web-gateway/common'
-import { List, Row, SwitchRow, useAsyncAction } from '@loconet-web-gateway/ui'
+import { ErrorText, gateway, timeQuery } from '@loconet-web-gateway/common'
+import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { clockResource } from '../../../../store'
 import useGatewayClock from '../../hooks/useGatewayClock'
 import clockReading from '../../utils/clockReading'
 
@@ -16,7 +16,11 @@ const SERVER = /^[A-Za-z0-9.-]{1,63}$/
  */
 export default function ClockDetail() {
   const clock = useGatewayClock()
-  const action = useAsyncAction()
+  const client = useQueryClient()
+  const action = useMutation({
+    mutationFn: (change: () => Promise<GatewayClock>) => change(),
+    onSuccess: (changed) => client.setQueryData(timeQuery.queryKey, changed),
+  })
   const [server, setServer] = useState<string | null>(null)
   if (!clock.data) return <ErrorText error={clock.error} />
   const { settings } = clock.data
@@ -26,8 +30,7 @@ export default function ClockDetail() {
     ? undefined
     : 'Use letters, digits, dots and dashes.'
 
-  const apply = (change: () => Promise<GatewayClock>) =>
-    action.run(async () => clockResource.set(await change()))
+  const apply = (change: () => Promise<GatewayClock>) => action.mutate(change)
   const save = (next: TimeSettings) =>
     apply(() => gateway.setTimeSettings(next))
   const commitServer = () => {
@@ -49,7 +52,7 @@ export default function ClockDetail() {
         <Row
           label="Set to this phone’s time"
           tone="accent"
-          disabled={action.busy}
+          disabled={action.isPending}
           onClick={() => apply(() => gateway.setTime({ unix_ms: Date.now() }))}
         />
       </List>
@@ -60,7 +63,7 @@ export default function ClockDetail() {
         <SwitchRow
           label="Use network time"
           checked={settings.network}
-          disabled={action.busy}
+          disabled={action.isPending}
           onCheckedChange={(network) => save({ ...settings, network })}
         />
         {settings.network && (

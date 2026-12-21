@@ -1,66 +1,48 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-web-gateway/api'
+import { ErrorText } from '@loconet-web-gateway/common'
+import { NavBar, NavBarAction } from '@loconet-web-gateway/ui'
 
-import ScheduleGroup from '../../components/ScheduleGroup'
-import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
-import BackupGroup from '../../features/settings/components/BackupGroup'
-import PlacesGroup from '../../features/settings/components/PlacesGroup'
-import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
-import TestLapGroup from '../../features/settings/components/TestLapGroup'
-import TimetableGroup from '../../features/settings/components/TimetableGroup'
-import TrainGroup from '../../features/settings/components/TrainGroup'
-import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
-import type { ConfigErrors } from '../../utils/validateConfig'
-
-export interface SettingsRootProps {
-  config: TrainConfig
-  saved: TrainConfig
-  errors: ConfigErrors
-  problems: SettingsProblem[]
-  onChange: (config: TrainConfig) => void
-  onRestored: (config: TrainConfig) => void
-}
+import Screen from '../../components/Screen'
+import SettingsGroups from './SettingsGroups'
+import { useSettingsContext } from './settingsContext'
 
 /**
- * The first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the schedule, the train and its buttons, backups, the clock
- * and the way to the Command Station.
+ * The first page of the settings, with Cancel back to the station and Save.
  */
-export default function SettingsRoot({
-  config,
-  saved,
-  errors,
-  problems,
-  onChange,
-  onRestored,
-}: SettingsRootProps) {
+export default function SettingsRoot() {
+  const settings = useSettingsContext()
   return (
-    <>
-      {problems.length > 0 && <ProblemsGroup problems={problems} />}
-      <TimetableGroup
-        timetable={config.timetable}
-        errors={errors}
-        onChange={(timetable) => onChange({ ...config, timetable })}
+    <Screen
+      nav={
+        <NavBar
+          title="Settings"
+          large
+          leading={
+            <NavBarAction href="/" back>
+              Cancel
+            </NavBarAction>
+          }
+          trailing={
+            <NavBarAction
+              strong
+              disabled={!settings.dirty || settings.saving}
+              onClick={settings.onSave}
+            >
+              Save
+            </NavBarAction>
+          }
+        />
+      }
+    >
+      <ErrorText error={settings.saveError} />
+      <SettingsGroups
+        config={settings.draft}
+        saved={settings.saved}
+        errors={settings.errors}
+        problems={settings.problems}
+        onChange={settings.onChange}
+        onRestored={settings.onRestored}
       />
-      <PlacesGroup
-        zones={config.zones}
-        errors={errors}
-        onChange={(zones) => onChange({ ...config, zones })}
-      />
-      <TestLapGroup />
-      <ScheduleGroup
-        header="Schedule"
-        schedule={config.schedule}
-        errors={errors}
-        onChange={(schedule) => onChange({ ...config, schedule })}
-      />
-      <TrainGroup
-        train={config.train}
-        errors={errors}
-        onChange={(train) => onChange({ ...config, train })}
-      />
-      <BackupGroup saved={saved} onRestored={onRestored} />
-      <AdvancedGroup />
-    </>
+    </Screen>
   )
 }

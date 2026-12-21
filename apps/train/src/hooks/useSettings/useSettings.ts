@@ -1,13 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
-import type { TrainSettings } from '@loconet-web-gateway/api'
-import { type ResourceState, useResource } from '@loconet-web-gateway/ui'
-
-import { settingsResource } from '../../store'
+import { trainSettingsQuery } from '@loconet-web-gateway/common'
+import { useQuery } from '@tanstack/react-query'
 
 /**
- * The train settings, loaded once and kept for the life of the page.
+ * The train settings, fetched when the app starts and again after the gateway reconnects.
  */
-export default function useSettings(): ResourceState<TrainSettings> {
-  return useResource(settingsResource)
+export default function useSettings() {
+  return useQuery(trainSettingsQuery)
 }

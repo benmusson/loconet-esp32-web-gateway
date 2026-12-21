@@ -1,20 +1,22 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, errorMessage, useStore } from '@loconet-web-gateway/ui'
+import { Button, errorMessage, useStateQuery } from '@loconet-web-gateway/ui'
 import { useEffect } from 'react'
 
-import { showToast, type Toast, toastStore } from '../../../../store'
+import {
+  dismissToast,
+  showToast,
+  type Toast,
+  toastsQuery,
+} from '../../../../store'
 import './toaster.css'
 
 const TOAST_MS = 6_000
 
 function ToastItem({ toast }: { toast: Toast }) {
-  const dismiss = () => toastStore.dispatch({ type: 'dismiss', id: toast.id })
+  const dismiss = () => dismissToast(toast.id)
 
   useEffect(() => {
-    const timer = setTimeout(
-      () => toastStore.dispatch({ type: 'dismiss', id: toast.id }),
-      TOAST_MS
-    )
+    const timer = setTimeout(() => dismissToast(toast.id), TOAST_MS)
     return () => clearTimeout(timer)
   }, [toast.id])
 
@@ -54,7 +56,7 @@ function ToastItem({ toast }: { toast: Toast }) {
  * The toasts reporting what commands did, at the bottom of the screen.
  */
 export default function Toaster() {
-  const toasts = useStore(toastStore, (state) => state)
+  const toasts = useStateQuery(toastsQuery, (state) => state)
   return (
     <div className="toaster" aria-live="polite">
       {toasts.map((toast) => (

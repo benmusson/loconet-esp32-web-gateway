@@ -4,7 +4,7 @@ import { List, Row } from '@loconet-web-gateway/ui'
 import RowIcon from '../../../../components/RowIcon'
 import useGatewayClock from '../../hooks/useGatewayClock'
 import clockReading from '../../utils/clockReading'
-import settingsHash from '../../utils/settingsHash'
+import settingsPath from '../../utils/settingsPath'
 
 /**
  * The gateway's clock, and the way out to the Command Station, for running everything else on
@@ -21,13 +21,14 @@ export default function AdvancedGroup() {
         leading={<RowIcon name="clock" />}
         label="Clock"
         value={clock ? clockReading(clock).time : undefined}
-        href={settingsHash('clock')}
+        href={settingsPath('clock')}
         accessory="chevron"
       />
       <Row
         leading={<RowIcon name="gauge" />}
         label="Command Station"
         href="/station/"
+        reloadDocument
         accessory="chevron"
       />
     </List>

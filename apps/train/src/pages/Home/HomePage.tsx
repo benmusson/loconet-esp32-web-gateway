@@ -1,10 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  hashFor,
-  Icon,
-  useFixedPage,
-  useMediaQuery,
-} from '@loconet-web-gateway/ui'
+import { Icon, useMediaQuery } from '@loconet-web-gateway/ui'
+import { Link } from 'react-router'
 
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
@@ -26,19 +22,14 @@ const WIDE = '(min-width: 700px)'
  * for more; tablets lay everything out at once, like a diorama.
  */
 export default function HomePage({ setupSkipped }: HomePageProps) {
-  useFixedPage()
   const wide = useMediaQuery(WIDE)
   const train = useTrain((state) => state.train)
   const settings = useSettings()
   const config = settings.data?.config
   const menu = (
-    <a
-      className="home-menu-button"
-      href={hashFor('settings')}
-      aria-label="Settings"
-    >
+    <Link className="home-menu-button" to="/settings" aria-label="Settings">
       <Icon name="ellipsis" size={22} />
-    </a>
+    </Link>
   )
 
   if (!train || !config) {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { formatDuration } from '@loconet-web-gateway/common'
-import { GlassPanel, hashFor, Icon } from '@loconet-web-gateway/ui'
+import { GlassPanel, Icon } from '@loconet-web-gateway/ui'
+import { Link } from 'react-router'
 
 import useOfflineFor from '../../hooks/useOfflineFor'
 import useSettings from '../../hooks/useSettings'
@@ -34,9 +35,9 @@ export default function HomeNotices({ setupSkipped }: HomeNoticesProps) {
         <GlassPanel className="home-notice">
           <Icon name="listChecks" size={18} />
           <span>The train is not set up yet.</span>
-          <a className="home-notice-action" href={hashFor('setup')}>
+          <Link className="home-notice-action" to="/setup">
             Set up
-          </a>
+          </Link>
         </GlassPanel>
       )}
     </div>

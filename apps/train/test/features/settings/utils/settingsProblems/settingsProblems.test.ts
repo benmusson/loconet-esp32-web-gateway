@@ -15,7 +15,7 @@ describe('settingsProblems', () => {
         path: 'zones.2.timeout_s',
         title: 'Bridge: time to cross',
         message: 'Too short.',
-        hash: '#/settings/places/3',
+        link: '/settings/places/3',
       },
     ])
   })
@@ -34,7 +34,7 @@ describe('settingsProblems', () => {
       'Place 1: name',
       'Button 1: label',
     ])
-    expect(problems[1].hash).toBe('#/settings/buttons/1')
+    expect(problems[1].link).toBe('/settings/buttons/1')
   })
   it('sends speeds and chances to their page and keeps the rest on the first', () => {
     const problems = settingsProblems(
@@ -46,11 +46,11 @@ describe('settingsProblems', () => {
       },
       config
     )
-    expect(problems.map(({ title, hash }) => ({ title, hash }))).toEqual([
-      { title: 'Express speed', hash: '#/settings/timetable' },
-      { title: 'Longest wait', hash: null },
-      { title: 'Time zone', hash: null },
-      { title: 'Places', hash: null },
+    expect(problems.map(({ title, link }) => ({ title, link }))).toEqual([
+      { title: 'Express speed', link: '/settings/timetable' },
+      { title: 'Longest wait', link: null },
+      { title: 'Time zone', link: null },
+      { title: 'Places', link: null },
     ])
   })
   it('names the day of a stop time to fix', () => {
@@ -61,7 +61,7 @@ describe('settingsProblems', () => {
         path: 'schedule.days.4.stop',
         title: 'Friday: stop',
         message: 'Pick a time.',
-        hash: null,
+        link: null,
       },
     ])
   })

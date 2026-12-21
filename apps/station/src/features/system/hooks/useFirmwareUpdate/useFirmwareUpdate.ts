@@ -5,7 +5,7 @@ import { errorMessage } from '@loconet-web-gateway/ui'
 import { useCallback, useEffect, useState } from 'react'
 
 import useGateway from '../../../../hooks/useGateway'
-import { gatewayStore } from '../../../../store'
+import { liveState } from '../../../../store'
 import firmwareOutcome, {
   type FirmwareOutcome,
 } from '../../utils/firmwareOutcome'
@@ -37,7 +37,7 @@ export default function useFirmwareUpdate() {
   const status = useGateway((state) => state.status)
 
   const install = useCallback(async (file: File) => {
-    const { status: current, snapshots: count } = gatewayStore.getState()
+    const { status: current, snapshots: count } = liveState()
     if (!current) return
     const before = runningFirmware(current)
     setUpdate({ phase: 'uploading', progress: 0 })

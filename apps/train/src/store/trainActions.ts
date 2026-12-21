@@ -8,13 +8,14 @@ import {
   gateway,
   gatewayNow,
   lightsFunction,
+  trainSettingsQuery,
 } from '@loconet-web-gateway/common'
 
-import { settingsResource } from './resources'
-import { trainStore } from './trainStore'
+import { dispatch, liveState } from './live'
+import { queryClient } from './queryClient'
 
 function receive(train: TrainStatus) {
-  trainStore.dispatch({
+  dispatch({
     type: 'message',
     message: { type: 'train', train },
     receivedAt: Date.now(),
@@ -69,7 +70,7 @@ export async function driveLap(config: TrainConfig) {
  * The gateway's clock now, as far as this browser can tell, in ms; 0 before it is known.
  */
 export function gatewayClock(): number {
-  return gatewayNow(trainStore.getState().clockOffset) ?? 0
+  return gatewayNow(liveState().clockOffset) ?? 0
 }
 
 /**
@@ -77,7 +78,10 @@ export function gatewayClock(): number {
  * @param config The configuration to save.
  */
 export async function saveSettings(config: TrainConfig) {
-  settingsResource.set(await gateway.setTrainSettings(config))
+  queryClient.setQueryData(
+    trainSettingsQuery.queryKey,
+    await gateway.setTrainSettings(config)
+  )
 }
 
 /**

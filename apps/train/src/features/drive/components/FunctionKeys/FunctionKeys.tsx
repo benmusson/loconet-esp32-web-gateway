@@ -4,7 +4,7 @@ import { ErrorText } from '@loconet-web-gateway/common'
 
 import useTrain from '../../../../hooks/useTrain'
 import isPowered from '../../../../utils/isPowered'
-import useFunctionChange from '../../hooks/useFunctionChange'
+import useFunctionError from '../../hooks/useFunctionError'
 import FunctionKey from '../FunctionKey'
 import './functionKeys.css'
 
@@ -24,7 +24,7 @@ export default function FunctionKeys({
   buttons,
   label = 'Train buttons',
 }: FunctionKeysProps) {
-  const { change, error } = useFunctionChange()
+  const error = useFunctionError()
   const powered = useTrain((state) => isPowered(state.power.state))
   if (buttons.length === 0) return null
   return (
@@ -34,8 +34,7 @@ export default function FunctionKeys({
           <FunctionKey
             key={button.number}
             button={button}
-            on={train.functions[button.number] ?? false}
-            change={change}
+            reported={train.functions[button.number] ?? false}
             unavailable={!powered}
             wide={buttons.length === 1}
           />

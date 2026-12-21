@@ -2,7 +2,8 @@
 
 import type { Switch, SwitchDirection } from '@loconet-web-gateway/api'
 import { ErrorText, gateway } from '@loconet-web-gateway/common'
-import { ToggleGroup, useAsyncAction } from '@loconet-web-gateway/ui'
+import { ToggleGroup } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import formatAge from '../../../../utils/formatAge'
@@ -21,8 +22,12 @@ export interface SwitchTileProps {
  * reports it.
  */
 export default function SwitchTile({ address, state, now }: SwitchTileProps) {
-  const { error, run } = useAsyncAction()
   const [pending, setPending] = useState<SwitchDirection | null>(null)
+  const { error, mutate } = useMutation({
+    mutationFn: (direction: SwitchDirection) =>
+      gateway.setSwitch(address, { direction }),
+    onError: () => setPending(null),
+  })
   const updated = state?.updated_ms ?? null
   const shown = pending ?? state?.direction ?? null
 
@@ -38,9 +43,7 @@ export default function SwitchTile({ address, state, now }: SwitchTileProps) {
 
   const set = (direction: SwitchDirection) => {
     setPending(direction)
-    run(() => gateway.setSwitch(address, { direction })).then((result) => {
-      if (result === undefined) setPending(null)
-    })
+    mutate(direction)
   }
 
   return (

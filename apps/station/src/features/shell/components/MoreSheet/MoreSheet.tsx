@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { type AppTheme, ThemePicker } from '@loconet-web-gateway/common'
-import { hashFor, ModalDialog } from '@loconet-web-gateway/ui'
+import { ModalDialog } from '@loconet-web-gateway/ui'
+import { Link } from 'react-router'
 
 import StationIcon from '../../../../components/StationIcon'
+import pagePath from '../../utils/pagePath'
 import { morePageIds, pageIcons, pageLabels } from '../App/pages'
 import './moreSheet.css'
 
@@ -35,11 +37,11 @@ export default function MoreSheet({
         <div className="more-sheet-grip" aria-hidden />
         <nav className="more-sheet-links" aria-label="More pages">
           {morePageIds.map((id) => (
-            <a key={id} href={hashFor(id)} onClick={onClose}>
+            <Link key={id} to={pagePath(id)} onClick={onClose}>
               <StationIcon name={pageIcons[id]} size={20} />
               {pageLabels[id]}
               <StationIcon name="chevronRight" size={16} />
-            </a>
+            </Link>
           ))}
           <a href="/">
             <StationIcon name="treePine" size={20} />

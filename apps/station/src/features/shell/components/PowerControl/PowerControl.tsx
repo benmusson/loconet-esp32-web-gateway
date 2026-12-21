@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { gateway, type PowerCommand } from '@loconet-web-gateway/common'
-import { Button, Icon, useAsyncAction } from '@loconet-web-gateway/ui'
+import type { PowerCommand } from '@loconet-web-gateway/common'
+import { Button, Icon } from '@loconet-web-gateway/ui'
 
 import useGateway from '../../../../hooks/useGateway'
+import usePowerCommand from '../../../../hooks/usePowerCommand'
 import powerLook from '../../../../utils/powerLook'
 import './powerControl.css'
 
@@ -18,10 +19,10 @@ export interface PowerControlProps {
  */
 export default function PowerControl({ variant }: PowerControlProps) {
   const power = useGateway((state) => state.power.state)
-  const { busy, error, run } = useAsyncAction()
+  const { isPending: busy, error: failure, mutate } = usePowerCommand()
+  const error = failure?.message ?? null
   const look = powerLook(power)
-  const send = (command: PowerCommand) =>
-    run(() => gateway.setPower({ state: command }))
+  const send = (command: PowerCommand) => mutate(command)
   const rail = variant === 'rail'
 
   return (

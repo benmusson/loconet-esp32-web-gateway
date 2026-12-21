@@ -17,9 +17,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@loconet-web-gateway/api": "*",
     "@loconet-web-gateway/api-tools": "*",
     "@loconet-web-gateway/ui": "*",
-    "@loconet-web-gateway/api": "*"
+    "@tanstack/react-query": "5.108.6"
   },
   "peerDependencies": {
     "react": "^19.3.1"

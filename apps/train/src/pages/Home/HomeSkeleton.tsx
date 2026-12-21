@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
 
 import StationStatus from '../../features/status/components/StationStatus'
 import MapBackdrop from '../../features/village/components/MapBackdrop'
+import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
-import { settingsResource } from '../../store'
 
 export interface HomeSkeletonProps {
   wide: boolean
@@ -31,6 +31,7 @@ export default function HomeSkeleton({
   menu,
 }: HomeSkeletonProps) {
   const connection = useTrain((state) => state.connection)
+  const { refetch } = useSettings()
   const slow = useDelayedFlag(true, 400)
   const face = unreachable
     ? UNREACHABLE
@@ -57,12 +58,7 @@ export default function HomeSkeleton({
       </div>
       {unreachable && (
         <div className="home-skeleton-bar">
-          <Button
-            variant="primary"
-            size="lg"
-            block
-            onClick={() => settingsResource.reload()}
-          >
+          <Button variant="primary" size="lg" block onClick={() => refetch()}>
             Try again
           </Button>
         </div>

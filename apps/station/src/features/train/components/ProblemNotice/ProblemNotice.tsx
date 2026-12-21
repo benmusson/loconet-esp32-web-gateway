@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainStatus, TrainZone } from '@loconet-web-gateway/api'
-import { gateway } from '@loconet-web-gateway/common'
-import { Button, hashFor, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Button } from '@loconet-web-gateway/ui'
+import { useNavigate } from 'react-router'
 
 import StationIcon from '../../../../components/StationIcon'
 import useGateway from '../../../../hooks/useGateway'
 import useGatewayNow from '../../../../hooks/useGatewayNow'
-import { monitorQueryStore } from '../../../../store'
+import usePowerCommand from '../../../../hooks/usePowerCommand'
 import type { TrainDriver } from '../../hooks/useTrainDriver'
 import useZoneVisits from '../../hooks/useZoneVisits'
 import problemLook from '../../utils/problemLook'
@@ -33,7 +33,8 @@ export default function ProblemNotice({
 }: ProblemNoticeProps) {
   const visits = useZoneVisits(zones)
   const now = useGatewayNow()
-  const power = useAsyncAction()
+  const power = usePowerCommand()
+  const navigate = useNavigate()
   const powerOn = useGateway((state) => state.power.state === 'on')
   const problem =
     train.problem ?? (train.state === 'stalled' ? 'stalled' : null)
@@ -54,8 +55,11 @@ export default function ProblemNotice({
   })
 
   const openMonitor = () => {
-    if (to) monitorQueryStore.dispatch(`address=${to.sensor} `)
-    location.hash = hashFor('monitor')
+    navigate(
+      to
+        ? `/monitor?${new URLSearchParams({ filter: `address=${to.sensor} ` })}`
+        : '/monitor'
+    )
   }
 
   return (
@@ -78,8 +82,8 @@ export default function ProblemNotice({
           <Button
             size="sm"
             icon="power"
-            disabled={power.busy}
-            onClick={() => power.run(() => gateway.setPower({ state: 'on' }))}
+            disabled={power.isPending}
+            onClick={() => power.mutate('on')}
           >
             Turn on
           </Button>

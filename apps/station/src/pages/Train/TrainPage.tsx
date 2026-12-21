@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { Alert, Button, useResource } from '@loconet-web-gateway/ui'
+import { trainSettingsQuery } from '@loconet-web-gateway/common'
+import { Alert, Button } from '@loconet-web-gateway/ui'
+import { useQuery } from '@tanstack/react-query'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useZoneVisits from '../../features/train/hooks/useZoneVisits'
 import useGateway from '../../hooks/useGateway'
-import { trainSettingsResource } from '../../store'
 import Timetable from './Timetable'
 import TrainDriveCard from './TrainDriveCard'
 import TrainOverview from './TrainOverview'
@@ -22,7 +23,7 @@ const NO_ZONES: TrainZone[] = []
  */
 export default function TrainPage() {
   const train = useGateway((state) => state.train)
-  const settings = useResource(trainSettingsResource)
+  const settings = useQuery(trainSettingsQuery)
   const config = settings.data?.config ?? null
   const zones = config?.zones ?? NO_ZONES
   const visits = useZoneVisits(zones)
@@ -45,14 +46,14 @@ export default function TrainPage() {
           actions={
             <Button
               size="sm"
-              disabled={settings.loading}
-              onClick={() => trainSettingsResource.reload()}
+              disabled={settings.isFetching}
+              onClick={() => settings.refetch()}
             >
               Try again
             </Button>
           }
         >
-          Zone names need them. {settings.error}
+          Zone names need them. {settings.error.message}
         </Alert>
       )}
       <Timetable train={train} zones={zones} />

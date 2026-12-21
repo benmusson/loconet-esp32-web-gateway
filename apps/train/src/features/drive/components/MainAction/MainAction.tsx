@@ -2,15 +2,10 @@
 
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import { ErrorText, zoneName } from '@loconet-web-gateway/common'
-import { Button, Icon, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Button, Icon } from '@loconet-web-gateway/ui'
 
 import useTrain from '../../../../hooks/useTrain'
-import {
-  finishTimetable,
-  startTimetable,
-  stopTrain,
-  turnPowerOn,
-} from '../../../../store'
+import useTrainCommand from '../../../../hooks/useTrainCommand'
 import finishStation from '../../../../utils/finishStation'
 import isPowered from '../../../../utils/isPowered'
 import './mainAction.css'
@@ -35,7 +30,7 @@ function actionMode(train: TrainStatus, powerOff: boolean): Mode {
  * sits beside it while the train runs.
  */
 export default function MainAction({ train, config }: MainActionProps) {
-  const { busy, error, run } = useAsyncAction()
+  const { isPending: busy, error, mutate: run } = useTrainCommand()
   const power = useTrain((state) => state.power.state)
   const powerOff = !isPowered(power)
   const mode = actionMode(train, powerOff)
@@ -55,7 +50,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             variant="primary"
             size="lg"
             disabled={busy}
-            onClick={() => run(startTimetable)}
+            onClick={() => run('start')}
           >
             <Icon name="sparkles" size={22} />
             Start the train
@@ -67,7 +62,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             variant="primary"
             size="lg"
             disabled={busy}
-            onClick={() => run(turnPowerOn)}
+            onClick={() => run('power')}
           >
             <Icon name="power" size={22} />
             Turn the power on
@@ -80,7 +75,7 @@ export default function MainAction({ train, config }: MainActionProps) {
               variant="primary"
               size="lg"
               disabled={busy}
-              onClick={() => run(powerOff ? turnPowerOn : startTimetable)}
+              onClick={() => run(powerOff ? 'power' : 'start')}
             >
               <Icon name={powerOff ? 'power' : 'refresh'} size={22} />
               {powerOff ? 'Power on' : 'Try again'}
@@ -90,7 +85,7 @@ export default function MainAction({ train, config }: MainActionProps) {
               variant="secondary"
               size="lg"
               disabled={busy}
-              onClick={() => run(stopTrain)}
+              onClick={() => run('stop')}
             >
               Stop the train
             </Button>
@@ -102,7 +97,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             variant="secondary"
             size="lg"
             disabled={busy}
-            onClick={() => run(finishTimetable)}
+            onClick={() => run('finish')}
           >
             <Icon name="flag" size={22} />
             {parkAt ? `Finish at ${parkAt}` : 'Finish at the next station'}
@@ -114,7 +109,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             variant="secondary"
             size="lg"
             disabled={busy}
-            onClick={() => run(startTimetable)}
+            onClick={() => run('start')}
           >
             <Icon name="refresh" size={22} />
             Keep going
@@ -126,7 +121,7 @@ export default function MainAction({ train, config }: MainActionProps) {
             variant="secondary"
             size="lg"
             disabled={busy}
-            onClick={() => run(stopTrain)}
+            onClick={() => run('stop')}
           >
             <Icon name="square" size={18} />
             Stop

@@ -10,7 +10,6 @@ describe('FadeSwap', () => {
       <FadeSwap swapKey="Westbury">Westbury</FadeSwap>
     )
     expect(html).toContain('Westbury')
-    expect(html).not.toContain('data-entering')
-    expect(html).not.toContain('data-leaving')
+    expect(html).not.toContain('opacity:0')
   })
 })

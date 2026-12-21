@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
+import useBack from '../../hooks/useBack'
 import useSafeArea from '../../hooks/useSafeArea'
 import useScrolledPast from '../../hooks/useScrolledPast'
 import Icon from '../Icon'
@@ -35,6 +37,7 @@ export default function NavBar({
   large = false,
 }: NavBarProps) {
   const safe = useSafeArea()
+  const goBack = useBack()
   const [watch, scrolled] = useScrolledPast<HTMLElement>(safe.top + BAR_HEIGHT)
   const Title = large ? 'span' : 'h1'
 
@@ -47,10 +50,17 @@ export default function NavBar({
       >
         <div className="ui-navbar-side">
           {back ? (
-            <a className="ui-navbar-back" href={back.href}>
+            <Link
+              className="ui-navbar-back"
+              to={back.href}
+              onClick={(event) => {
+                event.preventDefault()
+                goBack(back.href)
+              }}
+            >
               <Icon name="chevronLeft" size={26} />
               <span className="ui-navbar-back-label">{back.label}</span>
-            </a>
+            </Link>
           ) : (
             leading
           )}

@@ -8,26 +8,3 @@
   grid-area: 1 / 1;
   min-width: 0;
 }
-
-.ui-fade-swap-item[data-entering] {
-  animation: ui-fade-swap-in var(--ui-duration-quick) var(--ui-ease-out) both;
-}
-
-.ui-fade-swap-item[data-leaving] {
-  animation: ui-fade-swap-out var(--ui-duration-quick) var(--ui-ease-out) both;
-  pointer-events: none;
-}
-
-@keyframes ui-fade-swap-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(6px * var(--ui-motion)));
-  }
-}
-
-@keyframes ui-fade-swap-out {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-4px * var(--ui-motion)));
-  }
-}

@@ -5,7 +5,7 @@ import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES } from '../../../../utils/configLimits'
 import type { ConfigErrors } from '../../../../utils/validateConfig'
-import settingsHash from '../../utils/settingsHash'
+import settingsPath from '../../utils/settingsPath'
 import toggleChance, { type Chance } from '../../utils/toggleChance'
 
 export interface TimetableGroupProps {
@@ -69,7 +69,7 @@ export default function TimetableGroup({
       ))}
       <Row
         label="Speeds and chances"
-        href={settingsHash('timetable')}
+        href={settingsPath('timetable')}
         accessory="chevron"
         error={finer ? 'Something here needs fixing.' : undefined}
       />

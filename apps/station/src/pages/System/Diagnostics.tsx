@@ -1,18 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { crashDumpUrl, ErrorText, gateway } from '@loconet-web-gateway/common'
 import {
-  Alert,
-  Button,
-  Card,
-  LinkButton,
-  useAsyncAction,
-  useResource,
-} from '@loconet-web-gateway/ui'
+  crashDumpUrl,
+  ErrorText,
+  gateway,
+  logQuery,
+} from '@loconet-web-gateway/common'
+import { Alert, Button, Card, LinkButton } from '@loconet-web-gateway/ui'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import useGateway from '../../hooks/useGateway'
-import { logResource } from '../../store'
 import LogViewer from './LogViewer'
 
 /**
@@ -20,18 +18,23 @@ import LogViewer from './LogViewer'
  */
 export default function Diagnostics() {
   const crashDump = useGateway((state) => state.status?.system.crash_dump)
-  const log = useResource(logResource, true)
+  const log = useQuery(logQuery)
   const [dumpDeleted, setDumpDeleted] = useState(false)
   const [restarting, setRestarting] = useState(false)
-  const { busy, error, run } = useAsyncAction()
+  const restartGateway = useMutation({
+    mutationFn: () => gateway.restart(),
+    onSuccess: () => setRestarting(true),
+  })
+  const deleteDump = useMutation({
+    mutationFn: () => gateway.deleteCrashDump(),
+    onSuccess: () => setDumpDeleted(true),
+  })
+  const busy = restartGateway.isPending || deleteDump.isPending
   const showDump = crashDump && !dumpDeleted
 
   const restart = () => {
     if (!window.confirm('Restart the gateway? Locos keep running.')) return
-    run(async () => {
-      await gateway.restart()
-      setRestarting(true)
-    })
+    restartGateway.mutate()
   }
 
   return (
@@ -67,12 +70,7 @@ export default function Diagnostics() {
                 size="sm"
                 icon="trash"
                 disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    await gateway.deleteCrashDump()
-                    setDumpDeleted(true)
-                  })
-                }
+                onClick={() => deleteDump.mutate()}
               >
                 Delete
               </Button>
@@ -85,10 +83,12 @@ export default function Diagnostics() {
       )}
       <LogViewer
         text={log.data}
-        loading={log.loading}
-        onLoad={() => logResource.reload()}
+        loading={log.isFetching}
+        onLoad={() => log.refetch()}
       />
-      <ErrorText error={error ?? log.error} />
+      <ErrorText
+        error={restartGateway.error ?? deleteDump.error ?? log.error}
+      />
     </Card>
   )
 }

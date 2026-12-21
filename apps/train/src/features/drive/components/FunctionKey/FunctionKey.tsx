@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainFunction } from '@loconet-web-gateway/api'
-import { IconKey, useOptimisticValue } from '@loconet-web-gateway/ui'
+import { IconKey } from '@loconet-web-gateway/ui'
 
 import functionIcon from '../../../../utils/functionIcon'
+import useTrainFunction from '../../hooks/useTrainFunction'
 
 export interface FunctionKeyProps {
   button: TrainFunction
-  on: boolean
-  change: (number: number, on: boolean, failed: () => void) => void
+  reported: boolean
   unavailable: boolean
   wide: boolean
 }
@@ -24,12 +24,11 @@ function keyState(on: boolean, momentary: boolean, unavailable: boolean) {
  */
 export default function FunctionKey({
   button,
-  on,
-  change,
+  reported,
   unavailable,
   wide,
 }: FunctionKeyProps) {
-  const [shown, show, reset] = useOptimisticValue(on)
+  const { on: shown, change } = useTrainFunction(button.number, reported)
   return (
     <IconKey
       icon={functionIcon(button.label)}
@@ -39,10 +38,7 @@ export default function FunctionKey({
       disabled={unavailable}
       wide={wide}
       state={wide ? keyState(shown, button.momentary, unavailable) : undefined}
-      onChange={(next) => {
-        show(next)
-        change(button.number, next, reset)
-      }}
+      onChange={change}
     />
   )
 }

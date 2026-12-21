@@ -1,22 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { ErrorText, gateway } from '@loconet-web-gateway/common'
-import {
-  Badge,
-  Button,
-  Card,
-  Icon,
-  Section,
-  useAsyncAction,
-} from '@loconet-web-gateway/ui'
+import { Badge, Button, Card, Icon, Section } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
+import useAcquire from '../../features/throttles/hooks/useAcquire'
 import isLocoSlot from '../../features/throttles/utils/isLocoSlot'
 import slotSpeedText from '../../features/throttles/utils/slotSpeedText'
 import useGateway from '../../hooks/useGateway'
-import { acquire } from '../../store'
 import humanize from '../../utils/humanize'
 import sortedBy from '../../utils/sortedBy'
 
@@ -27,7 +21,9 @@ import sortedBy from '../../utils/sortedBy'
 export default function LayoutLocos() {
   const slots = useGateway((state) => state.slots)
   const throttles = useGateway((state) => state.throttles)
-  const { busy, error, run } = useAsyncAction()
+  const scanSlots = useMutation({ mutationFn: () => gateway.scanSlots() })
+  const take = useAcquire()
+  const busy = scanSlots.isPending || take.isPending
   const locos = useMemo(
     () =>
       sortedBy(slots, (slot) => slot.address).filter(
@@ -40,7 +36,7 @@ export default function LayoutLocos() {
       size="sm"
       icon="refresh"
       disabled={busy}
-      onClick={() => run(() => gateway.scanSlots())}
+      onClick={() => scanSlots.mutate()}
     >
       Scan slots
     </Button>
@@ -52,7 +48,7 @@ export default function LayoutLocos() {
       description="Locos the command station has a slot for."
       actions={locos.length > 0 && scan}
     >
-      <ErrorText error={error} />
+      <ErrorText error={scanSlots.error ?? take.error} />
       {locos.length === 0 ? (
         <EmptyPanel icon="train" title="No other locos seen" actions={scan}>
           Scan slots to ask the command station which locos it knows.
@@ -91,7 +87,7 @@ export default function LayoutLocos() {
                   size="sm"
                   variant="primary"
                   disabled={busy}
-                  onClick={() => run(() => acquire(slot.address, false))}
+                  onClick={() => take.mutate(slot.address)}
                 >
                   Drive
                 </Button>

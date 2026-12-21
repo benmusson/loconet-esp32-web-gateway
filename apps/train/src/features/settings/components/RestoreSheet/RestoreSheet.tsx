@@ -2,7 +2,8 @@
 
 import type { TrainConfig } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Button } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 
 import SheetPrompt from '../../../../components/SheetPrompt'
 import { saveSettings } from '../../../../store'
@@ -24,7 +25,10 @@ export default function RestoreSheet({
   onClose,
   onRestored,
 }: RestoreSheetProps) {
-  const { busy, error, run } = useAsyncAction()
+  const restore = useMutation({
+    mutationFn: saveSettings,
+    onSuccess: (_, restored) => onRestored(restored),
+  })
   const config = backup?.config ?? null
   const stations = config?.zones.filter((zone) => zone.station).length ?? 0
 
@@ -39,21 +43,15 @@ export default function RestoreSheet({
             variant="primary"
             size="lg"
             block
-            disabled={busy || !config}
-            onClick={() =>
-              config &&
-              run(async () => {
-                await saveSettings(config)
-                onRestored(config)
-              })
-            }
+            disabled={restore.isPending || !config}
+            onClick={() => config && restore.mutate(config)}
           >
             Restore these settings
           </Button>
           <Button variant="ghost" size="lg" block onClick={onClose}>
             Cancel
           </Button>
-          <ErrorText error={error} />
+          <ErrorText error={restore.error} />
         </>
       }
     >

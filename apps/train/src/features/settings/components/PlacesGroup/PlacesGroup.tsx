@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
 import { List, Row } from '@loconet-web-gateway/ui'
+import { useNavigate } from 'react-router'
 
 import AddRow from '../../../../components/AddRow'
 import PlaceBadge from '../../../../components/PlaceBadge'
@@ -8,7 +9,7 @@ import { ZONE_LIMIT } from '../../../../utils/configLimits'
 import numberedZones from '../../../../utils/numberedZones'
 import type { ConfigErrors } from '../../../../utils/validateConfig'
 import newZone from '../../utils/newZone'
-import settingsHash from '../../utils/settingsHash'
+import settingsPath from '../../utils/settingsPath'
 
 export interface PlacesGroupProps {
   zones: TrainZone[]
@@ -25,9 +26,10 @@ export default function PlacesGroup({
   errors,
   onChange,
 }: PlacesGroupProps) {
+  const navigate = useNavigate()
   const add = () => {
     onChange([...zones, newZone(zones)])
-    location.hash = settingsHash('places', zones.length + 1)
+    navigate(settingsPath('places', zones.length + 1))
   }
   return (
     <List
@@ -52,7 +54,7 @@ export default function PlacesGroup({
             leading={<PlaceBadge number={number} station={zone.station} />}
             label={zone.name.trim() || `Place ${number}`}
             value={zone.station ? 'Station' : undefined}
-            href={settingsHash('places', number)}
+            href={settingsPath('places', number)}
             accessory="chevron"
             error={wrong ? 'Something here needs fixing.' : undefined}
           />

@@ -1,20 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
 import { Button, List, NavBar, Row } from '@loconet-web-gateway/ui'
 
 import CheckMark from '../../components/CheckMark'
 import Screen from '../../components/Screen'
 import StopButton from '../../components/StopButton'
-import settingsHash from '../../features/settings/utils/settingsHash'
+import settingsPath from '../../features/settings/utils/settingsPath'
 import useTestLap, {
   type TestLap,
 } from '../../features/testLap/hooks/useTestLap'
 import numberedZones from '../../utils/numberedZones'
-
-export interface SettingsLapProps {
-  saved: TrainConfig
-}
+import { useSettingsContext } from './settingsContext'
 
 function lapFooter(lap: TestLap): string | undefined {
   if (lap.done) return 'The train has stopped. All set for the show.'
@@ -33,14 +29,15 @@ function startLabel(lap: TestLap): string {
  * The test lap, one step in from the settings: the train drives once round the saved places and
  * each one ticks as the layout sees the train pass it, with Start and Stop.
  */
-export default function SettingsLap({ saved }: SettingsLapProps) {
+export default function SettingsLap() {
+  const { saved } = useSettingsContext()
   const lap = useTestLap(saved)
   return (
     <Screen
       nav={
         <NavBar
           title="Test lap"
-          back={{ label: 'Settings', href: settingsHash() }}
+          back={{ label: 'Settings', href: settingsPath() }}
         />
       }
     >

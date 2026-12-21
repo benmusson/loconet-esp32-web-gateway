@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
 
-import { type TrainAppState, trainStore } from '../../../../store'
+import { liveState, type TrainAppState, watchLive } from '../../../../store'
 import isPowered from '../../../../utils/isPowered'
 import pathPoint from '../pathPoint'
 import type { TrackGeometry } from '../trackPoint'
@@ -45,10 +45,10 @@ export default function watchTrainPath({
   onPath,
 }: TrainPathWatch): () => void {
   let drawn: { start: number; path: PathPoint[] } | null = null
-  let seen = positionInputs(trainStore.getState())
+  let seen = positionInputs(liveState())
 
   const plan = () => {
-    const state = trainStore.getState()
+    const state = liveState()
     const start = Date.now()
     const shown = drawn ? pathPoint(drawn.path, start - drawn.start) : null
     const path =
@@ -65,8 +65,8 @@ export default function watchTrainPath({
   }
 
   plan()
-  return trainStore.subscribe(() => {
-    const next = positionInputs(trainStore.getState())
+  return watchLive((state) => {
+    const next = positionInputs(state)
     if (sameInputs(seen, next)) return
     seen = next
     plan()

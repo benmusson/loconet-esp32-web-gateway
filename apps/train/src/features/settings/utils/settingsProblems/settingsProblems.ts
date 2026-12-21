@@ -3,14 +3,14 @@ import type { TrainConfig } from '@loconet-web-gateway/api'
 import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
 
 import type { ConfigErrors } from '../../../../utils/validateConfig'
-import settingsHash from '../settingsHash'
+import settingsPath from '../settingsPath'
 
 /** One thing to fix before the settings can be saved, and where to fix it. */
 export interface SettingsProblem {
   path: string
   title: string
   message: string
-  hash: string | null
+  link: string | null
 }
 
 const FIELDS: Record<string, string> = {
@@ -58,7 +58,7 @@ function dayProblem(path: string, message: string): SettingsProblem | null {
     path,
     title: `${day}: ${DAY_FIELDS[field] ?? field}`,
     message,
-    hash: null,
+    link: null,
   }
 }
 
@@ -79,7 +79,7 @@ function itemProblem(
       path,
       title: `${name}: ${PLACE_FIELDS[field] ?? field}`,
       message,
-      hash: settingsHash('places', number),
+      link: settingsPath('places', number),
     }
   }
   const label =
@@ -88,7 +88,7 @@ function itemProblem(
     path,
     title: `${label}: ${BUTTON_FIELDS[field] ?? field}`,
     message,
-    hash: settingsHash('buttons', number),
+    link: settingsPath('buttons', number),
   }
 }
 
@@ -109,9 +109,9 @@ export default function settingsProblems(
         path,
         title: FIELDS[path] ?? path,
         message,
-        hash:
+        link:
           path.startsWith('timetable.') && !ON_ROOT.test(path)
-            ? settingsHash('timetable')
+            ? settingsPath('timetable')
             : null,
       }
   )

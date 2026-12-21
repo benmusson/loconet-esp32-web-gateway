@@ -3,28 +3,23 @@
 import {
   ChristmasLights,
   EXTRA_THEMES,
-  GatewayConnection,
   OfflineNotice,
   ThemePicker,
 } from '@loconet-web-gateway/common'
 import {
   Icon,
-  useHashRoute,
   useMediaQuery,
-  useScrollRestoration,
   useShortcut,
   useTheme,
-  ViewStack,
 } from '@loconet-web-gateway/ui'
 import { useCallback, useState } from 'react'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import StationIcon from '../../../../components/StationIcon'
 import useGateway from '../../../../hooks/useGateway'
-import { gatewayStore } from '../../../../store'
 import CommandPalette from '../../../palette/components/CommandPalette'
 import usePageShortcuts from '../../hooks/usePageShortcuts'
 import usePowerShortcut from '../../hooks/usePowerShortcut'
-import usePrefetch from '../../hooks/usePrefetch'
 import ConnectionBadge from '../ConnectionBadge'
 import MoreSheet from '../MoreSheet'
 import PhoneNav from '../PhoneNav'
@@ -34,7 +29,7 @@ import SideNav from '../SideNav'
 import Snowfall from '../Snowfall'
 import Toaster from '../Toaster'
 import TransmitFailures from '../TransmitFailures'
-import { pageIds, pageViews } from './pages'
+import { type PageId, pageIds } from './pages'
 import './app.css'
 
 export const THEME_KEY = 'loconet-station-theme'
@@ -45,11 +40,11 @@ const RAIL_QUERY = '(max-width: 1099px)'
 /**
  * The Command Station. On a computer a sidebar holds the pages, track power and the command
  * palette (Ctrl or Cmd and K); it narrows to icons on a tablet. On a phone a header holds track
- * power, and a bar at the bottom the main pages with a Stop all button in its middle. Pages stay mounted once
- * visited, so switching between them is instant and keeps their state.
+ * power, and a bar at the bottom the main pages with a Stop all button in its middle.
  */
 export default function App() {
-  const route = useHashRoute(pageIds, 'overview')
+  const [first] = useLocation().pathname.split('/').filter(Boolean)
+  const route = pageIds.find((id) => id === first) ?? ('overview' as PageId)
   const { theme, setPreference } = useTheme(THEME_KEY, EXTRA_THEMES)
   const phone = useMediaQuery(PHONE_QUERY)
   const rail = useMediaQuery(RAIL_QUERY)
@@ -61,8 +56,6 @@ export default function App() {
   const [more, setMore] = useState(false)
   const openPalette = useCallback(() => setPalette(true), [])
   const christmas = theme === 'christmas'
-  useScrollRestoration(route)
-  usePrefetch()
   useShortcut('k', openPalette)
   usePageShortcuts(pageIds)
   usePowerShortcut()
@@ -91,7 +84,6 @@ export default function App() {
       className="app"
       data-layout={phone ? 'phone' : rail ? 'rail' : 'sidebar'}
     >
-      <GatewayConnection store={gatewayStore} />
       {christmas && <Snowfall />}
       {phone ? (
         <header className="app-header christmas-header">
@@ -143,7 +135,7 @@ export default function App() {
           <OfflineNotice connection={connection} synced={synced} />
           <TransmitFailures />
         </div>
-        <ViewStack views={pageViews} current={route} />
+        <Outlet />
       </main>
       <footer className="app-footer christmas-above-snow">
         <span>
@@ -170,6 +162,7 @@ export default function App() {
       )}
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
       <Toaster />
+      <ScrollRestoration />
     </div>
   )
 }

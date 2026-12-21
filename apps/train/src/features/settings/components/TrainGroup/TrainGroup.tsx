@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainLoco } from '@loconet-web-gateway/api'
 import { List } from '@loconet-web-gateway/ui'
+import { useNavigate } from 'react-router'
 
 import AddRow from '../../../../components/AddRow'
 import StepperRow from '../../../../components/StepperRow'
@@ -11,7 +12,7 @@ import {
 } from '../../../../utils/configLimits'
 import type { ConfigErrors } from '../../../../utils/validateConfig'
 import lightsAt from '../../utils/lightsAt'
-import settingsHash from '../../utils/settingsHash'
+import settingsPath from '../../utils/settingsPath'
 import ButtonRow from '../ButtonRow'
 
 export interface TrainGroupProps {
@@ -35,6 +36,7 @@ export default function TrainGroup({
   const { functions } = train
   const used = new Set(functions.map((button) => button.number))
   const free = FUNCTION_NUMBERS.find((number) => !used.has(number))
+  const navigate = useNavigate()
   const add = (number: number) => {
     const button = {
       number,
@@ -43,7 +45,7 @@ export default function TrainGroup({
       lights: false,
     }
     onChange({ ...train, functions: [...functions, button] })
-    location.hash = settingsHash('buttons', functions.length + 1)
+    navigate(settingsPath('buttons', functions.length + 1))
   }
   return (
     <List
@@ -85,7 +87,7 @@ export default function TrainGroup({
             key={path}
             button={button}
             name={button.label.trim() || `Button ${index + 1}`}
-            href={settingsHash('buttons', index + 1)}
+            href={settingsPath('buttons', index + 1)}
             error={wrong ? WRONG : undefined}
             onLightsChange={(lights) =>
               onChange({

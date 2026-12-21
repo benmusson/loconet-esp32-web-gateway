@@ -175,7 +175,7 @@
   cursor: pointer;
 }
 
-:is(a[aria-disabled], button:disabled).ui-row-main {
+:is([aria-disabled], button:disabled).ui-row-main {
   cursor: default;
 }
 
@@ -189,7 +189,7 @@ label.ui-row-main:has(input[type="file"]):active {
   transition-duration: 0s;
 }
 
-:is(a[aria-disabled], button:disabled).ui-row-main .ui-row-body {
+:is([aria-disabled], button:disabled).ui-row-main .ui-row-body {
   opacity: 0.45;
 }
 

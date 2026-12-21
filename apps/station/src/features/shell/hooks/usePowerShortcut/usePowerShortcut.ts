@@ -4,7 +4,7 @@ import { gateway } from '@loconet-web-gateway/common'
 import { errorMessage } from '@loconet-web-gateway/ui'
 import { useEffect } from 'react'
 
-import { gatewayStore, showToast } from '../../../../store'
+import { liveState, showToast } from '../../../../store'
 import powerLook from '../../../../utils/powerLook'
 
 function isTyping(target: EventTarget | null): boolean {
@@ -24,7 +24,7 @@ export default function usePowerShortcut(): void {
       if (event.key.toLowerCase() !== 'p') return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (isTyping(event.target)) return
-      const look = powerLook(gatewayStore.getState().power.state)
+      const look = powerLook(liveState().power.state)
       if (look.command === 'off' && !window.confirm('Turn track power off?')) {
         return
       }

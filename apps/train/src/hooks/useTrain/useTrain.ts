@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useStore } from '@loconet-web-gateway/ui'
+import { useStateQuery } from '@loconet-web-gateway/ui'
 
-import { type TrainAppState, trainStore } from '../../store'
+import { liveQuery, type TrainAppState } from '../../store'
 
 /**
  * The part of the live gateway state that `select` picks; the component re-renders when it
@@ -11,5 +11,5 @@ import { type TrainAppState, trainStore } from '../../store'
 export default function useTrain<Selected>(
   select: (state: TrainAppState) => Selected
 ): Selected {
-  return useStore(trainStore, select)
+  return useStateQuery(liveQuery, select)
 }

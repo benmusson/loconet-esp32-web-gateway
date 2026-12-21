@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, List, Row, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Button, List, Row } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import CheckMark from '../../components/CheckMark'
@@ -23,7 +24,14 @@ export default function SetupLap({
   const seen = useTrain((state) => state.spotsSeen)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [finished, setFinished] = useState(false)
-  const { busy, error, run } = useAsyncAction()
+  const drive = useMutation({
+    mutationFn: async (lap: boolean) => {
+      if (!lap) return driveTrain({ speed: 0 })
+      await saveSettings(config)
+      await driveLap(config)
+    },
+  })
+  const { mutate } = drive
   const driving = startedAt !== null && !finished
 
   useEffect(() => {
@@ -32,24 +40,18 @@ export default function SetupLap({
     if (next.length !== learned.length) onLearned(next)
     if (learnedLapComplete(next, seen)) {
       setFinished(true)
-      run(() => driveTrain({ speed: 0 }))
+      mutate(false)
     }
-  }, [driving, startedAt, seen, learned, onLearned, run])
+  }, [driving, startedAt, seen, learned, onLearned, mutate])
 
-  const start = () =>
-    run(async () => {
-      await saveSettings(config)
-      onLearned([])
-      setFinished(false)
-      setStartedAt(gatewayClock())
-      await driveLap(config)
-    })
+  const start = () => {
+    onLearned([])
+    setFinished(false)
+    setStartedAt(gatewayClock())
+    mutate(true, { onError: () => setStartedAt(null) })
+  }
 
-  const stop = () =>
-    run(async () => {
-      await driveTrain({ speed: 0 })
-      setFinished(true)
-    })
+  const stop = () => mutate(false, { onSuccess: () => setFinished(true) })
 
   const found = finished && learned.length > 1
 
@@ -90,14 +92,14 @@ export default function SetupLap({
           variant="primary"
           size="lg"
           icon="play"
-          disabled={busy || driving}
+          disabled={drive.isPending || driving}
           onClick={start}
         >
           {startedAt === null ? 'Start the learning lap' : 'Learn it again'}
         </Button>
-        <StopButton disabled={busy || !driving} onStop={stop} />
+        <StopButton disabled={drive.isPending || !driving} onStop={stop} />
       </div>
-      <ErrorText error={error} />
+      <ErrorText error={drive.error} />
     </>
   )
 }

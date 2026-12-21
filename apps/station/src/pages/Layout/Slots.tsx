@@ -10,8 +10,8 @@ import {
   Section,
   Table,
   type Tone,
-  useAsyncAction,
 } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
@@ -53,7 +53,11 @@ export default function Slots() {
   const slots = useGateway((state) => state.slots)
   const throttleId = useGateway((state) => state.status?.loconet.throttle_id)
   const now = useGatewayNow()
-  const { busy, error, run } = useAsyncAction()
+  const {
+    isPending: busy,
+    error,
+    mutate: scanSlots,
+  } = useMutation({ mutationFn: () => gateway.scanSlots() })
   const list = useMemo(
     () =>
       sortedBy(slots, (slot) => slot.slot).filter(
@@ -66,7 +70,7 @@ export default function Slots() {
       size="sm"
       icon="refresh"
       disabled={busy}
-      onClick={() => run(() => gateway.scanSlots())}
+      onClick={() => scanSlots()}
     >
       {busy ? 'Scanning' : 'Scan slots'}
     </Button>

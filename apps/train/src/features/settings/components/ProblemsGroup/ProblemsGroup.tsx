@@ -17,7 +17,7 @@ export default function ProblemsGroup({ problems }: ProblemsGroupProps) {
     <List className="settings-problems" header={`Fix ${count} to save`}>
       {problems.map((problem) => (
         <Row
-          key={problem.path}
+          key={problem.link}
           leading={
             <span className="settings-problem-icon">
               <Icon name="circleAlert" size={20} />
@@ -25,8 +25,8 @@ export default function ProblemsGroup({ problems }: ProblemsGroupProps) {
           }
           label={problem.title}
           error={problem.message}
-          href={problem.hash ?? undefined}
-          accessory={problem.hash ? 'chevron' : undefined}
+          href={problem.link ?? undefined}
+          accessory={problem.link ? 'chevron' : undefined}
         />
       ))}
     </List>

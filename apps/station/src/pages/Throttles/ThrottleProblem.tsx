@@ -2,7 +2,9 @@
 
 import type { Throttle } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Alert, Button, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Alert, Button } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
+
 import isAcquiring from '../../features/throttles/utils/isAcquiring'
 import throttleErrorText from '../../features/throttles/utils/throttleErrorText'
 import { acquire } from '../../store'
@@ -12,8 +14,13 @@ import { acquire } from '../../store'
  * failed or was lost with a way to try again.
  */
 export default function ThrottleProblem({ throttle }: { throttle: Throttle }) {
-  const { busy, error, run } = useAsyncAction()
-  const retry = (steal: boolean) => run(() => acquire(throttle.address, steal))
+  const {
+    isPending: busy,
+    error,
+    mutate: retry,
+  } = useMutation({
+    mutationFn: (steal: boolean) => acquire(throttle.address, steal),
+  })
 
   if (isAcquiring(throttle.state)) {
     return (

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainStatus } from '@loconet-web-gateway/api'
 
-import { gatewayStore } from './gatewayStore'
+import { dispatch } from './live'
 
 /**
  * Wait for a train request and put the train the gateway returns in the store.
@@ -10,5 +10,5 @@ import { gatewayStore } from './gatewayStore'
 export async function applyTrainResponse(
   request: Promise<TrainStatus>
 ): Promise<void> {
-  gatewayStore.dispatch({ type: 'trainResponse', train: await request })
+  dispatch({ type: 'trainResponse', train: await request })
 }

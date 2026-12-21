@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { hashFor } from '@loconet-web-gateway/ui'
+import { Link } from 'react-router'
 
 import StationIcon from '../../../../components/StationIcon'
+import pagePath from '../../utils/pagePath'
 import {
   morePageIds,
   type PageId,
@@ -19,10 +20,10 @@ export interface PhoneNavProps {
 
 function PageLink({ id, current }: { id: PageId; current: PageId }) {
   return (
-    <a href={hashFor(id)} aria-current={id === current ? 'page' : undefined}>
+    <Link to={pagePath(id)} aria-current={id === current ? 'page' : undefined}>
       <StationIcon name={pageIcons[id]} size={20} />
       <span>{pageLabels[id]}</span>
-    </a>
+    </Link>
   )
 }
 

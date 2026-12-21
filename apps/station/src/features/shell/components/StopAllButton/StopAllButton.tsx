@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { gateway } from '@loconet-web-gateway/common'
-import { Icon, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Icon } from '@loconet-web-gateway/ui'
+
+import usePowerCommand from '../../../../hooks/usePowerCommand'
 
 import './stopAllButton.css'
 
@@ -10,7 +11,8 @@ import './stopAllButton.css'
  * stops every loco at once.
  */
 export default function StopAllButton() {
-  const { busy, error, run } = useAsyncAction()
+  const { isPending: busy, error: failure, mutate } = usePowerCommand()
+  const error = failure?.message ?? null
   return (
     <button
       type="button"
@@ -18,7 +20,7 @@ export default function StopAllButton() {
       disabled={busy}
       title={error ?? 'Stop all locos'}
       aria-label="Stop all locos"
-      onClick={() => run(() => gateway.setPower({ state: 'emergency_stop' }))}
+      onClick={() => mutate('emergency_stop')}
     >
       <span className="stop-all-dot">
         <Icon name="octagonX" size={18} />

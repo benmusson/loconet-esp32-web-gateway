@@ -1,33 +1,33 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, Input, useAsyncAction } from '@loconet-web-gateway/ui'
+import { Button, Input } from '@loconet-web-gateway/ui'
 import { type FormEvent, useState } from 'react'
 
-import { acquire } from '../../../../store'
 import { LOCO_ADDRESSES } from '../../../../utils/addressRange'
 import parseAddress from '../../../../utils/parseAddress'
+import useAcquire from '../../hooks/useAcquire'
 
 /**
  * A one-line form to acquire a loco by address.
  */
 export default function AcquireForm() {
   const [text, setText] = useState('')
-  const { busy, error, run, setError } = useAsyncAction()
+  const [invalid, setInvalid] = useState<string | null>(null)
+  const take = useAcquire()
+  const error = invalid ?? take.error
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
     const address = parseAddress(text, LOCO_ADDRESSES)
+    setInvalid(null)
     if (address === null) {
-      setError(
+      setInvalid(
         `Enter a loco address from ${LOCO_ADDRESSES.min} to ${LOCO_ADDRESSES.max}.`
       )
       return
     }
-    await run(async () => {
-      await acquire(address, false)
-      setText('')
-    })
+    take.mutate(address, { onSuccess: () => setText('') })
   }
 
   return (
@@ -46,7 +46,7 @@ export default function AcquireForm() {
         type="submit"
         variant={text ? 'primary' : 'outline'}
         icon="plus"
-        disabled={busy || !text}
+        disabled={take.isPending || !text}
       >
         Drive
       </Button>

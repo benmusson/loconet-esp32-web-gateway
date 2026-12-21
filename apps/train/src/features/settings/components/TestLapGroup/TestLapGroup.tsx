@@ -2,7 +2,7 @@
 import { List, Row } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../../../components/RowIcon'
-import settingsHash from '../../utils/settingsHash'
+import settingsPath from '../../utils/settingsPath'
 
 /**
  * The way to the test lap, which checks the layout sees the train at every saved place.
@@ -13,7 +13,7 @@ export default function TestLapGroup() {
       <Row
         leading={<RowIcon name="play" />}
         label="Test lap"
-        href={settingsHash('lap')}
+        href={settingsPath('lap')}
         accessory="chevron"
       />
     </List>

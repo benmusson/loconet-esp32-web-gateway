@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { createStore } from '@loconet-web-gateway/ui'
+import { stateQuery } from '@loconet-web-gateway/ui'
+
+import { queryClient } from './queryClient'
 
 export interface Toast {
   id: number
@@ -29,12 +31,27 @@ export function toastsReducer(
   return [...toasts, { ...action.toast, id }].slice(-TOAST_LIMIT)
 }
 
-export const toastStore = createStore(toastsReducer, [] as Toast[])
+/** The toasts on screen, oldest first. */
+export const toastsQuery = stateQuery(['toasts'] as const, [] as Toast[])
+
+function updateToasts(action: ToastAction): void {
+  queryClient.setQueryData(toastsQuery.queryKey, (toasts = []) =>
+    toastsReducer(toasts, action)
+  )
+}
 
 /**
  * Show a short message at the bottom of the screen, with an Undo button when `undo` is given.
  * @param toast The message, its tone and how to undo what it reports.
  */
 export function showToast(toast: Omit<Toast, 'id'>): void {
-  toastStore.dispatch({ type: 'show', toast })
+  updateToasts({ type: 'show', toast })
+}
+
+/**
+ * Take a toast off the screen.
+ * @param id The toast's id.
+ */
+export function dismissToast(id: number): void {
+  updateToasts({ type: 'dismiss', id })
 }

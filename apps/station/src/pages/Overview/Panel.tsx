@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { hashFor } from '@loconet-web-gateway/ui'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
 import StationIcon, { type AnyIconName } from '../../components/StationIcon'
+import pagePath from '../../features/shell/utils/pagePath'
 
 export interface PanelProps {
   title: string
@@ -30,10 +31,10 @@ export default function Panel({
         <StationIcon name={icon} size={15} />
         <h2 className="panel-title">{title}</h2>
         <span className="panel-status">{status}</span>
-        <a className="panel-link" href={hashFor(page)}>
+        <Link className="panel-link" to={pagePath(page)}>
           Open
           <StationIcon name="chevronRight" size={14} />
-        </a>
+        </Link>
       </header>
       <div className="panel-body">{children}</div>
     </section>

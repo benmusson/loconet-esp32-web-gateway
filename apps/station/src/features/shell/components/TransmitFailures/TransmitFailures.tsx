@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Alert, Button } from '@loconet-web-gateway/ui'
 import useGateway from '../../../../hooks/useGateway'
-import { gatewayStore } from '../../../../store'
+import { dispatch } from '../../../../store'
 import transmitLabel from '../../../../utils/transmitLabel'
 
 /**
@@ -18,10 +18,7 @@ export default function TransmitFailures() {
       tone="danger"
       title={`${latest.packet.name} was not sent: ${transmitLabel(latest.transmit).toLowerCase()}`}
       actions={
-        <Button
-          size="sm"
-          onClick={() => gatewayStore.dispatch({ type: 'dismissFailures' })}
-        >
+        <Button size="sm" onClick={() => dispatch({ type: 'dismissFailures' })}>
           Dismiss
         </Button>
       }

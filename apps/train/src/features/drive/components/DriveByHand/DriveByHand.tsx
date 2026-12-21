@@ -6,12 +6,8 @@ import type {
   TrainStatus,
 } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
-import {
-  Button,
-  Slider,
-  ToggleGroup,
-  useAsyncAction,
-} from '@loconet-web-gateway/ui'
+import { Button, Slider, ToggleGroup } from '@loconet-web-gateway/ui'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
 import { driveTrain } from '../../../../store'
@@ -55,7 +51,9 @@ export default function DriveByHand({
   const speed = manual.speed ?? train.speed
   const limit = Math.max(1, config.train.speed_limit)
   const words = speedWords(speed, limit)
-  const turn = useAsyncAction()
+  const turn = useMutation({
+    mutationFn: (direction: Direction) => driveTrain({ direction }),
+  })
 
   useEffect(() => {
     if (!isTimetableRunning(train)) setTakenOver(false)
@@ -143,8 +141,8 @@ export default function DriveByHand({
         aria-label="Direction"
         value={train.direction}
         items={DIRECTIONS}
-        disabled={locked || turn.busy || speed > 0}
-        onValueChange={(direction) => turn.run(() => driveTrain({ direction }))}
+        disabled={locked || turn.isPending || speed > 0}
+        onValueChange={(direction) => turn.mutate(direction)}
       />
       {speed > 0 && !locked && (
         <p className="drive-note">Stop the train to change direction.</p>

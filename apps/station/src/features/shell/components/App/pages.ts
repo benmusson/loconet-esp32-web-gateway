@@ -1,14 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { ComponentType } from 'react'
-
 import type { AnyIconName } from '../../../../components/StationIcon'
-import ApiPage from '../../../../pages/Api'
-import LayoutPage from '../../../../pages/Layout'
-import MonitorPage from '../../../../pages/Monitor'
-import OverviewPage from '../../../../pages/Overview'
-import SystemPage from '../../../../pages/System'
-import ThrottlesPage from '../../../../pages/Throttles'
-import TrainPage from '../../../../pages/Train'
 
 export const pageLabels = {
   overview: 'Overview',
@@ -42,13 +33,3 @@ export const phonePageIds: PageId[] = [
 ]
 
 export const morePageIds: PageId[] = ['layout', 'system', 'api']
-
-export const pageViews = {
-  overview: OverviewPage,
-  throttles: ThrottlesPage,
-  layout: LayoutPage,
-  train: TrainPage,
-  monitor: MonitorPage,
-  system: SystemPage,
-  api: ApiPage,
-} satisfies Record<PageId, ComponentType>

@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { ErrorText } from '@loconet-web-gateway/common'
-import { errorMessage, useStore } from '@loconet-web-gateway/ui'
+import { errorMessage, useStateQuery } from '@loconet-web-gateway/ui'
 import { type KeyboardEvent, useState } from 'react'
+import { useNavigate } from 'react-router'
+
 import StationIcon from '../../../../components/StationIcon'
 import useGateway from '../../../../hooks/useGateway'
 import useTrainConfig from '../../../../hooks/useTrainConfig'
-import { recentLocosStore, showToast } from '../../../../store'
+import { recentLocosQuery, showToast } from '../../../../store'
 import trainActions from '../../../../utils/trainActions'
 import { pageIds, pageLabels } from '../../../shell/components/App/pages'
 import paletteCommands, {
@@ -24,10 +26,11 @@ export interface PaletteSearchProps {
  * The search box and matching commands of the command palette, fresh each time it opens.
  */
 export default function PaletteSearch({ onClose }: PaletteSearchProps) {
+  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [error, setError] = useState<string | null>(null)
-  const recent = useStore(recentLocosStore, (state) => state)
+  const recent = useStateQuery(recentLocosQuery, (state) => state)
   const throttles = useGateway((state) => state.throttles)
   const power = useGateway((state) => state.power.state)
   const train = useGateway((state) => state.train)
@@ -44,7 +47,7 @@ export default function PaletteSearch({ onClose }: PaletteSearchProps) {
   const run = async (command: PaletteCommand | undefined) => {
     if (!command) return
     try {
-      const result = await runPaletteAction(command.action)
+      const result = await runPaletteAction(command.action, navigate)
       onClose()
       if (command.action.kind !== 'page') showToast({ ...result, tone: 'info' })
     } catch (thrown) {

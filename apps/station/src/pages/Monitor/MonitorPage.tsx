@@ -10,9 +10,9 @@ import {
   useNow,
   useScrolledPast,
   useScrolling,
-  useStore,
 } from '@loconet-web-gateway/ui'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
@@ -22,12 +22,7 @@ import filterLog, {
   type LogScope,
 } from '../../features/monitor/utils/filterLog'
 import useGateway from '../../hooks/useGateway'
-import {
-  gatewayStore,
-  LOG_LIMIT,
-  type LogEntry,
-  monitorQueryStore,
-} from '../../store'
+import { dispatch, LOG_LIMIT, type LogEntry } from '../../store'
 import type { MessageFamily } from '../../utils/messageFamily'
 import FamilyFilter from './FamilyFilter'
 import LogRow from './LogRow'
@@ -47,7 +42,8 @@ export default function MonitorPage() {
   const now = useNow(1_000)
   const [paused, setPaused] = useState<LogEntry[] | null>(null)
   const [scope, setScope] = useState<LogScope>('all')
-  const query = useStore(monitorQueryStore, (state) => state)
+  const [params, setParams] = useSearchParams()
+  const query = params.get('filter') ?? ''
   const [families, setFamilies] = useState<Set<MessageFamily>>(new Set())
   const [listTop, readingOlder] = useScrolledPast<HTMLDivElement>(PINNED_HEIGHT)
   const scrolling = useScrolling()
@@ -67,7 +63,7 @@ export default function MonitorPage() {
   const rate = busRate(log, now)
 
   const clear = () => {
-    gatewayStore.dispatch({ type: 'clearLog' })
+    dispatch({ type: 'clearLog' })
     if (paused) setPaused([])
   }
 
@@ -110,7 +106,12 @@ export default function MonitorPage() {
             placeholder="Filter by name, field or bytes"
             aria-label="Filter packets"
             value={query}
-            onChange={(event) => monitorQueryStore.dispatch(event.target.value)}
+            onChange={(event) =>
+              setParams(
+                event.target.value ? { filter: event.target.value } : {},
+                { replace: true, preventScrollReset: true }
+              )
+            }
           />
         </div>
         <ToggleGroup
