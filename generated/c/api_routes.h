@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 9da4788daeb88d20df7bf85ba02a8aa2a59930103615fac7c25b2785183b4c3f */
+/* Input sha256: 114923c4c7d247bfa3d42c69aa4c8f1a947f12ab3ca9bc0e9c207f859950986d */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
