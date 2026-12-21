@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Packet } from '@loconet-gateway/api'
+import type { Packet } from '@loconet-web-gateway/api'
 
 import fieldEntries from '../fieldEntries'
 

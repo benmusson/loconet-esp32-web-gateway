@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { status } from '@loconet-gateway/common/fixtures'
+import { status } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 import busErrors from '../../../../../src/features/system/utils/busErrors'
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert } from '@esp32-web/ui'
+import { Alert } from '@loconet-web-gateway/ui'
 
 import type { FirmwareUpdate } from '../../features/system/hooks/useFirmwareUpdate'
 import useGateway from '../../hooks/useGateway'

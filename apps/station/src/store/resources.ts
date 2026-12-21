@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { createResource } from '@esp32-web/ui'
-import { gateway, request } from '@loconet-gateway/common'
+
+import { gateway, request } from '@loconet-web-gateway/common'
+import { createResource } from '@loconet-web-gateway/ui'
 
 import type { OpenApiDocument } from '../types/openApi'
 

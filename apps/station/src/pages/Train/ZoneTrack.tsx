@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Icon, Section } from '@esp32-web/ui'
-import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
+
+import type { TrainStatus, TrainZone } from '@loconet-web-gateway/api'
+import { Icon, Section } from '@loconet-web-gateway/ui'
 import { type CSSProperties, useMemo } from 'react'
 import useHistorySince from '../../features/train/hooks/useHistorySince'
 import formatSpan from '../../features/train/utils/formatSpan'

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { hashFor } from '@esp32-web/ui'
-import { gateway, type PowerCommand } from '@loconet-gateway/common'
+
+import { gateway, type PowerCommand } from '@loconet-web-gateway/common'
+import { hashFor } from '@loconet-web-gateway/ui'
 
 import {
   acquire,

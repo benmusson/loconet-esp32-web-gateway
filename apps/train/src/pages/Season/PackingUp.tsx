@@ -1,7 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert, Button, Icon, saveFile, useAsyncAction } from '@esp32-web/ui'
-import type { TrainConfig } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+
+import type { TrainConfig } from '@loconet-web-gateway/api'
+import { ErrorText } from '@loconet-web-gateway/common'
+import {
+  Alert,
+  Button,
+  Icon,
+  saveFile,
+  useAsyncAction,
+} from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 import backupFile from '../../features/season/utils/backupFile'
 import isParked from '../../features/season/utils/isParked'

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Direction } from '@loconet-gateway/api'
-import { gateway } from '@loconet-gateway/common'
+import type { Direction } from '@loconet-web-gateway/api'
+import { gateway } from '@loconet-web-gateway/common'
 
 import { applyTrainResponse, gatewayStore } from '../../../../store'
 import oppositeDirection from '../../utils/oppositeDirection'

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 637f9bab21f4fc9010b4e4b5c81fed4e65379577d82dea9241e3dfca9a6cdb1f */
+/* Input sha256: 838ec1338b4fdeb25332f47be0b1f375ffdbe9bde2db846f4649e4d52afeea07 */
 
 /** Where each operation is sent, by operationId. */
 export const operations = {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { createStore } from '@esp32-web/ui'
-import type { GatewayAction } from '@loconet-gateway/common'
+
+import type { GatewayAction } from '@loconet-web-gateway/common'
+import { createStore } from '@loconet-web-gateway/ui'
 
 import trainReducer, {
   initialTrainState,

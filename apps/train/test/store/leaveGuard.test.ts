@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { trainConfig } from '@loconet-gateway/common/fixtures'
+import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

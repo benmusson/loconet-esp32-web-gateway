@@ -5,7 +5,7 @@ import {
   LinkButton,
   useDelayedFlag,
   useInView,
-} from '@esp32-web/ui'
+} from '@loconet-web-gateway/ui'
 import DepartureBoard from '../../features/board/components/DepartureBoard'
 import DriveByHand from '../../features/drive/components/DriveByHand'
 import FunctionPad from '../../features/drive/components/FunctionPad'

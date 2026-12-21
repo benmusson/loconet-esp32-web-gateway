@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert, Button, useResource } from '@esp32-web/ui'
-import type { TrainZone } from '@loconet-gateway/api'
+
+import type { TrainZone } from '@loconet-web-gateway/api'
+import { Alert, Button, useResource } from '@loconet-web-gateway/ui'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import useZoneVisits from '../../features/train/hooks/useZoneVisits'

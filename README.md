@@ -22,12 +22,12 @@ page works in setup mode with no internet connection.
 | `apps/station/` | The Command Station app |
 | `packages/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
 | `packages/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
-| `kit/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
-| `kit/ui/` | React components, hooks and theme for device web UIs |
-| `tools/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
-| `tools/host-tests/` | `npm run test:host`, which runs the host tests and the contract check |
-| `tools/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
-| `generated/` | Everything generated from `packages/`, `kit/` and `apps/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
+| `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
+| `packages/ui/` | React components, hooks and theme for device web UIs |
+| `packages/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
+| `packages/host-tests/` | `npm run test:host`, which runs the host tests and the contract check |
+| `packages/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
+| `generated/` | Everything generated from `packages/` and `apps/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
 | `hardware/` | The board's design files, datasheets and reference |
 
 ## Install
@@ -156,7 +156,7 @@ Invoke-RestMethod -Method Delete "$gateway/api/throttles/3"
 
 ## Development
 
-Working on the UI or the API needs Node.js 24. After changing anything in `apps/`, `packages/` or `kit/`, run
+Working on the UI or the API needs Node.js 24. After changing anything in `apps/` or `packages/`, run
 `npm run generate` and commit what it changes in `generated/`:
 
 - `generated/c/`: `api_types.h` and `api_types.c` hold a struct or enum for each schema and the functions that
@@ -168,7 +168,7 @@ Working on the UI or the API needs Node.js 24. After changing anything in `apps/
 
 The files in `generated/` are never edited by hand. Each source file starts with a line saying so and the
 SHA-256 of its inputs; `generated/api.sha256` and `generated/web.sha256` hold the same hashes for the API and
-the web apps. The inputs are listed in `tools/generate/inputs/`. `npm run generate` only writes files whose
+the web apps. The inputs are listed in `packages/generate/inputs/`. `npm run generate` only writes files whose
 content changed.
 
 Every firmware or host test build hashes the inputs again. When they match the stamps, it uses `generated/`
@@ -177,7 +177,7 @@ npm it stops with `API or UI sources changed: run npm run generate`. CI fails wh
 changes anything in `generated/`.
 
 The web apps call the API through `gateway` in `packages/common`, which `createClient` builds from the route
-table's types and the operations table, imported as `@loconet-gateway/api/operations`. The table holds only
+table's types and the operations table, imported as `@loconet-web-gateway/api/operations`. The table holds only
 each operation's method and path, so the apps don't bundle the schemas.
 
 ```powershell
@@ -194,10 +194,10 @@ To work on the UI against a running gateway:
 
 ```powershell
 $env:GATEWAY = "http://loconet-gw.local"
-npm run dev -w @loconet-gateway/train
+npm run dev -w @loconet-web-gateway/train
 ```
 
-Or against the simulated gateway in `tools/sim`. It answers every route of the API, checking path
+Or against the simulated gateway in `packages/sim`. It answers every route of the API, checking path
 parameters and bodies against the schemas as the firmware does, sends the live WebSocket and runs
 the firmware's train logic (timetable, estimates, stall timeouts and opening hours) on a loop of
 eight zones. It also serves the apps built by `npm run generate`. It takes these flags:
@@ -212,12 +212,12 @@ eight zones. It also serves the apps built by `npm run generate`. It takes these
 - `--fast`: shorter zones and waits of 4 to 10 s, so trips come quickly.
 
 ```powershell
-npm start -w @loconet-gateway/sim -- --fresh
+npm start -w @loconet-web-gateway/sim -- --fresh
 $env:GATEWAY = "http://localhost:5300"
-npm run dev -w @loconet-gateway/train
+npm run dev -w @loconet-web-gateway/train
 ```
 
-`npm test -w @loconet-gateway/sim` checks every response and event the simulator sends against the
+`npm test -w @loconet-web-gateway/sim` checks every response and event the simulator sends against the
 API schemas.
 
 ### Adding an endpoint
@@ -254,7 +254,7 @@ tagged union, such as `ApiEvent`.
 The structs are encoded and decoded by the `api_codec` component from field tables in
 `generated/c/api_types.c`, which the `api_types` component builds; `main` builds `api_routes.c`. Decoding
 checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
-listed in `kit/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
+listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
 one, a lenient decoder that keeps the default of a missing field. The train's settings are an `ApiTrainConfig`, its defaults
 are `api_train_config_default`, and its saved settings are read leniently after

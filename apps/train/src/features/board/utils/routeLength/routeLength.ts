@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Direction } from '@loconet-gateway/api'
+import type { Direction } from '@loconet-web-gateway/api'
 
 /**
  * How many zones the train moves through from one zone to another in its direction, counting

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Slider } from '@esp32-web/ui'
-import type { Throttle } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+
+import type { Throttle } from '@loconet-web-gateway/api'
+import { ErrorText } from '@loconet-web-gateway/common'
+import { Button, Slider } from '@loconet-web-gateway/ui'
 
 import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'

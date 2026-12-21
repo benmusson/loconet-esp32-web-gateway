@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type LoopSpec, useLoop } from '@esp32-web/ui'
+import { type LoopSpec, useLoop } from '@loconet-web-gateway/ui'
 import { type CSSProperties, type ReactNode, useRef } from 'react'
 
 export interface LoopProps {

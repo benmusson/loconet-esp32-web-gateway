@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-gateway/api'
+import type { TrainConfig } from '@loconet-web-gateway/api'
 
 import upgradeConfig from '../../../../utils/upgradeConfig'
 import validateConfig from '../../../../utils/validateConfig'

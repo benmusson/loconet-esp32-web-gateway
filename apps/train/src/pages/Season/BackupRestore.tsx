@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert, Button, Field, Input, useAsyncAction } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import {
+  Alert,
+  Button,
+  Field,
+  Input,
+  useAsyncAction,
+} from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 import readBackup, {
   type BackupResult,

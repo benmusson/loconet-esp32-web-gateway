@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import {
+  ChristmasLights,
+  EXTRA_THEMES,
+  GatewayConnection,
+  OfflineNotice,
+  ThemePicker,
+} from '@loconet-web-gateway/common'
 import {
   Icon,
   useHashRoute,
@@ -7,14 +15,7 @@ import {
   useShortcut,
   useTheme,
   ViewStack,
-} from '@esp32-web/ui'
-import {
-  ChristmasLights,
-  EXTRA_THEMES,
-  GatewayConnection,
-  OfflineNotice,
-  ThemePicker,
-} from '@loconet-gateway/common'
+} from '@loconet-web-gateway/ui'
 import { useCallback, useState } from 'react'
 
 import StationIcon from '../../../../components/StationIcon'

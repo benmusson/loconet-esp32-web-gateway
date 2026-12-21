@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button } from '@esp32-web/ui'
+import { Button } from '@loconet-web-gateway/ui'
 import { useEffect, useRef } from 'react'
 import './leaveSheet.css'
 

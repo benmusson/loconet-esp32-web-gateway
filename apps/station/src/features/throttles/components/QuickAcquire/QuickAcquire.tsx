@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useAsyncAction, useStore } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import { useAsyncAction, useStore } from '@loconet-web-gateway/ui'
 import useGateway from '../../../../hooks/useGateway'
 import useTrainConfig from '../../../../hooks/useTrainConfig'
 import { acquire, recentLocosStore } from '../../../../store'

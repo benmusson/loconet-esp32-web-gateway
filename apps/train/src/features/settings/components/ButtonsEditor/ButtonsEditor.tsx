@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Card, Field, Input, Switch } from '@esp32-web/ui'
-import type { TrainFunction } from '@loconet-gateway/api'
+
+import type { TrainFunction } from '@loconet-web-gateway/api'
+import { Button, Card, Field, Input, Switch } from '@loconet-web-gateway/ui'
 
 import NumberField from '../../../../components/NumberField'
 import {

@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { Slot } from '@loconet-web-gateway/api'
+import { ErrorText, gateway } from '@loconet-web-gateway/common'
 import {
   Badge,
   Button,
@@ -8,9 +11,7 @@ import {
   Table,
   type Tone,
   useAsyncAction,
-} from '@esp32-web/ui'
-import type { Slot } from '@loconet-gateway/api'
-import { ErrorText, gateway } from '@loconet-gateway/common'
+} from '@loconet-web-gateway/ui'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'

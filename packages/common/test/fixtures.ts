@@ -7,7 +7,7 @@ import type {
   Throttle,
   TrainConfig,
   TrainStatus,
-} from '@loconet-gateway/api'
+} from '@loconet-web-gateway/api'
 
 export function status(overrides: Partial<Status['system']> = {}): Status {
   return {

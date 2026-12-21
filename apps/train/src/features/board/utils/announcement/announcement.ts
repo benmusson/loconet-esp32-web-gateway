@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainStatus, TrainTrip } from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+import type {
+  TrainConfig,
+  TrainStatus,
+  TrainTrip,
+} from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
 
 function serviceName(trip: TrainTrip): string {
   if (trip.pace === 'express') return 'express'

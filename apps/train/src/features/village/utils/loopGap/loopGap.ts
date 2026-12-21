@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Direction } from '@loconet-gateway/api'
+import type { Direction } from '@loconet-web-gateway/api'
 
 /**
  * How far ahead of `from` the point `to` lies on the loop, in the way the train is heading: the

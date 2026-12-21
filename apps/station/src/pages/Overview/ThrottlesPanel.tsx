@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button } from '@esp32-web/ui'
-import type { Throttle } from '@loconet-gateway/api'
+
+import type { Throttle } from '@loconet-web-gateway/api'
+import { Button } from '@loconet-web-gateway/ui'
 import AcquireForm from '../../features/throttles/components/AcquireForm'
 import QuickAcquire from '../../features/throttles/components/QuickAcquire'
 import useLiveThrottle from '../../features/throttles/hooks/useLiveThrottle'

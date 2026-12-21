@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatDuration } from '@loconet-gateway/common'
+import { formatDuration } from '@loconet-web-gateway/common'
 
 /**
  * Where the train stalled and for how long, such as `Stalled between Bridge and Toy Shop for 42 s`.

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { hashFor } from '@esp32-web/ui'
+import { hashFor } from '@loconet-web-gateway/ui'
 import type { ReactNode } from 'react'
 
 import StationIcon, { type AnyIconName } from '../../components/StationIcon'

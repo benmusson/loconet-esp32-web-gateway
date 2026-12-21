@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Icon, useMomentaryPress } from '@esp32-web/ui'
-import type { TrainFunction } from '@loconet-gateway/api'
+
+import type { TrainFunction } from '@loconet-web-gateway/api'
+import { Icon, useMomentaryPress } from '@loconet-web-gateway/ui'
 
 import functionIcon from '../../../../utils/functionIcon'
 import holdHint from '../../utils/holdHint'

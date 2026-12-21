@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Card, Switch, useAsyncAction } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import { Card, Switch, useAsyncAction } from '@loconet-web-gateway/ui'
 import { useEffect, useState } from 'react'
 import GuestLock from '../../components/GuestLock'
 import HoursEditor from '../../components/HoursEditor'

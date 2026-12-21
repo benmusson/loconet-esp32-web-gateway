@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import {
+  ChristmasLights,
+  EXTRA_THEMES,
+  GatewayConnection,
+  OfflineNotice,
+  ThemePicker,
+} from '@loconet-web-gateway/common'
 import {
   hashFor,
   Icon,
@@ -7,14 +15,7 @@ import {
   useHashRoute,
   useTheme,
   whenIdle,
-} from '@esp32-web/ui'
-import {
-  ChristmasLights,
-  EXTRA_THEMES,
-  GatewayConnection,
-  OfflineNotice,
-  ThemePicker,
-} from '@loconet-gateway/common'
+} from '@loconet-web-gateway/ui'
 import {
   Suspense,
   useCallback,

@@ -5,7 +5,7 @@ import {
   Section,
   useDelayedFlag,
   useResource,
-} from '@esp32-web/ui'
+} from '@loconet-web-gateway/ui'
 import { type MouseEvent, useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'

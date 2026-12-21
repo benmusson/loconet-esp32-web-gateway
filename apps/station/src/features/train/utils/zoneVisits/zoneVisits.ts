@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-gateway/api'
+import type { TrainZone } from '@loconet-web-gateway/api'
 
 import type { SensorHit } from '../../../../store'
 import zonesBySensor from '../../../../utils/zonesBySensor'

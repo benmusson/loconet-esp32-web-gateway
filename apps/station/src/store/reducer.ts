@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Event, Packet, Snapshot } from '@loconet-gateway/api'
+import type { Event, Packet, Snapshot } from '@loconet-web-gateway/api'
 import {
   type GatewayAction,
   type GatewayState,
   gatewayReducer,
   initialGatewayState,
-} from '@loconet-gateway/common'
+} from '@loconet-web-gateway/common'
 
 import {
   hitsAfterSensor,

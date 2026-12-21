@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Power } from '@loconet-gateway/api'
+import type { Power } from '@loconet-web-gateway/api'
 
 /**
  * Whether the track has power, treating an unknown state as on until told otherwise.

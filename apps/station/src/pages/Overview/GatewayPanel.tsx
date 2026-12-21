@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatDuration } from '@loconet-gateway/common'
+import { formatDuration } from '@loconet-web-gateway/common'
 import busErrors from '../../features/system/utils/busErrors'
 import formatBytes from '../../features/system/utils/formatBytes'
 import signalQuality from '../../features/system/utils/signalQuality'

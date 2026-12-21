@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { createClient } from '@esp32-web/api-tools'
-import type { api, Power } from '@loconet-gateway/api'
-import { operations } from '@loconet-gateway/api/operations'
+
+import type { api, Power } from '@loconet-web-gateway/api'
+import { operations } from '@loconet-web-gateway/api/operations'
+import { createClient } from '@loconet-web-gateway/api-tools'
 
 import request from './request'
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Throttle, TrainSettings } from '@loconet-gateway/api'
+import type { Throttle, TrainSettings } from '@loconet-web-gateway/api'
 import { describe, expectTypeOf, it } from 'vitest'
 
 import { gateway } from '../../src/api/gateway'

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage } from '@esp32-web/ui'
+import { errorMessage } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import { setTrainFunction } from '../../../../store'

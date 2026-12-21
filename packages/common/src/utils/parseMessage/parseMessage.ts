@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Message } from '@loconet-gateway/api'
+import type { Message } from '@loconet-web-gateway/api'
 
 /**
  * A message from the event WebSocket, or null when the frame is not JSON.

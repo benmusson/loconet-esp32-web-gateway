@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage, useCoalescedValue } from '@esp32-web/ui'
+import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import { driveTrain } from '../../../../store'

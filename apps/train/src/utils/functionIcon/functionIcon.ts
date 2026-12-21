@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { IconName } from '@esp32-web/ui'
+import type { IconName } from '@loconet-web-gateway/ui'
 
 const byWord: [RegExp, IconName][] = [
   [/light|lamp|head/i, 'lightbulb'],

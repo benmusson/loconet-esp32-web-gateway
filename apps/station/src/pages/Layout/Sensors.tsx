@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge, Section, ToggleGroup } from '@esp32-web/ui'
+import { Badge, Section, ToggleGroup } from '@loconet-web-gateway/ui'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'

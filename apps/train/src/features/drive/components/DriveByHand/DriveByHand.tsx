@@ -1,7 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Slider, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
-import type { Direction, TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+
+import type {
+  Direction,
+  TrainConfig,
+  TrainStatus,
+} from '@loconet-web-gateway/api'
+import { ErrorText } from '@loconet-web-gateway/common'
+import {
+  Button,
+  Slider,
+  ToggleGroup,
+  useAsyncAction,
+} from '@loconet-web-gateway/ui'
 import { useEffect, useRef, useState } from 'react'
 
 import { driveTrain } from '../../../../store'

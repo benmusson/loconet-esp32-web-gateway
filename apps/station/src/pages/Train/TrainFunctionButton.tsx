@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useMomentaryPress } from '@esp32-web/ui'
-import type { TrainFunction } from '@loconet-gateway/api'
+
+import type { TrainFunction } from '@loconet-web-gateway/api'
+import { useMomentaryPress } from '@loconet-web-gateway/ui'
 
 export interface TrainFunctionButtonProps {
   button: TrainFunction

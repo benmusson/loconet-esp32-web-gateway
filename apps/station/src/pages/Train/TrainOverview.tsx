@@ -1,7 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge, LinkButton } from '@esp32-web/ui'
-import type { TrainConfig, TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { ErrorText, formatDuration, zoneName } from '@loconet-gateway/common'
+
+import type {
+  TrainConfig,
+  TrainStatus,
+  TrainZone,
+} from '@loconet-web-gateway/api'
+import {
+  ErrorText,
+  formatDuration,
+  zoneName,
+} from '@loconet-web-gateway/common'
+import { Badge, LinkButton } from '@loconet-web-gateway/ui'
 
 import Stat from '../../components/Stat'
 import ProblemNotice from '../../features/train/components/ProblemNotice'

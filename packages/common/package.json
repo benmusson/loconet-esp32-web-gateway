@@ -1,5 +1,5 @@
 {
-  "name": "@loconet-gateway/common",
+  "name": "@loconet-web-gateway/common",
   "private": true,
   "version": "1.0.0",
   "description": "Gateway code the Command Station and Christmas Train apps share: API client, live store, connection and Christmas theme.",
@@ -17,9 +17,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@esp32-web/api-tools": "*",
-    "@esp32-web/ui": "*",
-    "@loconet-gateway/api": "*"
+    "@loconet-web-gateway/api-tools": "*",
+    "@loconet-web-gateway/ui": "*",
+    "@loconet-web-gateway/api": "*"
   },
   "peerDependencies": {
     "react": "^19.3.1"

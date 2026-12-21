@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { parseJson } from '@loconet-gateway/common'
+import { parseJson } from '@loconet-web-gateway/common'
 
 import { RECENT_LOCO_LIMIT } from '../rememberLoco'
 

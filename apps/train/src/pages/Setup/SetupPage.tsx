@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert, Button, Icon, useAsyncAction } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import { Alert, Button, Icon, useAsyncAction } from '@loconet-web-gateway/ui'
 import { type ComponentType, useState } from 'react'
 import learnedLapComplete from '../../features/setup/utils/learnedLapComplete'
 import type { LearnedSpot } from '../../features/setup/utils/learnSpots'

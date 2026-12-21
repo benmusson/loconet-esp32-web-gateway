@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { createStore } from '@esp32-web/ui'
+import { createStore } from '@loconet-web-gateway/ui'
 
 import rememberLoco from '../utils/rememberLoco'
 import storedLocos from '../utils/storedLocos'

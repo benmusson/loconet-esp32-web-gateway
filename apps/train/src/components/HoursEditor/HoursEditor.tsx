@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Card, Field, Input, Select, Switch } from '@esp32-web/ui'
-import type { TrainHours } from '@loconet-gateway/api'
+
+import type { TrainHours } from '@loconet-web-gateway/api'
+import { Card, Field, Input, Select, Switch } from '@loconet-web-gateway/ui'
 
 import timeZoneChoices from '../../utils/timeZoneChoices'
 import type { ConfigErrors } from '../../utils/validateConfig'

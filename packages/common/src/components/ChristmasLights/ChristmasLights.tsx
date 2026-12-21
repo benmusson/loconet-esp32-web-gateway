@@ -4,7 +4,7 @@ import {
   REDUCED_MOTION_QUERY,
   useLoop,
   useMediaQuery,
-} from '@esp32-web/ui'
+} from '@loconet-web-gateway/ui'
 import { useRef } from 'react'
 
 import './christmasLights.css'

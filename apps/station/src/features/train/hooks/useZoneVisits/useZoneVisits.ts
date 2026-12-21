@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-gateway/api'
+import type { TrainZone } from '@loconet-web-gateway/api'
 import { useMemo } from 'react'
 
 import useGateway from '../../../../hooks/useGateway'

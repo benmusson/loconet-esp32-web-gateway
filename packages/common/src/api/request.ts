@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { ApiError } from '@loconet-gateway/api'
+import type { ApiError } from '@loconet-web-gateway/api'
 
 import isApiError from '../utils/isApiError'
 import parseJson from '../utils/parseJson'

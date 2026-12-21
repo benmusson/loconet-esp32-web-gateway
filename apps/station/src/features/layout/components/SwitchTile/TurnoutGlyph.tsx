@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { SwitchDirection } from '@loconet-gateway/api'
+import type { SwitchDirection } from '@loconet-web-gateway/api'
 
 /**
  * A small drawing of a turnout with the route it is set for drawn bold.

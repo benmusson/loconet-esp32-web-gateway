@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { throttle } from '@loconet-gateway/common/fixtures'
+import { throttle } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
 import { initialState } from '../../src/store/reducer'

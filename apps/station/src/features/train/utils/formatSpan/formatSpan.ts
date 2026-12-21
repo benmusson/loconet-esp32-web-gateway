@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatDuration } from '@loconet-gateway/common'
+import { formatDuration } from '@loconet-web-gateway/common'
 
 /**
  * A short time span for timings: `4.2 s` under 10 seconds, `42 s` under a minute, then

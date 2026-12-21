@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { ConnectionState } from '@esp32-web/ui'
+
 import type {
   Event,
   Message,
@@ -11,7 +11,8 @@ import type {
   Switch,
   Throttle,
   TrainStatus,
-} from '@loconet-gateway/api'
+} from '@loconet-web-gateway/api'
+import type { ConnectionState } from '@loconet-web-gateway/ui'
 
 export interface GatewayState {
   connection: ConnectionState

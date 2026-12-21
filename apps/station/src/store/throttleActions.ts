@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { DriveRequest } from '@loconet-gateway/api'
-import { gateway } from '@loconet-gateway/common'
+import type { DriveRequest } from '@loconet-web-gateway/api'
+import { gateway } from '@loconet-web-gateway/common'
 
 import { gatewayStore } from './gatewayStore'
 import { recentLocosStore } from './recentLocos'

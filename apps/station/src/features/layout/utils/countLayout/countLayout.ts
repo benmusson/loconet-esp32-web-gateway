@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Sensor, Slot, Switch } from '@loconet-gateway/api'
+import type { Sensor, Slot, Switch } from '@loconet-web-gateway/api'
 
 export interface LayoutCounts {
   switches: number

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { ModalDialog } from '@esp32-web/ui'
+import { ModalDialog } from '@loconet-web-gateway/ui'
 
 import PaletteSearch from './PaletteSearch'
 import './commandPalette.css'

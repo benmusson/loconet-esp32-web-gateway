@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import '@esp32-web/ui/theme.css'
-import '@loconet-gateway/common/christmas.css'
+import '@loconet-web-gateway/ui/theme.css'
+import '@loconet-web-gateway/common/christmas.css'
 import './theme/victorian.css'
-import { initTheme } from '@esp32-web/ui'
-import { EXTRA_THEMES } from '@loconet-gateway/common'
+import { EXTRA_THEMES } from '@loconet-web-gateway/common'
+import { initTheme } from '@loconet-web-gateway/ui'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 

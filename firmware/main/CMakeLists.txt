@@ -43,7 +43,7 @@ idf_component_register(
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
-    include("${GATEWAY_ROOT}/tools/generate/cmake/generated.cmake")
+    include("${GATEWAY_ROOT}/packages/generate/cmake/generated.cmake")
     generated_check(
         NAME gateway_generated
         ROOT "${GATEWAY_ROOT}"

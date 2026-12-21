@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Input, type InputProps } from '@esp32-web/ui'
+import { Input, type InputProps } from '@loconet-web-gateway/ui'
 
 export interface NumberInputProps
   extends Omit<InputProps, 'type' | 'inputMode' | 'value' | 'onChange'> {

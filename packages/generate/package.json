@@ -1,0 +1,18 @@
+{
+  "name": "@loconet-web-gateway/generate",
+  "private": true,
+  "version": "1.0.0",
+  "description": "npm run generate, which writes generated/ with each group of files stamped with a hash of its inputs.",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@loconet-web-gateway/api-tools": "*",
+    "@loconet-web-gateway/api": "*"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

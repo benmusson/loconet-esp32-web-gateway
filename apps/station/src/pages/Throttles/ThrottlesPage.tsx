@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Section } from '@esp32-web/ui'
+import { Section } from '@loconet-web-gateway/ui'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'

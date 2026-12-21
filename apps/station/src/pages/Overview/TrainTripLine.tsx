@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useNow, useReceivedAt } from '@esp32-web/ui'
-import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+
+import type { TrainStatus, TrainZone } from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
+import { useNow, useReceivedAt } from '@loconet-web-gateway/ui'
 
 import tripText from '../../features/train/utils/tripText'
 

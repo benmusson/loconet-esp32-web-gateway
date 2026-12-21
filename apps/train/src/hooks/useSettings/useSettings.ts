@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type ResourceState, useResource } from '@esp32-web/ui'
-import type { TrainSettings } from '@loconet-gateway/api'
+
+import type { TrainSettings } from '@loconet-web-gateway/api'
+import { type ResourceState, useResource } from '@loconet-web-gateway/ui'
 
 import { settingsResource } from '../../store'
 

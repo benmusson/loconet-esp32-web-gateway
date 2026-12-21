@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage, useStore } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import { errorMessage, useStore } from '@loconet-web-gateway/ui'
 import { type KeyboardEvent, useState } from 'react'
 import StationIcon from '../../../../components/StationIcon'
 import useGateway from '../../../../hooks/useGateway'

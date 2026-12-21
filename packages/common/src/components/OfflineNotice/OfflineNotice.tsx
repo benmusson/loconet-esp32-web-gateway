@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Alert, type ConnectionState } from '@esp32-web/ui'
+import { Alert, type ConnectionState } from '@loconet-web-gateway/ui'
 
 export interface OfflineNoticeProps {
   connection: ConnectionState

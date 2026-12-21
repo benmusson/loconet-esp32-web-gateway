@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-gateway/api'
+import type { TrainConfig } from '@loconet-web-gateway/api'
 
 /**
  * Whether two configurations hold the same settings, for telling whether there are unsaved

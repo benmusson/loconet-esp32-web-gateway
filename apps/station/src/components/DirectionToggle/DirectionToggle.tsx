@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { Direction } from '@loconet-web-gateway/api'
 import {
   ToggleGroup,
   type ToggleGroupItem,
   type ToggleSize,
-} from '@esp32-web/ui'
-import type { Direction } from '@loconet-gateway/api'
+} from '@loconet-web-gateway/ui'
 
 const DIRECTIONS: ToggleGroupItem<Direction>[] = [
   { value: 'reverse', label: 'Reverse', icon: 'arrowLeft' },

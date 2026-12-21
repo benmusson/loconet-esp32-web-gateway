@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainFunction } from '@loconet-gateway/api'
+import type { TrainConfig, TrainFunction } from '@loconet-web-gateway/api'
 
 /**
  * The train's function buttons: a Lights toggle for the lights function first, then the

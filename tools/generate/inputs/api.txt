@@ -1,7 +1,0 @@
-packages/api/src
-packages/api/package.json
-kit/api-tools/src
-kit/api-tools/package.json
-tools/generate/src
-tools/generate/package.json
-package-lock.json

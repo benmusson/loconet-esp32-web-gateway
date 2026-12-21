@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainStatus } from '@loconet-gateway/api'
+import type { TrainStatus } from '@loconet-web-gateway/api'
 import { useEffect, useRef, useState } from 'react'
 
 import isTimetableRunning from '../../../../utils/isTimetableRunning'

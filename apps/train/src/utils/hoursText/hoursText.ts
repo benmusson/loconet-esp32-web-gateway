@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainHours } from '@loconet-gateway/api'
-import { formatLocalTime } from '@loconet-gateway/common'
+import type { TrainHours } from '@loconet-web-gateway/api'
+import { formatLocalTime } from '@loconet-web-gateway/common'
 
 /**
  * When the station next opens, such as `Opens 5:00 pm` or `Opens tomorrow at 5:00 pm`.

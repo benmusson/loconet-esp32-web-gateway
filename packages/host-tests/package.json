@@ -1,0 +1,14 @@
+{
+  "name": "@loconet-web-gateway/host-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "npm run test:host, which runs the firmware's host tests and checks the contract fixtures against the API schemas.",
+  "type": "module",
+  "scripts": {
+    "test:host": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@loconet-web-gateway/api-tools": "*",
+    "@loconet-web-gateway/api": "*"
+  }
+}

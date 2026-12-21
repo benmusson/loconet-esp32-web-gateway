@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainDrive, TrainStatus } from '@loconet-gateway/api'
-import { gateway, gatewayNow } from '@loconet-gateway/common'
+import type {
+  TrainConfig,
+  TrainDrive,
+  TrainStatus,
+} from '@loconet-web-gateway/api'
+import { gateway, gatewayNow } from '@loconet-web-gateway/common'
 
 import { settingsResource } from './resources'
 import { trainStore } from './trainStore'

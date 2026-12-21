@@ -4,8 +4,8 @@ import type {
   TrainConfig,
   TrainProblem,
   TrainStatus,
-} from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+} from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
 
 import finishStation from '../finishStation'
 import isPowered from '../isPowered'

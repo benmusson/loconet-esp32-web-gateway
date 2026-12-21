@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainPace } from '@loconet-gateway/api'
+import type { TrainPace } from '@loconet-web-gateway/api'
 
 const labels: Record<TrainPace, string> = {
   leisurely: 'Leisurely',

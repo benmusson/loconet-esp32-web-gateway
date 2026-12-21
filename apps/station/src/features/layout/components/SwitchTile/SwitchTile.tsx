@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { ToggleGroup, useAsyncAction } from '@esp32-web/ui'
-import type { Switch, SwitchDirection } from '@loconet-gateway/api'
-import { ErrorText, gateway } from '@loconet-gateway/common'
+
+import type { Switch, SwitchDirection } from '@loconet-web-gateway/api'
+import { ErrorText, gateway } from '@loconet-web-gateway/common'
+import { ToggleGroup, useAsyncAction } from '@loconet-web-gateway/ui'
 import { useEffect, useState } from 'react'
 
 import formatAge from '../../../../utils/formatAge'

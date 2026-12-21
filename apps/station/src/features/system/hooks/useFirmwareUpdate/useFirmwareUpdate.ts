@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage } from '@esp32-web/ui'
-import { uploadFirmware } from '@loconet-gateway/common'
+
+import { uploadFirmware } from '@loconet-web-gateway/common'
+import { errorMessage } from '@loconet-web-gateway/ui'
 import { useCallback, useEffect, useState } from 'react'
 
 import useGateway from '../../../../hooks/useGateway'

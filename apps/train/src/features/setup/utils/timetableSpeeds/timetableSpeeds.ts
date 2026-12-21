@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainTimetable } from '@loconet-gateway/api'
+import type { TrainTimetable } from '@loconet-web-gateway/api'
 
 export type SpeedLevel = 'slow' | 'medium' | 'fast'
 

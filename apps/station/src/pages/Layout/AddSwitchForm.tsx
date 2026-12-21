@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Input } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import { Button, Input } from '@loconet-web-gateway/ui'
 import { type FormEvent, useState } from 'react'
 
 import { SWITCH_ADDRESSES } from '../../utils/addressRange'

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { ToggleGroup } from '@esp32-web/ui'
+import { ToggleGroup } from '@loconet-web-gateway/ui'
 
 import type { AppTheme } from '../../theme'
 

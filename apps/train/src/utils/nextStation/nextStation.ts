@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Direction, TrainConfig } from '@loconet-gateway/api'
+import type { Direction, TrainConfig } from '@loconet-web-gateway/api'
 
 /**
  * The number of the first station the train reaches after a zone in its direction. With one

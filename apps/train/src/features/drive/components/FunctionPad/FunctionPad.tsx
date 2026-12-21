@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText, trainButtons } from '@loconet-gateway/common'
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import { ErrorText, trainButtons } from '@loconet-web-gateway/common'
 
 import useTrain from '../../../../hooks/useTrain'
 import isPowered from '../../../../utils/isPowered'

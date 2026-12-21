@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage, useCoalescedValue } from '@esp32-web/ui'
-import type { Direction, TrainDrive, TrainStatus } from '@loconet-gateway/api'
-import { gateway } from '@loconet-gateway/common'
+
+import type {
+  Direction,
+  TrainDrive,
+  TrainStatus,
+} from '@loconet-web-gateway/api'
+import { gateway } from '@loconet-web-gateway/common'
+import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import { applyTrainResponse } from '../../../../store'

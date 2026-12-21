@@ -1,5 +1,5 @@
 {
-  "name": "@loconet-gateway/station",
+  "name": "@loconet-web-gateway/station",
   "private": true,
   "version": "1.0.0",
   "description": "The Command Station app: throttles, layout, bus monitor, system and API, served at /station/.",
@@ -11,13 +11,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@esp32-web/ui": "*",
-    "@loconet-gateway/common": "*",
+    "@loconet-web-gateway/ui": "*",
+    "@loconet-web-gateway/common": "*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@loconet-gateway/api": "*",
+    "@loconet-web-gateway/api": "*",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

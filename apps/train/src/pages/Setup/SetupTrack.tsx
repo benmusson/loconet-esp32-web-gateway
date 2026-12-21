@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Card, Field, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
-import { ErrorText } from '@loconet-gateway/common'
+
+import { ErrorText } from '@loconet-web-gateway/common'
+import {
+  Button,
+  Card,
+  Field,
+  ToggleGroup,
+  useAsyncAction,
+} from '@loconet-web-gateway/ui'
 
 import NumberField from '../../components/NumberField'
 import speedLevel, {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Icon } from '@esp32-web/ui'
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import { Icon } from '@loconet-web-gateway/ui'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'

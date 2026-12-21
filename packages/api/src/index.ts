@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { defineApi } from '@esp32-web/api-tools'
+import { defineApi } from '@loconet-web-gateway/api-tools'
 
 import { eventRoutes } from './routes/events'
 import { layoutRoutes } from './routes/layout'

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Card, Switch } from '@esp32-web/ui'
-import type { TrainTimetable } from '@loconet-gateway/api'
+
+import type { TrainTimetable } from '@loconet-web-gateway/api'
+import { Card, Switch } from '@loconet-web-gateway/ui'
 
 import NumberField from '../../../../components/NumberField'
 import { RANGES } from '../../../../utils/configLimits'

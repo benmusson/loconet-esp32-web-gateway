@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage, useCoalescedValue } from '@esp32-web/ui'
-import type { DriveRequest, Throttle } from '@loconet-gateway/api'
+
+import type { DriveRequest, Throttle } from '@loconet-web-gateway/api'
+import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
 import { useCallback, useState } from 'react'
 
 import { driveThrottle } from '../../../../store'

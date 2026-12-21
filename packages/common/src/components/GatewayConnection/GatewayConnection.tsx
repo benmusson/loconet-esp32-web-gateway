@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type Store, useWebSocket, webSocketUrl } from '@esp32-web/ui'
+import { type Store, useWebSocket, webSocketUrl } from '@loconet-web-gateway/ui'
 
 import type { GatewayAction } from '../../store'
 import parseMessage from '../../utils/parseMessage'

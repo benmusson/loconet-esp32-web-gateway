@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-gateway/api'
+import type { TrainZone } from '@loconet-web-gateway/api'
 
 /**
  * A zone's configured name, `Zone 3` when the zones have no such zone, or the fallback for no zone.

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Tone } from '@esp32-web/ui'
-import type { Throttle } from '@loconet-gateway/api'
+
+import type { Throttle } from '@loconet-web-gateway/api'
+import type { Tone } from '@loconet-web-gateway/ui'
 
 export type ThrottleState = Throttle['state']
 

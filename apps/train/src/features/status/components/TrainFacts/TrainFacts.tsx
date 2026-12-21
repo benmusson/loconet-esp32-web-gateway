@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainStatus } from '@loconet-gateway/api'
-import { formatDuration } from '@loconet-gateway/common'
+import type { TrainStatus } from '@loconet-web-gateway/api'
+import { formatDuration } from '@loconet-web-gateway/common'
 
 import tripsText from '../../utils/tripsText'
 import './trainFacts.css'

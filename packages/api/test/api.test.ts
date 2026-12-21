@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { composedDefault, toC, toOpenApi } from '@esp32-web/api-tools'
-import schemaChecker from '@esp32-web/api-tools/schemaChecker'
+import { composedDefault, toC, toOpenApi } from '@loconet-web-gateway/api-tools'
+import schemaChecker from '@loconet-web-gateway/api-tools/schemaChecker'
 import { describe, expect, it } from 'vitest'
 
 import { api, TrainConfig } from '../src'

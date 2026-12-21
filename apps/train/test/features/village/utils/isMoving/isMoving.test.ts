@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { train } from '@loconet-gateway/common/fixtures'
+import { train } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
 import isMoving from '../../../../../src/features/village/utils/isMoving'

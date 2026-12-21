@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Sensor, TrainZone } from '@loconet-gateway/api'
+import type { Sensor, TrainZone } from '@loconet-web-gateway/api'
 
 /**
  * Which zones have reported since a test lap started: a zone counts once its sensor sends any

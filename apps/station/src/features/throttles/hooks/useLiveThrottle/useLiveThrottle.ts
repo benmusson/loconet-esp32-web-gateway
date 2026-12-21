@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Throttle } from '@loconet-gateway/api'
+import type { Throttle } from '@loconet-web-gateway/api'
 import useGateway from '../../../../hooks/useGateway'
 import useTrainConfig from '../../../../hooks/useTrainConfig'
 import liveThrottle from '../../utils/liveThrottle'

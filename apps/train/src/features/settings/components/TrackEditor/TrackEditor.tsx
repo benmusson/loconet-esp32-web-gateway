@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, Card } from '@esp32-web/ui'
-import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
+
+import type { TrainConfig, TrainZone } from '@loconet-web-gateway/api'
+import { Button, Card } from '@loconet-web-gateway/ui'
 import { ZONE_LIMIT } from '../../../../utils/configLimits'
 import numberedZones from '../../../../utils/numberedZones'
 import replaceAt from '../../../../utils/replaceAt'

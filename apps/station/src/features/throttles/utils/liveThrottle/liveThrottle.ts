@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Throttle, TrainStatus } from '@loconet-gateway/api'
+import type { Throttle, TrainStatus } from '@loconet-web-gateway/api'
 
 /**
  * A throttle as it is driven now: while the Christmas Train runs its own loco, the train's speed

@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { crashDumpUrl, ErrorText, gateway } from '@loconet-web-gateway/common'
 import {
   Alert,
   Button,
@@ -6,8 +8,7 @@ import {
   LinkButton,
   useAsyncAction,
   useResource,
-} from '@esp32-web/ui'
-import { crashDumpUrl, ErrorText, gateway } from '@loconet-gateway/common'
+} from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import useGateway from '../../hooks/useGateway'

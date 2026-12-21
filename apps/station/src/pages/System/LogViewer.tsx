@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, saveFile } from '@esp32-web/ui'
+import { Button, saveFile } from '@loconet-web-gateway/ui'
 import StationIcon from '../../components/StationIcon'
 
 export interface LogViewerProps {

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainTrip } from '@loconet-gateway/api'
-import { formatLocalTime, zoneName } from '@loconet-gateway/common'
+import type { TrainConfig, TrainTrip } from '@loconet-web-gateway/api'
+import { formatLocalTime, zoneName } from '@loconet-web-gateway/common'
 
 import { type BoardClock, default as boardClock } from '../boardClock'
 import tripClock from '../tripClock'

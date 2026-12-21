@@ -7,15 +7,13 @@
     "url": "https://github.com/benmusson/loconet-esp32-web-gateway"
   },
   "workspaces": [
-    "kit/*",
-    "packages/*",
     "apps/*",
-    "tools/*"
+    "packages/*"
   ],
   "scripts": {
-    "generate": "npm run generate -w @loconet-gateway/generate",
+    "generate": "npm run generate -w @loconet-web-gateway/generate",
     "test": "npm run test --workspaces --if-present",
-    "test:host": "npm run test:host -w @loconet-gateway/host-tests --",
+    "test:host": "npm run test:host -w @loconet-web-gateway/host-tests --",
     "typecheck": "npm exec --workspaces -- tsc",
     "check": "biome ci . && npm run typecheck",
     "format": "biome check --write ."

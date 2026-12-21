@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { GatewayState } from '@loconet-gateway/common'
+import type { GatewayState } from '@loconet-web-gateway/common'
 
 /**
  * How many sensors report on.

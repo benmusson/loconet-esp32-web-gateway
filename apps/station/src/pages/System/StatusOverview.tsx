@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge, Card, DescriptionList, Section } from '@esp32-web/ui'
-import { formatDuration } from '@loconet-gateway/common'
+
+import { formatDuration } from '@loconet-web-gateway/common'
+import { Badge, Card, DescriptionList, Section } from '@loconet-web-gateway/ui'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import Stat from '../../components/Stat'

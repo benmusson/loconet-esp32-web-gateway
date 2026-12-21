@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatDuration, formatLocalTime } from '@loconet-gateway/common'
+import { formatDuration, formatLocalTime } from '@loconet-web-gateway/common'
 
 import type { TripTime } from '../../features/train/utils/tripTime'
 

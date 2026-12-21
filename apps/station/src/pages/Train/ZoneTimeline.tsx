@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Card, Section, Table } from '@esp32-web/ui'
-import type { TrainZone } from '@loconet-gateway/api'
+
+import type { TrainZone } from '@loconet-web-gateway/api'
+import { Card, Section, Table } from '@loconet-web-gateway/ui'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import formatSpan from '../../features/train/utils/formatSpan'

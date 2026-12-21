@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge, type ConnectionState } from '@esp32-web/ui'
+import { Badge, type ConnectionState } from '@loconet-web-gateway/ui'
 
 /**
  * Whether the live connection to the gateway is up.

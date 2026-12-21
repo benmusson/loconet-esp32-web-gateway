@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge, Button, useAsyncAction } from '@esp32-web/ui'
-import type { Throttle } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+
+import type { Throttle } from '@loconet-web-gateway/api'
+import { ErrorText } from '@loconet-web-gateway/common'
+import { Badge, Button, useAsyncAction } from '@loconet-web-gateway/ui'
 import isAcquiring from '../../features/throttles/utils/isAcquiring'
 import throttleStateBadge from '../../features/throttles/utils/throttleStateBadge'
 import { release } from '../../store'

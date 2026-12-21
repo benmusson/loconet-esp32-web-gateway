@@ -3,7 +3,7 @@ import type {
   TrainConfig,
   TrainTimetable,
   TrainZone,
-} from '@loconet-gateway/api'
+} from '@loconet-web-gateway/api'
 
 interface EarlierConfig {
   address: number

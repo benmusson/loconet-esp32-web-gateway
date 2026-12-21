@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Power } from '@loconet-gateway/api'
-import type { PowerCommand } from '@loconet-gateway/common'
+import type { Power } from '@loconet-web-gateway/api'
+import type { PowerCommand } from '@loconet-web-gateway/common'
 
 export interface PowerLook {
   label: string

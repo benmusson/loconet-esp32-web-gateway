@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { hashFor, ModalDialog } from '@esp32-web/ui'
-import { type AppTheme, ThemePicker } from '@loconet-gateway/common'
+
+import { type AppTheme, ThemePicker } from '@loconet-web-gateway/common'
+import { hashFor, ModalDialog } from '@loconet-web-gateway/ui'
 
 import StationIcon from '../../../../components/StationIcon'
 import { morePageIds, pageIcons, pageLabels } from '../App/pages'

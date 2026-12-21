@@ -11,7 +11,7 @@ import {
   useScrolledPast,
   useScrolling,
   useStore,
-} from '@esp32-web/ui'
+} from '@loconet-web-gateway/ui'
 import { useMemo, useState } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'

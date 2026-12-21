@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Input, Switch } from '@esp32-web/ui'
-import type { TrainZone } from '@loconet-gateway/api'
+
+import type { TrainZone } from '@loconet-web-gateway/api'
+import { Input, Switch } from '@loconet-web-gateway/ui'
 
 import NumberField from '../../../../components/NumberField'
 import NumberInput from '../../../../components/NumberInput'

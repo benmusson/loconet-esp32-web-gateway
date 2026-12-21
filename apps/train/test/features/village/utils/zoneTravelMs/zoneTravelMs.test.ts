@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { train, trainConfig } from '@loconet-gateway/common/fixtures'
+import { train, trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
 import zoneTravelMs from '../../../../../src/features/village/utils/zoneTravelMs'

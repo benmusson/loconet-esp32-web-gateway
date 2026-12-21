@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-gateway/api'
+import type { TrainConfig } from '@loconet-web-gateway/api'
 
 /**
  * A settings draft kept in session storage, or null when there is none or it is not a draft.

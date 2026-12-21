@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-gateway/api'
+import type { TrainConfig } from '@loconet-web-gateway/api'
 
 /**
  * The configuration for the off season: opening hours turned off, everything else kept.

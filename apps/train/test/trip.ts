@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainTrip } from '@loconet-gateway/api'
+import type { TrainTrip } from '@loconet-web-gateway/api'
 
 /**
  * A timetable trip for tests: Eastgate to Westbury, forward at regular pace with no extra laps

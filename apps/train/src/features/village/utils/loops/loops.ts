@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { LoopSpec } from '@esp32-web/ui'
+import type { LoopSpec } from '@loconet-web-gateway/ui'
 
 const fade = (from: number, to: number) => [{ opacity: from }, { opacity: to }]
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { defineRoutes } from '@esp32-web/api-tools'
+import { defineRoutes } from '@loconet-web-gateway/api-tools'
 
 import { TrainConfig, TrainDrive, TrainSettings, TrainStatus } from '../schemas'
 import { badRequest, json, unavailable } from './responses'

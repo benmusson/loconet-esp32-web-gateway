@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatLocalTime } from '@loconet-gateway/common'
+import { formatLocalTime } from '@loconet-web-gateway/common'
 
 import useMinuteClock from '../../hooks/useMinuteClock'
 

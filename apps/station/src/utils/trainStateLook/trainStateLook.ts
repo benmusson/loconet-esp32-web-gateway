@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Tone } from '@esp32-web/ui'
-import type { Power, TrainState } from '@loconet-gateway/api'
+
+import type { Power, TrainState } from '@loconet-web-gateway/api'
+import type { Tone } from '@loconet-web-gateway/ui'
 
 const looks: Record<TrainState, { label: string; tone: Tone }> = {
   stopped: { label: 'Stopped', tone: 'neutral' },

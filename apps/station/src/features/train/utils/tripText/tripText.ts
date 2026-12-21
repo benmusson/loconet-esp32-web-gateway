@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainTrip } from '@loconet-gateway/api'
-import { formatDuration } from '@loconet-gateway/common'
+import type { TrainTrip } from '@loconet-web-gateway/api'
+import { formatDuration } from '@loconet-web-gateway/common'
 
 import paceLabel from '../paceLabel'
 import tripTime from '../tripTime'

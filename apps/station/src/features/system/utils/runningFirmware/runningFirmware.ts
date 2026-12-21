@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Status } from '@loconet-gateway/api'
+import type { Status } from '@loconet-web-gateway/api'
 
 export interface RunningFirmware {
   version: string

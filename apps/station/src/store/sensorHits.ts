@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Sensor, Snapshot } from '@loconet-gateway/api'
+import type { Sensor, Snapshot } from '@loconet-web-gateway/api'
 
 export interface SensorHit {
   address: number

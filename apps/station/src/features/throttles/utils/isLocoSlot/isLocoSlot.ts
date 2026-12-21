@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Slot } from '@loconet-gateway/api'
+import type { Slot } from '@loconet-web-gateway/api'
 
 /**
  * Whether a slot holds a loco: it is not free and has an address other than 0.

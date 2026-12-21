@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { REDUCED_MOTION_QUERY, useInView, useMediaQuery } from '@esp32-web/ui'
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
+import {
+  REDUCED_MOTION_QUERY,
+  useInView,
+  useMediaQuery,
+} from '@loconet-web-gateway/ui'
 import { useRef } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'

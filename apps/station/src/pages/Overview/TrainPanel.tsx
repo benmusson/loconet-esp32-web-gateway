@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Badge } from '@esp32-web/ui'
-import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+
+import type { TrainStatus, TrainZone } from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
+import { Badge } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 import StationIcon from '../../components/StationIcon'
 import ProblemNotice from '../../features/train/components/ProblemNotice'

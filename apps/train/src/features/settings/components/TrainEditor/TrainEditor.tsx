@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Card, Field, Select } from '@esp32-web/ui'
-import type { TrainConfig } from '@loconet-gateway/api'
+
+import type { TrainConfig } from '@loconet-web-gateway/api'
+import { Card, Field, Select } from '@loconet-web-gateway/ui'
 
 import NumberField from '../../../../components/NumberField'
 import { FUNCTION_NUMBERS, RANGES } from '../../../../utils/configLimits'

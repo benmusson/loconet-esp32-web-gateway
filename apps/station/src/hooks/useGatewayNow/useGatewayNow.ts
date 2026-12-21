@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useNow } from '@esp32-web/ui'
-import { gatewayNow } from '@loconet-gateway/common'
+
+import { gatewayNow } from '@loconet-web-gateway/common'
+import { useNow } from '@loconet-web-gateway/ui'
 
 import useGateway from '../useGateway'
 

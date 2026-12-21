@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { slot } from '@loconet-gateway/common/fixtures'
+import { slot } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 import isLocoSlot from '../../../../../src/features/throttles/utils/isLocoSlot'
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainHours, TrainStatus } from '@loconet-gateway/api'
-import { formatLocalTime } from '@loconet-gateway/common'
+import type { TrainHours, TrainStatus } from '@loconet-web-gateway/api'
+import { formatLocalTime } from '@loconet-web-gateway/common'
 
 export interface HoursLook {
   value: string

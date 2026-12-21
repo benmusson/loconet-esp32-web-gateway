@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainFunction } from '@loconet-gateway/api'
-import { trainButtons } from '@loconet-gateway/common'
+import type { TrainConfig, TrainFunction } from '@loconet-web-gateway/api'
+import { trainButtons } from '@loconet-web-gateway/common'
 
 import functionIcon from '../../../../utils/functionIcon'
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { REDUCED_MOTION_QUERY } from '@esp32-web/ui'
+import { REDUCED_MOTION_QUERY } from '@loconet-web-gateway/ui'
 
 const FLIP: Keyframe[] = [{ transform: 'scaleY(0.6)' }, { transform: 'none' }]
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { zoneName } from '@loconet-gateway/common'
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import { zoneName } from '@loconet-web-gateway/common'
 
 import { opensText } from '../../../../utils/hoursText'
 

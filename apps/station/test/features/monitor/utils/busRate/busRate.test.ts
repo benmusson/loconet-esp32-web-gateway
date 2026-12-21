@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { packet } from '@loconet-gateway/common/fixtures'
+import { packet } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 import busRate from '../../../../../src/features/monitor/utils/busRate'
 import type { LogEntry } from '../../../../../src/store'

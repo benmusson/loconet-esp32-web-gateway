@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { DriveRequest } from '@loconet-gateway/api'
+import type { DriveRequest } from '@loconet-web-gateway/api'
 
 /**
  * The drive request that turns one function on or off.

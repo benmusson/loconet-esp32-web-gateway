@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button, errorMessage, useStore } from '@esp32-web/ui'
+import { Button, errorMessage, useStore } from '@loconet-web-gateway/ui'
 import { useEffect } from 'react'
 
 import { showToast, type Toast, toastStore } from '../../../../store'
