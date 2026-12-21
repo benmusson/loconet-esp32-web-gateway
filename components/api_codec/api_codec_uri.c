@@ -3,20 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "api_codec.h"
+#include "api_codec_private.h"
 
 #define API_CODEC_DIGITS_MAX 18
 
 static bool api_codec_segment_integer(const char *const start, const char *const end, int64_t *const out) {
     const size_t length = (size_t)(end - start);
-    if (length == 0 || length > API_CODEC_DIGITS_MAX) return false;
-    int64_t value = 0;
-    for (const char *digit = start; digit < end; digit++) {
-        if (*digit < '0' || *digit > '9') return false;
-        value = value * 10 + (*digit - '0');
-    }
-    *out = value;
-    return true;
+    return length <= API_CODEC_DIGITS_MAX && api_codec_read_digits(start, length, out);
 }
 
 bool api_codec_path_integer(

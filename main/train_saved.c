@@ -21,7 +21,5 @@ bool train_saved_parse(const char *const text, TrainConfig *const out, ApiError 
 char *train_saved_print(const TrainConfig *const config) {
     cJSON *const json = api_train_config_to_json(config);
     cJSON_AddNumberToObject(json, "version", TRAIN_SAVED_VERSION);
-    char *const text = cJSON_PrintUnformatted(json);
-    cJSON_Delete(json);
-    return text;
+    return api_codec_print(json);
 }

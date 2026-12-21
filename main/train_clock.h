@@ -6,6 +6,8 @@
 #include <stdint.h>
 
 #define TRAIN_CLOCK_SIZE 6
+#define TRAIN_MINUTES_PER_HOUR 60
+#define TRAIN_MINUTES_PER_DAY 1440
 
 /** @brief Write a minute of the day as HH:MM. */
 void train_clock_text(int minute, char out[TRAIN_CLOCK_SIZE]);

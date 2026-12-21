@@ -9,21 +9,15 @@
 #include "api_types.h"
 #include "loconet.h"
 
-#define TRAIN_ZONE_LIMIT 8
-#define TRAIN_FUNCTION_LIMIT 8
 #define TRAIN_TIMETABLE_LENGTH 4
-#define TRAIN_EXTRA_LAPS_LIMIT 3
 #define TRAIN_PERCENT_MAX 100
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
 #define TRAIN_NO_TIME (-1)
-#define TRAIN_MINUTES_PER_DAY 1440
 #define TRAIN_MS_PER_S 1000
 
 /** @brief A zone of the loop, in the API's own type: the generated ApiTrainZone. */
 typedef ApiTrainZone TrainZone;
-
-typedef ApiTrainFunction TrainFunction;
 
 /** @brief How the timetable varies its trips. */
 typedef ApiTrainTimetable TrainTimetable;
@@ -36,6 +30,9 @@ typedef ApiTrainHours TrainHours;
  *        train passes them running forward; the lights function is turned on only when has_lights_function is set.
  */
 typedef ApiTrainConfig TrainConfig;
+
+/** @brief The most zones the schema allows. */
+#define TRAIN_ZONE_LIMIT ((uint8_t)(sizeof(((TrainConfig *)0)->zones) / sizeof(TrainZone)))
 
 typedef enum TrainState {
     TRAIN_STOPPED = 0,
@@ -60,15 +57,15 @@ typedef enum TrainPace {
     TRAIN_PACE_EXPRESS,
 } TrainPace;
 
-typedef enum TrainMessage {
-    TRAIN_MESSAGE_NONE = 0,
-    TRAIN_MESSAGE_STALLED,
-    TRAIN_MESSAGE_NOT_FOUND,
-    TRAIN_MESSAGE_ZONE_SKIPPED,
-    TRAIN_MESSAGE_NO_CONTROL,
-    TRAIN_MESSAGE_TAKEN_OVER,
-    TRAIN_MESSAGE_POWER_OFF,
-} TrainMessage;
+typedef enum TrainProblem {
+    TRAIN_PROBLEM_NONE = 0,
+    TRAIN_PROBLEM_STALLED,
+    TRAIN_PROBLEM_NOT_FOUND,
+    TRAIN_PROBLEM_ZONE_SKIPPED,
+    TRAIN_PROBLEM_NO_CONTROL,
+    TRAIN_PROBLEM_TAKEN_OVER,
+    TRAIN_PROBLEM_POWER_OFF,
+} TrainProblem;
 
 /** @brief One timetable trip between stations. */
 typedef struct TrainTrip {
@@ -139,8 +136,9 @@ typedef struct Train {
     /** @brief The train has kept one speed without stopping since it entered its zone, so the crossing counts. */
     bool crossing_valid;
     int64_t running_ms;
-    TrainMessage message;
-    uint8_t message_zone;
+    TrainProblem problem;
+    /** @brief The zone the problem concerns. */
+    uint8_t problem_zone;
     bool acquire_requested;
     bool was_held;
     bool sent;
@@ -159,7 +157,7 @@ typedef struct Train {
 /** @brief The defaults the API schema gives TrainConfig. */
 void train_default_config(TrainConfig *out);
 
-/** @brief Whether every value is in range: speeds, zones, unique sensors, functions, timetable and hours. */
+/** @brief The rules the schema can't state: every zone has its own sensor, and dwell_min_s is at most dwell_max_s. */
 bool train_config_valid(const TrainConfig *config);
 
 /** @param seed Seeds the random choices of the timetable. */

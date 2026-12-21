@@ -34,7 +34,7 @@ static void the_defaults_come_from_the_schema(void) {
         config.address == 2 && config.speed_limit == 80 && config.has_lights_function && config.lights_function == 0
     );
     TEST_ASSERT(config.zones_count == TRAIN_ZONE_LIMIT && config.functions_count == 1);
-    TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && config.zones[1].station);
+    TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && config.zones[1].station && !config.zones[0].station);
     TEST_ASSERT(strcmp(config.zones[3].name, "Station 2") == 0 && config.zones[3].station);
     TEST_ASSERT(strcmp(config.zones[4].name, "Zone 5") == 0 && config.zones[4].sensor == 5);
     TEST_ASSERT(config.zones[0].approach_speed == 20 && config.zones[0].timeout_s == 30);
@@ -72,8 +72,8 @@ static void a_stalled_train_names_the_zone_it_missed(void) {
     strcpy(config.zones[4].name, "Church");
     train_init(&train, &config, 1);
     train.state = TRAIN_STALLED;
-    train.message = TRAIN_MESSAGE_STALLED;
-    train.message_zone = 5;
+    train.problem = TRAIN_PROBLEM_STALLED;
+    train.problem_zone = 5;
     cJSON *const json = status_json(&train, 0);
     TEST_ASSERT(strcmp(text_of(json, "message"), "Stopped: the train didn't reach Church in time") == 0);
     TEST_ASSERT(strcmp(text_of(json, "problem"), "stalled") == 0);

@@ -21,11 +21,7 @@ static bool train_sensors_unique(const TrainConfig *const config) {
 }
 
 bool train_config_valid(const TrainConfig *const config) {
-    return config->zones_count >= 1
-        && config->zones_count <= TRAIN_ZONE_LIMIT
-        && config->functions_count <= TRAIN_FUNCTION_LIMIT
-        && config->timetable.dwell_min_s <= config->timetable.dwell_max_s
-        && train_sensors_unique(config);
+    return config->timetable.dwell_min_s <= config->timetable.dwell_max_s && train_sensors_unique(config);
 }
 
 bool train_hours_contain(const TrainHours *const hours, const int minute) {

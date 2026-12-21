@@ -6,6 +6,7 @@
 
 #include "api_map_snapshot.h"
 #include "api_routes.h"
+#include "device.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "gateway.h"
@@ -23,10 +24,8 @@ uint32_t events_clients(void) {
 }
 
 void events_publish(const ApiEvent *const event) {
-    if (!events_server || web_server_websocket_count(events_server) == 0) return;
-    cJSON *const json = api_event_to_json(event);
-    char *const text = cJSON_PrintUnformatted(json);
-    cJSON_Delete(json);
+    if (events_clients() == 0) return;
+    char *const text = api_codec_print(api_event_to_json(event));
     if (text) web_server_websocket_broadcast(events_server, text);
     free(text);
 }
@@ -52,11 +51,9 @@ static char *events_snapshot_text(const Status *const status) {
     if (!state) return NULL;
     ApiMapSnapshotCursors cursors;
     ApiSnapshot snapshot;
-    api_map_snapshot(state, status, gateway_now_ms(), &cursors, &snapshot);
-    cJSON *const json = api_snapshot_to_json(&snapshot);
+    api_map_snapshot(state, status, device_uptime_ms(), &cursors, &snapshot);
+    char *const text = api_codec_print(api_snapshot_to_json(&snapshot));
     free(state);
-    char *const text = cJSON_PrintUnformatted(json);
-    cJSON_Delete(json);
     return text;
 }
 

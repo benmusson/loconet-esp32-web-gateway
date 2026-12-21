@@ -145,6 +145,6 @@ void train_stall(Train *const train) {
     train->finishing = false;
     const bool locating = train->state == TRAIN_LOCATING;
     train_halt(train, TRAIN_STALLED);
-    train->message = locating ? TRAIN_MESSAGE_NOT_FOUND : TRAIN_MESSAGE_STALLED;
-    train->message_zone = train_next_zone(train, train->zone);
+    train->problem = locating ? TRAIN_PROBLEM_NOT_FOUND : TRAIN_PROBLEM_STALLED;
+    train->problem_zone = train_next_zone(train, train->zone);
 }

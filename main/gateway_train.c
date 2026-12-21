@@ -3,31 +3,29 @@
 #include "gateway_train.h"
 
 #include "api_map_train.h"
+#include "device.h"
 #include "gateway.h"
 #include "network_time.h"
+#include "train_clock.h"
 
 #define GATEWAY_TRAIN_ALL_FUNCTIONS ((1u << THROTTLE_FUNCTION_COUNT) - 1)
-#define GATEWAY_TRAIN_MINUTES_PER_HOUR 60
 
 static TrainLink gateway_train_link(GatewayState *const state) {
     const Throttle *const throttle = throttle_find(&state->throttles, state->train.config.address);
-    if (!throttle) {
-        const TrainLink none = {.held = false, .power_off = state->layout.power.state == LAYOUT_POWER_OFF};
-        return none;
-    }
-    const TrainLink link = {
+    const bool power_off = state->layout.power.state == LAYOUT_POWER_OFF;
+    if (!throttle) return (TrainLink){.power_off = power_off};
+    return (TrainLink){
         .held = throttle->state == THROTTLE_IN_USE,
-        .acquiring = throttle->state == THROTTLE_REQUESTING || throttle->state == THROTTLE_CLAIMING,
+        .acquiring = throttle_acquiring(throttle),
         .failed = throttle->state == THROTTLE_FAILED || throttle->state == THROTTLE_LOST,
-        .power_off = state->layout.power.state == LAYOUT_POWER_OFF,
+        .power_off = power_off,
     };
-    return link;
 }
 
 static int gateway_train_minute(void) {
     struct tm local;
     if (!network_time_local(&local)) return TRAIN_MINUTE_UNKNOWN;
-    return local.tm_hour * GATEWAY_TRAIN_MINUTES_PER_HOUR + local.tm_min;
+    return local.tm_hour * TRAIN_MINUTES_PER_HOUR + local.tm_min;
 }
 
 static void gateway_train_acquire(GatewayState *const state, const int64_t now_ms) {
@@ -58,12 +56,12 @@ static void gateway_train_drive(GatewayState *const state, const TrainOutput *co
 }
 
 void gateway_train_apply(GatewayState *const state, const TrainOutput output) {
-    const int64_t now_ms = gateway_now_ms();
+    const int64_t now_ms = device_uptime_ms();
     if (output.acquire) gateway_train_acquire(state, now_ms);
     if (output.drive) gateway_train_drive(state, &output);
     if (!output.changed) return;
     ApiEvent event = {.type = API_EVENT_TRAIN};
-    api_map_train_status(&state->train, gateway_now_ms(), &event.as.train.train);
+    api_map_train_status(&state->train, now_ms, &event.as.train.train);
     gateway_emit(&event);
 }
 

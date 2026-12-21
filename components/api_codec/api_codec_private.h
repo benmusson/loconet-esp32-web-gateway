@@ -7,6 +7,9 @@
 
 #define API_CODEC_PATH_SIZE 64
 
+/** @brief ApiFlags keys are bits of a uint32_t. */
+#define API_CODEC_FLAG_LIMIT 32
+
 typedef struct ApiCodecDecoder {
     ApiCodecMode mode;
     ApiError *error;
@@ -36,6 +39,9 @@ ApiCodecRange api_codec_integer_limits(ApiCodecKind kind, size_t size);
 int64_t api_codec_read_integer(const void *member, ApiCodecKind kind, size_t size);
 
 void api_codec_write_integer(void *member, size_t size, int64_t value);
+
+/** @brief Read @p length decimal digits from @p digits. False when there are none or any isn't a digit. */
+bool api_codec_read_digits(const char *digits, size_t length, int64_t *out);
 
 /** @brief Whether @p value is a whole number a double holds exactly. */
 bool api_codec_is_whole(double value);

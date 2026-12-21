@@ -51,9 +51,6 @@ esp_err_t wifi_manager_start(const WifiManagerConfig *config);
 
 void wifi_manager_status(WifiManagerStatus *out);
 
-/** @brief Whether @p hostname is 1 to 32 of a-z, 0-9 and '-', not starting with '-'. */
-bool wifi_manager_hostname_valid(const char *hostname);
-
 /**
  * @brief Save new network settings and restart in 1 s. When the new network doesn't connect within
  *        WIFI_MANAGER_ATTEMPTS tries, the previous one is restored and the device restarts again.

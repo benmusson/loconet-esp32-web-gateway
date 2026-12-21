@@ -251,7 +251,7 @@ void wifi_manager_status(WifiManagerStatus *const out) {
     out->station_rssi = signal_known ? access_point.rssi : 0;
 }
 
-bool wifi_manager_hostname_valid(const char *const hostname) {
+static bool wifi_manager_hostname_valid(const char *const hostname) {
     const size_t length = strlen(hostname);
     if (length == 0 || length >= WIFI_MANAGER_HOSTNAME_SIZE || hostname[0] == '-') return false;
     for (size_t i = 0; i < length; i++) {

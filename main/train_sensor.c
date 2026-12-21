@@ -45,8 +45,8 @@ static void train_time_crossing(Train *const train, const int64_t now_ms) {
 
 static void train_report_skip(Train *const train) {
     if (!train_moving(train)) return;
-    train->message = TRAIN_MESSAGE_ZONE_SKIPPED;
-    train->message_zone = train_next_zone(train, train->zone);
+    train->problem = TRAIN_PROBLEM_ZONE_SKIPPED;
+    train->problem_zone = train_next_zone(train, train->zone);
 }
 
 static void train_note_entry(Train *const train, const uint8_t zone, const int64_t now_ms) {
@@ -57,15 +57,11 @@ static void train_note_entry(Train *const train, const uint8_t zone, const int64
 
 TrainOutput train_sensor(Train *const train, const uint16_t address, const bool on, const int64_t now_ms) {
     const uint8_t zone = train_zone_for_sensor(train, address);
-    if (!on || zone == TRAIN_NO_ZONE || zone == train->zone) {
-        const TrainOutput unchanged = {.changed = false};
-        return unchanged;
-    }
+    if (!on || zone == TRAIN_NO_ZONE || zone == train->zone) return (TrainOutput){.changed = false};
     train_note_entry(train, zone, now_ms);
     train->zone_stats[zone - 1].entered_ms = now_ms;
     train->zone = zone;
     if (train_moving(train)) train_enter_zone(train, now_ms);
     train->crossing_valid = train_moving(train);
-    const TrainOutput changed = {.changed = true};
-    return changed;
+    return (TrainOutput){.changed = true};
 }

@@ -158,6 +158,9 @@ struct ApiCodecType {
 /** @brief The JSON for @p value, a struct described by @p type. The caller frees it. */
 cJSON *api_codec_encode(const ApiCodecType *type, const void *value);
 
+/** @brief @p json as unformatted text, freeing @p json. The caller frees the text; NULL when out of memory. */
+char *api_codec_print(cJSON *json);
+
 /**
  * @brief Decode @p json into @p out, a struct described by @p type, checking every rule.
  * @param mode Strict starts from zeros; lenient starts from the type's defaults and keeps those of missing fields.

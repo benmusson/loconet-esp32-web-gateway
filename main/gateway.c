@@ -8,10 +8,10 @@
 #include "api_map_packet.h"
 #include "api_map_throttle.h"
 #include "board.h"
+#include "device.h"
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_random.h"
-#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
@@ -51,10 +51,6 @@ typedef struct Gateway {
 } Gateway;
 
 static Gateway gateway;
-
-int64_t gateway_now_ms(void) {
-    return esp_timer_get_time() / 1000;
-}
 
 GatewayState *gateway_lock(void) {
     xSemaphoreTake(gateway.lock, portMAX_DELAY);
@@ -100,10 +96,14 @@ LocoNetStats gateway_loconet_stats(void) {
     return loconet_stats(&gateway.loconet);
 }
 
+static void gateway_queue(const GatewayInbound *const inbound) {
+    if (xQueueSend(gateway.inbox, inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, message dropped");
+}
+
 static void gateway_receive(void *const context, const LocoNetMessageRaw *const message) {
     (void)context;
-    const GatewayInbound inbound = {.kind = GATEWAY_INBOUND_MESSAGE, .message = *message, .ts_ms = gateway_now_ms()};
-    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, message dropped");
+    const GatewayInbound inbound = {.kind = GATEWAY_INBOUND_MESSAGE, .message = *message, .ts_ms = device_uptime_ms()};
+    gateway_queue(&inbound);
 }
 
 static void gateway_transmitted(
@@ -116,9 +116,9 @@ static void gateway_transmitted(
         .kind = GATEWAY_INBOUND_TRANSMITTED,
         .message = *message,
         .result = result,
-        .ts_ms = gateway_now_ms(),
+        .ts_ms = device_uptime_ms(),
     };
-    if (xQueueSend(gateway.inbox, &inbound, 0) != pdTRUE) ESP_LOGW(TAG, "Inbox full, transmit result dropped");
+    gateway_queue(&inbound);
 }
 
 static bool gateway_layout_event(const LayoutChange *const change, ApiEvent *const out) {
@@ -244,7 +244,7 @@ static void gateway_task(void *const argument) {
         const bool received = xQueueReceive(gateway.inbox, &inbound, pdMS_TO_TICKS(GATEWAY_TICK_MS)) == pdTRUE;
         gateway_lock();
         if (received) gateway_handle(&inbound);
-        gateway_tick(gateway_now_ms());
+        gateway_tick(device_uptime_ms());
         gateway_unlock();
     }
 }

@@ -13,6 +13,9 @@ typedef struct ApiMapPacketCursor {
     uint8_t next;
 } ApiMapPacketCursor;
 
+/** @brief @p bytes as hex pairs separated by spaces, such as "B0 0B 30", cut short to fit @p size. */
+void api_map_hex(const uint8_t *bytes, size_t count, char *out, size_t size);
+
 /** @brief Map a packet. Its decoded fields are built from @p message when encoded, so it must outlive @p out. */
 void api_map_packet(const LocoNetMessageRaw *message, int64_t ts_ms, ApiPacket *out);
 

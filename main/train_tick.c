@@ -52,6 +52,12 @@ static void train_set_off(Train *const train, const int64_t now_ms) {
     }
 }
 
+static bool train_halt_for(Train *const train, const TrainState state, const TrainProblem problem) {
+    train_halt(train, state);
+    train->problem = problem;
+    return true;
+}
+
 static bool train_tick_link(Train *const train, const TrainLink link, const int64_t now_ms, TrainOutput *const out) {
     if (train->acquire_requested) {
         train->acquire_requested = false;
@@ -64,15 +70,10 @@ static bool train_tick_link(Train *const train, const TrainLink link, const int6
         train_set_off(train, now_ms);
         return true;
     }
-    if (train->state == TRAIN_STARTING && link.failed) {
-        train_halt(train, TRAIN_STOPPED);
-        train->message = TRAIN_MESSAGE_NO_CONTROL;
-        return true;
-    }
+    if (train->state == TRAIN_STARTING && link.failed)
+        return train_halt_for(train, TRAIN_STOPPED, TRAIN_PROBLEM_NO_CONTROL);
     if (lost && (train_moving(train) || train->state == TRAIN_BOARDING)) {
-        train_halt(train, TRAIN_STOPPED);
-        train->message = TRAIN_MESSAGE_TAKEN_OVER;
-        return true;
+        return train_halt_for(train, TRAIN_STOPPED, TRAIN_PROBLEM_TAKEN_OVER);
     }
     return false;
 }
@@ -121,10 +122,8 @@ static void train_tick_running_time(Train *const train, const int64_t now_ms) {
 static bool train_tick_power(Train *const train, const TrainLink link) {
     const bool running = train_moving(train) || train->state == TRAIN_BOARDING || train->state == TRAIN_STARTING;
     if (!link.power_off || !running) return false;
-    train_halt(train, TRAIN_STALLED);
-    train->message = TRAIN_MESSAGE_POWER_OFF;
     train->finishing = false;
-    return true;
+    return train_halt_for(train, TRAIN_STALLED, TRAIN_PROBLEM_POWER_OFF);
 }
 
 TrainOutput train_tick(Train *const train, const int64_t now_ms, const int minute, const TrainLink link) {
