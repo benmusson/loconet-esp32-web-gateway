@@ -23,7 +23,7 @@ export default function SheetPrompt({
   onClose,
 }: SheetPromptProps) {
   return (
-    <Sheet label={title} modal open={open} onClose={onClose}>
+    <Sheet label={title} open={open} onClose={onClose}>
       <div className="sheet-prompt">
         <h2 className="sheet-prompt-title">{title}</h2>
         <div className="sheet-prompt-text">{children}</div>

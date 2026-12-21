@@ -1,8 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .more-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
   width: 100%;
   max-width: 520px;
-  margin: auto auto 0;
+  margin: 0 auto;
   padding: 0;
   border: 1px solid var(--ui-border);
   border-bottom: 0;
@@ -12,10 +17,6 @@
   box-shadow: 0 -12px 40px rgb(0 0 0 / 0.3);
 }
 
-.more-sheet[open] {
-  animation: sheet-up 0.22s var(--ui-ease);
-}
-
 .more-sheet-body {
   display: flex;
   flex-direction: column;
@@ -23,14 +24,11 @@
   padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
 }
 
-.more-sheet::backdrop {
+.more-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
   background: rgb(0 0 0 / 0.45);
-}
-
-@keyframes sheet-up {
-  from {
-    translate: 0 40px;
-  }
 }
 
 .more-sheet-grip {
@@ -85,7 +83,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .more-sheet[open] {
-    animation: none;
+  .more-sheet,
+  .more-sheet-scrim {
+    animation-duration: 0.01s;
   }
 }

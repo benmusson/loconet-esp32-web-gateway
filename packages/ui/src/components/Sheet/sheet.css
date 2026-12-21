@@ -25,9 +25,13 @@
 }
 
 .ui-sheet[data-modal] {
-  position: absolute;
+  z-index: 50;
   max-height: calc(100% - var(--ui-safe-top) - var(--ui-space-10));
-  transform: translate3d(0, 100%, 0);
+}
+
+.ui-tray {
+  top: 0;
+  bottom: auto;
 }
 
 .ui-sheet-grabber {
@@ -67,39 +71,37 @@
   padding-bottom: var(--ui-safe-bottom);
 }
 
-.ui-sheet-dialog {
+.ui-sheet-scrim {
   position: fixed;
   inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: clip;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-
-.ui-sheet-dialog::backdrop {
-  background: transparent;
-}
-
-.ui-sheet-scrim {
-  position: absolute;
-  inset: 0;
+  z-index: 40;
   background: var(--ui-scrim);
-  animation: ui-sheet-scrim-in var(--ui-duration-quick) var(--ui-ease-out);
-  transition: opacity var(--ui-duration-sheet) var(--ui-ease-out);
 }
 
-.ui-sheet-dialog:not([data-open]) .ui-sheet-scrim {
-  opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .ui-sheet[data-modal][data-state="open"],
+  .ui-sheet-scrim[data-state="open"] {
+    animation-name: ui-sheet-fade-in;
+  }
+
+  .ui-sheet[data-modal][data-state="closed"],
+  .ui-sheet-scrim[data-state="closed"] {
+    animation-name: ui-sheet-fade-out;
+  }
+
+  .ui-tray {
+    transition-duration: 0s;
+  }
 }
 
-@keyframes ui-sheet-scrim-in {
+@keyframes ui-sheet-fade-in {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-sheet-fade-out {
+  to {
     opacity: 0;
   }
 }

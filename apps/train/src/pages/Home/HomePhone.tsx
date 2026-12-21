@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import { trainButtons } from '@loconet-web-gateway/common'
-import { Sheet, useElementSize, useSafeArea } from '@loconet-web-gateway/ui'
-import { type ReactNode, useState } from 'react'
+import { Tray, useElementSize, useSafeArea } from '@loconet-web-gateway/ui'
+import { type ReactNode, useCallback, useState } from 'react'
 
 import DepartureBoard from '../../features/board/components/DepartureBoard'
 import DriveByHand from '../../features/drive/components/DriveByHand'
@@ -41,6 +41,14 @@ export default function HomePhone({
   const [boardRef, board] = useElementSize<HTMLDivElement>()
   const [moreRef, more] = useElementSize<HTMLDivElement>()
   const [detent, setDetent] = useState(0)
+  const [home, setHome] = useState<HTMLDivElement | null>(null)
+  const attachHome = useCallback(
+    (element: HTMLDivElement | null) => {
+      screenRef(element)
+      setHome(element)
+    },
+    [screenRef]
+  )
   const buttons = trainButtons(config)
   const detents = trayDetents({
     screen: screen.height,
@@ -50,7 +58,7 @@ export default function HomePhone({
   const tray = detents[0] ?? 0
 
   return (
-    <div ref={screenRef} className="home" data-layout="phone">
+    <div ref={attachHome} className="home" data-layout="phone">
       <VillageMap
         train={train}
         config={config}
@@ -65,12 +73,13 @@ export default function HomePhone({
         <StatusPanel train={train} config={config} accessory={menu} />
         {notices}
       </div>
-      <Sheet
+      <Tray
         label="Controls"
         className="home-tray"
         detents={tray > 0 ? detents : [1]}
         detent={detent}
         onDetentChange={setDetent}
+        container={home}
       >
         <div ref={peekRef} className="home-tray-section">
           <MainAction train={train} config={config} />
@@ -91,7 +100,7 @@ export default function HomePhone({
           <DriveByHand train={train} config={config} folded={false} />
           <TrainFacts train={train} />
         </div>
-      </Sheet>
+      </Tray>
     </div>
   )
 }
