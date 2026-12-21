@@ -50,3 +50,61 @@
   stroke: var(--map-next);
   stroke-width: 2.4;
 }
+
+.map-label {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.map-label-lift {
+  position: absolute;
+  transition:
+    transform 0.6s var(--ui-ease),
+    opacity 0.6s var(--ui-ease);
+}
+
+.map-label > .map-arrival {
+  position: absolute;
+  top: -24px;
+  left: -34px;
+  width: 68px;
+  height: 48px;
+  overflow: visible;
+}
+
+.map-label-lift > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.village-map[data-view="overview"]
+  .map-label[data-kind="station"]
+  .map-label-lift {
+  transform: scale(var(--map-sign-boost, 1));
+}
+
+.village-map[data-view="overview"]
+  .map-label[data-kind="plaque"]
+  .map-label-lift {
+  opacity: 0;
+}
+
+.map-arrival-lift {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.6s var(--ui-ease);
+}
+
+.village-map[data-view="overview"] .map-arrival-lift {
+  transform: scale(var(--map-sign-boost, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-label-lift,
+  .map-arrival-lift {
+    transition: none;
+  }
+}

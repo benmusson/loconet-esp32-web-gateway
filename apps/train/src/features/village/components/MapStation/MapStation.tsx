@@ -9,11 +9,12 @@ export interface MapStationProps {
   trainHere: boolean
 }
 
-const PEOPLE = [-11, -4, 4]
+const PEOPLE = [-30, -25, 16, 21, 27]
 
 /**
- * A station platform beside the track, with a canopy, a lamp and a few people in coats and hats
- * who turn up while the train is on its way and board while it stands there.
+ * A station platform along the track: a long stone platform with a yellow edge by the rails, a
+ * green canopy on iron posts, a lamp and a few people in coats and hats who turn up while the
+ * train is on its way and board while it stands there.
  */
 export default function MapStation({
   x,
@@ -32,37 +33,40 @@ export default function MapStation({
     >
       <rect
         className="map-station-platform"
-        x="-19"
-        y="-3.5"
-        width="38"
-        height="8"
+        x="-38"
+        y="-5"
+        width="76"
+        height="10"
         rx="1.5"
       />
       <rect
         className="map-station-edge"
-        x="-19"
-        y="-3.5"
-        width="38"
+        x="-38"
+        y="-5"
+        width="76"
         height="1.6"
       />
       <rect
         className="map-station-canopy"
-        x="-15"
-        y="2.5"
-        width="22"
-        height="6"
+        x="-16"
+        y="-1.5"
+        width="28"
+        height="6.5"
         rx="1"
       />
-      <path className="map-station-canopy-trim" d="M-15 8.5H7" />
-      <g className="map-station-lamp" transform="translate(15 1)">
-        <circle className="map-station-light" r="5" />
-        <circle className="map-station-bulb" r="1.7" />
+      <path className="map-station-canopy-trim" d="M-16 5H12" />
+      <g className="map-station-lamp" transform="translate(33 1.5)">
+        <circle className="map-station-light" r="4.5" />
+        <circle className="map-station-bulb" r="1.6" />
       </g>
       {PEOPLE.map((offset, index) => (
         <g key={offset} transform={`translate(${offset} 1)`}>
           <g className="map-person">
-            <circle r="2.5" className={`map-person-coat map-person-${index}`} />
-            <circle r="1.2" className="map-person-hat" />
+            <circle
+              r="2.3"
+              className={`map-person-coat map-person-${index % 3}`}
+            />
+            <circle r="1.1" className="map-person-hat" />
           </g>
         </g>
       ))}

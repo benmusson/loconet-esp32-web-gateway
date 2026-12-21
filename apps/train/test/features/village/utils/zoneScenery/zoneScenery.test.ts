@@ -12,16 +12,32 @@ const label = { width: 80, height: 15 }
 const sign = { width: 100, height: 30 }
 
 describe('zoneScenery', () => {
-  it('puts a station in front of the front straight: platform, sign, then building', () => {
+  it('lays a station out in front of the front straight as one group', () => {
     const { platform, plaque, building } = zoneScenery(
       { center: 0, label: sign, station: true },
       VILLAGE_TRACK
     )
     expect(platform.y).toBeGreaterThan(170)
-    expect(plaque.y).toBeGreaterThan(platform.y)
-    expect(building.y).toBeGreaterThan(plaque.y)
-    expect(plaque.x).toBeCloseTo(378)
+    expect(platform.x).toBeCloseTo(378)
     expect(platform.angle).toBeCloseTo(0)
+    expect(building.x).toBeCloseTo(378)
+    expect(building.y - 4 - 17).toBeGreaterThan(platform.y)
+    expect(building.y).toBeLessThan(platform.y + 45)
+    expect(plaque.y).toBeGreaterThan(platform.y)
+    expect(Math.abs(plaque.x - building.x)).toBeCloseTo(22 + 50 + 4)
+  })
+  it('puts the board behind the house when there is no room beside it', () => {
+    const blocked = [
+      { x: 300, y: 205, halfWidth: 20, halfHeight: 20 },
+      { x: 456, y: 205, halfWidth: 20, halfHeight: 20 },
+    ]
+    const { plaque, building } = zoneScenery(
+      { center: 0, label: sign, station: true },
+      VILLAGE_TRACK,
+      blocked
+    )
+    expect(plaque.x).toBeCloseTo(building.x)
+    expect(plaque.y).toBeGreaterThan(building.y)
   })
   it('pops the arrival sign up across the track from the platform', () => {
     const { arrival } = zoneScenery(
@@ -67,5 +83,19 @@ describe('zoneScenery', () => {
     const track = trackPoint(center, VILLAGE_TRACK)
     const turned = Math.abs(((platform.angle - track.angle + 540) % 360) - 180)
     expect(platform.y > track.y ? turned : 180 - turned).toBeCloseTo(180)
+  })
+  it('grows a name away from the track and keeps room for the arrival sign', () => {
+    const station = zoneScenery(
+      { center: 0, label: sign, station: true },
+      VILLAGE_TRACK
+    )
+    expect(station.grow).toBe('50% 0%')
+    expect(station.keepClear).toHaveLength(1)
+    expect(station.keepClear[0].y).toBeLessThan(170)
+    const plain = zoneScenery(
+      { center: 0.5, label, station: false },
+      VILLAGE_TRACK
+    )
+    expect(plain.keepClear).toEqual([])
   })
 })

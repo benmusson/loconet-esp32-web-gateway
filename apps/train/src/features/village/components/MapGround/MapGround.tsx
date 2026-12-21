@@ -1,17 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  FOREGROUND_TREES,
-  LANE,
-  MOUNTAINS,
-  POND,
-} from '../../utils/sceneryPlan'
-import MapBrushTree from '../MapBrushTree'
+import { LANE, MOUNTAINS, POND } from '../../utils/sceneryPlan'
 import MapMountain from '../MapMountain'
 import '../MapVillage/mapScenery.css'
 
 /**
- * What lies flat on the snow or stands apart from the village: the rocks at each end, trees in
- * the snow in front, the lane along the front and the skating pond at the front left.
+ * What lies flat on the snow or stands apart from the village: the rocks at each end, the lane
+ * along the front and the skating pond at the front left.
  */
 export default function MapGround() {
   const lane = LANE.map(
@@ -29,14 +23,6 @@ export default function MapGround() {
           scale={mountain.scale}
           flip={mountain.flip}
         />
-      ))}
-      {FOREGROUND_TREES.map(([treeX, treeY, scale], index) => (
-        <g
-          key={treeX}
-          transform={`translate(${treeX} ${treeY}) scale(${scale})`}
-        >
-          <MapBrushTree tint={index} />
-        </g>
       ))}
       <path className="map-lane-bed" d={lane} />
       <path className="map-lane-stones" d={lane} />

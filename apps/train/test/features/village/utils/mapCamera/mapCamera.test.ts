@@ -35,4 +35,11 @@ describe('mapCamera', () => {
     expect(scale).toBe(1)
     expect((0 - view.y) * scale).toBe(200)
   })
+  it('sets a short focus as high or low in the clear space as asked', () => {
+    const box = { width: 400, height: 800 }
+    const focus = { x: 0, y: 0, width: 400, height: 100 }
+    expect(mapCamera(box, none, focus, 0).y).toBeCloseTo(0)
+    expect(mapCamera(box, none, focus, 0.5).y).toBeCloseTo(-350)
+    expect(mapCamera(box, none, focus, 1).y).toBeCloseTo(-700)
+  })
 })

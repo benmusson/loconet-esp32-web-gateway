@@ -170,6 +170,31 @@ const RIGHT_FRONT: PlannedSprite[] = [
   ['shop', 723, 292, 0.85, 2],
 ]
 
+const BEHIND_BACK_ROW: PlannedSprite[] = Array.from(
+  { length: 21 },
+  (_, index): PlannedSprite => [
+    'tree',
+    134 + index * 27,
+    62 + (index % 2) * 3,
+    0.9 + (index % 3) * 0.1,
+    index,
+  ]
+)
+
+const BY_THE_ROCKS: PlannedSprite[] = [
+  ['tree', 46, 70, 1.1, 0],
+  ['tree', 66, 78, 0.9, 1],
+  ['tree', 88, 72, 1, 2],
+  ['timbered', 108, 76, 0.8, 3],
+  ['tree', 24, 96, 1, 1],
+  ['tree', 714, 80, 1, 0],
+  ['shop', 734, 92, 0.8, 1],
+  ['tree', 752, 98, 1.1, 2],
+  ['tree', 772, 112, 0.9, 0],
+  ['tree', 790, 132, 1, 1],
+  ['tree', 694, 74, 0.9, 2],
+]
+
 const RIGHT_SQUARE: PlannedSprite[] = [
   ['christmasTree', 668, 252, 1, 0],
   ['carolers', 640, 256, 1, 0],
@@ -179,43 +204,26 @@ const RIGHT_SQUARE: PlannedSprite[] = [
 ]
 
 const FRONT: PlannedSprite[] = [
-  ['carriage', 262, 322, 1, 0],
-  ['carriage', 500, 330, 1, 1],
-  ['lamp', 212, 312, 1, 0],
-  ['lamp', 340, 312, 1, 0],
-  ['lamp', 430, 314, 1, 0],
-  ['lamp', 580, 324, 1, 0],
+  ['carriage', 262, 300, 1, 0],
+  ['carriage', 450, 302, 1, 1],
+  ['lamp', 212, 288, 1, 0],
+  ['lamp', 340, 288, 1, 0],
+  ['lamp', 430, 288, 1, 0],
   ['tree', 150, 276, 1, 0],
-  ['tree', 168, 292, 0.8, 1],
   ['tree', 26, 262, 1, 2],
   ['tree', 40, 318, 0.9, 1],
-  ['tree', 140, 326, 0.9, 3],
   ['timbered', 196, 270, 0.85, 2],
   ['shop', 222, 262, 0.85, 1],
   ['tree', 240, 276, 0.8, 0],
-  ['terrace', 290, 290, 0.85, 3],
-  ['tree', 316, 292, 0.8, 2],
-  ['shop', 410, 296, 0.85, 2],
-  ['tree', 428, 298, 0.8, 0],
-  ['timbered', 450, 300, 0.85, 1],
-  ['shop', 610, 336, 0.8, 0],
-  ['tree', 630, 338, 0.8, 1],
-  ['tree', 772, 334, 0.9, 2],
-  ['tree', 764, 304, 0.8, 0],
   ['tree', 250, 214, 0.9, 1],
   ['tree', 268, 232, 0.8, 2],
   ['timbered', 300, 242, 0.85, 3],
   ['tree', 330, 246, 1, 0],
   ['tree', 352, 266, 0.9, 1],
-  ['terrace', 380, 264, 0.85, 0],
   ['shop', 455, 252, 0.85, 3],
   ['tree', 472, 218, 0.9, 2],
   ['tree', 492, 242, 0.85, 0],
   ['tree', 520, 272, 0.9, 1],
-  ['tree', 380, 302, 0.85, 2],
-  ['tree', 252, 302, 0.9, 0],
-  ['tree', 556, 302, 0.9, 2],
-  ['tree', 538, 322, 0.8, 1],
   ['tree', 786, 250, 0.9, 1],
   ['lamp', 776, 280, 1, 0],
   ['shop', 240, 208, 0.85, 2],
@@ -229,11 +237,12 @@ const FRONT: PlannedSprite[] = [
   ['tree', 132, 258, 0.9, 1],
   ['tree', 16, 300, 1.1, 2],
   ['tree', 150, 300, 0.9, 0],
-  ['tree', 108, 316, 0.8, 1],
 ]
 
 /** The village around the loop, in plan units: each sprite stands on its base. */
 export const SPRITES: readonly PlannedSprite[] = [
+  ...BEHIND_BACK_ROW,
+  ...BY_THE_ROCKS,
   ...BACK_ROW,
   ...LEFT_BACK,
   ...LEFT_MIDDLE,
@@ -253,22 +262,6 @@ export const MOUNTAINS: readonly PlannedMountain[] = [
   { x: 784, y: 150, scale: 1.1, flip: true },
 ]
 
-/** Trees in the snow in front of the layout, past the lane: [x, y, scale]. */
-export const FOREGROUND_TREES: readonly [number, number, number][] = [
-  [-20, 396, 1.3],
-  [70, 382, 1],
-  [96, 420, 1.4],
-  [210, 392, 1.1],
-  [330, 430, 1.5],
-  [360, 386, 0.9],
-  [470, 404, 1.2],
-  [600, 384, 1],
-  [640, 430, 1.5],
-  [740, 396, 1.2],
-  [830, 380, 1],
-  [860, 424, 1.4],
-]
-
 /** The skating pond at the front left corner. */
 export const POND: MapPoint & { width: number; height: number } = {
   x: 86,
@@ -279,11 +272,10 @@ export const POND: MapPoint & { width: number; height: number } = {
 
 /** The lane along the front where the carriages go. */
 export const LANE: readonly MapPoint[] = [
-  { x: 160, y: 334 },
-  { x: 260, y: 326 },
-  { x: 380, y: 330 },
-  { x: 500, y: 334 },
-  { x: 640, y: 344 },
+  { x: 180, y: 302 },
+  { x: 300, y: 298 },
+  { x: 420, y: 302 },
+  { x: 500, y: 302 },
 ]
 
 /** The lights on the Christmas tree, from its base. */

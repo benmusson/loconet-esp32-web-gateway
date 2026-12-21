@@ -42,6 +42,7 @@ export default function useVillageLayout(
 ): VillageLayout {
   return useMemo(() => {
     const taken: MapBox[] = []
+    const kept: MapBox[] = []
     const placeFirst = [...numberedZones(zones)].sort(
       (a, b) => Number(b.zone.station) - Number(a.zone.station)
     )
@@ -51,9 +52,10 @@ export default function useVillageLayout(
       const scenery = zoneScenery(
         { center: span.center, label, station: zone.station },
         geometry,
-        taken
+        [...taken, ...kept]
       )
       taken.push(...scenery.taken)
+      kept.push(...scenery.keepClear)
       const kind = buildingFor(zone.name, number, zone.station)
       return { zone, number, kind, span, label, scenery }
     })

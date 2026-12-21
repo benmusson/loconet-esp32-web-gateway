@@ -14,6 +14,7 @@ describe('cameraRig', () => {
     const rig = cameraRig(phone, phoneInsets, focus, view)
     expect(rig).not.toBeNull()
     expect(rig?.zoom).toBeGreaterThan(1.3)
+    expect(rig?.screenWidth).toBe(phone.width)
     expect((rig?.zoom ?? 0) * (rig?.scale ?? 0)).toBeCloseTo(0.95)
   })
   it('stays fitted when the layout already reads well', () => {

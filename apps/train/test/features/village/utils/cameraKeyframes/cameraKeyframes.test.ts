@@ -9,6 +9,7 @@ import cameraKeyframes, {
 import { VILLAGE_TRACK } from '../../../../../src/features/village/utils/trackPoint'
 
 const rig = {
+  screenWidth: 400,
   scale: 0.5,
   view: { x: 0, y: 0 },
   zoom: 2,

@@ -1,37 +1,33 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import mapTransform from '../../utils/mapTransform'
 import './mapStationSign.css'
 
 export interface MapStationSignProps {
   text: string
   width: number
   scale: number
-  x: number
-  y: number
   current: boolean
   next: boolean
 }
 
 /**
  * A station's running-in board: a long navy board in a gold frame on two posts with ball
- * finials, the name in gold. It turns holly red while the train is there.
+ * finials, the name in gold, filling its box. It turns holly red while the train is there.
  */
 export default function MapStationSign({
   text,
   width,
   scale,
-  x,
-  y,
   current,
   next,
 }: MapStationSignProps) {
   const half = width / scale / 2
   return (
-    <g
+    <svg
       className="map-station-sign"
       data-current={current || undefined}
       data-next={next || undefined}
-      transform={`${mapTransform({ x, y })} scale(${scale})`}
+      viewBox={`${-half - 1} -17 ${half * 2 + 2} 34`}
+      aria-hidden
     >
       <path
         className="map-sign-posts"
@@ -63,6 +59,6 @@ export default function MapStationSign({
       <text className="map-sign-text" x="0" y="-2.3">
         {text}
       </text>
-    </g>
+    </svg>
   )
 }

@@ -2,6 +2,7 @@
 import type { Insets, Rect } from '../mapCamera'
 
 export interface CameraRig {
+  screenWidth: number
   scale: number
   view: { x: number; y: number }
   zoom: number
@@ -45,6 +46,7 @@ export default function cameraRig(
   const screen = (x: number) => (x - view.x) * scale * zoom
   const middleY = (focus.y + focus.height / 2 - view.y) * scale * zoom
   return {
+    screenWidth: box.width,
     scale,
     view: { x: view.x, y: view.y },
     zoom,

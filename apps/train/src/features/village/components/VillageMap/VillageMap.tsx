@@ -8,7 +8,7 @@ import {
   useInView,
   useMediaQuery,
 } from '@loconet-web-gateway/ui'
-import { useCallback, useMemo, useRef } from 'react'
+import { type CSSProperties, useCallback, useMemo, useRef } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
@@ -27,12 +27,11 @@ import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
+import MapLabels, { type LabelPart } from '../MapLabels'
 import MapLife from '../MapLife'
-import MapPlaque from '../MapPlaque'
 import MapRiver from '../MapRiver'
 import MapSky from '../MapSky'
 import MapStation from '../MapStation'
-import MapStationSign from '../MapStationSign'
 import MapTopLayer from '../MapTopLayer'
 import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
@@ -46,7 +45,16 @@ export interface VillageMapProps {
 }
 
 const SMALL_SCREEN = '(max-width: 699px)'
-const SMALL_LABELS = 1.3
+const HIGH_ON_SMALL_SCREEN = 0.3
+const LEGIBLE_SIGN_PX = 12
+const SIGN_LETTERS_PX = 13
+const MOST_SIGN_BOOST = 2.4
+
+function signBoost(rig: CameraRig | null): number {
+  if (!rig) return 1
+  const boost = LEGIBLE_SIGN_PX / (SIGN_LETTERS_PX * rig.scale)
+  return Math.min(MOST_SIGN_BOOST, Math.max(1, boost))
+}
 
 function viewBoxText({ x, y, width, height }: Rect): string {
   return [x, y, width, height].map((value) => value.toFixed(1)).join(' ')
@@ -65,21 +73,19 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  * The village at night, drawn like the real layout along the bay window: one loop with a long
  * straight at the back, rows of lit shops and houses, snowy rocks at both ends and the skating
  * pond at the front left. Each zone has its own building and nameplate beside its stretch of
- * track, the two stations have running-in boards, platforms and people waiting, gas lamps stand
- * where zones meet, snow falls and the train glides round. Where the whole layout fits only
- * small, as on a phone, the view moves in and rides along with the train while it runs. The village is drawn once; the train and what moves in the village run
- * on the compositor over it, and everything holds still while the map is off screen or the page
- * is hidden.
+ * track, each station its platform, house and running-in board, gas lamps stand where zones
+ * meet, snow falls and the train glides round. Where the whole layout fits only small, as on a
+ * phone, it sits high on the screen showing just the station boards, made larger, and the view
+ * moves in and rides along with the train while it runs, every name showing. The village is
+ * drawn once; the train and what moves in the village run on the compositor over it, and
+ * everything holds still while the map is off screen or the page is hidden.
  */
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const small = useMediaQuery(SMALL_SCREEN)
-  const layout = useVillageLayout(
-    config.zones,
-    geometry,
-    small ? SMALL_LABELS : 1
-  )
+  const layout = useVillageLayout(config.zones, geometry, 1)
   const drawing = useRef<SVGSVGElement>(null)
   const camera = useRef<HTMLDivElement>(null)
+  const labels = useRef<LabelPart[]>([])
   const layer = useRef<HTMLDivElement>(null)
   const focusGroup = useRef<SVGGElement>(null)
   const [watch, inView] = useInView<HTMLElement>()
@@ -97,11 +103,11 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const focus = useMapFocus(
     focusGroup,
     geometry,
-    `${small}:${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
+    `${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
   )
   const view =
     box.width > 0 && box.height > 0
-      ? mapCamera(box, insets, focus)
+      ? mapCamera(box, insets, focus, small ? HIGH_ON_SMALL_SCREEN : 0.5)
       : { x: 0, y: 0, width: geometry.width, height: geometry.height }
   useViewBoxFit(drawing, layer, view)
   const rigText = JSON.stringify(
@@ -116,10 +122,13 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
     (train.functions[config.lights_function] ?? false)
   const lost = train.zone === null || train.zone > config.zones.length
   const running = isTimetableRunning(train)
+  const follow = running || isMoving(train) || train.state === 'stalled'
+  const overview = rig !== null && (reduced || !follow)
   useMapCamera({
     element: camera,
+    labels,
     rig,
-    follow: running || isMoving(train) || train.state === 'stalled',
+    follow,
     config,
     geometry,
     reduced,
@@ -139,7 +148,8 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
     <figure
       ref={frame}
       className="village-map"
-      data-camera={rig ? 'follows' : 'fitted'}
+      data-view={overview ? 'overview' : 'close'}
+      style={{ '--map-sign-boost': signBoost(rig) } as CSSProperties}
       data-running={running ? 'on' : 'off'}
       data-power={isPowered(power) ? undefined : 'off'}
     >
@@ -185,30 +195,17 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
                 }))}
                 lamps={layout.lamps}
               />
-              {zones.map(({ zone, number, label, scenery, current, next }) => {
-                const Sign = zone.station ? MapStationSign : MapPlaque
-                return (
-                  <Sign
-                    key={number}
-                    {...label}
-                    {...scenery.plaque}
-                    current={current}
-                    next={next}
-                  />
-                )
-              })}
+              {zones.map(({ number, scenery: { taken } }) => (
+                <rect
+                  key={number}
+                  className="map-room"
+                  x={taken[0].x - taken[0].halfWidth}
+                  y={taken[0].y - taken[0].halfHeight}
+                  width={taken[0].halfWidth * 2}
+                  height={taken[0].halfHeight * 2}
+                />
+              ))}
             </g>
-            {stations.map(({ number, scenery }) => (
-              <MapArrival
-                key={number}
-                x={scenery.arrival.x}
-                y={scenery.arrival.y}
-                active={
-                  train.zone === number &&
-                  (train.state === 'boarding' || celebrating)
-                }
-              />
-            ))}
           </g>
         </svg>
         <div
@@ -230,6 +227,18 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
             active={active}
             reduced={reduced}
           />
+          <MapLabels zones={zones} parts={labels} />
+          {stations.map(({ number, scenery }) => (
+            <MapArrival
+              key={number}
+              x={scenery.arrival.x}
+              y={scenery.arrival.y}
+              active={
+                train.zone === number &&
+                (train.state === 'boarding' || celebrating)
+              }
+            />
+          ))}
           <MapTrain
             config={config}
             geometry={geometry}

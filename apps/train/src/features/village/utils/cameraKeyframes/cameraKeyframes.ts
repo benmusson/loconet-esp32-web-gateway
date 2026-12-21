@@ -51,9 +51,15 @@ export function followPose(
   }
 }
 
+export interface CameraPlan {
+  frames: Keyframe[]
+  poses: { offset: number; pose: CameraPose }[]
+  duration: number
+}
+
 /**
  * Keyframes that carry the camera along with the train, setting off from where it is now and
- * settling onto the train over most of a second, and how long they run.
+ * settling onto the train over most of a second, the pose at each of them, and how long they run.
  * @param path Where the front of the train is over time.
  * @param rig How the camera moves.
  * @param from Where the camera is now.
@@ -64,23 +70,27 @@ export default function cameraKeyframes(
   rig: CameraRig,
   from: CameraPose,
   geometry: TrackGeometry
-): { frames: Keyframe[]; duration: number } {
+): CameraPlan {
   const last = path[path.length - 1].ms
   const duration = Math.max(last, SETTLE_MS)
   const times =
     last >= SETTLE_MS ? path.map(({ ms }) => ms) : [0, SETTLE_MS / 2, SETTLE_MS]
-  const frames = times.map((ms) => {
+  const poses = times.map((ms) => {
     const step = path.findLast((point) => point.ms <= ms) ?? path[0]
     const target = followPose(step.fraction, rig, geometry)
     const share = ease(Math.min(1, ms / SETTLE_MS))
     return {
       offset: ms / duration,
-      transform: poseTransform({
+      pose: {
         x: from.x + (target.x - from.x) * share,
         y: from.y + (target.y - from.y) * share,
         zoom: from.zoom + (target.zoom - from.zoom) * share,
-      }),
+      },
     }
   })
-  return { frames, duration }
+  const frames = poses.map(({ offset, pose }) => ({
+    offset,
+    transform: poseTransform(pose),
+  }))
+  return { frames, poses, duration }
 }

@@ -619,3 +619,7 @@
   .map-person {
   opacity: 0;
 }
+
+.map-room {
+  fill: none;
+}
