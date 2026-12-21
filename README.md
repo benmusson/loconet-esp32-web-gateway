@@ -17,19 +17,18 @@ page works in setup mode with no internet connection.
 
 | Path | Contents |
 |---|---|
-| `main/` | The gateway firmware: LocoNet state, throttles, the control layer, the API handlers and the mapping from LocoNet state to the API's types |
-| `components/` | ESP-IDF components any ESP32 web project can use: `web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time` |
-| `apps/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
-| `generated/` | Everything generated from `apps/` and `packages/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
-| `tools/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files; `npm run test:host`, which runs the host tests and the contract check |
+| `firmware/` | The ESP-IDF project: `main/` wires the gateway together, `components/` holds the LocoNet state, the train's timetable engine, the API handlers and the components any ESP32 web project can use (`web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time`), and `test/` the host tests and the API contract fixtures |
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
-| `apps/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
-| `packages/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
-| `apps/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
-| `packages/ui/` | React components, hooks and theme for device web UIs |
-| `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
-| `flasher/` | The browser flasher page, published with each release |
+| `packages/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
+| `packages/common/` | Code both apps share: the gateway connection, API requests, the Christmas theme |
+| `kit/api-tools/` | Turns a TypeBox API definition into OpenAPI 3.1, C structs with JSON codecs, an ESP-IDF route layer and a typed TypeScript client |
+| `kit/ui/` | React components, hooks and theme for device web UIs |
+| `tools/generate/` | `npm run generate`, which writes `generated/`, and the CMake check that keeps the build from using stale files |
+| `tools/host-tests/` | `npm run test:host`, which runs the host tests and the contract check |
+| `tools/sim/` | A simulated gateway: the API and live WebSocket with a train going round, no hardware needed |
+| `tools/flasher/` | The browser flasher page, published with each release |
+| `generated/` | Everything generated from `packages/`, `kit/` and `apps/`: the API's C files, the client's operations table, the OpenAPI document and the built web apps. Committed, never edited by hand |
 | `hardware/` | The board's design files, datasheets and reference |
 
 ## Install
@@ -41,7 +40,7 @@ Command Station's System page: download `loconet-esp32-web-gateway.bin` from the
 Firmware.
 
 A tag starting with `v` runs every check and build, then makes a release with the app image, a merged image
-for flashing at 0x0 and `flash_args`, and publishes the flasher page from `flasher/`.
+for flashing at 0x0 and `flash_args`, and publishes the flasher page from `tools/flasher/`.
 
 ## Build and flash
 
@@ -157,7 +156,7 @@ Invoke-RestMethod -Method Delete "$gateway/api/throttles/3"
 
 ## Development
 
-Working on the UI or the API needs Node.js 24. After changing anything in `apps/` or `packages/`, run
+Working on the UI or the API needs Node.js 24. After changing anything in `apps/`, `packages/` or `kit/`, run
 `npm run generate` and commit what it changes in `generated/`:
 
 - `generated/c/`: `api_types.h` and `api_types.c` hold a struct or enum for each schema and the functions that
@@ -177,7 +176,7 @@ as it is. When they don't and npm is installed, it runs `npm ci` if needed and `
 npm it stops with `API or UI sources changed: run npm run generate`. CI fails when `npm run generate`
 changes anything in `generated/`.
 
-The web apps call the API through `gateway` in `apps/common`, which `createClient` builds from the route
+The web apps call the API through `gateway` in `packages/common`, which `createClient` builds from the route
 table's types and the operations table, imported as `@loconet-gateway/api/operations`. The table holds only
 each operation's method and path, so the apps don't bundle the schemas.
 
@@ -198,7 +197,7 @@ $env:GATEWAY = "http://loconet-gw.local"
 npm run dev -w @loconet-gateway/train
 ```
 
-Or against the simulated gateway in `apps/sim`. It answers every route of the API, checking path
+Or against the simulated gateway in `tools/sim`. It answers every route of the API, checking path
 parameters and bodies against the schemas as the firmware does, sends the live WebSocket and runs
 the firmware's train logic (timetable, estimates, stall timeouts and opening hours) on a loop of
 eight zones. It also serves the apps built by `npm run generate`. It takes these flags:
@@ -223,7 +222,7 @@ API schemas.
 
 ### Adding an endpoint
 
-1. Add the schemas to `apps/api/src/schemas` and the route to a file in `apps/api/src/routes`. A route that
+1. Add the schemas to `packages/api/src/schemas` and the route to a file in `packages/api/src/routes`. A route that
    takes a body or path parameters needs a 400 response. Every string the gateway receives needs a
    `maxLength` and every array a `maxItems`; generation stops and names the field when one is missing.
 2. Run `npm run generate`. The new operation is now on `gateway`, with its parameters, body and response
@@ -255,7 +254,7 @@ tagged union, such as `ApiEvent`.
 The structs are encoded and decoded by the `api_codec` component from field tables in
 `generated/c/api_types.c`. Decoding
 checks every bound the schema gives; string lengths are counted in bytes. The C codec checks the patterns
-listed in `packages/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
+listed in `kit/api-tools/src/utils/knownPatterns`, and generation stops on any other. A struct the
 gateway receives gets an `api_<name>_default` constant when its schema gives defaults, and when every field has
 one, a lenient decoder that keeps the default of a missing field. The train's settings are an `ApiTrainConfig`, its defaults
 are `api_train_config_default`, and its saved settings are read leniently after `main/train_saved_migrate.c` has

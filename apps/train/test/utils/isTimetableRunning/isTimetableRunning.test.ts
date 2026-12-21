@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { train } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { train } from '../../../../common/test/fixtures'
 import isTimetableRunning from '../../../src/utils/isTimetableRunning'
 
 describe('isTimetableRunning', () => {

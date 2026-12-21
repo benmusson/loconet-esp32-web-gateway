@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { throttle, train } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { throttle, train } from '../../../../common/test/fixtures'
 import liveThrottle from '../../../src/utils/liveThrottle'
 
 describe('liveThrottle', () => {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { trainConfig } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { trainConfig } from '../../../../common/test/fixtures'
 import quickButtons from '../../../src/utils/quickButtons'
 
 describe('quickButtons', () => {

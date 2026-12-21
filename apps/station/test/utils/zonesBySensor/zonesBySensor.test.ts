@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { trainConfig } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { trainConfig } from '../../../../common/test/fixtures'
 import zonesBySensor from '../../../src/utils/zonesBySensor'
 
 describe('zonesBySensor', () => {

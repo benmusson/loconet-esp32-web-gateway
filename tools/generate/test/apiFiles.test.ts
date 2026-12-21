@@ -13,7 +13,7 @@ describe('apiFiles', () => {
     ]) {
       expect(String(text).split('\n').slice(0, 3)).toEqual([
         '/* SPDX-License-Identifier: GPL-3.0-or-later */',
-        '/* Generated from apps/api/src by npm run generate. Do not edit. */',
+        '/* Generated from packages/api/src by npm run generate. Do not edit. */',
         `/* Input sha256: ${hash} */`,
       ])
     }

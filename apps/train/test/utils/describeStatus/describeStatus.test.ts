@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { train, trainConfig } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { train, trainConfig } from '../../../../common/test/fixtures'
 import describeStatus from '../../../src/utils/describeStatus'
 import { trip } from '../../trip'
 

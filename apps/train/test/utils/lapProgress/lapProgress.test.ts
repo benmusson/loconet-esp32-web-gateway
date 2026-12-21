@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { trainConfig } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { trainConfig } from '../../../../common/test/fixtures'
 import lapProgress from '../../../src/utils/lapProgress'
 
 const zones = trainConfig().zones.slice(0, 3)

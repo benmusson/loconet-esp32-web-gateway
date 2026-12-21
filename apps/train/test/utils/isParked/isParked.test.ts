@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { train, trainConfig } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { train, trainConfig } from '../../../../common/test/fixtures'
 import isParked from '../../../src/utils/isParked'
 
 const config = trainConfig()

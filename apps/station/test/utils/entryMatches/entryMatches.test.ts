@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { packet } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { packet } from '../../../../common/test/fixtures'
 import type { LogEntry } from '../../../src/store'
 
 function entry(

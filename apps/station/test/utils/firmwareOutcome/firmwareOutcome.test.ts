@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { status } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { status } from '../../../../common/test/fixtures'
 import firmwareOutcome from '../../../src/utils/firmwareOutcome'
 
 const before = { version: '1.0.0', partition: 'ota_0' }

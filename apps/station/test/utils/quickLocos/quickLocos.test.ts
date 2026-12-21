@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { slot, throttle } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { slot, throttle } from '../../../../common/test/fixtures'
 import quickLocos from '../../../src/utils/quickLocos'
 
 describe('quickLocos', () => {

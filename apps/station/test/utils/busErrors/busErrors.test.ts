@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { status } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { status } from '../../../../common/test/fixtures'
 import busErrors from '../../../src/utils/busErrors'
 
 describe('busErrors', () => {

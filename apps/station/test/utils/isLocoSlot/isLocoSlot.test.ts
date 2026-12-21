@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { slot } from '@loconet-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import { slot } from '../../../../common/test/fixtures'
 import isLocoSlot from '../../../src/utils/isLocoSlot'
 
 describe('isLocoSlot', () => {

@@ -13,7 +13,7 @@ export interface ApiFiles {
 
 function notice(hash: string): string[] {
   return [
-    'Generated from apps/api/src by npm run generate. Do not edit.',
+    'Generated from packages/api/src by npm run generate. Do not edit.',
     `Input sha256: ${hash}`,
   ]
 }
