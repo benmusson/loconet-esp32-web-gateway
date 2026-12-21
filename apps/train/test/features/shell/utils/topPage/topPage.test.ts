@@ -9,6 +9,7 @@ describe('topPage', () => {
     expect(topPage('/settings')).toBe('settings')
     expect(topPage('/settings/places/2')).toBe('settings')
     expect(topPage('/setup')).toBe('setup')
+    expect(topPage('/drive')).toBe('drive')
   })
   it('falls back to home for a path it does not know', () => {
     expect(topPage('/season')).toBe('home')

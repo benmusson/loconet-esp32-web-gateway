@@ -7,6 +7,7 @@ import App from '../components/App'
 
 const settingsPages = () => import('../../../pages/Settings')
 const setupPage = () => import('../../../pages/Setup')
+const drivePage = () => import('../../../pages/Drive')
 
 type SettingsPages = Awaited<ReturnType<typeof settingsPages>>
 
@@ -21,8 +22,9 @@ async function settingsLoaded() {
 
 /**
  * The app's routes: home at the root, the settings with a page for the speeds and chances, the
- * clock, the test lap, each place and each button, and the first-time setup. The settings and the
- * setup load on first use, and wait for the train settings before they open.
+ * clock, the test lap, each place and each button, the first-time setup, and driving the train by
+ * hand. The settings, the setup and driving load on first use, and wait for the train settings
+ * before they open.
  */
 export const routes: RouteObject[] = [
   {
@@ -64,6 +66,12 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        id: 'drive',
+        path: 'drive',
+        loader: settingsLoaded,
+        lazy: async () => ({ Component: (await drivePage()).default }),
+      },
+      {
         id: 'setup',
         path: 'setup',
         loader: settingsLoaded,
@@ -74,8 +82,9 @@ export const routes: RouteObject[] = [
   },
 ]
 
-/** Load the settings and setup pages ahead of time, so they open without waiting. */
+/** Load the settings, setup and driving pages ahead of time, so they open without waiting. */
 export function preloadPages(): void {
   settingsPages()
   setupPage()
+  drivePage()
 }

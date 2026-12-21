@@ -25,8 +25,8 @@ export interface SetupOutlet {
 
 /**
  * The Christmas Train app: the railway station on one fixed home screen that stays put, with the
- * settings and the first-time setup rising over it, and the setup opened by itself while the
- * train has never been set up.
+ * settings and the first-time setup rising over it, driving pushed in over it from the side, and
+ * the setup opened by itself while the train has never been set up.
  */
 export default function App() {
   const { pathname } = useLocation()
@@ -63,7 +63,11 @@ export default function App() {
       </div>
       <AnimatePresence initial={false} custom={change}>
         {covered && (
-          <RoutePage key={page} motion="sheet" change={change}>
+          <RoutePage
+            key={page}
+            motion={page === 'drive' ? 'slide' : 'sheet'}
+            change={change}
+          >
             {outlet}
           </RoutePage>
         )}

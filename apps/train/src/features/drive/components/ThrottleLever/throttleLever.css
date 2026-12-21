@@ -1,0 +1,158 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.throttle {
+  --handle: 52px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: var(--ui-space-3);
+  height: var(--throttle-height, 280px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.throttle[data-disabled] {
+  opacity: 0.45;
+}
+
+.throttle-notches {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.throttle-notches > li {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--notch) * (100% - var(--handle)) + var(--handle) / 2);
+  translate: 0 50%;
+}
+
+.throttle-notch {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 var(--ui-space-2);
+  border: 0;
+  background: none;
+  color: var(--board-dim);
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-callout);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.throttle-notch::after {
+  content: "";
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.throttle-notch[data-reached] {
+  color: var(--gaslight);
+}
+
+.throttle-notch:disabled {
+  cursor: default;
+}
+
+.throttle-slot {
+  position: relative;
+  padding: calc(var(--handle) / 2) 0;
+  border: 1px solid var(--board-edge);
+  border-radius: var(--ui-radius-panel);
+  background:
+    radial-gradient(circle at 50% 0%, rgb(255 236 190 / 0.06), transparent 70%),
+    var(--board-surface);
+  box-shadow:
+    inset 0 2px 8px rgb(0 0 0 / 0.6),
+    0 1px 0 rgb(255 238 204 / 0.08);
+}
+
+.throttle-track {
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+}
+
+.throttle-track::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--handle) / -4);
+  bottom: calc(var(--handle) / -4);
+  left: calc(50% - 6px);
+  width: 12px;
+  border-radius: var(--ui-radius-full);
+  background: #050403;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.9);
+}
+
+.throttle-glow {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: calc(var(--lever) * 100%);
+  border-radius: var(--ui-radius-full);
+  background: linear-gradient(to top, var(--holly), var(--gaslight));
+  box-shadow: 0 0 12px color-mix(in oklab, var(--gaslight) 60%, transparent);
+  transition: height 0.18s var(--ui-ease-out);
+}
+
+.throttle-handle {
+  position: absolute;
+  bottom: calc(var(--lever) * 100% - var(--handle) / 2);
+  left: 8px;
+  right: 8px;
+  height: var(--handle);
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 9px,
+      rgb(80 52 16 / 0.35) 9px 11px
+    ),
+    linear-gradient(to bottom, #f6dd97, #c99a45 55%, #8d6527);
+  box-shadow:
+    0 6px 14px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 248 220 / 0.7),
+    inset 0 -2px 0 rgb(70 44 10 / 0.5);
+  cursor: grab;
+  transition: bottom 0.18s var(--ui-ease-out);
+}
+
+.throttle-handle::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 9px);
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #e65a4c,
+    var(--holly) 60%,
+    #6a1510
+  );
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.throttle[data-dragging] :is(.throttle-handle, .throttle-glow) {
+  transition: none;
+}
+
+.throttle[data-dragging] .throttle-handle {
+  cursor: grabbing;
+}
+
+.throttle-handle[data-focus-visible] {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 3px;
+}

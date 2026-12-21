@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from 'react'
 
 import DepartureBoard from '../../features/board/components/DepartureBoard'
-import DriveByHand from '../../features/drive/components/DriveByHand'
+import DriveEntry from '../../features/drive/components/DriveEntry'
 import FunctionKeys from '../../features/drive/components/FunctionKeys'
 import MainAction from '../../features/drive/components/MainAction'
 import StatusPanel from '../../features/status/components/StatusPanel'
@@ -54,22 +54,24 @@ export default function HomeWide({
           left: safe.left + beside + GAP,
         }}
       />
-      <div ref={sideRef} className="home-side">
-        <div className="home-side-status">
-          <StatusPanel train={train} config={config} accessory={menu} />
-          {notices}
-        </div>
-        <div className="home-side-board">
-          <DepartureBoard train={train} config={config} />
-          <GlassPanel className="home-facts">
-            <TrainFacts train={train} />
-          </GlassPanel>
+      <div className="home-side">
+        <div ref={sideRef} className="home-side-content">
+          <div className="home-side-status">
+            <StatusPanel train={train} config={config} accessory={menu} />
+            {notices}
+          </div>
+          <div className="home-side-board">
+            <DepartureBoard train={train} config={config} />
+            <GlassPanel className="home-facts">
+              <TrainFacts train={train} />
+            </GlassPanel>
+          </div>
         </div>
       </div>
       <div ref={barRef} className="home-bar">
         <MainAction train={train} config={config} />
         <FunctionKeys train={train} buttons={trainButtons(config)} />
-        <DriveByHand train={train} config={config} />
+        <DriveEntry compact />
       </div>
     </div>
   )

@@ -5,7 +5,7 @@ import { Tray, useElementSize, useSafeArea } from '@loconet-web-gateway/ui'
 import { type ReactNode, useCallback, useState } from 'react'
 
 import DepartureBoard from '../../features/board/components/DepartureBoard'
-import DriveByHand from '../../features/drive/components/DriveByHand'
+import DriveEntry from '../../features/drive/components/DriveEntry'
 import FunctionKeys from '../../features/drive/components/FunctionKeys'
 import MainAction from '../../features/drive/components/MainAction'
 import StatusPanel from '../../features/status/components/StatusPanel'
@@ -25,8 +25,8 @@ const GAP = 8
 
 /**
  * The station on a phone: the village fills the screen, the status floats over the sky, and a
- * tray at the bottom holds what everyone needs (the main action and the train's keys). Pulled up,
- * it shows the departure board, then driving by hand and the night's trips.
+ * tray at the bottom holds what everyone needs (the main action, the train's keys and the way in
+ * to driving it yourself). Pulled up, it shows the departure board, then the night's trips.
  */
 export default function HomePhone({
   train,
@@ -87,6 +87,7 @@ export default function HomePhone({
             train={train}
             buttons={buttons.slice(0, KEYS_AT_HAND)}
           />
+          <DriveEntry />
         </div>
         <div ref={boardRef} className="home-tray-section">
           <DepartureBoard train={train} config={config} />
@@ -97,7 +98,6 @@ export default function HomePhone({
             buttons={buttons.slice(KEYS_AT_HAND)}
             label="More train buttons"
           />
-          <DriveByHand train={train} config={config} folded={false} />
           <TrainFacts train={train} />
         </div>
       </Tray>
