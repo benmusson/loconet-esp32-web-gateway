@@ -5,6 +5,7 @@
 
 #include "sdkconfig.h"
 #include "web_server.h"
+#include "web_server_sessions.h"
 
 #define WEB_SERVER_FRAME_DISCARD_SIZE 128
 
@@ -32,6 +33,14 @@ size_t web_server_websocket_count(const httpd_handle_t server) {
         if (web_server_is_websocket(server, fds[i])) websockets++;
     }
     return websockets;
+}
+
+void web_server_websocket_outrank_requests(const httpd_handle_t server) {
+    int fds[CONFIG_LWIP_MAX_SOCKETS];
+    const size_t clients = web_server_clients(server, fds);
+    for (size_t i = 0; i < clients; i++) {
+        if (web_server_is_websocket(server, fds[i])) httpd_sess_update_lru_counter(server, fds[i]);
+    }
 }
 
 static httpd_ws_frame_t web_server_text_frame(const char *const text, const size_t size) {

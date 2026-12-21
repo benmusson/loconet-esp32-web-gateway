@@ -35,9 +35,10 @@ extern const WebServerAsset web_server_assets[];
 extern const size_t web_server_asset_count;
 
 /**
- * @brief Start the server on port 80. Every response closes its connection except WebSockets, and
- *        the least recently used session is dropped when all sockets are taken. OPTIONS preflights
- *        are answered for every path.
+ * @brief Start the server on port 80. Connections stay open for more requests and send without
+ *        Nagle's delay. When all sockets are taken the server closes the least recently used session,
+ *        and WebSocket sessions count as used by every request, so idle keep-alive connections go first.
+ *        The server answers OPTIONS preflights for every path.
  * @param out Receives the server.
  */
 esp_err_t web_server_start(httpd_handle_t *out);

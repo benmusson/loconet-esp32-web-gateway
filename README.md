@@ -219,6 +219,11 @@ npm run dev -w @loconet-web-gateway/train
 `npm test -w @loconet-web-gateway/sim` checks every response and event the simulator sends against the
 API schemas.
 
+`npm run bench -w @loconet-web-gateway/train -- http://10.200.0.92 http://loconet-gw.local --runs 7` loads the
+Christmas Train app from a gateway in WebKit at iPhone size and in Chromium, each run in a new profile and then
+again from its cache, and prints the median, minimum and maximum of each step from the name lookup to the train
+on the map.
+
 ### Adding an endpoint
 
 1. Add the schemas to `packages/api/src/schemas` and the route to a file in `packages/api/src/routes`. A route that
