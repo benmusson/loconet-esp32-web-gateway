@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 const texts: Record<number, [string, string]> = {
   200: ['200 OK', 'ok'],
   201: ['201 Created', 'created'],

@@ -11,15 +11,10 @@
     "./operations": "./src/operations.ts"
   },
   "scripts": {
-    "build": "tsc",
     "test": "vitest run"
   },
   "dependencies": {
     "@esp32-web/api-tools": "*",
     "@sinclair/typebox": "0.34.52"
-  },
-  "devDependencies": {
-    "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
   }
 }

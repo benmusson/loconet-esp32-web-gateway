@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * Seconds left as they show on a countdown: `45` under a minute, `1:05` from a minute up.
  * @param seconds Whole seconds left.

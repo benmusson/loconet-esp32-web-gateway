@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { JsonObject } from '../../types'
 
 /** A schema as a JSON object, keeping the identity of the TypeBox object it came from. */

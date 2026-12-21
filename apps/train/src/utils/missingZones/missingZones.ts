@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-gateway/api'
 
 export interface MissingZone {

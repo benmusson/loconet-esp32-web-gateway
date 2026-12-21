@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type TrackGeometry, trackLength } from '../trackPoint'
 
 export const TUNNEL_LENGTH = 64

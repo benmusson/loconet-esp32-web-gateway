@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import squareLayout, { TREE_LIGHTS } from '../../utils/squareLayout'
 import type { TrackGeometry } from '../../utils/trackPoint'
 

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A copy of a list with one item swapped for another.
  * @param list The list.

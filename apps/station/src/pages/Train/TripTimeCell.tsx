@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { formatDuration } from '@loconet-gateway/common'
+import { formatDuration, formatLocalTime } from '@loconet-gateway/common'
 
-import formatLocalTime from '../../utils/formatLocalTime'
-import formatTimeOfDay from '../../utils/formatTimeOfDay'
 import type { TripTime } from '../../utils/tripTime'
 
 /**
@@ -18,9 +16,7 @@ export default function TripTimeCell({ time }: { time: TripTime | null }) {
   }
   return (
     <td data-align="end">
-      <span className="trip-clock">
-        {formatLocalTime(formatTimeOfDay(time.at))}
-      </span>
+      <span className="trip-clock">{formatLocalTime(new Date(time.at))}</span>
       <span className="trip-left">
         {time.left > 0 ? `in ${formatDuration(time.left)}` : 'due'}
       </span>

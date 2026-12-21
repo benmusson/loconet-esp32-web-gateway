@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * A little drawing of a train being set on the rails, its lamp facing the way it goes.
  */

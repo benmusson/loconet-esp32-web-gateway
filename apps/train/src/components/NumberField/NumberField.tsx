@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Field } from '@esp32-web/ui'
 
 import NumberInput from '../NumberInput'

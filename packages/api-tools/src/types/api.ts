@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TSchema } from '@sinclair/typebox'
 
 export type HttpMethod = 'get' | 'put' | 'post' | 'patch' | 'delete'

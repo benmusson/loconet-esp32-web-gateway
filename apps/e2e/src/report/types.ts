@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /** A measured value held to a budget. */
 export interface Check {
   name: string

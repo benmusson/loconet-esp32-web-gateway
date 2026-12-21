@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Card, Switch, useAsyncAction } from '@esp32-web/ui'
 import { ErrorText } from '@loconet-gateway/common'
 import { useEffect, useState } from 'react'

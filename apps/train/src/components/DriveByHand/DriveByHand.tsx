@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Slider, ToggleGroup, useAsyncAction } from '@esp32-web/ui'
 import type { Direction, TrainConfig, TrainStatus } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'

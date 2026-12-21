@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import useMapGeometry from '../../hooks/useMapGeometry'
 import DepartureBoardFace from '../DepartureBoardFace'
 

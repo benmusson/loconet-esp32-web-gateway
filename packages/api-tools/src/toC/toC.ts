@@ -1,8 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import toCModel from '../toCModel'
 import toCRoutes from '../toCRoutes'
 import toCTypes from '../toCTypes'
 import type { ApiDefinition } from '../types'
-import { fileHeader } from '../utils/cText'
+import fileHeader from '../utils/fileHeader'
 
 /** The generated C files, by file name. */
 export type CFiles = {

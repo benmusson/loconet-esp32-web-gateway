@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CSSProperties } from 'react'
 
 import type { BuildingKind } from '../../utils/buildingFor'

@@ -1,7 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainFunction } from '@loconet-gateway/api'
+import { trainButtons } from '@loconet-gateway/common'
 
 import functionIcon from '../functionIcon'
-import trainButtons from '../trainButtons'
 
 /**
  * The buttons worth keeping at hand on a phone: the lights and the bell, in the order

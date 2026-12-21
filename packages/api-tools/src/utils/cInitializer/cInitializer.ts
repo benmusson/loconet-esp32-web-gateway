@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CField, CStruct, CValue, Json, JsonObject } from '../../types'
 import { constantName, hasFlag, hasMember } from '../cSymbols'
 import { cString } from '../cText'

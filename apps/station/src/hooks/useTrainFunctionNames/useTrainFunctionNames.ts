@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import { trainButtons } from '@loconet-gateway/common'
 import { useMemo } from 'react'
-import trainButtons from '../../utils/trainButtons'
 import useTrainConfig from '../useTrainConfig'
 
 /**

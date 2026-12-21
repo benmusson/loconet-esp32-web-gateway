@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { defineApi } from '@esp32-web/api-tools'
 
 import { eventRoutes } from './routes/events'

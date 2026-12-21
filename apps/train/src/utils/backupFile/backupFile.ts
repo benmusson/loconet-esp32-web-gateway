@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-gateway/api'
 
 export const BACKUP_KIND = 'christmas-train-settings'

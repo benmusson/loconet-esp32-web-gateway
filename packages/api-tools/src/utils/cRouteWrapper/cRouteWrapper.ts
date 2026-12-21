@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CRoute } from '../../types'
 import { cIf, cList } from '../cLayout'
 import { constantPrefix, functionPrefix, typeName } from '../cSymbols'

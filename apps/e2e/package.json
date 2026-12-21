@@ -5,7 +5,6 @@
   "description": "Smoothness tests for both apps on emulated phones and a desktop: scrolling, page changes, idle cost and viewport changes, measured against budgets.",
   "type": "module",
   "scripts": {
-    "build": "tsc",
     "smooth": "playwright test"
   },
   "devDependencies": {

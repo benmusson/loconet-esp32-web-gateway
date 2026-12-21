@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CEnum, CField, CList, CNamed, CStruct, CUnion } from '../../types'
 import { cList } from '../cLayout'
 import { memberName } from '../cNames'

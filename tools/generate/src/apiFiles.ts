@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { toC, toOpenApi, toTsOperations } from '@esp32-web/api-tools'
 import { api } from '@loconet-gateway/api'
 

@@ -13,7 +13,6 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc",
     "test": "vitest run"
   },
   "peerDependencies": {

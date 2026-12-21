@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Card } from '@esp32-web/ui'
 import type { TrainConfig, TrainZone } from '@loconet-gateway/api'
 import { ZONE_LIMIT } from '../../utils/configLimits'

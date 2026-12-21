@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { defineRoutes } from '@esp32-web/api-tools'
 
 import { Status } from '../schemas'

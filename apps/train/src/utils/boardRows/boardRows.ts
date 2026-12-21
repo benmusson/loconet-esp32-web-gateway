@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainTrip } from '@loconet-gateway/api'
+import { formatLocalTime, zoneName } from '@loconet-gateway/common'
 
 import { type BoardClock, default as boardClock } from '../boardClock'
-import formatClock from '../formatClock'
 import tripClock from '../tripClock'
 import tripKind from '../tripKind'
-import zoneName from '../zoneName'
 
 export interface BoardRow {
   key: string
@@ -35,9 +35,9 @@ export default function boardRows(
     return {
       key: `${index}-${trip.from}-${trip.to}`,
       departs: departs && boardClock(departs, locale),
-      to: zoneName(config, trip.to),
+      to: zoneName(config.zones, trip.to),
       kind: tripKind(trip, config.zones.length),
-      arrives: arrives && `about ${formatClock(arrives, locale)}`,
+      arrives: arrives && `about ${formatLocalTime(arrives, locale)}`,
     }
   })
 }

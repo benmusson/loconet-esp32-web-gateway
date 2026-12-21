@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /** The content type of a body or response that gives no other. */
 export const jsonContentType = 'application/json'
 

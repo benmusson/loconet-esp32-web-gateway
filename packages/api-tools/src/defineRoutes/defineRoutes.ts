@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiRoute } from '../types'
 
 /** A route without its tag, which defineRoutes gives it. */

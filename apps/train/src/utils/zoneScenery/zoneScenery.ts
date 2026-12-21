@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import offsetPoint from '../offsetPoint'
 import trackPoint, { type TrackGeometry } from '../trackPoint'
 import zoneSpan from '../zoneSpan'

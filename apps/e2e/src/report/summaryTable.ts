@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { withinBudget } from './checks.ts'
 import type { ScenarioResult } from './types.ts'
 

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CField, CIntegerType, CStruct, CValue } from '../../types'
 import { snakeCase, upperCase } from '../cNames'
 

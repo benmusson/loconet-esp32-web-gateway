@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CApi, CReply, CRoute } from '../types'
 import { cList } from '../utils/cLayout'
 import cRouteWrappers, { isWrapped, wrapperName } from '../utils/cRouteWrapper'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ScenarioResult } from './types.ts'
 
 /** A measurement over budget for a reason written up in FINDINGS.md, left for later. */

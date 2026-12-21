@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Card, Slider } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+import { ErrorText, trainButtons } from '@loconet-gateway/common'
 
 import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
 import useTrainDriver from '../../hooks/useTrainDriver'
 import { SPEED_MAX } from '../../utils/clampSpeed'
-import trainButtons from '../../utils/trainButtons'
 import TrainFunctionButton from './TrainFunctionButton'
 
 export interface TrainDriveCardProps {
@@ -20,7 +19,7 @@ export interface TrainDriveCardProps {
  */
 export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
   const driver = useTrainDriver(train)
-  const buttons = trainButtons(config)
+  const buttons = config ? trainButtons(config) : []
   const limit = config?.speed_limit ?? SPEED_MAX
 
   return (

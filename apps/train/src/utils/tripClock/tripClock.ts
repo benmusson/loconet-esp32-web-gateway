@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * When a departure or arrival the gateway estimated falls, as a date, or null without an
  * estimate.

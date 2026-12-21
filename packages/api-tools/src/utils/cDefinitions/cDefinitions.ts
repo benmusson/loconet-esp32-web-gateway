@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CEnum, CList, CStruct, CUnion } from '../../types'
 import structLines from '../cInitializer'
 import { cList } from '../cLayout'

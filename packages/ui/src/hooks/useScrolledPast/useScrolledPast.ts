@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useEffect, useState } from 'react'
+import useIntersection from '../useIntersection'
 
 /**
  * Whether the page has scrolled past an element, so it is above the top of the viewport or hidden
@@ -10,19 +10,10 @@ import { useEffect, useState } from 'react'
 export default function useScrolledPast<T extends Element>(
   pinnedHeight = 0
 ): [(element: T | null) => void, boolean] {
-  const [element, setElement] = useState<T | null>(null)
-  const [past, setPast] = useState(false)
-  useEffect(() => {
-    if (!element) return
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setPast(
-          !entry.isIntersecting && entry.boundingClientRect.top < pinnedHeight
-        ),
-      { rootMargin: `-${pinnedHeight}px 0px 0px 0px` }
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [element, pinnedHeight])
-  return [setElement, past]
+  const [watch, entry] = useIntersection<T>(`-${pinnedHeight}px 0px 0px 0px`)
+  const past =
+    entry !== null &&
+    !entry.isIntersecting &&
+    entry.boundingClientRect.top < pinnedHeight
+  return [watch, past]
 }

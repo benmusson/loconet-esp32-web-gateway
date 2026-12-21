@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The names of the `{parameters}` in a route path.
  * @param path A path such as `/api/slots/{slot}`.

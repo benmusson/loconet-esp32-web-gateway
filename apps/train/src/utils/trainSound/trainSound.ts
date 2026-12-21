@@ -1,7 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import { trainButtons } from '@loconet-gateway/common'
 
 import functionIcon from '../functionIcon'
-import trainButtons from '../trainButtons'
 
 export type TrainSound = 'bell' | 'whistle' | 'puff'
 

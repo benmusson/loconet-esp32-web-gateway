@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Card, Table, useNow, useReceivedAt } from '@esp32-web/ui'
 import type { TrainStatus, TrainZone } from '@loconet-gateway/api'
+import { zoneName } from '@loconet-gateway/common'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import StationIcon from '../../components/StationIcon'
@@ -8,7 +9,6 @@ import directionLabel from '../../utils/directionLabel'
 import numberedTrips from '../../utils/numberedTrips'
 import paceLabel from '../../utils/paceLabel'
 import tripTime from '../../utils/tripTime'
-import zoneName from '../../utils/zoneName'
 import TripTimeCell from './TripTimeCell'
 
 export interface TimetableProps {

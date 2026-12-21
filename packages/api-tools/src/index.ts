@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export { default as createClient } from './createClient'
 export { default as defineApi } from './defineApi'
 export { default as defineRoutes } from './defineRoutes'

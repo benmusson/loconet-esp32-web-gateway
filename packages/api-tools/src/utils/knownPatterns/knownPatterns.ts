@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The string patterns the C codec checks, by their regular expression, with the api_codec symbol that checks each.
  * A schema with any other pattern fails generation.

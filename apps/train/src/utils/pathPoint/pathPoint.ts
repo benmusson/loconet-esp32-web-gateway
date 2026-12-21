@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import loopGap from '../loopGap'
 import type { PathPoint } from '../trainPath'
 

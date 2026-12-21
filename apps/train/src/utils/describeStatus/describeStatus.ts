@@ -1,13 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type {
   Power,
   TrainConfig,
   TrainProblem,
   TrainStatus,
 } from '@loconet-gateway/api'
+import { zoneName } from '@loconet-gateway/common'
 
 import finishStation from '../finishStation'
 import isPowered from '../isPowered'
-import zoneName from '../zoneName'
 
 export type StatusTone = 'idle' | 'moving' | 'waiting' | 'problem'
 export type StatusProblem = 'power' | 'stall' | 'help' | null
@@ -80,7 +81,7 @@ function problemStory(
   }
   if (train.state !== 'stalled') return null
   const next =
-    train.next_zone === null ? null : zoneName(config, train.next_zone)
+    train.next_zone === null ? null : zoneName(config.zones, train.next_zone)
   return {
     headline: next
       ? `The train hasn't reached ${next}`
@@ -92,7 +93,7 @@ function problemStory(
 
 function runningHeadline(train: TrainStatus, config: TrainConfig): string {
   if (train.zone === null) return 'On the way'
-  const here = zoneName(config, train.zone)
+  const here = zoneName(config.zones, train.zone)
   const leaving =
     config.zones[train.zone - 1]?.station &&
     train.timetable[0]?.from === train.zone
@@ -120,12 +121,12 @@ export default function describeStatus(
   const timetable = train.mode === 'timetable'
   const stopZone = timetable ? finishStation(config, train) : null
   const ahead = {
-    nextStop: stopZone === null ? null : zoneName(config, stopZone),
+    nextStop: stopZone === null ? null : zoneName(config.zones, stopZone),
     nextStopZone: stopZone,
     detail: null,
     problem: null,
   }
-  const here = train.zone === null ? null : zoneName(config, train.zone)
+  const here = train.zone === null ? null : zoneName(config.zones, train.zone)
 
   if (train.mode === 'manual' && train.state !== 'stopped') {
     return { ...ahead, ...quiet, headline: 'Driving by hand', tone: 'moving' }

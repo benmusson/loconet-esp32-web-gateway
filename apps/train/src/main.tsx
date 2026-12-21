@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import '@esp32-web/ui/theme.css'
 import '@loconet-gateway/common/christmas.css'
 import './theme/victorian.css'

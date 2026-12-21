@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CModel, CNamed, CStruct } from '../types'
 import cDeclarations from '../utils/cDeclarations'
 import {

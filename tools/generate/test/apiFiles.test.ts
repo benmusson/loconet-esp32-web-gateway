@@ -6,19 +6,17 @@ describe('apiFiles', () => {
   const hash = 'a'.repeat(64)
   const files = apiFiles(hash)
 
-  it('marks each C file as generated after its license line', () => {
-    for (const text of Object.values(files.c)) {
+  it('marks each file as generated after its license line', () => {
+    for (const text of [
+      ...Object.values(files.c),
+      ...Object.values(files.ts),
+    ]) {
       expect(String(text).split('\n').slice(0, 3)).toEqual([
         '/* SPDX-License-Identifier: GPL-3.0-or-later */',
         '/* Generated from apps/api/src by npm run generate. Do not edit. */',
         `/* Input sha256: ${hash} */`,
       ])
     }
-  })
-  it('marks the operations module as generated', () => {
-    expect(String(files.ts['operations.ts'])).toMatch(
-      /^\/\/ Generated from apps\/api\/src by npm run generate\. Do not edit\.\n\/\/ Input sha256: a{64}\n/
-    )
   })
   it('writes the OpenAPI document as indented JSON', () => {
     expect(JSON.parse(files.openApi).openapi).toMatch(/^3\.1/)

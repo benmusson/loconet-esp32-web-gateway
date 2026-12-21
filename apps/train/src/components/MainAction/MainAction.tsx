@@ -1,6 +1,7 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Icon, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+import { ErrorText, zoneName } from '@loconet-gateway/common'
 
 import useTrain from '../../hooks/useTrain'
 import {
@@ -11,7 +12,6 @@ import {
 } from '../../store'
 import finishStation from '../../utils/finishStation'
 import isPowered from '../../utils/isPowered'
-import zoneName from '../../utils/zoneName'
 import './mainAction.css'
 
 export interface MainActionProps {
@@ -39,7 +39,7 @@ export default function MainAction({ train, config }: MainActionProps) {
   const powerOff = !isPowered(power)
   const mode = actionMode(train, powerOff)
   const station = finishStation(config, train)
-  const parkAt = station === null ? null : zoneName(config, station)
+  const parkAt = station === null ? null : zoneName(config.zones, station)
   const canStopNow =
     mode === 'finish' ||
     mode === 'finishing' ||

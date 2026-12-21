@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import applyTheme from '../applyTheme'
-import darkSchemeQuery from '../darkSchemeQuery'
+import { DARK_SCHEME_QUERY } from '../mediaQueries'
 import parsePreference from '../parsePreference'
 import resolveTheme from '../resolveTheme'
 
@@ -20,5 +20,7 @@ export default function initTheme(
     extraThemes,
     fallback
   )
-  applyTheme(resolveTheme(preference, darkSchemeQuery().matches))
+  applyTheme(
+    resolveTheme(preference, window.matchMedia(DARK_SCHEME_QUERY).matches)
+  )
 }

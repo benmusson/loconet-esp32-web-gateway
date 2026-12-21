@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * Whether moving from one page to another must first ask about unsaved settings: only when
  * leaving the settings while they differ from what is saved.

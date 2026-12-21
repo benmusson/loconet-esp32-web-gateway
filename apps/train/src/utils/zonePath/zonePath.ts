@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import stretchPath from '../stretchPath'
 import type { TrackGeometry } from '../trackPoint'
 import zoneSpan from '../zoneSpan'

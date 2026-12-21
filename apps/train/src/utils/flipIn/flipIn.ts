@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { REDUCED_MOTION_QUERY } from '@esp32-web/ui'
+
 const FLIP: Keyframe[] = [{ transform: 'scaleY(0.6)' }, { transform: 'none' }]
 
 /**
@@ -6,6 +9,6 @@ const FLIP: Keyframe[] = [{ transform: 'scaleY(0.6)' }, { transform: 'none' }]
  * @param tile The tile, or null as it goes.
  */
 export default function flipIn(tile: HTMLElement | null): void {
-  if (!tile || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!tile || matchMedia(REDUCED_MOTION_QUERY).matches) return
   tile.animate(FLIP, { duration: 350, easing: 'ease-out' })
 }

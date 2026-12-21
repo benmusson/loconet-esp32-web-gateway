@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CNamed, CValue } from '../../types'
 
 type Direction = 'encode' | 'decode'

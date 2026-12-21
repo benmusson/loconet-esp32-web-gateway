@@ -1,27 +1,16 @@
-import {
-  componentSchemas,
-  composedDefault,
-  toC,
-  toOpenApi,
-} from '@esp32-web/api-tools'
-import { Ajv } from 'ajv'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { composedDefault, toC, toOpenApi } from '@esp32-web/api-tools'
+import schemaChecker from '@esp32-web/api-tools/schemaChecker'
 import { describe, expect, it } from 'vitest'
 
 import { api, TrainConfig } from '../src'
 
-function compiled() {
-  const ajv = new Ajv({ strict: false })
-  ajv.addSchema({ $id: 'api', components: { schemas: componentSchemas(api) } })
-  return ajv
-}
+const check = schemaChecker(api)
 
 describe('api', () => {
   it('compiles every component schema', () => {
-    const ajv = compiled()
     for (const schema of api.schemas) {
-      expect(
-        ajv.getSchema(`api#/components/schemas/${schema.$id}`)
-      ).toBeDefined()
+      expect(() => check(schema.$id as string, null)).not.toThrow()
     }
   })
   it('references only schemas it defines', () => {
@@ -32,9 +21,8 @@ describe('api', () => {
   })
   it('gives the train settings complete, valid defaults', () => {
     const defaults = composedDefault(TrainConfig)
-    const validate = compiled().getSchema('api#/components/schemas/TrainConfig')
     expect(defaults.complete).toBe(true)
-    expect(validate?.(defaults.value)).toBe(true)
+    expect(check('TrainConfig', defaults.value)).toBeNull()
   })
   it('generates C types and one handler per operation', () => {
     const files = toC(api)

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiResponse } from '@esp32-web/api-tools'
 import type { TSchema } from '@sinclair/typebox'
 

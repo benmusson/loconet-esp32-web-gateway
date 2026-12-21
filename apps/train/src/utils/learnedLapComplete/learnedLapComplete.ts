@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { SpotReport } from '../../store/trainReducer'
 import type { LearnedSpot } from '../learnSpots'
 

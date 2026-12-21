@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 import structLines from '../../../src/utils/cInitializer'
 import { point, shape } from '../../structs'

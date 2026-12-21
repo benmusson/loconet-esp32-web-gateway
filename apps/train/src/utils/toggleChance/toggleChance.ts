@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainTimetable } from '@loconet-gateway/api'
 
 import { TIMETABLE_DEFAULTS } from '../upgradeConfig'

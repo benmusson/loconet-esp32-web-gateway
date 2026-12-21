@@ -1,4 +1,11 @@
-import { Alert, Button, LinkButton, useDelayedFlag } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import {
+  Alert,
+  Button,
+  LinkButton,
+  useDelayedFlag,
+  useInView,
+} from '@esp32-web/ui'
 import DepartureBoard from '../../components/DepartureBoard'
 import DriveByHand from '../../components/DriveByHand'
 import FunctionPad from '../../components/FunctionPad'
@@ -8,7 +15,6 @@ import QuickButtons from '../../components/QuickButtons'
 import StatusCard from '../../components/StatusCard'
 import TrainFacts from '../../components/TrainFacts'
 import VillageMap from '../../components/VillageMap'
-import useInView from '../../hooks/useInView'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import { settingsResource } from '../../store'

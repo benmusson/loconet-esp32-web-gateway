@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiDefinition, JsonObject } from '../../types'
 import referenceSchemas from '../referenceSchemas'
 

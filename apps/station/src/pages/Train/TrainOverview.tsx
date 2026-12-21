@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Badge, LinkButton } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus, TrainZone } from '@loconet-gateway/api'
-import { ErrorText, formatDuration } from '@loconet-gateway/common'
+import { ErrorText, formatDuration, zoneName } from '@loconet-gateway/common'
 
 import Stat from '../../components/Stat'
 import useGateway from '../../hooks/useGateway'
@@ -12,7 +12,6 @@ import directionLabel from '../../utils/directionLabel'
 import hoursLook from '../../utils/hoursLook'
 import modeLabel from '../../utils/modeLabel'
 import trainStateLook from '../../utils/trainStateLook'
-import zoneName from '../../utils/zoneName'
 import ProblemNotice from './ProblemNotice'
 import TrainButtons from './TrainButtons'
 import TripStat from './TripStat'

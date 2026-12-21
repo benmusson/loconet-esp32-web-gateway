@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-gateway/api'
 import { type RefObject, useEffect } from 'react'
 

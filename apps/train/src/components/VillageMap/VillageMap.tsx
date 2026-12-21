@@ -1,10 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { REDUCED_MOTION_QUERY, useInView, useMediaQuery } from '@esp32-web/ui'
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import { zoneName } from '@loconet-gateway/common'
 import { useRef } from 'react'
 
-import useInView from '../../hooks/useInView'
 import useMapGeometry from '../../hooks/useMapGeometry'
 import usePageVisible from '../../hooks/usePageVisible'
-import useReducedMotion from '../../hooks/useReducedMotion'
 import useStartMoment from '../../hooks/useStartMoment'
 import useTrain from '../../hooks/useTrain'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
@@ -15,7 +16,6 @@ import isPowered from '../../utils/isPowered'
 import isTimetableRunning from '../../utils/isTimetableRunning'
 import numberedZones from '../../utils/numberedZones'
 import trainSound from '../../utils/trainSound'
-import zoneName from '../../utils/zoneName'
 import zoneScenery from '../../utils/zoneScenery'
 import zoneSpan from '../../utils/zoneSpan'
 import MapArrival from '../MapArrival'
@@ -43,10 +43,10 @@ export interface VillageMapProps {
 function mapLabel(train: TrainStatus, config: TrainConfig): string {
   if (train.zone === null)
     return 'Village map. The train has not been found yet.'
-  const here = `The train is at ${zoneName(config, train.zone)}`
+  const here = `The train is at ${zoneName(config.zones, train.zone)}`
   return train.next_zone === null
     ? `Village map. ${here}.`
-    : `Village map. ${here}, heading to ${zoneName(config, train.next_zone)}.`
+    : `Village map. ${here}, heading to ${zoneName(config.zones, train.next_zone)}.`
 }
 
 /**
@@ -64,7 +64,7 @@ export default function VillageMap({ train, config }: VillageMapProps) {
   const [watch, inView] = useInView<HTMLElement>()
   const visible = usePageVisible()
   const active = inView && visible
-  const reduced = useReducedMotion()
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
   useViewBoxFit(drawing, layer, geometry)
   const zoneCount = config.zones.length
   const power = useTrain((state) => state.power.state)

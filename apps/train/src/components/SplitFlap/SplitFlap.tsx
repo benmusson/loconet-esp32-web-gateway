@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import flipIn from '../../utils/flipIn'
 import './splitFlap.css'
 

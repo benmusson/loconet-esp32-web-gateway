@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * The values that appear more than once, each repeat listed again.
  * @param values The values to check.

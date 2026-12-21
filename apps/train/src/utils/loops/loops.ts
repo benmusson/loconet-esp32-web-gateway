@@ -1,9 +1,5 @@
-export interface LoopSpec {
-  keyframes: Keyframe[]
-  duration: number
-  easing?: string
-  alternate?: boolean
-}
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { LoopSpec } from '@esp32-web/ui'
 
 const fade = (from: number, to: number) => [{ opacity: from }, { opacity: to }]
 

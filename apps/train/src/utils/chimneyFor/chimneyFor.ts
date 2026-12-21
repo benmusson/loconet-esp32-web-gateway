@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { BuildingKind } from '../buildingFor'
 
 export const BUILDING_SCALE = 1.12

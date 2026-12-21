@@ -6,7 +6,11 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/main.ts",
-    "build": "tsc",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@esp32-web/api-tools": "*",
+    "@loconet-gateway/api": "*",
+    "@sinclair/typebox": "0.34.52"
   }
 }

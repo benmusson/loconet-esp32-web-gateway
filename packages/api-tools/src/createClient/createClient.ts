@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiClient, ApiDefinition, ClientSend, Operation } from '../types'
 import pathParameters from '../utils/pathParameters'
 

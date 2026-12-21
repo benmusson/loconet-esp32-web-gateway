@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * Whole seconds until the train leaves a station, counting down locally between updates.
  * @param departsInMs `departs_in_ms` from the last train status, or null when not waiting.

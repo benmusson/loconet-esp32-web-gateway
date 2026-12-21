@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * An SVG transform that moves a drawing to a point on the map, turned by an angle in degrees when
  * one is given, to a tenth of a unit.

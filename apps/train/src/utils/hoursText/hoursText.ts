@@ -1,6 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainHours } from '@loconet-gateway/api'
-
-import formatClock from '../formatClock'
+import { formatLocalTime } from '@loconet-gateway/common'
 
 /**
  * When the station next opens, such as `Opens 5:00 pm` or `Opens tomorrow at 5:00 pm`.
@@ -13,7 +13,7 @@ export function opensText(
   time: string | null,
   locale?: string
 ): string {
-  const open = formatClock(hours.open, locale)
+  const open = formatLocalTime(hours.open, locale)
   const closedForToday =
     time !== null && hours.open <= hours.close && time >= hours.close
   return closedForToday ? `Opens tomorrow at ${open}` : `Opens ${open}`
@@ -26,7 +26,7 @@ export function opensText(
  */
 export default function hoursText(hours: TrainHours, locale?: string): string {
   if (!hours.enabled) return 'No opening hours'
-  return `Open ${formatClock(hours.open, locale)} to ${formatClock(hours.close, locale)}`
+  return `Open ${formatLocalTime(hours.open, locale)} to ${formatLocalTime(hours.close, locale)}`
 }
 
 /**
@@ -45,6 +45,6 @@ export function hoursNowText(
 ): string | null {
   if (!hours.enabled) return null
   return open
-    ? `Closes ${formatClock(hours.close, locale)}`
+    ? `Closes ${formatLocalTime(hours.close, locale)}`
     : opensText(hours, time, locale)
 }

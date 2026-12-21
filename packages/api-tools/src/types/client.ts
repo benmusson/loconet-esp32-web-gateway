@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Static, TSchema } from '@sinclair/typebox'
 
 import type { ApiDefinition, ApiRoute } from './api'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import HoursEditor from '../../components/HoursEditor'
 import type { SetupStepProps } from './setupStep'
 

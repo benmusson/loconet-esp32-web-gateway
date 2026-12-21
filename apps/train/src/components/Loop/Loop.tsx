@@ -1,7 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { type LoopSpec, useLoop } from '@esp32-web/ui'
 import { type CSSProperties, type ReactNode, useRef } from 'react'
-
-import useLoop from '../../hooks/useLoop'
-import type { LoopSpec } from '../../utils/loops'
 
 export interface LoopProps {
   loop: LoopSpec

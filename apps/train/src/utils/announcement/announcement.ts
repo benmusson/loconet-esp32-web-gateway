@@ -1,6 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus, TrainTrip } from '@loconet-gateway/api'
-
-import zoneName from '../zoneName'
+import { zoneName } from '@loconet-gateway/common'
 
 function serviceName(trip: TrainTrip): string {
   if (trip.pace === 'express') return 'express'
@@ -9,7 +9,7 @@ function serviceName(trip: TrainTrip): string {
 }
 
 function onTheWay(trip: TrainTrip, config: TrainConfig): string {
-  const to = zoneName(config, trip.to)
+  const to = zoneName(config.zones, trip.to)
   if (trip.laps > 0) return `Calling at ${to}, after a turn round the village`
   if (trip.direction === 'reverse')
     return `Calling at ${to}, running in reverse`
@@ -35,11 +35,11 @@ export default function announcement(
     case 'starting':
       return 'Stand clear, the train is about to depart'
     case 'boarding':
-      return `The ${serviceName(trip)} to ${zoneName(config, trip.to)} is now boarding`
+      return `The ${serviceName(trip)} to ${zoneName(config.zones, trip.to)} is now boarding`
     case 'arriving':
       return trip.from === null
-        ? `Now arriving at ${zoneName(config, trip.to)}`
-        : `The train now arriving is from ${zoneName(config, trip.from)}`
+        ? `Now arriving at ${zoneName(config.zones, trip.to)}`
+        : `The train now arriving is from ${zoneName(config.zones, trip.from)}`
     case 'running':
       return onTheWay(trip, config)
     default:

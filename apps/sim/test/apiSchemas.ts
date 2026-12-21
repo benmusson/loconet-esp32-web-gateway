@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type ApiRoute, componentSchemas } from '@esp32-web/api-tools'
+import type { ApiRoute } from '@esp32-web/api-tools'
+import schemaChecker from '@esp32-web/api-tools/schemaChecker'
 import { api } from '@loconet-gateway/api'
-import { Ajv } from 'ajv'
 
 const responseName = (route: ApiRoute, status: number) =>
   (route.responses[status]?.schema?.$id as string | undefined) ??
@@ -16,15 +16,9 @@ const responseSchemas = api.routes.flatMap((route) =>
   )
 )
 
-const ajv = new Ajv({ allErrors: true, strict: false })
-ajv.addSchema({
-  $id: 'api',
-  components: {
-    schemas: componentSchemas({
-      ...api,
-      schemas: [...api.schemas, ...responseSchemas],
-    }),
-  },
+const check = schemaChecker({
+  ...api,
+  schemas: [...api.schemas, ...responseSchemas],
 })
 
 /**
@@ -33,11 +27,8 @@ ajv.addSchema({
  * @param value The value to check.
  */
 export function schemaErrors(name: string, value: unknown): string | null {
-  const validate = ajv.getSchema(`api#/components/schemas/${name}`)
-  if (!validate) return `${name}: no such schema`
-  return validate(value)
-    ? null
-    : `${name}: ${ajv.errorsText(validate.errors)} in ${JSON.stringify(value)}`
+  const problem = check(name, value)
+  return problem && `${problem} in ${JSON.stringify(value)}`
 }
 
 /**

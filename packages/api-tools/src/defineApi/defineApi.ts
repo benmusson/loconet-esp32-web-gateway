@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiDefinition, ApiRoute } from '../types'
 import duplicates from '../utils/duplicates'
 import pathParameters from '../utils/pathParameters'

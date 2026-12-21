@@ -1,4 +1,5 @@
-import formatClock from '../formatClock'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { formatLocalTime } from '@loconet-gateway/common'
 
 export interface BoardClock {
   digits: string
@@ -12,6 +13,6 @@ export interface BoardClock {
  * @param locale A BCP 47 locale; the browser's when left out.
  */
 export default function boardClock(date: Date, locale?: string): BoardClock {
-  const [digits, half] = formatClock(date, locale).split(' ')
+  const [digits, half] = formatLocalTime(date, locale).split(' ')
   return { digits, half: half ?? null }
 }

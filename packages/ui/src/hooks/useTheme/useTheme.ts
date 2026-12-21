@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import applyTheme from '../../utils/applyTheme'
-import darkSchemeQuery from '../../utils/darkSchemeQuery'
+import { DARK_SCHEME_QUERY } from '../../utils/mediaQueries'
 import parsePreference from '../../utils/parsePreference'
 import resolveTheme, {
   type BaseTheme,
   type ThemePreference,
 } from '../../utils/resolveTheme'
+import useMediaQuery from '../useMediaQuery'
 
 export interface ThemeControl<Name extends string = BaseTheme> {
   theme: Name
@@ -31,19 +32,10 @@ export default function useTheme<Extra extends string = never>(
   const [preference, setStoredPreference] = useState(() =>
     parsePreference(localStorage.getItem(storageKey), extraThemes, fallback)
   )
-  const [prefersDark, setPrefersDark] = useState(
-    () => darkSchemeQuery().matches
-  )
+  const prefersDark = useMediaQuery(DARK_SCHEME_QUERY)
   const theme = resolveTheme(preference, prefersDark)
 
   useEffect(() => applyTheme(theme), [theme])
-
-  useEffect(() => {
-    const media = darkSchemeQuery()
-    const follow = () => setPrefersDark(media.matches)
-    media.addEventListener('change', follow)
-    return () => media.removeEventListener('change', follow)
-  }, [])
 
   const setPreference = useCallback(
     (next: ThemePreference<BaseTheme | Extra>) => {

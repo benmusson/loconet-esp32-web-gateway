@@ -13,10 +13,11 @@ describe('toTsOperations', () => {
   it('leaves out WebSocket routes', () => {
     expect(text).not.toContain('events')
   })
-  it('starts with the notice', () => {
-    expect(text.startsWith('// Generated. Do not edit.\n\n')).toBe(true)
-  })
-  it('starts with the module when there is no notice', () => {
-    expect(toTsOperations(testApi()).startsWith('/**')).toBe(true)
+  it('starts with the license line, then the notice', () => {
+    expect(text.split('\n').slice(0, 3)).toEqual([
+      `/* SPDX-License-Identifier: ${testApi().license} */`,
+      '/* Generated. Do not edit. */',
+      '',
+    ])
   })
 })

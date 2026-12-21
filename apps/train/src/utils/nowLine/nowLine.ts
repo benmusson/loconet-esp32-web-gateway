@@ -1,9 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainTrip } from '@loconet-gateway/api'
+import { formatLocalTime, zoneName } from '@loconet-gateway/common'
 
-import formatClock from '../formatClock'
 import tripClock from '../tripClock'
 import { tripExtras } from '../tripKind'
-import zoneName from '../zoneName'
 
 const LEAD: Record<TrainTrip['pace'], string> = {
   leisurely: 'leisurely to',
@@ -26,8 +26,13 @@ export default function nowLine(
   locale?: string
 ): string {
   const extras = tripExtras(trip, config.zones.length)
-  const route = [`${LEAD[trip.pace]} ${zoneName(config, trip.to)}`, ...extras]
+  const route = [
+    `${LEAD[trip.pace]} ${zoneName(config.zones, trip.to)}`,
+    ...extras,
+  ]
   const arrives = tripClock(trip.arrives_in_ms, receivedAt)
-  const when = arrives ? ` · arrives about ${formatClock(arrives, locale)}` : ''
+  const when = arrives
+    ? ` · arrives about ${formatLocalTime(arrives, locale)}`
+    : ''
   return `Now: ${route.join(', ')}${when}`
 }

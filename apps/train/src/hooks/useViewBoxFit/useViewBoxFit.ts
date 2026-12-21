@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type RefObject, useLayoutEffect } from 'react'
 
 import type { TrackGeometry } from '../../utils/trackPoint'

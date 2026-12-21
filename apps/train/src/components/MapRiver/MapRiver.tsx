@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import mapTransform from '../../utils/mapTransform'
 import offsetPoint from '../../utils/offsetPoint'
 import trackPoint, { type TrackGeometry } from '../../utils/trackPoint'

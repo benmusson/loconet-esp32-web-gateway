@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
 
 import useFunctionChange from '../../hooks/useFunctionChange'

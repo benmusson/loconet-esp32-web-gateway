@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { ApiDefinition, ApiRoute } from '../../types'
 import { isJsonContent } from '../jsonContent'
 

@@ -1,7 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
+import { zoneName } from '@loconet-gateway/common'
 
 import { opensText } from '../hoursText'
-import zoneName from '../zoneName'
 
 /**
  * The top line of the departure board when no trip is under way: boarding, getting ready, when
@@ -16,7 +17,7 @@ export default function boardMessage(
   locale?: string
 ): string {
   if (train.state === 'boarding' && train.zone !== null) {
-    return `Now boarding at ${zoneName(config, train.zone)}`
+    return `Now boarding at ${zoneName(config.zones, train.zone)}`
   }
   if (train.state === 'starting' || train.state === 'locating') {
     return 'The first train is getting ready'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /** The smallest and largest whole number a setting takes. */
 export interface Range {
   min: number

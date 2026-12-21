@@ -1,4 +1,5 @@
-import { Alert, Button, Icon, useAsyncAction } from '@esp32-web/ui'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { Alert, Button, Icon, saveFile, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'
 import { useState } from 'react'
@@ -11,14 +12,7 @@ import packedUp from '../../utils/packedUp'
 
 function download(config: TrainConfig) {
   const file = backupFile(config, new Date())
-  const url = URL.createObjectURL(
-    new Blob([file.text], { type: 'application/json' })
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = file.name
-  link.click()
-  URL.revokeObjectURL(url)
+  saveFile(file.name, file.text, 'application/json')
 }
 
 /**

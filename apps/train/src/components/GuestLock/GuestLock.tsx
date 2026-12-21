@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button, Card, useAsyncAction } from '@esp32-web/ui'
 import type { TrainConfig } from '@loconet-gateway/api'
 import { ErrorText } from '@loconet-gateway/common'

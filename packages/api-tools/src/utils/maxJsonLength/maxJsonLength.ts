@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CField, CStruct, CValue } from '../../types'
 
 const escapedCharacter = 6

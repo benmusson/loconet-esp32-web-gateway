@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Icon, type IconName } from '@esp32-web/ui'
 import type { ReactNode } from 'react'
 

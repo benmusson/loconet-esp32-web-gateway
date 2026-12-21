@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { useMediaQuery } from '@esp32-web/ui'
 
 import { LANDSCAPE, PORTRAIT, type TrackGeometry } from '../../utils/trackPoint'
 
@@ -9,12 +10,5 @@ const query = '(max-width: 699px) and (orientation: portrait)'
  * fills the width and much of the height, and wide everywhere else.
  */
 export default function useMapGeometry(): TrackGeometry {
-  const [narrow, setNarrow] = useState(() => matchMedia(query).matches)
-  useEffect(() => {
-    const media = matchMedia(query)
-    const follow = () => setNarrow(media.matches)
-    media.addEventListener('change', follow)
-    return () => media.removeEventListener('change', follow)
-  }, [])
-  return narrow ? PORTRAIT : LANDSCAPE
+  return useMediaQuery(query) ? PORTRAIT : LANDSCAPE
 }

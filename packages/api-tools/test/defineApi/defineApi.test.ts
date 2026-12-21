@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Type } from '@sinclair/typebox'
 import { describe, expect, it } from 'vitest'
 import defineApi from '../../src/defineApi'

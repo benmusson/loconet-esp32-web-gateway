@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { BoardRow } from '../../utils/boardRows'
 import DepartureRow from '../DepartureRow'
 import StationClock from '../StationClock'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export * from './functionSender'
 export * from './leaveGuard'
 export * from './resources'

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 export const HOLD = 0.94
 export const PLATFORM = 0.5
 

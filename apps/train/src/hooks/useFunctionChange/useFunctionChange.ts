@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import { errorMessage } from '@esp32-web/ui'
 import { useState } from 'react'
 

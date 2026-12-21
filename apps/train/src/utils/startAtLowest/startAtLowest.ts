@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /**
  * Track spots in travel order, turned round so the lowest spot number comes first. Many layouts
  * number their zones in the order the train passes them, so this gives the same numbering

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button } from '@esp32-web/ui'
+import { Button, saveFile } from '@esp32-web/ui'
 import StationIcon from '../../components/StationIcon'
 
 export interface LogViewerProps {
@@ -13,12 +13,7 @@ export interface LogViewerProps {
  */
 export default function LogViewer({ text, loading, onLoad }: LogViewerProps) {
   const save = () => {
-    if (!text) return
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-    link.download = 'gateway-log.txt'
-    link.click()
-    URL.revokeObjectURL(link.href)
+    if (text) saveFile('gateway-log.txt', text, 'text/plain')
   }
 
   return (

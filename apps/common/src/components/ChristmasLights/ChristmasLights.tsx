@@ -1,8 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import {
+  type LoopSpec,
+  REDUCED_MOTION_QUERY,
+  useLoop,
+  useMediaQuery,
+} from '@esp32-web/ui'
 import { useRef } from 'react'
 
-import useTwinkle from '../../hooks/useTwinkle'
 import './christmasLights.css'
+
+const TWINKLE: LoopSpec = {
+  keyframes: [{ opacity: 1 }, { opacity: 0.45 }],
+  duration: 800,
+  easing: 'ease-in-out',
+  alternate: true,
+}
 
 /**
  * A string of twinkling lights along the bottom edge of its positioned parent, such as a sticky
@@ -11,8 +23,9 @@ import './christmasLights.css'
 export default function ChristmasLights() {
   const first = useRef<HTMLSpanElement>(null)
   const second = useRef<HTMLSpanElement>(null)
-  useTwinkle(first, 0)
-  useTwinkle(second, 0.5)
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
+  useLoop(first, TWINKLE, 0, true, reduced)
+  useLoop(second, TWINKLE, 1, true, reduced)
   return (
     <div className="christmas-lights" aria-hidden>
       <span ref={first} className="christmas-lights-red-green" />

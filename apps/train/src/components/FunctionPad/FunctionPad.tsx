@@ -1,10 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig, TrainStatus } from '@loconet-gateway/api'
-import { ErrorText } from '@loconet-gateway/common'
+import { ErrorText, trainButtons } from '@loconet-gateway/common'
 
 import useFunctionChange from '../../hooks/useFunctionChange'
 import useTrain from '../../hooks/useTrain'
 import isPowered from '../../utils/isPowered'
-import trainButtons from '../../utils/trainButtons'
 import FunctionButton from '../FunctionButton'
 import './functionPad.css'
 
