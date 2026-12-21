@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-button.stop-button {
+  background: var(--ui-key-surface, var(--ui-secondary));
+  color: var(--ui-danger);
+}
+
+.ui-button.stop-button svg {
+  fill: currentColor;
+}

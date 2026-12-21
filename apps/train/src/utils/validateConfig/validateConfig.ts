@@ -69,9 +69,9 @@ function text(
 }
 
 function validateZones(config: TrainConfig, errors: ConfigErrors): void {
-  if (config.zones.length === 0) errors.zones = 'Add at least one zone.'
+  if (config.zones.length === 0) errors.zones = 'Add at least one place.'
   if (config.zones.length > ZONE_LIMIT) {
-    errors.zones = `Use ${ZONE_LIMIT} zones or fewer.`
+    errors.zones = `Use ${ZONE_LIMIT} places or fewer.`
   }
   if (!config.zones.some((zone) => zone.station)) {
     errors.zones ??= 'Pick at least one station.'
@@ -82,7 +82,7 @@ function validateZones(config: TrainConfig, errors: ConfigErrors): void {
     text(errors, `${path}.name`, zone.name, ZONE_NAME_LENGTH)
     wholeNumber(errors, `${path}.sensor`, zone.sensor, RANGES.sensor)
     if (sensors.indexOf(zone.sensor) !== index) {
-      errors[`${path}.sensor`] ??= 'Another zone uses this track spot.'
+      errors[`${path}.sensor`] ??= 'Another place uses this track spot.'
     }
     wholeNumbers(errors, path, zone, ZONE_RANGES)
   })

@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.check-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ui-switch-off);
+  border-radius: var(--ui-radius-full);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--ui-duration-quick) var(--ui-ease-out),
+    border-color var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.check-mark[data-done] {
+  border-color: var(--ui-highlight);
+  background: var(--ui-highlight);
+  color: var(--ui-highlight-foreground);
+  animation: check-mark-pop var(--ui-duration-sheet) var(--ui-ease-out);
+}
+
+@keyframes check-mark-pop {
+  from {
+    transform: scale(calc(1 - 0.6 * var(--ui-motion)));
+  }
+}

@@ -7,7 +7,7 @@ import newZone from '../../../../../src/features/settings/utils/newZone'
 describe('newZone', () => {
   it('follows on from the last zone', () => {
     expect(newZone(trainConfig().zones.slice(0, 2))).toEqual({
-      name: 'Zone 3',
+      name: 'Place 3',
       sensor: 3,
       station: false,
       approach_speed: 15,

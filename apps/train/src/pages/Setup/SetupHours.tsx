@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import HoursEditor from '../../components/HoursEditor'
+import HoursGroup from '../../components/HoursGroup'
 import type { SetupStepProps } from './setupStep'
 
 /**
@@ -12,10 +12,10 @@ export default function SetupHours({
 }: SetupStepProps) {
   return (
     <>
-      <p className="setup-intro">
+      <p className="setup-lead">
         The train can start and finish by itself every day.
       </p>
-      <HoursEditor
+      <HoursGroup
         hours={config.hours}
         errors={errors}
         onChange={(hours) => onChange({ ...config, hours })}

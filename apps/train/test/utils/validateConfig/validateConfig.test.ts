@@ -14,7 +14,7 @@ describe('validateConfig', () => {
     config.zones[2] = { ...config.zones[2], sensor: 5000 }
     expect(validateConfig(config)).toEqual({
       'zones.1.name': 'Enter a name.',
-      'zones.1.sensor': 'Another zone uses this track spot.',
+      'zones.1.sensor': 'Another place uses this track spot.',
       'zones.2.sensor': 'Enter a whole number from 1 to 2048.',
     })
   })
@@ -28,7 +28,7 @@ describe('validateConfig', () => {
   })
   it('needs between 1 and 8 zones and a station', () => {
     expect(validateConfig(trainConfig({ zones: [] })).zones).toBe(
-      'Add at least one zone.'
+      'Add at least one place.'
     )
     const config = trainConfig()
     config.zones = config.zones.map((zone) => ({ ...zone, station: false }))

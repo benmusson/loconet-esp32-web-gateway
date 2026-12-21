@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { Input, Switch } from '@loconet-web-gateway/ui'
+import { List, Row } from '@loconet-web-gateway/ui'
+import { useState } from 'react'
 
-import NumberInput from '../../components/NumberInput'
+import PlaceBadge from '../../components/PlaceBadge'
+import StepperRow from '../../components/StepperRow'
 import { RANGES, ZONE_NAME_LENGTH } from '../../utils/configLimits'
 import numberedZones from '../../utils/numberedZones'
 import replaceAt from '../../utils/replaceAt'
+import StationCheck from './StationCheck'
 import type { SetupStepProps } from './setupStep'
 
 /**
@@ -18,65 +20,84 @@ export default function SetupStops({
   errors,
   onChange,
 }: SetupStepProps) {
+  const [advanced, setAdvanced] = useState(false)
   const update = (index: number, zone: TrainZone) =>
     onChange({ ...config, zones: replaceAt(config.zones, index, zone) })
+  const places = numberedZones(config.zones)
   return (
     <>
-      <p className="setup-intro">
+      <p className="setup-lead">
         Give each place a name, like Bakery or Church, and pick the two
-        stations. The train slows down in the place before a station by itself.
+        stations.
       </p>
-      <ol className="setup-stops">
-        {numberedZones(config.zones).map(({ zone, number }) => {
+      <List
+        footer={
+          <>
+            <p>The train slows down in the place before a station by itself.</p>
+            {errors.zones && <p className="setup-error">{errors.zones}</p>}
+          </>
+        }
+      >
+        {places.map(({ zone, number }) => {
           const path = `zones.${number - 1}`
-          const problem = errors[`${path}.name`] ?? errors[`${path}.sensor`]
           return (
-            <li key={number}>
-              <div className="setup-stop">
-                <span className="zone-row-number" aria-hidden>
-                  {number}
-                </span>
-                <Input
-                  value={zone.name}
-                  maxLength={ZONE_NAME_LENGTH}
-                  aria-label={`Name of place ${number}`}
-                  aria-invalid={errors[`${path}.name`] ? true : undefined}
-                  onChange={(event) =>
-                    update(number - 1, { ...zone, name: event.target.value })
-                  }
-                />
-                <Switch
-                  label="Station"
-                  checked={zone.station}
-                  onCheckedChange={(station) =>
-                    update(number - 1, { ...zone, station })
-                  }
-                />
-              </div>
-              {problem && <p className="zone-row-error">{problem}</p>}
-            </li>
-          )
-        })}
-      </ol>
-      {errors.zones && <p className="zone-row-error">{errors.zones}</p>}
-      <details className="setup-advanced">
-        <summary>Advanced: track spot numbers</summary>
-        <ol className="setup-spot-numbers">
-          {numberedZones(config.zones).map(({ zone, number }) => (
-            <li key={number}>
-              <span>{zone.name}</span>
-              <NumberInput
-                {...RANGES.sensor}
-                value={zone.sensor}
-                aria-label={`Track spot of ${zone.name}`}
-                onValueChange={(sensor) =>
-                  update(number - 1, { ...zone, sensor })
+            <Row
+              key={number}
+              leading={<PlaceBadge number={number} station={zone.station} />}
+              error={errors[`${path}.name`] ?? errors[`${path}.sensor`]}
+            >
+              <input
+                className="ui-row-input"
+                value={zone.name}
+                maxLength={ZONE_NAME_LENGTH}
+                placeholder={`Place ${number}`}
+                autoComplete="off"
+                enterKeyHint="next"
+                aria-label={`Name of place ${number}`}
+                aria-invalid={errors[`${path}.name`] ? true : undefined}
+                onChange={(event) =>
+                  update(number - 1, { ...zone, name: event.target.value })
                 }
               />
-            </li>
+              <StationCheck
+                place={zone.name || `Place ${number}`}
+                checked={zone.station}
+                onCheckedChange={(station) =>
+                  update(number - 1, { ...zone, station })
+                }
+              />
+            </Row>
+          )
+        })}
+      </List>
+      <List
+        footer={
+          advanced
+            ? 'A track spot is the detector where the layout sees the train in that place. The learning lap fills these in.'
+            : undefined
+        }
+      >
+        <Row
+          label="Advanced"
+          detail="Track spot numbers"
+          accessory="expand"
+          expanded={advanced}
+          onClick={() => setAdvanced(!advanced)}
+        />
+        {advanced &&
+          places.map(({ zone, number }) => (
+            <StepperRow
+              key={number}
+              label={zone.name || `Place ${number}`}
+              value={zone.sensor}
+              range={RANGES.sensor}
+              error={errors[`zones.${number - 1}.sensor`]}
+              onValueChange={(sensor) =>
+                update(number - 1, { ...zone, sensor })
+              }
+            />
           ))}
-        </ol>
-      </details>
+      </List>
     </>
   )
 }

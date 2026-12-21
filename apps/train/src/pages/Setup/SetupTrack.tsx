@@ -1,15 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
 import { ErrorText } from '@loconet-web-gateway/common'
 import {
   Button,
-  Card,
-  Field,
+  List,
+  Row,
   ToggleGroup,
   useAsyncAction,
 } from '@loconet-web-gateway/ui'
+import { useState } from 'react'
 
-import NumberField from '../../components/NumberField'
+import RowIcon from '../../components/RowIcon'
+import StepperRow from '../../components/StepperRow'
 import speedLevel, {
   type SpeedLevel,
   timetableSpeeds,
@@ -38,46 +39,64 @@ export default function SetupTrack({
 }: SetupStepProps) {
   const power = useTrain((state) => state.power.state)
   const { busy, error, run } = useAsyncAction()
+  const [advanced, setAdvanced] = useState(
+    Boolean(errors.address || errors['timetable.regular_speed'])
+  )
+  const on = power === 'on'
   return (
     <>
-      <p className="setup-intro">
+      <p className="setup-lead">
         Set the train on the rails anywhere on the loop, with its lights facing
         the way it goes forward.
       </p>
       <TrackPicture />
-      <Card>
-        {power === 'on' ? (
-          <p className="setup-ok">The track power is on.</p>
-        ) : (
-          <div className="setup-row">
-            <p className="setup-warn">The track power is off.</p>
+      <List>
+        <Row
+          leading={<RowIcon name="power" />}
+          label="Track power"
+          value={
+            <span className="setup-state" data-ok={on || undefined}>
+              {on ? 'On' : 'Off'}
+            </span>
+          }
+        >
+          {!on && (
             <Button
               variant="primary"
-              icon="power"
+              size="sm"
               disabled={busy}
               onClick={() => run(turnPowerOn)}
             >
               Turn it on
             </Button>
-          </div>
-        )}
+          )}
+        </Row>
         <TrainSpotted config={config} />
-        <details className="setup-advanced">
-          <summary>Advanced</summary>
-          <div className="setup-advanced-fields">
-            <NumberField
+      </List>
+      <ErrorText error={error} />
+      <List
+        footer={
+          advanced
+            ? 'The train number is the address set in the train. Leisurely, regular and express trips all go up or down together.'
+            : undefined
+        }
+      >
+        <Row
+          label="Advanced"
+          accessory="expand"
+          expanded={advanced}
+          onClick={() => setAdvanced(!advanced)}
+        />
+        {advanced && (
+          <>
+            <StepperRow
               label="Train number"
-              hint="The address set in the train."
               value={config.address}
-              {...RANGES.address}
+              range={RANGES.address}
               error={errors.address}
               onValueChange={(address) => onChange({ ...config, address })}
             />
-            <Field
-              label="Speeds"
-              hint="Leisurely, regular and express trips all go up or down together."
-              error={errors['timetable.regular_speed']}
-            >
+            <Row label="Speeds" error={errors['timetable.regular_speed']}>
               <ToggleGroup
                 aria-label="Speeds"
                 value={speedLevel(
@@ -95,11 +114,10 @@ export default function SetupTrack({
                   })
                 }
               />
-            </Field>
-          </div>
-        </details>
-        <ErrorText error={error} />
-      </Card>
+            </Row>
+          </>
+        )}
+      </List>
     </>
   )
 }

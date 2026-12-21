@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.place-badge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-fill);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-callout);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.place-badge[data-station] {
+  background: color-mix(in oklab, var(--ui-highlight) 18%, transparent);
+  color: var(--ui-highlight);
+}

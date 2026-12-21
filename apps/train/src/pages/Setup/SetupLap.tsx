@@ -1,14 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
 import { ErrorText } from '@loconet-web-gateway/common'
-import {
-  Alert,
-  Button,
-  Card,
-  Icon,
-  useAsyncAction,
-} from '@loconet-web-gateway/ui'
+import { Button, List, Row, useAsyncAction } from '@loconet-web-gateway/ui'
 import { useEffect, useState } from 'react'
+
+import CheckMark from '../../components/CheckMark'
+import StopButton from '../../components/StopButton'
 import learnedLapComplete from '../../features/setup/utils/learnedLapComplete'
 import learnSpots from '../../features/setup/utils/learnSpots'
 import useTrain from '../../hooks/useTrain'
@@ -16,8 +12,8 @@ import { driveLap, driveTrain, gatewayClock, saveSettings } from '../../store'
 import type { SetupStepProps } from './setupStep'
 
 /**
- * Setup step 3: drive one lap and learn the track spots in the order the train passes them, so
- * nobody has to type their numbers.
+ * Setup step 3: drive one lap and find the places in the order the train passes them, so nobody
+ * has to type their track spot numbers.
  */
 export default function SetupLap({
   config,
@@ -55,57 +51,53 @@ export default function SetupLap({
       setFinished(true)
     })
 
+  const found = finished && learned.length > 1
+
   return (
     <>
-      <p className="setup-intro">
+      <p className="setup-lead">
         The train drives forward once round the loop. Each place where the
-        layout can see the train is a track spot; they are added below as the
-        train passes them.
+        layout sees the train is added below as the train passes it.
       </p>
-      <Card>
-        <ol className="setup-spots" aria-live="polite">
+      {(learned.length > 0 || driving) && (
+        <List
+          header={found ? `Found ${learned.length} places` : undefined}
+          footer={
+            found
+              ? 'The train has stopped. Continue to name them and pick the stations.'
+              : undefined
+          }
+        >
           {learned.map((spot, index) => (
-            <li key={spot.address}>
-              <span className="setup-spot-mark" aria-hidden>
-                <Icon name="check" size={16} />
-              </span>
-              Zone {index + 1}
-              <span className="muted">track spot {spot.address}</span>
-            </li>
+            <Row
+              key={spot.address}
+              leading={<CheckMark done number={index + 1} />}
+              label={`Place ${index + 1}`}
+            />
           ))}
           {driving && (
-            <li className="setup-spot-waiting">
-              <span className="setup-spot-mark" aria-hidden />
-              Watching for the next spot…
-            </li>
+            <Row
+              leading={<span className="setup-waiting" aria-hidden />}
+              label={
+                <span className="setup-muted">Watching for the next place</span>
+              }
+            />
           )}
-        </ol>
-        {finished && learned.length > 1 && (
-          <Alert tone="success" title={`Found ${learned.length} track spots`}>
-            The train has stopped. Continue to name them and pick the stations.
-          </Alert>
-        )}
-        <div className="setup-row">
-          <Button
-            size="lg"
-            variant="primary"
-            icon="play"
-            disabled={busy || driving}
-            onClick={start}
-          >
-            {startedAt === null ? 'Start the learning lap' : 'Learn it again'}
-          </Button>
-          <Button
-            size="lg"
-            icon="square"
-            disabled={busy || !driving}
-            onClick={stop}
-          >
-            Stop
-          </Button>
-        </div>
-        <ErrorText error={error} />
-      </Card>
+        </List>
+      )}
+      <div className="setup-actions">
+        <Button
+          variant="primary"
+          size="lg"
+          icon="play"
+          disabled={busy || driving}
+          onClick={start}
+        >
+          {startedAt === null ? 'Start the learning lap' : 'Learn it again'}
+        </Button>
+        <StopButton disabled={busy || !driving} onStop={stop} />
+      </div>
+      <ErrorText error={error} />
     </>
   )
 }

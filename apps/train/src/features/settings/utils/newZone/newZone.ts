@@ -12,7 +12,7 @@ export default function newZone(zones: readonly TrainZone[]): TrainZone {
   const last = zones.at(-1)
   const number = zones.length + 1
   return {
-    name: `Zone ${number}`,
+    name: `Place ${number}`,
     sensor: last ? Math.min(RANGES.sensor.max, last.sensor + 1) : 1,
     station: false,
     approach_speed: last?.approach_speed ?? 15,

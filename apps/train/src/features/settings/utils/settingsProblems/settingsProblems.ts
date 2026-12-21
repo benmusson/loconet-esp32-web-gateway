@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { TrainConfig } from '@loconet-web-gateway/api'
+
+import type { ConfigErrors } from '../../../../utils/validateConfig'
+import settingsHash from '../settingsHash'
+
+/** One thing to fix before the settings can be saved, and where to fix it. */
+export interface SettingsProblem {
+  path: string
+  title: string
+  message: string
+  hash: string | null
+}
+
+const FIELDS: Record<string, string> = {
+  address: 'Train number',
+  speed_limit: 'Top speed',
+  lights_function: 'Lights',
+  zones: 'Places',
+  functions: 'Buttons',
+  'timetable.dwell_min_s': 'Shortest wait',
+  'timetable.dwell_max_s': 'Longest wait',
+  'timetable.leisurely_speed': 'Leisurely speed',
+  'timetable.regular_speed': 'Regular speed',
+  'timetable.express_speed': 'Express speed',
+  'timetable.reverse_percent': 'Changing direction',
+  'timetable.extra_laps_percent': 'Extra laps',
+  'timetable.extra_laps_max': 'Most extra laps',
+  'timetable.pace_percent': 'Leisurely or express',
+  'hours.open': 'Opens',
+  'hours.close': 'Closes',
+  'hours.time_zone': 'Time zone',
+}
+
+const PLACE_FIELDS: Record<string, string> = {
+  name: 'name',
+  sensor: 'track spot',
+  approach_speed: 'arrival speed',
+  stop_delay_s: 'wait before stopping',
+  timeout_s: 'time to cross',
+}
+
+const BUTTON_FIELDS: Record<string, string> = {
+  label: 'label',
+  number: 'button on the train',
+}
+
+const ON_ROOT = /^timetable\.dwell_/
+
+function itemProblem(
+  path: string,
+  message: string,
+  config: TrainConfig
+): SettingsProblem | null {
+  const match = /^(zones|functions)\.(\d+)\.(\w+)$/.exec(path)
+  if (!match) return null
+  const [, list, at, field] = match
+  const number = Number(at) + 1
+  if (list === 'zones') {
+    const name = config.zones[number - 1]?.name.trim() || `Place ${number}`
+    return {
+      path,
+      title: `${name}: ${PLACE_FIELDS[field] ?? field}`,
+      message,
+      hash: settingsHash('places', number),
+    }
+  }
+  const label = config.functions[number - 1]?.label.trim() || `Button ${number}`
+  return {
+    path,
+    title: `${label}: ${BUTTON_FIELDS[field] ?? field}`,
+    message,
+    hash: settingsHash('buttons', number),
+  }
+}
+
+/**
+ * The problems that stop the settings saving, in words, each with the page to fix it on, or null
+ * when it is on the first page of the settings.
+ * @param errors The errors from `validateConfig`.
+ * @param config The settings being edited.
+ */
+export default function settingsProblems(
+  errors: ConfigErrors,
+  config: TrainConfig
+): SettingsProblem[] {
+  return Object.entries(errors).map(
+    ([path, message]) =>
+      itemProblem(path, message, config) ?? {
+        path,
+        title: FIELDS[path] ?? path,
+        message,
+        hash:
+          path.startsWith('timetable.') && !ON_ROOT.test(path)
+            ? settingsHash('timetable')
+            : null,
+      }
+  )
+}

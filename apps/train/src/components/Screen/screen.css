@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.screen {
+  min-height: 100svh;
+}
+
+.screen-body {
+  display: grid;
+  gap: var(--ui-space-8);
+  width: 100%;
+  max-width: calc(var(--ui-readable-width) + 2 * var(--ui-space-4));
+  margin: 0 auto;
+  padding: var(--ui-space-3) max(var(--ui-space-4), var(--ui-safe-right))
+    calc(var(--ui-safe-bottom) + var(--ui-space-10))
+    max(var(--ui-space-4), var(--ui-safe-left));
+}
+
+.screen-intro {
+  margin: 0;
+  padding: 0 var(--ui-space-1);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-callout);
+  line-height: var(--ui-leading-callout);
+  text-wrap: pretty;
+}

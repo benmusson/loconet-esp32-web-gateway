@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.settings-error {
+  color: var(--ui-danger);
+}
+
+.settings-problems .ui-list-header {
+  color: var(--ui-danger);
+}
+
+.settings-problem-icon {
+  display: grid;
+  color: var(--ui-danger);
+}

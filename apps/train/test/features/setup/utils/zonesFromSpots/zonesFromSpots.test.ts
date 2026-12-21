@@ -12,7 +12,7 @@ describe('zonesFromSpots', () => {
   it('names new spots plainly with the usual timings', () => {
     expect(zonesFromSpots([40], existing)).toEqual([
       {
-        name: 'Zone 1',
+        name: 'Place 1',
         sensor: 40,
         station: false,
         approach_speed: 15,

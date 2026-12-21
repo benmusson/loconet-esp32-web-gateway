@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { GatewayConnection, OfflineNotice } from '@loconet-web-gateway/common'
+import { GatewayConnection } from '@loconet-web-gateway/common'
 import {
   hashFor,
-  Icon,
   Preloaded,
+  pathFromHash,
   preloadable,
-  useHashRoute,
+  useEntrance,
+  useHash,
   whenIdle,
 } from '@loconet-web-gateway/ui'
 import {
@@ -14,6 +15,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -29,6 +31,8 @@ import {
   storeDraft,
   trainStore,
 } from '../../../../store'
+import routeMotion from '../../utils/routeMotion'
+import routePath, { type Route, samePath } from '../../utils/routePath'
 import shouldBlockLeave from '../../utils/shouldBlockLeave'
 import LeaveSheet from '../LeaveSheet'
 import './app.css'
@@ -38,45 +42,50 @@ const setupPage = preloadable(() => import('../../../../pages/Setup'))
 
 const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
 
-const routes = ['home', 'settings', 'season', 'setup'] as const
-
-type Route = (typeof routes)[number]
+function hashForPath(path: readonly string[]): string {
+  return hashFor(path.join('/'))
+}
 
 /**
- * The Christmas Train app: the railway station on one fixed home screen, settings and the season's
- * jobs on their own pages, and a first-time setup while the train has never been set up.
+ * The Christmas Train app: the railway station on one fixed home screen, the settings and the
+ * season's jobs sliding up over it with their details pushed in from the side, and a first-time
+ * setup while the train has never been set up.
  */
 export default function App() {
-  const asked = useHashRoute(routes, 'home')
-  const [route, setRoute] = useState<Route>(asked)
-  const [leavingFor, setLeavingFor] = useState<Route | null>(null)
+  const hash = useHash()
+  const asked = useMemo(() => routePath(pathFromHash(hash)), [hash])
+  const [{ shown, motion }, setView] = useState<{
+    shown: string[]
+    motion: ReturnType<typeof routeMotion>
+  }>({ shown: asked, motion: null })
+  const [leavingFor, setLeavingFor] = useState<string[] | null>(null)
   const [saving, setSaving] = useState(false)
-  const connection = useTrain((state) => state.connection)
   const snapshots = useTrain((state) => state.snapshots)
-  const synced = snapshots > 0
   const settings = useSettings()
   const [skipped, setSkipped] = useState(
     () => localStorage.getItem(SETUP_SKIPPED_KEY) !== null
   )
   const needsSetup = settings.data?.saved === false && !skipped
-
-  const shownRoute = useRef(route)
+  const route = shown[0] as Route
+  const scrolls = useRef(new Map<string, number>())
+  const shownKey = shown.join('/')
+  const entrance = useEntrance<HTMLDivElement>(shownKey, motion)
 
   useEffect(() => {
-    if (asked === route) return
-    if (shouldBlockLeave(route, asked, hasUnsaved())) {
+    if (samePath(asked, shown)) return
+    if (shouldBlockLeave(shown[0], asked[0], hasUnsaved())) {
       setLeavingFor(asked)
-      location.replace(hashFor(route))
+      location.replace(hashForPath(shown))
       return
     }
-    setRoute(asked)
-  }, [asked, route])
+    scrolls.current.set(shown.join('/'), window.scrollY)
+    setView({ shown: asked, motion: routeMotion(shown, asked) })
+  }, [asked, shown])
 
   useLayoutEffect(() => {
-    if (shownRoute.current === route) return
-    shownRoute.current = route
-    window.scrollTo(0, 0)
-  }, [route])
+    const back = motion === 'pop' || motion === 'dismiss'
+    window.scrollTo(0, back ? (scrolls.current.get(shownKey) ?? 0) : 0)
+  }, [shownKey, motion])
 
   useEffect(
     () =>
@@ -91,8 +100,9 @@ export default function App() {
 
   const leave = () => {
     if (leavingFor === null) return
+    const target = leavingFor
     setLeavingFor(null)
-    location.hash = hashFor(leavingFor)
+    location.hash = hashForPath(target)
   }
 
   const discardAndLeave = () => {
@@ -134,35 +144,18 @@ export default function App() {
     location.hash = hashFor('home')
   }
 
-  if (route === 'home') {
-    return (
-      <div className="app train-app" data-route={route}>
-        <GatewayConnection store={trainStore} />
-        <HomePage setupSkipped={skipped} />
-      </div>
-    )
-  }
+  const details = shown.slice(1)
 
   return (
     <div className="app train-app" data-route={route}>
       <GatewayConnection store={trainStore} />
-      <main className="app-main" data-route={route}>
-        <a
-          className="app-back"
-          href={hashFor('home')}
-          onClick={(event) => {
-            if (route !== 'setup' || !needsSetup) return
-            event.preventDefault()
-            skip()
-          }}
-        >
-          <Icon name="chevronLeft" size={20} />
-          Back to the station
-        </a>
-        <OfflineNotice connection={connection} synced={synced} />
+      <div ref={entrance} className="app-view">
+        {route === 'home' && <HomePage setupSkipped={skipped} />}
+        {route === 'settings' && <SettingsPage path={details} />}
         <Suspense>
-          {route === 'settings' && <SettingsPage />}
-          {route === 'season' && <Preloaded view={seasonPage} props={{}} />}
+          {route === 'season' && (
+            <Preloaded view={seasonPage} props={{ path: details }} />
+          )}
           {route === 'setup' && (
             <Preloaded
               view={setupPage}
@@ -175,15 +168,14 @@ export default function App() {
             />
           )}
         </Suspense>
-      </main>
-      {leavingFor !== null && (
-        <LeaveSheet
-          busy={saving}
-          onSave={saveAndLeave}
-          onDiscard={discardAndLeave}
-          onStay={stay}
-        />
-      )}
+      </div>
+      <LeaveSheet
+        open={leavingFor !== null}
+        busy={saving}
+        onSave={saveAndLeave}
+        onDiscard={discardAndLeave}
+        onStay={stay}
+      />
     </div>
   )
 }

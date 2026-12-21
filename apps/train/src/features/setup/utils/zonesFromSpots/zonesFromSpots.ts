@@ -19,7 +19,7 @@ export default function zonesFromSpots(
     const known = existing.find((zone) => zone.sensor === sensor)
     if (known) return known
     return {
-      name: `Zone ${index + 1}`,
+      name: `Place ${index + 1}`,
       sensor,
       station: false,
       approach_speed: template?.approach_speed ?? 15,
