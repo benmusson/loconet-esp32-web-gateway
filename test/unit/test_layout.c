@@ -16,6 +16,10 @@ static void power_messages_set_the_power_state(void) {
     loconet_message_idle_encode(&idle);
     layout_apply(&layout, &idle, 20);
     TEST_ASSERT(layout.power.state == LAYOUT_POWER_EMERGENCY_STOP);
+    LocoNetMessageRaw off;
+    loconet_message_power_off_encode(&off);
+    layout_apply(&layout, &off, 30);
+    TEST_ASSERT(layout.power.state == LAYOUT_POWER_OFF && layout.power.updated_ms == 30);
 }
 
 static void switches_are_kept_in_address_order(void) {
@@ -39,6 +43,15 @@ static void a_full_switch_table_ignores_new_addresses(void) {
     }
     TEST_ASSERT(layout.switch_count == LAYOUT_SWITCH_CAPACITY);
     TEST_ASSERT(layout_switch(&layout, LAYOUT_SWITCH_CAPACITY + 1) == NULL);
+}
+
+static void a_switch_ack_sets_the_direction_too(void) {
+    layout_init(&layout);
+    const LocoNetMessageSwitchRequest request = {.address = 12, .direction = LOCONET_SWITCH_DIRECTION_THROWN};
+    LocoNetMessageRaw ack;
+    loconet_message_switch_ack_encode(&request, &ack);
+    layout_apply(&layout, &ack, 5);
+    TEST_ASSERT(layout.switch_count == 1 && layout.switches[0].direction == LOCONET_SWITCH_DIRECTION_THROWN);
 }
 
 static void an_output_report_with_one_line_on_sets_the_direction(void) {
@@ -123,6 +136,7 @@ static const Test tests[] = {
     {"power messages set the power state", power_messages_set_the_power_state},
     {"switches are kept in address order", switches_are_kept_in_address_order},
     {"a full switch table ignores new addresses", a_full_switch_table_ignores_new_addresses},
+    {"a switch ack sets the direction too", a_switch_ack_sets_the_direction_too},
     {"an output report with one line on sets the direction", an_output_report_with_one_line_on_sets_the_direction},
     {"sensors are keyed by address and source", sensors_are_keyed_by_address_and_source},
     {"a slot read stores the slot and track power", a_slot_read_stores_the_slot_and_track_power},

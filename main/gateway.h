@@ -33,6 +33,4 @@ void gateway_emit_throttle(const Throttle *throttle);
 
 LocoNetStats gateway_loconet_stats(void);
 
-int64_t gateway_now_ms(void);
-
 #endif

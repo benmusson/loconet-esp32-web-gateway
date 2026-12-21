@@ -3,6 +3,7 @@
 #include "leds.h"
 
 #include "board.h"
+#include "device.h"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -69,18 +70,19 @@ static bool leds_network(const LedsNetwork network, const int64_t now_ms) {
     }
 }
 
+static bool leds_packet_within(const LedsInputs *const inputs, const int64_t window_ms, const int64_t now_ms) {
+    return inputs->last_packet_ms != LAYOUT_NEVER && now_ms - inputs->last_packet_ms < window_ms;
+}
+
 static bool leds_loconet_base(const LedsInputs *const inputs, const int64_t now_ms) {
-    const bool active =
-        inputs->last_packet_ms != LAYOUT_NEVER && now_ms - inputs->last_packet_ms < LEDS_LOCONET_IDLE_MS;
-    if (!active) return false;
+    if (!leds_packet_within(inputs, LEDS_LOCONET_IDLE_MS, now_ms)) return false;
     if (inputs->power == LAYOUT_POWER_OFF) return leds_blink(&leds_power_off_blink, now_ms);
     if (inputs->power == LAYOUT_POWER_EMERGENCY_STOP) return leds_blink(&leds_emergency_stop_blink, now_ms);
     return true;
 }
 
 static bool leds_loconet(const LedsInputs *const inputs, const int64_t now_ms) {
-    const bool flicker = inputs->last_packet_ms != LAYOUT_NEVER && now_ms - inputs->last_packet_ms < LEDS_FLICKER_MS;
-    return leds_loconet_base(inputs, now_ms) != flicker;
+    return leds_loconet_base(inputs, now_ms) != leds_packet_within(inputs, LEDS_FLICKER_MS, now_ms);
 }
 
 static LedsNetwork leds_read_network(void) {
@@ -104,7 +106,7 @@ static void leds_task(void *const argument) {
     for (uint32_t tick = 0;; tick++) {
         if (tick % LEDS_REFRESH_TICKS == 0) inputs.network = leds_read_network();
         leds_read_loconet(&inputs);
-        const int64_t now_ms = gateway_now_ms();
+        const int64_t now_ms = device_uptime_ms();
         gpio_set_level(BOARD_LED_HEARTBEAT_PIN, leds_heartbeat(now_ms));
         gpio_set_level(BOARD_LED_NETWORK_PIN, leds_network(inputs.network, now_ms));
         gpio_set_level(BOARD_LED_LOCONET_PIN, leds_loconet(&inputs, now_ms));

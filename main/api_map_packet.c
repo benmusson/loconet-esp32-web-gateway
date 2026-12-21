@@ -4,8 +4,6 @@
 
 #include <stdio.h>
 
-#define API_MAP_HEX_BYTE_SIZE 3
-
 static const ApiTransmitEventResult api_map_transmit_results[] = {
     [LOCONET_TRANSMIT_OK] = API_TRANSMIT_EVENT_RESULT_OK,
     [LOCONET_TRANSMIT_BUS_BUSY] = API_TRANSMIT_EVENT_RESULT_BUS_BUSY,
@@ -14,11 +12,11 @@ static const ApiTransmitEventResult api_map_transmit_results[] = {
     [LOCONET_TRANSMIT_CANCELLED] = API_TRANSMIT_EVENT_RESULT_CANCELLED,
 };
 
-static void api_map_bytes(const LocoNetMessageRaw *const message, char *const out, const size_t size) {
+void api_map_hex(const uint8_t *const bytes, const size_t count, char *const out, const size_t size) {
     size_t length = 0;
     out[0] = '\0';
-    for (size_t i = 0; i < message->size && length < size; i++) {
-        const int written = snprintf(&out[length], size - length, i == 0 ? "%02X" : " %02X", message->data[i]);
+    for (size_t i = 0; i < count && length < size; i++) {
+        const int written = snprintf(&out[length], size - length, i == 0 ? "%02X" : " %02X", bytes[i]);
         if (written > 0) length += (size_t)written;
     }
 }
@@ -31,7 +29,7 @@ void api_map_packet(const LocoNetMessageRaw *const message, const int64_t ts_ms,
         .name = loconet_opcode_to_string(opcode),
         .fields = {.encode = api_map_packet_fields, .context = message},
     };
-    api_map_bytes(message, out->bytes, sizeof(out->bytes));
+    api_map_hex(message->data, message->size, out->bytes, sizeof(out->bytes));
 }
 
 static bool api_map_next_packet(void *const context, ApiPacket *const out) {

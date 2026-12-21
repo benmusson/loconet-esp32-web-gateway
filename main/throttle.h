@@ -10,7 +10,6 @@
 
 #define THROTTLE_CAPACITY 8
 #define THROTTLE_ADDRESS_MAX 9999
-#define THROTTLE_SPEED_MAX 126
 #define THROTTLE_FUNCTION_COUNT 29
 #define THROTTLE_STEP_TIMEOUT_MS 2000
 #define THROTTLE_KEEPALIVE_MS 60000
@@ -97,6 +96,9 @@ typedef uint8_t ThrottleChanges;
 void throttle_table_init(ThrottleTable *table, uint16_t throttle_id);
 
 Throttle *throttle_find(ThrottleTable *table, uint16_t address);
+
+/** @brief Whether the throttle is still asking for or claiming its slot. */
+bool throttle_acquiring(const Throttle *throttle);
 
 /**
  * @brief Start acquiring a loco, or restart a throttle that failed or was lost.

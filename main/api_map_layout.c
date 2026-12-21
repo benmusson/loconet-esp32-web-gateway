@@ -67,7 +67,7 @@ ApiSwitchDirection api_map_switch_direction(const LocoNetSwitchDirection directi
     return direction == LOCONET_SWITCH_DIRECTION_CLOSED ? API_SWITCH_DIRECTION_CLOSED : API_SWITCH_DIRECTION_THROWN;
 }
 
-void api_map_time(const int64_t ms, bool *const has, int64_t *const out) {
+static void api_map_time(const int64_t ms, bool *const has, int64_t *const out) {
     *has = ms != LAYOUT_NEVER;
     *out = *has ? ms : 0;
 }

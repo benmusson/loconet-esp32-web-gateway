@@ -4,10 +4,6 @@
 
 #include <stdio.h>
 
-#include "train.h"
-
-#define TRAIN_MINUTES_PER_HOUR 60
-
 void train_clock_text(const int minute, char out[TRAIN_CLOCK_SIZE]) {
     const unsigned minute_of_day = (unsigned)minute % TRAIN_MINUTES_PER_DAY;
     snprintf(

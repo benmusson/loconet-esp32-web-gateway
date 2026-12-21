@@ -5,10 +5,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#define LAYOUT_F9_F12 (LOCONET_FUNCTION(9) | LOCONET_FUNCTION(10) | LOCONET_FUNCTION(11) | LOCONET_FUNCTION(12))
-#define LAYOUT_F0_F4                                                                                                   \
-    (LOCONET_FUNCTION(0) | LOCONET_FUNCTION(1) | LOCONET_FUNCTION(2) | LOCONET_FUNCTION(3) | LOCONET_FUNCTION(4))
-#define LAYOUT_F5_F8 (LOCONET_FUNCTION(5) | LOCONET_FUNCTION(6) | LOCONET_FUNCTION(7) | LOCONET_FUNCTION(8))
+#include "loco_functions.h"
 
 typedef LayoutChange (*LayoutHandler)(Layout *layout, const LocoNetMessageRaw *message, int64_t now_ms);
 
@@ -28,27 +25,23 @@ static LayoutChange layout_power_changed(Layout *const layout, const LayoutPower
     return (LayoutChange){.kind = LAYOUT_CHANGE_POWER, .power = &layout->power};
 }
 
-static LayoutChange layout_power_on(
+static LayoutPowerState layout_power_requested(const uint8_t opcode) {
+    switch (opcode) {
+    case LOCONET_OPC_GPON:
+        return LAYOUT_POWER_ON;
+    case LOCONET_OPC_GPOFF:
+        return LAYOUT_POWER_OFF;
+    default:
+        return LAYOUT_POWER_EMERGENCY_STOP;
+    }
+}
+
+static LayoutChange layout_power_request(
     Layout *const layout,
     const LocoNetMessageRaw *const message,
     const int64_t now_ms
 ) {
-    (void)message;
-    return layout_power_changed(layout, LAYOUT_POWER_ON, now_ms);
-}
-
-static LayoutChange layout_power_off(
-    Layout *const layout,
-    const LocoNetMessageRaw *const message,
-    const int64_t now_ms
-) {
-    (void)message;
-    return layout_power_changed(layout, LAYOUT_POWER_OFF, now_ms);
-}
-
-static LayoutChange layout_idle(Layout *const layout, const LocoNetMessageRaw *const message, const int64_t now_ms) {
-    (void)message;
-    return layout_power_changed(layout, LAYOUT_POWER_EMERGENCY_STOP, now_ms);
+    return layout_power_changed(layout, layout_power_requested(loconet_message_raw_opcode(message)), now_ms);
 }
 
 static size_t layout_switch_position(const Layout *const layout, const uint16_t address) {
@@ -81,17 +74,9 @@ static LayoutChange layout_switch_request(
     const int64_t now_ms
 ) {
     LocoNetMessageSwitchRequest request;
-    if (!loconet_message_switch_request_decode(message, &request)) return layout_unchanged;
-    return layout_switch_set(layout, request.address, request.direction, now_ms);
-}
-
-static LayoutChange layout_switch_ack(
-    Layout *const layout,
-    const LocoNetMessageRaw *const message,
-    const int64_t now_ms
-) {
-    LocoNetMessageSwitchRequest request;
-    if (!loconet_message_switch_ack_decode(message, &request)) return layout_unchanged;
+    const bool decoded = loconet_message_switch_request_decode(message, &request)
+                      || loconet_message_switch_ack_decode(message, &request);
+    if (!decoded) return layout_unchanged;
     return layout_switch_set(layout, request.address, request.direction, now_ms);
 }
 
@@ -155,8 +140,7 @@ static LayoutChange layout_slot_changed(LayoutSlot *const slot, const int64_t no
 }
 
 static LayoutSlot *layout_known_slot(Layout *const layout, const uint8_t slot) {
-    if (!layout_loco_slot(slot) || !layout->slots[slot].seen) return NULL;
-    return &layout->slots[slot];
+    return layout_slot(layout, slot) ? &layout->slots[slot] : NULL;
 }
 
 static LayoutPowerState layout_track_power(const LocoNetTrackStatus *const track) {
@@ -171,7 +155,7 @@ static LayoutChange layout_slot_data_store(
 ) {
     if (!layout_loco_slot(data->slot)) return layout_unchanged;
     LayoutSlot *const slot = &layout->slots[data->slot];
-    const uint32_t f9_f12 = slot->data.functions & LAYOUT_F9_F12;
+    const uint32_t f9_f12 = slot->data.functions & LOCO_FUNCTIONS_F9_F12;
     slot->data = *data;
     slot->data.functions |= f9_f12;
     slot->seen = true;
@@ -213,10 +197,6 @@ static LayoutChange layout_loco_speed(
     return layout_slot_changed(slot, now_ms);
 }
 
-static uint32_t layout_replace_functions(const uint32_t functions, const uint32_t group, const uint32_t values) {
-    return (functions & ~group) | (values & group);
-}
-
 static LayoutChange layout_loco_dirf(
     Layout *const layout,
     const LocoNetMessageRaw *const message,
@@ -227,7 +207,7 @@ static LayoutChange layout_loco_dirf(
     LayoutSlot *const slot = layout_known_slot(layout, dirf.slot);
     if (!slot) return layout_unchanged;
     slot->data.direction = dirf.direction;
-    slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F0_F4, dirf.functions);
+    slot->data.functions = loco_functions_replace(slot->data.functions, LOCO_FUNCTIONS_F0_F4, dirf.functions);
     return layout_slot_changed(slot, now_ms);
 }
 
@@ -240,7 +220,7 @@ static LayoutChange layout_loco_sound(
     if (!loconet_message_loco_sound_decode(message, &sound)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, sound.slot);
     if (!slot) return layout_unchanged;
-    slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F5_F8, sound.functions);
+    slot->data.functions = loco_functions_replace(slot->data.functions, LOCO_FUNCTIONS_F5_F8, sound.functions);
     return layout_slot_changed(slot, now_ms);
 }
 
@@ -253,7 +233,7 @@ static LayoutChange layout_loco_f912(
     if (!loconet_message_loco_f912_decode(message, &f912)) return layout_unchanged;
     LayoutSlot *const slot = layout_known_slot(layout, f912.slot);
     if (!slot) return layout_unchanged;
-    slot->data.functions = layout_replace_functions(slot->data.functions, LAYOUT_F9_F12, f912.functions);
+    slot->data.functions = loco_functions_replace(slot->data.functions, LOCO_FUNCTIONS_F9_F12, f912.functions);
     slot->f9_f12_seen = true;
     return layout_slot_changed(slot, now_ms);
 }
@@ -272,11 +252,11 @@ static LayoutChange layout_slot_status(
 }
 
 static const LayoutRoute layout_routes[] = {
-    {LOCONET_OPC_GPON, layout_power_on},
-    {LOCONET_OPC_GPOFF, layout_power_off},
-    {LOCONET_OPC_IDLE, layout_idle},
+    {LOCONET_OPC_GPON, layout_power_request},
+    {LOCONET_OPC_GPOFF, layout_power_request},
+    {LOCONET_OPC_IDLE, layout_power_request},
     {LOCONET_OPC_SW_REQ, layout_switch_request},
-    {LOCONET_OPC_SW_ACK, layout_switch_ack},
+    {LOCONET_OPC_SW_ACK, layout_switch_request},
     {LOCONET_OPC_SW_REP, layout_switch_report},
     {LOCONET_OPC_INPUT_REP, layout_input_report},
     {LOCONET_OPC_SL_RD_DATA, layout_slot_read},

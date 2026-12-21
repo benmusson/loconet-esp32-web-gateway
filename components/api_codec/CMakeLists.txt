@@ -1,12 +1,7 @@
+include("${CMAKE_CURRENT_LIST_DIR}/sources.cmake")
+
 idf_component_register(
-    SRCS
-        "api_codec_decode.c"
-        "api_codec_value.c"
-        "api_codec_encode.c"
-        "api_codec_integer.c"
-        "api_codec_path.c"
-        "api_codec_patterns.c"
-        "api_codec_uri.c"
+    SRCS ${API_CODEC_SOURCES}
     INCLUDE_DIRS "include"
     REQUIRES json
 )

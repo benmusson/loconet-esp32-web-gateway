@@ -6,7 +6,6 @@
 #include "api_codec_private.h"
 
 #define API_CODEC_KEY_SIZE 4
-#define API_CODEC_FLAG_LIMIT 32
 
 static cJSON *api_codec_encode_enum(const ApiCodecField *const field, const void *const member) {
     const int64_t index = api_codec_read_integer(member, API_CODEC_SIGNED, field->size);
@@ -104,4 +103,10 @@ cJSON *api_codec_encode(const ApiCodecType *const type, const void *const value)
     cJSON *const object = cJSON_CreateObject();
     for (size_t i = 0; i < type->field_count; i++) api_codec_encode_field(&type->fields[i], value, object);
     return object;
+}
+
+char *api_codec_print(cJSON *const json) {
+    char *const text = cJSON_PrintUnformatted(json);
+    cJSON_Delete(json);
+    return text;
 }

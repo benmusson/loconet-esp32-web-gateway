@@ -2,6 +2,7 @@
 
 #include "control.h"
 
+#include "device.h"
 #include "gateway.h"
 #include "gateway_train.h"
 #include "network_time.h"
@@ -58,7 +59,7 @@ static ControlResult control_switch_on(
     state->pulses[state->pulse_count++] = (SwitchPulse){
         .address = address,
         .direction = direction,
-        .due_ms = gateway_now_ms() + GATEWAY_SWITCH_PULSE_MS,
+        .due_ms = device_uptime_ms() + GATEWAY_SWITCH_PULSE_MS,
     };
     return CONTROL_OK;
 }
@@ -73,7 +74,7 @@ ControlResult control_set_switch(const uint16_t address, const LocoNetSwitchDire
 ControlResult control_scan_slots(uint8_t *const count) {
     GatewayState *const state = gateway_lock();
     const bool running = state->scan.next != 0;
-    if (!running) state->scan = (SlotScan){.next = LAYOUT_SLOT_FIRST, .due_ms = gateway_now_ms()};
+    if (!running) state->scan = (SlotScan){.next = LAYOUT_SLOT_FIRST, .due_ms = device_uptime_ms()};
     gateway_unlock();
     *count = LAYOUT_SLOT_LAST - LAYOUT_SLOT_FIRST + 1;
     return running ? CONTROL_CONFLICT : CONTROL_OK;
@@ -88,7 +89,7 @@ static ControlResult control_acquire_locked(
     ThrottleOutbox outbox = {.count = 0};
     Throttle *throttle;
     const ThrottleAcquireResult acquired =
-        throttle_acquire(&state->throttles, address, steal, gateway_now_ms(), &outbox, &throttle);
+        throttle_acquire(&state->throttles, address, steal, device_uptime_ms(), &outbox, &throttle);
     if (acquired == THROTTLE_ACQUIRE_FULL) return CONTROL_THROTTLES_FULL;
     *out = *throttle;
     if (acquired == THROTTLE_ACQUIRE_HELD) return CONTROL_UNCHANGED;
@@ -161,49 +162,33 @@ ControlResult control_release_throttle(const uint16_t address) {
     return result;
 }
 
-typedef TrainOutput (*ControlTrainAction)(Train *train, const void *argument);
-
-static ControlResult control_train(const ControlTrainAction action, const void *const argument, Train *const out) {
-    GatewayState *const state = gateway_lock();
-    gateway_train_apply(state, action(&state->train, argument));
+static void control_train_applied(GatewayState *const state, const TrainOutput output, Train *const out) {
+    gateway_train_apply(state, output);
     *out = state->train;
+}
+
+void control_start_train(Train *const out) {
+    GatewayState *const state = gateway_lock();
+    control_train_applied(state, train_start(&state->train), out);
     gateway_unlock();
-    return CONTROL_OK;
 }
 
-static TrainOutput control_train_start(Train *const train, const void *const argument) {
-    (void)argument;
-    return train_start(train);
+void control_finish_train(Train *const out) {
+    GatewayState *const state = gateway_lock();
+    control_train_applied(state, train_finish(&state->train, true, device_uptime_ms()), out);
+    gateway_unlock();
 }
 
-static TrainOutput control_train_stop(Train *const train, const void *const argument) {
-    (void)argument;
-    return train_stop(train);
+void control_stop_train(Train *const out) {
+    GatewayState *const state = gateway_lock();
+    control_train_applied(state, train_stop(&state->train), out);
+    gateway_unlock();
 }
 
-static TrainOutput control_train_drive(Train *const train, const void *const argument) {
-    return train_drive(train, argument);
-}
-
-ControlResult control_start_train(Train *const out) {
-    return control_train(control_train_start, NULL, out);
-}
-
-static TrainOutput control_train_finish(Train *const train, const void *const argument) {
-    (void)argument;
-    return train_finish(train, true, gateway_now_ms());
-}
-
-ControlResult control_finish_train(Train *const out) {
-    return control_train(control_train_finish, NULL, out);
-}
-
-ControlResult control_stop_train(Train *const out) {
-    return control_train(control_train_stop, NULL, out);
-}
-
-ControlResult control_drive_train(const TrainDriveRequest *const request, Train *const out) {
-    return control_train(control_train_drive, request, out);
+void control_drive_train(const TrainDriveRequest *const request, Train *const out) {
+    GatewayState *const state = gateway_lock();
+    control_train_applied(state, train_drive(&state->train, request), out);
+    gateway_unlock();
 }
 
 ControlResult control_configure_train(const TrainConfig *const config) {

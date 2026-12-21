@@ -37,16 +37,20 @@ ControlResult control_drive_throttle(uint16_t address, const ThrottleDrive *driv
 
 ControlResult control_release_throttle(uint16_t address);
 
-/** @brief Start the timetable. @p out receives the train's status. */
-ControlResult control_start_train(Train *out);
+/** @brief Start the timetable. @p out receives the train as it is now. */
+void control_start_train(Train *out);
 
-ControlResult control_stop_train(Train *out);
+void control_stop_train(Train *out);
 
-ControlResult control_finish_train(Train *out);
+/** @brief Park at the next station and turn the lights off. */
+void control_finish_train(Train *out);
 
-ControlResult control_drive_train(const TrainDriveRequest *request, Train *out);
+void control_drive_train(const TrainDriveRequest *request, Train *out);
 
-/** @brief Save and apply a new train configuration. CONTROL_INTERNAL when it can't be saved. */
+/**
+ * @brief Save and apply a new train configuration.
+ * @return CONTROL_BAD_REQUEST when train_config_valid() refuses it, CONTROL_INTERNAL when it can't be saved.
+ */
 ControlResult control_configure_train(const TrainConfig *config);
 
 #endif

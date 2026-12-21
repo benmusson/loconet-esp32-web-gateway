@@ -6,7 +6,6 @@
 #include "api_codec_private.h"
 
 #define API_CODEC_NAMES_SIZE 96
-#define API_CODEC_FLAG_LIMIT 32
 
 static bool api_codec_decode_bool(ApiCodecDecoder *const decoder, const cJSON *const json, void *const member) {
     if (!cJSON_IsBool(json)) return api_codec_reject(decoder, "must be true or false");
@@ -94,14 +93,8 @@ static bool api_codec_decode_literal(
 
 static bool api_codec_flag_key(const char *const key, const ApiCodecRange *const range, int64_t *const out) {
     const size_t length = strlen(key);
-    if (length == 0 || length > 2 || (key[0] == '0' && length > 1)) return false;
-    int64_t value = 0;
-    for (size_t i = 0; i < length; i++) {
-        if (key[i] < '0' || key[i] > '9') return false;
-        value = value * 10 + (key[i] - '0');
-    }
-    *out = value;
-    return value >= range->minimum && value <= range->maximum && value < API_CODEC_FLAG_LIMIT;
+    if (length > 2 || (key[0] == '0' && length > 1) || !api_codec_read_digits(key, length, out)) return false;
+    return *out >= range->minimum && *out <= range->maximum && *out < API_CODEC_FLAG_LIMIT;
 }
 
 static bool api_codec_decode_flags(

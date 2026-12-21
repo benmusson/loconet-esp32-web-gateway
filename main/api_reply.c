@@ -31,6 +31,10 @@ esp_err_t api_reply_internal(httpd_req_t *const req, const char *const message) 
     return web_server_send_error(req, "500 Internal Server Error", "internal", message);
 }
 
+esp_err_t api_reply_no_memory(httpd_req_t *const req) {
+    return api_reply_internal(req, "Out of memory");
+}
+
 esp_err_t api_reply_control_error(httpd_req_t *const req, const ControlResult result) {
     const ApiReplyError *const error = &api_control_errors[result];
     return web_server_send_error(req, error->status, error->code, error->message);

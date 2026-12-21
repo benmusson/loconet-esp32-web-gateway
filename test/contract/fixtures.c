@@ -6,6 +6,7 @@
 
 #include "api_map_snapshot.h"
 #include "api_map_train.h"
+#include "messages.h"
 
 static GatewayState state;
 
@@ -20,15 +21,9 @@ static void build_layout(void) {
     TrainConfig train;
     train_default_config(&train);
     gateway_state_init(&state, 0x1234, &train, false, 7);
-    LocoNetMessageRaw message;
-    loconet_message_power_on_encode(&message);
+    LocoNetMessageRaw message = message_power_on();
     apply(&message, 5);
-    const LocoNetMessageSwitchRequest switch_request = {
-        .address = 12,
-        .direction = LOCONET_SWITCH_DIRECTION_THROWN,
-        .output = LOCONET_SWITCH_OUTPUT_ON,
-    };
-    loconet_message_switch_request_encode(&switch_request, &message);
+    message = message_switch_request(12, LOCONET_SWITCH_DIRECTION_THROWN);
     apply(&message, 10);
     const LocoNetMessageInputReport input = {
         .address = 2048,
@@ -47,7 +42,7 @@ static void build_layout(void) {
         .track = {.power = true, .running = true, .loconet_1_1 = true},
         .throttle_id = 0x1234,
     };
-    loconet_message_slot_data_read_encode(&slot, &message);
+    message = message_slot_read(&slot);
     apply(&message, 30);
     const LocoNetMessageLocoF912 f912 = {.slot = 3, .functions = LOCONET_FUNCTION(11)};
     loconet_message_loco_f912_encode(&f912, &message);
@@ -143,10 +138,6 @@ static cJSON *sensor_json(const LayoutSensor *const sensor) {
     ApiSensor wire;
     api_map_sensor(sensor, &wire);
     return api_sensor_to_json(&wire);
-}
-
-static cJSON *status_json(const Status *const status) {
-    return api_status_to_json(status);
 }
 
 static cJSON *train_json(const Train *const train, const int64_t now_ms) {
@@ -321,7 +312,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));
     cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));
     add_lists(fixtures);
-    cJSON_AddItemToObject(fixtures, "Status", one(status_json(&status)));
+    cJSON_AddItemToObject(fixtures, "Status", one(api_status_to_json(&status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));

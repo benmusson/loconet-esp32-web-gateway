@@ -44,7 +44,7 @@ esp_err_t api_restart(httpd_req_t *const req) {
 
 esp_err_t api_get_log(httpd_req_t *const req) {
     char *const text = malloc(LOG_RING_SIZE);
-    if (!text) return api_reply_internal(req, "Out of memory");
+    if (!text) return api_reply_no_memory(req);
     const size_t size = log_ring_read(text);
     httpd_resp_set_type(req, "text/plain; charset=utf-8");
     const esp_err_t result = httpd_resp_send(req, text, (ssize_t)size);

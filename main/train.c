@@ -2,14 +2,12 @@
 
 #include "train.h"
 
+#include "loco_functions.h"
 #include "train_motion.h"
 #include "train_plan.h"
 #include "train_route.h"
 
-static TrainOutput train_changed(void) {
-    const TrainOutput output = {.changed = true};
-    return output;
-}
+static const TrainOutput train_changed = {.changed = true};
 
 static void train_reset_zone_stats(Train *const train) {
     const TrainZoneStats empty = {.entered_ms = TRAIN_NO_TIME, .last_ms = TRAIN_NO_TIME, .average_ms = TRAIN_NO_TIME};
@@ -24,7 +22,7 @@ void train_init(Train *const train, const TrainConfig *const config, const uint3
         .direction = LOCONET_DIRECTION_FORWARD,
         .zone = TRAIN_NO_ZONE,
         .random = train_random_seed(seed),
-        .message = TRAIN_MESSAGE_NONE,
+        .problem = TRAIN_PROBLEM_NONE,
         .minute = TRAIN_MINUTE_UNKNOWN,
     };
     train_reset_zone_stats(train);
@@ -43,12 +41,12 @@ TrainOutput train_configure(Train *const train, const TrainConfig *const config)
     train->config = *config;
     train_halt(train, TRAIN_STOPPED);
     train_end_timetable(train);
-    train->message = TRAIN_MESSAGE_NONE;
+    train->problem = TRAIN_PROBLEM_NONE;
     if (!same_zones) {
         train->zone = TRAIN_NO_ZONE;
         train_reset_zone_stats(train);
     }
-    return train_changed();
+    return train_changed;
 }
 
 uint8_t train_next_zone(const Train *const train, const uint8_t zone) {
@@ -64,10 +62,10 @@ TrainOutput train_start(Train *const train) {
     train->finishing = false;
     train->mode = TRAIN_MODE_TIMETABLE;
     train->state = TRAIN_STARTING;
-    train->message = TRAIN_MESSAGE_NONE;
+    train->problem = TRAIN_PROBLEM_NONE;
     train->functions |= train_lights_mask(train);
     train->acquire_requested = true;
-    return train_changed();
+    return train_changed;
 }
 
 static bool train_runs_to_a_station(const Train *const train) {
@@ -91,18 +89,18 @@ TrainOutput train_finish(Train *const train, const bool lights_off, const int64_
     } else {
         train_park(train);
     }
-    return train_changed();
+    return train_changed;
 }
 
 TrainOutput train_stop(Train *const train) {
     train_halt(train, TRAIN_STOPPED);
     train_end_timetable(train);
-    return train_changed();
+    return train_changed;
 }
 
 static void train_take_over(Train *const train) {
     train_end_timetable(train);
-    train->message = TRAIN_MESSAGE_NONE;
+    train->problem = TRAIN_PROBLEM_NONE;
     if (train->state == TRAIN_BOARDING) train_halt(train, TRAIN_STOPPED);
     if (train->state == TRAIN_ARRIVING) train->state = TRAIN_STARTING;
 }
@@ -122,11 +120,11 @@ static void train_drive_speed(Train *const train, const uint8_t speed) {
 }
 
 TrainOutput train_drive(Train *const train, const TrainDriveRequest *const request) {
-    train->functions = (train->functions & ~request->function_mask) | (request->functions & request->function_mask);
+    train->functions = loco_functions_replace(train->functions, request->function_mask, request->functions);
     train->acquire_requested = true;
-    if (!request->set_speed && !request->set_direction) return train_changed();
+    if (!request->set_speed && !request->set_direction) return train_changed;
     train_take_over(train);
     if (request->set_direction) train_turn(train, request->direction);
     if (request->set_speed) train_drive_speed(train, request->speed);
-    return train_changed();
+    return train_changed;
 }

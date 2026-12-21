@@ -23,44 +23,16 @@ generated_check(
     COPY c/api_types.h c/api_types.c
     OUTPUT ${GATEWAY_GENERATED})
 
-add_library(api_codec
-    ${API_CODEC}/api_codec_decode.c
-    ${API_CODEC}/api_codec_value.c
-    ${API_CODEC}/api_codec_encode.c
-    ${API_CODEC}/api_codec_integer.c
-    ${API_CODEC}/api_codec_path.c
-    ${API_CODEC}/api_codec_patterns.c
-    ${API_CODEC}/api_codec_uri.c
-    ${GATEWAY_GENERATED}/c/api_types.c
-)
+include(${API_CODEC}/sources.cmake)
+list(TRANSFORM API_CODEC_SOURCES PREPEND ${API_CODEC}/)
+add_library(api_codec ${API_CODEC_SOURCES} ${GATEWAY_GENERATED}/c/api_types.c)
 add_dependencies(api_codec gateway_generated)
 target_include_directories(api_codec PUBLIC ${API_CODEC}/include ${GATEWAY_GENERATED}/c)
 target_link_libraries(api_codec PUBLIC cjson)
 
-add_library(gateway_core
-    ${GATEWAY_MAIN}/gateway_state.c
-    ${GATEWAY_MAIN}/layout.c
-    ${GATEWAY_MAIN}/packets.c
-    ${GATEWAY_MAIN}/dcc.c
-    ${GATEWAY_MAIN}/throttle.c
-    ${GATEWAY_MAIN}/train.c
-    ${GATEWAY_MAIN}/train_config.c
-    ${GATEWAY_MAIN}/train_route.c
-    ${GATEWAY_MAIN}/train_plan.c
-    ${GATEWAY_MAIN}/train_motion.c
-    ${GATEWAY_MAIN}/train_sensor.c
-    ${GATEWAY_MAIN}/train_tick.c
-    ${GATEWAY_MAIN}/train_estimate.c
-    ${GATEWAY_MAIN}/train_saved.c
-    ${GATEWAY_MAIN}/train_saved_migrate.c
-    ${GATEWAY_MAIN}/train_clock.c
-    ${GATEWAY_MAIN}/api_map_layout.c
-    ${GATEWAY_MAIN}/api_map_packet.c
-    ${GATEWAY_MAIN}/api_map_packet_fields.c
-    ${GATEWAY_MAIN}/api_map_snapshot.c
-    ${GATEWAY_MAIN}/api_map_throttle.c
-    ${GATEWAY_MAIN}/api_map_train.c
-)
+include(${GATEWAY_MAIN}/core_sources.cmake)
+list(TRANSFORM GATEWAY_CORE_SOURCES PREPEND ${GATEWAY_MAIN}/)
+add_library(gateway_core ${GATEWAY_CORE_SOURCES})
 target_include_directories(gateway_core PUBLIC ${GATEWAY_MAIN})
 target_link_libraries(gateway_core PUBLIC loconet api_codec)
 
@@ -99,6 +71,7 @@ target_link_libraries(gateway_tests PRIVATE gateway_core)
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 
-add_executable(contract_fixtures contract/fixtures.c)
+add_executable(contract_fixtures contract/fixtures.c unit/messages.c)
+target_include_directories(contract_fixtures PRIVATE unit)
 target_link_libraries(contract_fixtures PRIVATE gateway_core)
 gateway_host_target(contract_fixtures)

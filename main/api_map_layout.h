@@ -28,9 +28,6 @@ LocoNetSwitchDirection api_map_switch_request(ApiSwitchDirection direction);
 
 ApiSwitchDirection api_map_switch_direction(LocoNetSwitchDirection direction);
 
-/** @brief @p ms, or null for LAYOUT_NEVER. */
-void api_map_time(int64_t ms, bool *has, int64_t *out);
-
 void api_map_power(const LayoutPower *power, ApiPower *out);
 
 void api_map_slot(const LayoutSlot *slot, ApiSlot *out);

@@ -25,12 +25,12 @@ static const ApiTrainPace api_map_train_paces[] = {
 };
 
 static const ApiTrainStatusProblem api_map_train_problems[] = {
-    [TRAIN_MESSAGE_STALLED] = API_TRAIN_STATUS_PROBLEM_STALLED,
-    [TRAIN_MESSAGE_NOT_FOUND] = API_TRAIN_STATUS_PROBLEM_NOT_FOUND,
-    [TRAIN_MESSAGE_ZONE_SKIPPED] = API_TRAIN_STATUS_PROBLEM_ZONE_SKIPPED,
-    [TRAIN_MESSAGE_NO_CONTROL] = API_TRAIN_STATUS_PROBLEM_NO_CONTROL,
-    [TRAIN_MESSAGE_TAKEN_OVER] = API_TRAIN_STATUS_PROBLEM_TAKEN_OVER,
-    [TRAIN_MESSAGE_POWER_OFF] = API_TRAIN_STATUS_PROBLEM_POWER_OFF,
+    [TRAIN_PROBLEM_STALLED] = API_TRAIN_STATUS_PROBLEM_STALLED,
+    [TRAIN_PROBLEM_NOT_FOUND] = API_TRAIN_STATUS_PROBLEM_NOT_FOUND,
+    [TRAIN_PROBLEM_ZONE_SKIPPED] = API_TRAIN_STATUS_PROBLEM_ZONE_SKIPPED,
+    [TRAIN_PROBLEM_NO_CONTROL] = API_TRAIN_STATUS_PROBLEM_NO_CONTROL,
+    [TRAIN_PROBLEM_TAKEN_OVER] = API_TRAIN_STATUS_PROBLEM_TAKEN_OVER,
+    [TRAIN_PROBLEM_POWER_OFF] = API_TRAIN_STATUS_PROBLEM_POWER_OFF,
 };
 
 static const char *api_map_zone_name(const Train *const train, const uint8_t zone) {
@@ -38,24 +38,24 @@ static const char *api_map_zone_name(const Train *const train, const uint8_t zon
 }
 
 static bool api_map_train_message(const Train *const train, char *const out, const size_t size) {
-    const char *const zone = api_map_zone_name(train, train->message_zone);
-    switch (train->message) {
-    case TRAIN_MESSAGE_STALLED:
+    const char *const zone = api_map_zone_name(train, train->problem_zone);
+    switch (train->problem) {
+    case TRAIN_PROBLEM_STALLED:
         snprintf(out, size, "Stopped: the train didn't reach %s in time", zone);
         return true;
-    case TRAIN_MESSAGE_NOT_FOUND:
+    case TRAIN_PROBLEM_NOT_FOUND:
         snprintf(out, size, "Stopped: no zone detected the train");
         return true;
-    case TRAIN_MESSAGE_ZONE_SKIPPED:
+    case TRAIN_PROBLEM_ZONE_SKIPPED:
         snprintf(out, size, "%s didn't detect the train", zone);
         return true;
-    case TRAIN_MESSAGE_NO_CONTROL:
+    case TRAIN_PROBLEM_NO_CONTROL:
         snprintf(out, size, "Couldn't take control of loco %u", train->config.address);
         return true;
-    case TRAIN_MESSAGE_POWER_OFF:
+    case TRAIN_PROBLEM_POWER_OFF:
         snprintf(out, size, "Stopped: track power went off");
         return true;
-    case TRAIN_MESSAGE_TAKEN_OVER:
+    case TRAIN_PROBLEM_TAKEN_OVER:
         snprintf(out, size, "Stopped: another throttle took loco %u", train->config.address);
         return true;
     default:
@@ -114,8 +114,8 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
         .direction = api_map_direction(train->direction),
         .speed = train->speed,
         .trips = train->trips,
-        .has_problem = train->message != TRAIN_MESSAGE_NONE,
-        .problem = api_map_train_problems[train->message],
+        .has_problem = train->problem != TRAIN_PROBLEM_NONE,
+        .problem = api_map_train_problems[train->problem],
         .running_ms = train->running_ms,
         .hours = hours,
         .has_time = train->minute != TRAIN_MINUTE_UNKNOWN,

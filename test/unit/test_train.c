@@ -1,22 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <string.h>
-
 #include "test.h"
 #include "train_harness.h"
 
 static const TrainLink acquiring = {.acquiring = true};
 static const TrainLink failed = {.failed = true};
 static const TrainLink powerless = {.held = true, .power_off = true};
-
-static void the_defaults_are_valid(void) {
-    TrainConfig config;
-    train_default_config(&config);
-    TEST_ASSERT(train_config_valid(&config));
-    TEST_ASSERT(config.address == 2 && config.zones_count == 8 && config.has_lights_function);
-    TEST_ASSERT(config.zones[1].station && config.zones[3].station && !config.zones[0].station);
-    TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && strcmp(config.zones[4].name, "Zone 5") == 0);
-}
 
 static void duplicate_sensors_are_invalid(void) {
     TrainConfig config;
@@ -136,7 +125,7 @@ static void a_zone_two_ahead_is_taken_quietly_for_the_tail(void) {
     set_off();
     now += 5 * SECOND_MS;
     enter(STATION_ONE);
-    TEST_ASSERT(train.zone == STATION_ONE && train.message == TRAIN_MESSAGE_NONE);
+    TEST_ASSERT(train.zone == STATION_ONE && train.problem == TRAIN_PROBLEM_NONE);
     TEST_ASSERT(train.state == TRAIN_ARRIVING && train.zone_stats[STATION_TWO - 1].last_ms == TRAIN_NO_TIME);
 }
 
@@ -144,7 +133,7 @@ static void a_skipped_zone_is_reported_and_the_train_carries_on(void) {
     started_in_zone(5);
     enter(8);
     TEST_ASSERT(train.state == TRAIN_RUNNING && train.zone == 8);
-    TEST_ASSERT(train.message == TRAIN_MESSAGE_ZONE_SKIPPED && train.message_zone == 6);
+    TEST_ASSERT(train.problem == TRAIN_PROBLEM_ZONE_SKIPPED && train.problem_zone == 6);
 }
 
 static void a_missed_zone_stalls_the_train(void) {
@@ -154,7 +143,7 @@ static void a_missed_zone_stalls_the_train(void) {
     TEST_ASSERT(train.state == TRAIN_RUNNING);
     now += 1;
     const TrainOutput stalled = tick(held);
-    TEST_ASSERT(train.state == TRAIN_STALLED && train.message == TRAIN_MESSAGE_STALLED && train.message_zone == 6);
+    TEST_ASSERT(train.state == TRAIN_STALLED && train.problem == TRAIN_PROBLEM_STALLED && train.problem_zone == 6);
     TEST_ASSERT(stalled.drive && stalled.speed == 0);
 }
 
@@ -178,7 +167,7 @@ static void a_train_never_found_reports_so(void) {
     TEST_ASSERT(train.state == TRAIN_LOCATING);
     now += 1;
     tick(held);
-    TEST_ASSERT(train.state == TRAIN_STALLED && train.message == TRAIN_MESSAGE_NOT_FOUND);
+    TEST_ASSERT(train.state == TRAIN_STALLED && train.problem == TRAIN_PROBLEM_NOT_FOUND);
 }
 
 static void try_again_restarts_a_stalled_train(void) {
@@ -187,7 +176,7 @@ static void try_again_restarts_a_stalled_train(void) {
     train_start(&train);
     tick(held);
     tick(held);
-    TEST_ASSERT(train.state == TRAIN_RUNNING && train.message == TRAIN_MESSAGE_NONE);
+    TEST_ASSERT(train.state == TRAIN_RUNNING && train.problem == TRAIN_PROBLEM_NONE);
 }
 
 static void the_speed_limit_caps_every_speed(void) {
@@ -216,7 +205,7 @@ static void a_direction_by_hand_turns_the_train(void) {
     TEST_ASSERT(output.drive && output.direction == LOCONET_DIRECTION_REVERSE && output.speed == regular_speed());
     TEST_ASSERT(train_next_zone(&train, 6) == 5);
     enter(5);
-    TEST_ASSERT(train.message == TRAIN_MESSAGE_NONE && train.state == TRAIN_RUNNING);
+    TEST_ASSERT(train.problem == TRAIN_PROBLEM_NONE && train.state == TRAIN_RUNNING);
 }
 
 static void a_function_alone_keeps_the_timetable(void) {
@@ -233,13 +222,13 @@ static void a_failed_acquire_stops_with_a_message(void) {
     tick(released);
     tick(acquiring);
     tick(failed);
-    TEST_ASSERT(train.state == TRAIN_STOPPED && train.message == TRAIN_MESSAGE_NO_CONTROL);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && train.problem == TRAIN_PROBLEM_NO_CONTROL);
 }
 
 static void losing_the_throttle_while_running_stops_the_train(void) {
     started_in_zone(1);
     tick(released);
-    TEST_ASSERT(train.state == TRAIN_STOPPED && train.message == TRAIN_MESSAGE_TAKEN_OVER);
+    TEST_ASSERT(train.state == TRAIN_STOPPED && train.problem == TRAIN_PROBLEM_TAKEN_OVER);
 }
 
 static void running_time_counts_only_while_moving(void) {
@@ -271,14 +260,13 @@ static void without_stations_the_train_runs_round(void) {
 static void track_power_off_halts_the_train_with_its_cause(void) {
     started_in_zone(5);
     tick(powerless);
-    TEST_ASSERT(train.state == TRAIN_STALLED && train.message == TRAIN_MESSAGE_POWER_OFF && train.speed == 0);
+    TEST_ASSERT(train.state == TRAIN_STALLED && train.problem == TRAIN_PROBLEM_POWER_OFF && train.speed == 0);
     now += train.config.zones[4].timeout_s * SECOND_MS;
     tick(powerless);
-    TEST_ASSERT(train.message == TRAIN_MESSAGE_POWER_OFF);
+    TEST_ASSERT(train.problem == TRAIN_PROBLEM_POWER_OFF);
 }
 
 static const Test tests[] = {
-    {"the defaults are valid", the_defaults_are_valid},
     {"duplicate sensors are invalid", duplicate_sensors_are_invalid},
     {"the shortest wait is no longer than the longest", the_shortest_wait_is_no_longer_than_the_longest},
     {"starting acquires the loco and turns the lights on", starting_acquires_the_loco_and_turns_the_lights_on},

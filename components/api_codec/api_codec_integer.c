@@ -73,6 +73,17 @@ void api_codec_write_integer(void *const member, const size_t size, const int64_
     }
 }
 
+bool api_codec_read_digits(const char *const digits, const size_t length, int64_t *const out) {
+    if (length == 0) return false;
+    int64_t value = 0;
+    for (size_t i = 0; i < length; i++) {
+        if (digits[i] < '0' || digits[i] > '9') return false;
+        value = value * 10 + (digits[i] - '0');
+    }
+    *out = value;
+    return true;
+}
+
 bool api_codec_is_whole(const double value) {
     if (!(value >= -API_CODEC_WHOLE_LIMIT && value <= API_CODEC_WHOLE_LIMIT)) return false;
     return (double)(int64_t)value == value;

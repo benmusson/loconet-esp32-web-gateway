@@ -12,6 +12,8 @@ esp_err_t api_reply_not_found(httpd_req_t *req, const char *message);
 
 esp_err_t api_reply_internal(httpd_req_t *req, const char *message);
 
+esp_err_t api_reply_no_memory(httpd_req_t *req);
+
 /** @brief Reply with the error for a failed control operation. */
 esp_err_t api_reply_control_error(httpd_req_t *req, ControlResult result);
 

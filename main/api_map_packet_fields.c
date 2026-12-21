@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdio.h>
-
 #include "api_map_layout.h"
 #include "api_map_packet.h"
 
@@ -14,14 +12,6 @@ typedef struct ApiMapFieldRoute {
     uint8_t opcode;
     ApiMapFieldDecoder decoder;
 } ApiMapFieldRoute;
-
-static void api_map_hex(const uint8_t *const bytes, const size_t size, char *const out) {
-    size_t length = 0;
-    for (size_t i = 0; i < size; i++) {
-        length += (size_t)snprintf(&out[length], API_MAP_HEX_BYTE_SIZE + 1, i == 0 ? "%02X" : " %02X", bytes[i]);
-    }
-    out[length] = '\0';
-}
 
 static cJSON *api_map_function_list(const uint32_t functions) {
     cJSON *const array = cJSON_CreateArray();
@@ -43,12 +33,9 @@ static void api_map_fields_switch(const LocoNetMessageSwitchRequest *const reque
 
 static void api_map_fields_switch_request(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSwitchRequest request;
-    if (loconet_message_switch_request_decode(message, &request)) api_map_fields_switch(&request, fields);
-}
-
-static void api_map_fields_switch_ack(const LocoNetMessageRaw *const message, cJSON *const fields) {
-    LocoNetMessageSwitchRequest request;
-    if (loconet_message_switch_ack_decode(message, &request)) api_map_fields_switch(&request, fields);
+    const bool decoded = loconet_message_switch_request_decode(message, &request)
+                      || loconet_message_switch_ack_decode(message, &request);
+    if (decoded) api_map_fields_switch(&request, fields);
 }
 
 static void api_map_fields_input(
@@ -165,28 +152,25 @@ static void api_map_fields_slot_data(const LocoNetMessageSlotData *const data, c
     cJSON_AddNumberToObject(fields, "throttle_id", data->throttle_id);
 }
 
-static void api_map_fields_slot_read(const LocoNetMessageRaw *const message, cJSON *const fields) {
+static void api_map_fields_slot(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageSlotData data;
-    if (loconet_message_slot_data_read_decode(message, &data)) api_map_fields_slot_data(&data, fields);
-}
-
-static void api_map_fields_slot_write(const LocoNetMessageRaw *const message, cJSON *const fields) {
-    LocoNetMessageSlotData data;
-    if (loconet_message_slot_data_write_decode(message, &data)) api_map_fields_slot_data(&data, fields);
+    const bool decoded =
+        loconet_message_slot_data_read_decode(message, &data) || loconet_message_slot_data_write_decode(message, &data);
+    if (decoded) api_map_fields_slot_data(&data, fields);
 }
 
 static void api_map_fields_immediate_packet(const LocoNetMessageRaw *const message, cJSON *const fields) {
     LocoNetMessageImmediatePacket packet;
     if (!loconet_message_immediate_packet_decode(message, &packet)) return;
     char dcc[LOCONET_IMM_PACKET_MAX_BYTES * API_MAP_HEX_BYTE_SIZE];
-    api_map_hex(packet.packet, packet.size, dcc);
+    api_map_hex(packet.packet, packet.size, dcc, sizeof(dcc));
     cJSON_AddStringToObject(fields, "dcc", dcc);
     cJSON_AddNumberToObject(fields, "repeat", packet.repeat);
 }
 
 static const ApiMapFieldRoute api_map_field_routes[] = {
     {LOCONET_OPC_SW_REQ, api_map_fields_switch_request},
-    {LOCONET_OPC_SW_ACK, api_map_fields_switch_ack},
+    {LOCONET_OPC_SW_ACK, api_map_fields_switch_request},
     {LOCONET_OPC_SW_REP, api_map_fields_switch_report},
     {LOCONET_OPC_INPUT_REP, api_map_fields_input_report},
     {LOCONET_OPC_LONG_ACK, api_map_fields_long_ack},
@@ -198,8 +182,8 @@ static const ApiMapFieldRoute api_map_field_routes[] = {
     {LOCONET_OPC_LOCO_SND, api_map_fields_loco_sound},
     {LOCONET_OPC_LOCO_F912, api_map_fields_loco_f912},
     {LOCONET_OPC_SLOT_STAT1, api_map_fields_slot_status},
-    {LOCONET_OPC_SL_RD_DATA, api_map_fields_slot_read},
-    {LOCONET_OPC_WR_SL_DATA, api_map_fields_slot_write},
+    {LOCONET_OPC_SL_RD_DATA, api_map_fields_slot},
+    {LOCONET_OPC_WR_SL_DATA, api_map_fields_slot},
     {LOCONET_OPC_IMM_PACKET, api_map_fields_immediate_packet},
 };
 

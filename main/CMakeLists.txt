@@ -2,38 +2,19 @@ get_filename_component(GATEWAY_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(GATEWAY_GENERATED "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(MAKE_DIRECTORY "${GATEWAY_GENERATED}/c")
 
+include("${CMAKE_CURRENT_LIST_DIR}/core_sources.cmake")
+
 idf_component_register(
     SRCS
+        ${GATEWAY_CORE_SOURCES}
         "main.c"
         "gateway.c"
-        "gateway_state.c"
+        "gateway_train.c"
         "control.c"
         "events.c"
         "status.c"
         "leds.c"
-        "layout.c"
-        "packets.c"
-        "dcc.c"
-        "throttle.c"
-        "train.c"
-        "train_config.c"
-        "train_route.c"
-        "train_plan.c"
-        "train_motion.c"
-        "train_sensor.c"
-        "train_tick.c"
-        "train_estimate.c"
-        "train_saved.c"
-        "train_saved_migrate.c"
         "train_store.c"
-        "gateway_train.c"
-        "train_clock.c"
-        "api_map_layout.c"
-        "api_map_packet.c"
-        "api_map_packet_fields.c"
-        "api_map_snapshot.c"
-        "api_map_throttle.c"
-        "api_map_train.c"
         "api_reply.c"
         "api_status.c"
         "api_layout.c"

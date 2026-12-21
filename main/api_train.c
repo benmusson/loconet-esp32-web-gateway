@@ -4,57 +4,48 @@
 #include "api_reply.h"
 #include "api_routes.h"
 #include "control.h"
+#include "device.h"
 #include "gateway.h"
 
-typedef ControlResult (*ApiTrainCommand)(Train *out);
+typedef void (*ApiTrainCommand)(Train *out);
 
-static void api_train_status(const Train *const train, ApiTrainStatus *const out) {
-    api_map_train_status(train, gateway_now_ms(), out);
+typedef esp_err_t (*ApiTrainReply)(httpd_req_t *req, const ApiTrainStatus *body);
+
+static esp_err_t api_train_reply(httpd_req_t *const req, const Train *const train, const ApiTrainReply reply) {
+    ApiTrainStatus status;
+    api_map_train_status(train, device_uptime_ms(), &status);
+    return reply(req, &status);
+}
+
+static esp_err_t api_train_command(httpd_req_t *const req, const ApiTrainCommand command, const ApiTrainReply reply) {
+    Train train;
+    command(&train);
+    return api_train_reply(req, &train, reply);
 }
 
 esp_err_t api_get_train(httpd_req_t *const req) {
-    ApiTrainStatus reply;
-    api_train_status(&gateway_lock()->train, &reply);
+    const Train train = gateway_lock()->train;
     gateway_unlock();
-    return api_get_train_ok(req, &reply);
+    return api_train_reply(req, &train, api_get_train_ok);
 }
 
 esp_err_t api_drive_train(httpd_req_t *const req, const ApiTrainDrive *const body) {
     const TrainDriveRequest request = api_map_train_drive(body);
     Train train;
-    const ControlResult result = control_drive_train(&request, &train);
-    if (result != CONTROL_OK) return api_reply_control_error(req, result);
-    ApiTrainStatus reply;
-    api_train_status(&train, &reply);
-    return api_drive_train_accepted(req, &reply);
-}
-
-static ControlResult api_train_command(const ApiTrainCommand command, ApiTrainStatus *const out) {
-    Train train;
-    const ControlResult result = command(&train);
-    if (result == CONTROL_OK) api_train_status(&train, out);
-    return result;
+    control_drive_train(&request, &train);
+    return api_train_reply(req, &train, api_drive_train_accepted);
 }
 
 esp_err_t api_start_train(httpd_req_t *const req) {
-    ApiTrainStatus reply;
-    const ControlResult result = api_train_command(control_start_train, &reply);
-    if (result != CONTROL_OK) return api_reply_control_error(req, result);
-    return api_start_train_accepted(req, &reply);
+    return api_train_command(req, control_start_train, api_start_train_accepted);
 }
 
 esp_err_t api_finish_train(httpd_req_t *const req) {
-    ApiTrainStatus reply;
-    const ControlResult result = api_train_command(control_finish_train, &reply);
-    if (result != CONTROL_OK) return api_reply_control_error(req, result);
-    return api_finish_train_accepted(req, &reply);
+    return api_train_command(req, control_finish_train, api_finish_train_accepted);
 }
 
 esp_err_t api_stop_train(httpd_req_t *const req) {
-    ApiTrainStatus reply;
-    const ControlResult result = api_train_command(control_stop_train, &reply);
-    if (result != CONTROL_OK) return api_reply_control_error(req, result);
-    return api_stop_train_accepted(req, &reply);
+    return api_train_command(req, control_stop_train, api_stop_train_accepted);
 }
 
 static void api_train_settings(ApiTrainSettings *const out) {
@@ -71,10 +62,10 @@ esp_err_t api_get_train_settings(httpd_req_t *const req) {
 }
 
 esp_err_t api_set_train_settings(httpd_req_t *const req, const TrainConfig *const body) {
-    if (!train_config_valid(body)) {
+    const ControlResult result = control_configure_train(body);
+    if (result == CONTROL_BAD_REQUEST) {
         return api_reply_bad_request(req, "Two zones share a sensor, or dwell_min_s is more than dwell_max_s");
     }
-    const ControlResult result = control_configure_train(body);
     if (result != CONTROL_OK) return api_reply_control_error(req, result);
     ApiTrainSettings reply;
     api_train_settings(&reply);
