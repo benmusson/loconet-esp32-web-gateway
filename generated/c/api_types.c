@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 46d85fc3d0ead176852ff8ac1020b59dacc725e6f17b221c44930442c871b442 */
+/* Input sha256: f20bcda2d63f75ab1a3e722178d64b1192f607c77c465c4e9f90a75aad947cc4 */
 
 #include "api_types.h"
 
@@ -1927,49 +1927,48 @@ const ApiTrainConfig api_train_config_default = {
             .extra_laps_max = 2,
             .pace_percent = 50,
         },
-    .schedule =
-        {
-            .enabled = false,
-            .days =
+    .schedule = {
+        .enabled = false,
+        .days =
+            {
                 {
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
-                    {
-                        .enabled = true,
-                        .start = "17:00",
-                        .stop = "21:00",
-                    },
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
                 },
-            .time_zone = "UTC0",
-        },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+                {
+                    .enabled = true,
+                    .start = "17:00",
+                    .stop = "21:00",
+                },
+            },
+        .time_zone = "UTC0",
+    },
 };
 
 static const ApiCodecType api_train_config_codec = {

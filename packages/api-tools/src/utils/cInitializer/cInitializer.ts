@@ -33,15 +33,29 @@ function scalar(value: CValue, json: Json, path: string): string {
   }
 }
 
-function braced(indent: string, lines: string[]): string[] {
-  return [`${indent}    {`, ...lines, `${indent}    },`]
+function braced(
+  indent: string,
+  member: string,
+  last: boolean,
+  inner: (innerIndent: string) => string[]
+): string[] {
+  if (last) {
+    return [`${indent}.${member} = {`, ...inner(`${indent}    `), `${indent}},`]
+  }
+  return [
+    `${indent}.${member} =`,
+    `${indent}    {`,
+    ...inner(`${indent}        `),
+    `${indent}    },`,
+  ]
 }
 
 function arrayLines(
   field: CField,
   items: Json[],
   indent: string,
-  path: string
+  path: string,
+  last: boolean
 ): string[] {
   const value = field.value
   if (field.nullable) {
@@ -56,25 +70,29 @@ function arrayLines(
     const list = items.map((item) => scalar(value, item, path)).join(', ')
     return [`${indent}.${field.member} = {${list}},`, ...count]
   }
-  const elements = items.flatMap((item) =>
-    braced(
-      `${indent}    `,
-      structLines(
+  const elements = (elementIndent: string) =>
+    items.flatMap((item) => [
+      `${elementIndent}{`,
+      ...structLines(
         value.struct,
         item as JsonObject,
-        `${indent}            `,
+        `${elementIndent}    `,
         path
-      )
-    )
-  )
-  return [`${indent}.${field.member} =`, ...braced(indent, elements), ...count]
+      ),
+      `${elementIndent}},`,
+    ])
+  return [
+    ...braced(indent, field.member, last && count.length === 0, elements),
+    ...count,
+  ]
 }
 
 function fieldLines(
   field: CField,
   json: Json,
   indent: string,
-  path: string
+  path: string,
+  last: boolean
 ): string[] {
   const fieldPath = `${path}.${field.name}`
   if (json === null) return []
@@ -84,16 +102,15 @@ function fieldLines(
       : []
   const value = field.value
   if (value.kind === 'literal' || value.kind === 'true') return flag
-  if (field.array) return arrayLines(field, json as Json[], indent, fieldPath)
+  if (field.array) {
+    return arrayLines(field, json as Json[], indent, fieldPath, last)
+  }
   if (value.kind === 'object') {
-    const lines = structLines(
-      value.struct,
-      json as JsonObject,
-      `${indent}        `,
-      fieldPath
-    )
-    return lines.length > 0
-      ? [...flag, `${indent}.${field.member} =`, ...braced(indent, lines)]
+    const struct = value.struct
+    const members = (memberIndent: string) =>
+      structLines(struct, json as JsonObject, memberIndent, fieldPath)
+    return members(indent).length > 0
+      ? [...flag, ...braced(indent, field.member, last, members)]
       : []
   }
   return [
@@ -103,7 +120,8 @@ function fieldLines(
 }
 
 /**
- * The designated initializers that give a struct a JSON value, laid out as clang-format lays out nested braces.
+ * The designated initializers that give a struct a JSON value, laid out as clang-format lays out nested
+ * braces: the last member of a list opens its brace on the designator's line.
  * @param struct The struct.
  * @param json Its value; missing properties are left zero.
  * @param indent The spaces before each designator.
@@ -116,7 +134,18 @@ export default function structLines(
   indent: string,
   path: string
 ): string[] {
-  return struct.fields
-    .filter((field) => json[field.name] !== undefined)
-    .flatMap((field) => fieldLines(field, json[field.name], indent, path))
+  const fields = struct.fields.filter(
+    (field) =>
+      json[field.name] !== undefined &&
+      fieldLines(field, json[field.name], indent, path, false).length > 0
+  )
+  return fields.flatMap((field, index) =>
+    fieldLines(
+      field,
+      json[field.name],
+      indent,
+      path,
+      index === fields.length - 1
+    )
+  )
 }
