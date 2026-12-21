@@ -17,7 +17,7 @@ page works in setup mode with no internet connection.
 
 | Path | Contents |
 |---|---|
-| `firmware/` | The ESP-IDF project: `main/` wires the gateway together, `components/` holds the LocoNet state, the train's timetable engine, the API handlers and the components any ESP32 web project can use (`web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time`), and `test/` the host tests and the API contract fixtures |
+| `firmware/` | The ESP-IDF project: `main/` wires the gateway together and answers the API, `components/` holds the LocoNet state, the train's timetable engine, the mapping to API types and the components any ESP32 web project can use (`web_server`, `api_codec`, `wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device`, `network_time`), and `test/` the host tests and the API contract fixtures |
 | `apps/train/` | The Christmas Train app (React and Vite) |
 | `apps/station/` | The Command Station app |
 | `packages/api/` | The API, defined once with TypeBox. The OpenAPI document, the C types, codecs and routes, and the UI's client are generated from it |
