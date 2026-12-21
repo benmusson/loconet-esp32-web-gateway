@@ -11,19 +11,6 @@ export type ArgumentReader = (
   request: IncomingMessage
 ) => Promise<unknown[] | string>
 
-function closeRecords<Node>(node: Node): Node {
-  if (Array.isArray(node)) return node.map(closeRecords) as Node
-  if (typeof node !== 'object' || node === null) return node
-  const closed: Record<string, unknown> = { ...(node as object) }
-  for (const [key, child] of Object.entries(node)) {
-    closed[key] = closeRecords(child)
-  }
-  if ('patternProperties' in node && !('additionalProperties' in node)) {
-    closed.additionalProperties = false
-  }
-  return closed as Node
-}
-
 const readText = (request: IncomingMessage) =>
   new Promise<string>((resolve) => {
     let text = ''
@@ -48,8 +35,8 @@ function schemaError(name: string, schema: TSchema, value: unknown) {
 
 /**
  * How to read a route's arguments: its path parameters in path order, then its body, each checked
- * against the API as the firmware's decoders check them, refusing keys a record does not name. A
- * raw upload is passed on as it is.
+ * against the API as the firmware's decoders check them. A raw upload is
+ * passed on as it is.
  * @param route The route.
  */
 export function argumentReader(route: ApiRoute): ArgumentReader {
@@ -58,7 +45,7 @@ export function argumentReader(route: ApiRoute): ArgumentReader {
     schema: route.params?.[name] as TSchema,
   }))
   const raw = route.bodyContentType !== undefined
-  const body = raw || !route.body ? null : closeRecords(route.body)
+  const body = raw || !route.body ? null : (route.body as TSchema)
   return async (values, request) => {
     const args = params.map(({ name, schema }, index) => {
       const value = Value.Convert(schema, values[index])

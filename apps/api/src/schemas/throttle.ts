@@ -54,18 +54,19 @@ export const AcquireRequest = Type.Object({
 })
 export type AcquireRequest = Static<typeof AcquireRequest>
 
+export const FunctionChanges = Type.Record(
+  Type.String({ pattern: '^([0-9]|1[0-9]|2[0-8])$' }),
+  Type.Boolean(),
+  {
+    additionalProperties: false,
+    description: 'Function number (0 to 28) to its new state.',
+  }
+)
+
 export const DriveRequest = Type.Object({
   speed: Type.Optional(ThrottleSpeed),
   direction: Type.Optional(Direction),
   emergency_stop: Type.Optional(Type.Literal(true)),
-  functions: Type.Optional(
-    Type.Record(
-      Type.String({ pattern: '^([0-9]|1[0-9]|2[0-8])$' }),
-      Type.Boolean(),
-      {
-        description: 'Function number (0 to 28) to its new state.',
-      }
-    )
-  ),
+  functions: Type.Optional(FunctionChanges),
 })
 export type DriveRequest = Static<typeof DriveRequest>

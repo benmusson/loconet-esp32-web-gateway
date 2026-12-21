@@ -2,7 +2,7 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { Direction, Milliseconds } from './common'
-import { LocoAddress, ThrottleSpeed } from './throttle'
+import { FunctionChanges, LocoAddress, ThrottleSpeed } from './throttle'
 
 export const TRAIN_ZONE_LIMIT = 8
 export const TRAIN_FUNCTION_LIMIT = 8
@@ -345,15 +345,7 @@ export const TrainDrive = Type.Object(
   {
     speed: Type.Optional(ThrottleSpeed),
     direction: Type.Optional(Direction),
-    functions: Type.Optional(
-      Type.Record(
-        Type.String({ pattern: '^([0-9]|1[0-9]|2[0-8])$' }),
-        Type.Boolean(),
-        {
-          description: 'Function number (0 to 28) to its new state.',
-        }
-      )
-    ),
+    functions: Type.Optional(FunctionChanges),
   },
   { $id: 'TrainDrive' }
 )
