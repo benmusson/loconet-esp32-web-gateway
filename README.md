@@ -31,7 +31,19 @@ page works in setup mode with no internet connection.
 | `packages/ui/` | React components, hooks and theme for device web UIs |
 | `test/` | Host tests for the firmware's state, the generated codecs and the mapping code, and the API contract fixtures |
 | `tools/host-tests/` | `npm run test:host`, which builds and runs the host tests and the contract check |
+| `flasher/` | The browser flasher page, published with each release |
 | `hardware/` | The board's design files, datasheets and reference |
+
+## Install
+
+Flash the board from the [browser page](https://benmusson.github.io/loconet-esp32-web-gateway/), in Chrome or
+Edge on a computer, with DIP switches 6 and 8 ON. It installs the latest release. Later releases install from the
+Command Station's System page: download `loconet-esp32-web-gateway.bin` from the
+[latest release](https://github.com/benmusson/loconet-esp32-web-gateway/releases/latest) and choose it under
+Firmware.
+
+A tag starting with `v` builds a release with the app image, a merged image for flashing at 0x0 and
+`flash_args`, and publishes the flasher page from `flasher/`.
 
 ## Build and flash
 

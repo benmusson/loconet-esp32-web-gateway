@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -DPROJECT_VER="${GITHUB_REF_NAME#v}" build
+          cd build
+          esptool.py --chip esp32 merge_bin -o loconet-esp32-web-gateway-merged.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            build/loconet-esp32-web-gateway.bin
+            build/loconet-esp32-web-gateway-merged.bin
+            build/flash_args
+
+  release:
+    needs: firmware
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+
+  flasher:
+    needs: firmware
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - name: Assemble the flasher page
+        run: |
+          mkdir site
+          cp release/loconet-esp32-web-gateway-merged.bin site/
+          jq --arg version "${GITHUB_REF_NAME#v}" '.version = $version' flasher/manifest.json > site/manifest.json
+          sed "s|__REPOSITORY_URL__|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY|g" flasher/index.html > site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

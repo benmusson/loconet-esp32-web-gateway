@@ -67,6 +67,13 @@
   overflow-wrap: anywhere;
 }
 
+.firmware-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
 .firmware-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

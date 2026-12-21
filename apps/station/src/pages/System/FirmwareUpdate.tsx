@@ -7,6 +7,7 @@ import useFirmwareUpdate from '../../hooks/useFirmwareUpdate'
 import useGateway from '../../hooks/useGateway'
 import firmwareStep, { FIRMWARE_STEPS } from '../../utils/firmwareStep'
 import formatBytes from '../../utils/formatBytes'
+import latestRelease from '../../utils/latestRelease'
 import FirmwareResult from './FirmwareResult'
 
 /**
@@ -83,7 +84,7 @@ export default function FirmwareUpdate() {
       )}
       {update.phase === 'failed' && <ErrorText error={update.error} />}
       <FirmwareResult update={update} />
-      <div>
+      <div className="firmware-actions">
         <Button
           variant="primary"
           icon="upload"
@@ -92,6 +93,14 @@ export default function FirmwareUpdate() {
         >
           Install
         </Button>
+        <a
+          className="muted"
+          href={latestRelease}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Latest release on GitHub
+        </a>
       </div>
     </Card>
   )

@@ -2,6 +2,10 @@
   "name": "loconet-esp32-web-gateway",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benmusson/loconet-esp32-web-gateway"
+  },
   "workspaces": [
     "packages/*",
     "apps/*",
