@@ -1,4 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import smoothLoop from '../smoothLoop'
+import {
+  HORIZON,
+  PLAN_HEIGHT,
+  PLAN_WIDTH,
+  STATION_WAYPOINTS,
+  TRACK_WAYPOINTS,
+} from '../villagePlan'
+
 export interface TrackPoint {
   x: number
   y: number
@@ -8,73 +17,54 @@ export interface TrackPoint {
 export interface TrackGeometry {
   width: number
   height: number
-  centerX: number
-  centerY: number
-  straight: number
-  radius: number
-  vertical: boolean
+  horizon: number
+  points: TrackPoint[]
+  length: number
+  stations: [number, number]
 }
 
-export const LANDSCAPE: TrackGeometry = {
-  width: 590,
-  height: 296,
-  centerX: 357,
-  centerY: 150,
-  straight: 214,
-  radius: 58,
-  vertical: false,
+const SAMPLES = 1_200
+
+const degrees = (radians: number) => (radians * 180) / Math.PI
+
+function buildTrack(): TrackGeometry {
+  const loop = smoothLoop(TRACK_WAYPOINTS, SAMPLES)
+  const count = loop.points.length
+  const points = loop.points.map((point, index) => {
+    const before = loop.points[(index - 1 + count) % count]
+    const after = loop.points[(index + 1) % count]
+    const angle = degrees(Math.atan2(after.y - before.y, after.x - before.x))
+    return { ...point, angle }
+  })
+  const [first, second] = STATION_WAYPOINTS
+  return {
+    width: PLAN_WIDTH,
+    height: PLAN_HEIGHT,
+    horizon: HORIZON,
+    points,
+    length: loop.length,
+    stations: [loop.marks[first], loop.marks[second]],
+  }
 }
 
-export const PORTRAIT: TrackGeometry = {
-  width: 340,
-  height: 500,
-  centerX: 170,
-  centerY: 250,
-  straight: 200,
-  radius: 70,
-  vertical: true,
-}
+/** The loop along the bay window, drawn as it is seen from the room. */
+export const VILLAGE_TRACK: TrackGeometry = buildTrack()
 
 /**
  * The length of the track all the way round, in drawing units.
  * @param geometry The track's shape.
  */
 export function trackLength(geometry: TrackGeometry): number {
-  return 2 * geometry.straight + 2 * Math.PI * geometry.radius
+  return geometry.length
 }
 
-function degrees(radians: number): number {
-  return (radians * 180) / Math.PI
-}
-
-function along(distance: number, straight: number, radius: number): TrackPoint {
-  const half = straight / 2
-  const arc = Math.PI * radius
-  if (distance < straight) return { x: distance - half, y: -radius, angle: 0 }
-  let rest = distance - straight
-  if (rest < arc) {
-    const theta = -Math.PI / 2 + rest / radius
-    return {
-      x: half + radius * Math.cos(theta),
-      y: radius * Math.sin(theta),
-      angle: degrees(theta) + 90,
-    }
-  }
-  rest -= arc
-  if (rest < straight) return { x: half - rest, y: radius, angle: 180 }
-  rest -= straight
-  const theta = Math.PI / 2 + rest / radius
-  return {
-    x: -half + radius * Math.cos(theta),
-    y: radius * Math.sin(theta),
-    angle: degrees(theta) + 90,
-  }
-}
+const turnBetween = (from: number, to: number) =>
+  ((((to - from) % 360) + 540) % 360) - 180
 
 /**
- * A point on the oval track at a fraction of the way round, with the direction of travel in
- * degrees; the train runs clockwise. A wide track starts at the left end of its top straight; a
- * tall one is the same loop turned a quarter turn, starting at the top of its right straight.
+ * A point on the track at a fraction of the way round, with the direction of travel in degrees.
+ * Going forward the train runs counter-clockwise seen from above: left to right along the front
+ * past both stations, then right to left along the back. The loop starts at the first station.
  * @param fraction 0 to 1; values outside wrap around.
  * @param geometry The track's shape.
  */
@@ -82,15 +72,15 @@ export default function trackPoint(
   fraction: number,
   geometry: TrackGeometry
 ): TrackPoint {
-  const { centerX, centerY, straight, radius, vertical } = geometry
-  const distance = (((fraction % 1) + 1) % 1) * trackLength(geometry)
-  const local = along(distance, straight, radius)
-  if (!vertical) {
-    return { x: centerX + local.x, y: centerY + local.y, angle: local.angle }
-  }
+  const { points } = geometry
+  const position = (((fraction % 1) + 1) % 1) * points.length
+  const index = Math.floor(position) % points.length
+  const share = position - Math.floor(position)
+  const a = points[index]
+  const b = points[(index + 1) % points.length]
   return {
-    x: centerX - local.y,
-    y: centerY + local.x,
-    angle: (local.angle + 90) % 360,
+    x: a.x + (b.x - a.x) * share,
+    y: a.y + (b.y - a.y) * share,
+    angle: a.angle + turnBetween(a.angle, b.angle) * share,
   }
 }

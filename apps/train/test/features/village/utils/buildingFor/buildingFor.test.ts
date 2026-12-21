@@ -11,12 +11,16 @@ describe('buildingFor', () => {
     expect(buildingFor('Butcher', 1)).toBe('shop')
     expect(buildingFor('The Red Lion Inn', 1)).toBe('inn')
     expect(buildingFor('Bridge', 1)).toBe('bridge')
-    expect(buildingFor('Tunnel', 1)).toBe('tunnel')
     expect(buildingFor('Skating Pond', 1)).toBe('pond')
     expect(buildingFor('Tree Farm', 1)).toBe('grove')
     expect(buildingFor('Clock Tower', 1)).toBe('tower')
     expect(buildingFor('Old Mill', 1)).toBe('mill')
     expect(buildingFor('Station', 1)).toBe('station')
+  })
+  it('gives every station its station house', () => {
+    expect(buildingFor('Westgate', 2, true)).toBe('station')
+    expect(buildingFor('Church Halt', 2, true)).toBe('station')
+    expect(buildingFor('Westgate', 2)).toBe('shop')
   })
   it('gives neighbours with plain names different buildings', () => {
     const kinds = [1, 2, 3, 4].map((number) =>

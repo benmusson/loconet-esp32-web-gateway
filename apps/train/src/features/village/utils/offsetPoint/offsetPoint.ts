@@ -18,7 +18,7 @@ export default function offsetPoint(
   geometry: TrackGeometry
 ): OffsetPoint {
   const point = trackPoint(fraction, geometry)
-  const radians = ((point.angle - 90) * Math.PI) / 180
+  const radians = ((point.angle + 90) * Math.PI) / 180
   return {
     x: point.x + distance * Math.cos(radians),
     y: point.y + distance * Math.sin(radians),

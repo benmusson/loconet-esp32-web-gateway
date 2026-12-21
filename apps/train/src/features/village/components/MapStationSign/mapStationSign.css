@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.map-sign-posts {
+  stroke: #1d1a18;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.map-sign-finial {
+  fill: var(--map-sign-station-edge);
+}
+
+.map-sign-board {
+  fill: var(--map-sign-station);
+  stroke: var(--map-sign-station-edge);
+  stroke-width: 1.6;
+}
+
+.map-sign-inner {
+  fill: none;
+  stroke: var(--map-sign-station-edge);
+  stroke-width: 0.6;
+  opacity: 0.8;
+}
+
+.map-sign-snow {
+  stroke: var(--map-snow);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.map-sign-text {
+  fill: var(--map-sign-station-ink);
+  font-family: var(--ui-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.map-station-sign[data-current] .map-sign-board {
+  fill: var(--map-sign-current);
+}
+
+.map-station-sign[data-current] .map-sign-text {
+  fill: var(--map-sign-current-ink);
+}
+
+.map-station-sign[data-next] .map-sign-board {
+  stroke: var(--map-next);
+  stroke-width: 2.4;
+}

@@ -1,57 +1,71 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 
+import clearOfTrack from '../../../../../src/features/village/utils/clearOfTrack'
+import { overlaps } from '../../../../../src/features/village/utils/mapBox'
 import trackPoint, {
-  LANDSCAPE,
-  PORTRAIT,
+  VILLAGE_TRACK,
 } from '../../../../../src/features/village/utils/trackPoint'
 import zoneScenery from '../../../../../src/features/village/utils/zoneScenery'
-import zoneSpan from '../../../../../src/features/village/utils/zoneSpan'
+
+const label = { width: 80, height: 15 }
+const sign = { width: 100, height: 30 }
 
 describe('zoneScenery', () => {
-  it('puts the building outside the loop, beside the zone', () => {
-    const { building } = zoneScenery(1, 8, LANDSCAPE)
-    const track = trackPoint(zoneSpan(1, 8).center, LANDSCAPE)
-    expect(building.x).toBeCloseTo(track.x)
-    expect(building.y).toBeLessThan(track.y - 40)
+  it('puts a station in front of the front straight: platform, sign, then building', () => {
+    const { platform, plaque, building } = zoneScenery(
+      { center: 0, label: sign, station: true },
+      VILLAGE_TRACK
+    )
+    expect(platform.y).toBeGreaterThan(170)
+    expect(plaque.y).toBeGreaterThan(platform.y)
+    expect(building.y).toBeGreaterThan(plaque.y)
+    expect(plaque.x).toBeCloseTo(378)
+    expect(platform.angle).toBeCloseTo(0)
   })
-  it('hangs the nameplate between building and track on a straight across', () => {
-    const { building, plaque } = zoneScenery(1, 8, LANDSCAPE)
-    const track = trackPoint(zoneSpan(1, 8).center, LANDSCAPE)
-    expect(plaque.y).toBeGreaterThan(building.y)
-    expect(plaque.y).toBeLessThan(track.y)
-    expect(plaque.hanging).toBe(false)
+  it('pops the arrival sign up across the track from the platform', () => {
+    const { arrival } = zoneScenery(
+      { center: 0, label: sign, station: true },
+      VILLAGE_TRACK
+    )
+    expect(arrival.y).toBeLessThan(170)
   })
-  it('hangs the nameplate under the building beside an upright straight', () => {
-    const { building, plaque } = zoneScenery(2, 8, PORTRAIT)
-    expect(plaque.x).toBeCloseTo(building.x)
-    expect(plaque.y).toBeGreaterThan(building.y)
-    expect(plaque.hanging).toBe(true)
-  })
-  it('hangs the arrival sign beside the building, away from its nameplate', () => {
-    for (const geometry of [LANDSCAPE, PORTRAIT]) {
-      for (let zone = 1; zone <= 8; zone++) {
-        const { building, plaque, arrival } = zoneScenery(zone, 8, geometry)
-        expect(Math.abs(arrival.x - building.x)).toBeLessThan(40)
-        expect(arrival.x).toBeGreaterThanOrEqual(36)
-        expect(arrival.x).toBeLessThanOrEqual(geometry.width - 36)
-        expect(Math.sign(arrival.y - building.y)).not.toBe(
-          Math.sign(plaque.y - building.y)
-        )
-        expect(arrival.y).toBeGreaterThanOrEqual(14)
-        expect(arrival.y).toBeLessThanOrEqual(geometry.height - 14)
-      }
+  it('keeps nameplates and buildings off the rails all the way round', () => {
+    for (let step = 0; step < 24; step++) {
+      const { taken } = zoneScenery(
+        { center: step / 24, label, station: false },
+        VILLAGE_TRACK
+      )
+      const [plaque, building] = taken
+      expect(clearOfTrack(plaque, VILLAGE_TRACK, 8)).toBe(true)
+      expect(clearOfTrack(building, VILLAGE_TRACK, 8)).toBe(true)
     }
   })
-  it('keeps every building inside the drawing', () => {
-    for (const geometry of [LANDSCAPE, PORTRAIT]) {
-      for (let zone = 1; zone <= 8; zone++) {
-        const { building } = zoneScenery(zone, 8, geometry)
-        expect(building.x).toBeGreaterThan(16)
-        expect(building.x).toBeLessThan(geometry.width - 16)
-        expect(building.y).toBeGreaterThan(16)
-        expect(building.y).toBeLessThan(geometry.height - 16)
-      }
+  it('makes way for what is already placed', () => {
+    const first = zoneScenery(
+      { center: 0, label: sign, station: true },
+      VILLAGE_TRACK
+    )
+    const second = zoneScenery(
+      { center: 0.02, label, station: false },
+      VILLAGE_TRACK,
+      first.taken
+    )
+    for (const box of second.taken) {
+      for (const other of first.taken) expect(overlaps(box, other)).toBe(false)
     }
+  })
+  it('turns the platform to face the track when it stands inside the loop', () => {
+    const back = VILLAGE_TRACK.points.findIndex(
+      (point) => point.y < 100 && Math.abs(point.x - 160) < 3
+    )
+    const center = back / VILLAGE_TRACK.points.length
+    const { platform } = zoneScenery(
+      { center, label: sign, station: true },
+      VILLAGE_TRACK
+    )
+    const track = trackPoint(center, VILLAGE_TRACK)
+    const turned = Math.abs(((platform.angle - track.angle + 540) % 360) - 180)
+    expect(platform.y > track.y ? turned : 180 - turned).toBeCloseTo(180)
   })
 })

@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
 import type { BuildingKind } from '../../utils/buildingFor'
 import chimneyFor, { BUILDING_SCALE } from '../../utils/chimneyFor'
 import loops from '../../utils/loops'
-import squareLayout, { TREE_LIGHTS } from '../../utils/squareLayout'
+import { POND, TREE_LIGHTS } from '../../utils/sceneryPlan'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import Loop from '../Loop'
 import MapSnow from '../MapSnow'
@@ -20,6 +20,7 @@ export interface LifeZone {
 export interface MapLifeProps {
   geometry: TrackGeometry
   zones: LifeZone[]
+  tree: { x: number; y: number } | null
   nextStop: number | null
   active: boolean
   reduced: boolean
@@ -32,26 +33,27 @@ const at = (x: number, y: number): CSSProperties => ({ left: x, top: y })
 /**
  * What keeps the village alive, drawn over the map so the compositor runs it without redrawing
  * the village: falling snow, smoke from the chimneys, skaters circling the ponds, lights
- * twinkling on the square's tree, and a ring pulsing at the next stop. It all pauses with the map.
+ * twinkling on the Christmas tree, and a ring pulsing at the next stop. It all pauses with the map.
  */
 export default function MapLife({
   geometry,
   zones,
+  tree,
   nextStop,
   active,
   reduced,
 }: MapLifeProps) {
   const motion = { active, reduced }
-  const square = squareLayout(geometry)
+  const pond = POND
   const chimneys = zones.flatMap(({ number, kind, building }) => {
     const chimney = chimneyFor(kind, building)
     return chimney ? [{ number, ...chimney }] : []
   })
   const rinks = [
     {
-      key: 'square',
-      x: square.origin.x + square.rink.x,
-      y: square.origin.y + square.rink.y,
+      key: 'pond',
+      x: pond.x,
+      y: pond.y,
       skaters: SKATERS,
     },
     ...zones
@@ -99,22 +101,21 @@ export default function MapLife({
           ))}
         </span>
       ))}
-      <span
-        className="map-life-tree"
-        style={at(square.origin.x, square.origin.y)}
-      >
-        <Loop className="map-life-lights" loop={loops.twinkle} {...motion}>
-          {lights(0)}
-        </Loop>
-        <Loop
-          className="map-life-lights"
-          loop={loops.twinkle}
-          phase={0.5}
-          {...motion}
-        >
-          {lights(1)}
-        </Loop>
-      </span>
+      {tree && (
+        <span className="map-life-tree" style={at(tree.x, tree.y)}>
+          <Loop className="map-life-lights" loop={loops.twinkle} {...motion}>
+            {lights(0)}
+          </Loop>
+          <Loop
+            className="map-life-lights"
+            loop={loops.twinkle}
+            phase={0.5}
+            {...motion}
+          >
+            {lights(1)}
+          </Loop>
+        </span>
+      )}
       {stop && (
         <Loop
           className="map-life-pulse"

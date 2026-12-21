@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 
 import carKeyframes from '../../../../../src/features/village/utils/carKeyframes'
 import {
-  LANDSCAPE,
   trackLength,
+  VILLAGE_TRACK,
 } from '../../../../../src/features/village/utils/trackPoint'
 
-const corner = (LANDSCAPE.straight + 10) / trackLength(LANDSCAPE)
+const corner = 0.3
 
 describe('carKeyframes', () => {
   it('places the car on the track at each time, offset from 0 to 1', () => {
@@ -18,27 +18,27 @@ describe('carKeyframes', () => {
         { ms: 1_000, fraction: 0.2 },
       ],
       { behind: 0, turns: true },
-      LANDSCAPE
+      VILLAGE_TRACK
     )
     expect(frames.map((frame) => frame.offset)).toEqual([0, 0.5, 1])
-    expect(frames[0].transform).toBe(
-      'translate(250.00px, 92.00px) rotate(0.0deg)'
+    expect(frames[0].transform).toMatch(
+      /^translate\(378\.00px, 170\.00px\) rotate\(-?0\.0deg\)$/
     )
   })
   it('puts a car further back along the track', () => {
     const [frame] = carKeyframes(
-      [{ ms: 0, fraction: 0.1 }],
+      [{ ms: 0, fraction: 50 / trackLength(VILLAGE_TRACK) }],
       { behind: 29, turns: true },
-      LANDSCAPE
+      VILLAGE_TRACK
     )
     const x = Number(/translate\(([\d.]+)px/.exec(String(frame.transform))?.[1])
-    expect(x).toBeCloseTo(250 + 0.1 * trackLength(LANDSCAPE) - 29, 1)
+    expect(x).toBeCloseTo(378 + 50 - 29, 0)
   })
   it('only moves steam, without turning it', () => {
     const [frame] = carKeyframes(
       [{ ms: 0, fraction: corner }],
       { behind: -13, turns: false },
-      LANDSCAPE
+      VILLAGE_TRACK
     )
     expect(String(frame.transform)).not.toContain('rotate')
   })
@@ -50,7 +50,7 @@ describe('carKeyframes', () => {
         { ms: 200, fraction: 0.01 },
       ],
       { behind: 0, turns: true },
-      LANDSCAPE
+      VILLAGE_TRACK
     )
     const angles = frames.map((frame) =>
       Number(/rotate\((-?[\d.]+)deg/.exec(String(frame.transform))?.[1])

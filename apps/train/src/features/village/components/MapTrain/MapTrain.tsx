@@ -5,7 +5,6 @@ import { useRef } from 'react'
 import useTrainMotion, { type MovingPart } from '../../hooks/useTrainMotion'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import type { TrainSound } from '../../utils/trainSound'
-import tunnelClip from '../../utils/tunnelClip'
 import MapCar, { type CarKind } from '../MapCar'
 import MapSteam from '../MapSteam'
 import './mapTrain.css'
@@ -22,7 +21,6 @@ const STEAM_AHEAD = -13
 export interface MapTrainProps {
   config: TrainConfig
   geometry: TrackGeometry
-  tunnels: number[]
   lightsOn: boolean
   moving: boolean
   stalled: boolean
@@ -37,14 +35,12 @@ export interface MapTrainProps {
  * between sensor reports in either direction (in reverse the engine pushes its train, still facing
  * forward), standing at platforms, and standing still where it was when the power goes or it
  * stalls, with a soft headlamp when the lights are on, steam while it moves (more of it the faster
- * it goes), and rings or a puff while the bell or whistle is held. It disappears inside tunnels,
- * its steam rising from them. Drawn in HTML over the map so the compositor moves it without
+ * it goes), and rings or a puff while the bell or whistle is held. Drawn in HTML over the map so the compositor moves it without
  * redrawing the village.
  */
 export default function MapTrain({
   config,
   geometry,
-  tunnels,
   lightsOn,
   moving,
   stalled,
@@ -64,11 +60,7 @@ export default function MapTrain({
 
   return (
     <>
-      <div
-        className="map-train"
-        data-lights={lightsOn || undefined}
-        style={{ clipPath: tunnelClip(tunnels, geometry) }}
-      >
+      <div className="map-train" data-lights={lightsOn || undefined}>
         {CARS.map(({ kind, behind }, index) => (
           <div
             key={behind}

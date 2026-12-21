@@ -2,11 +2,27 @@
 import type { TrackGeometry } from '../../utils/trackPoint'
 import MapSkyline from '../MapSkyline'
 
-const STARS = Array.from({ length: 26 }, (_, index) => ({
+const STARS = Array.from({ length: 48 }, (_, index) => ({
   x: (index * 97) % 100,
   y: (index * 37) % 100,
   size: 0.6 + (index % 3) * 0.35,
 }))
+
+const SKY_DEPTH = 320
+
+const HILLS: [number, number][] = [
+  [-60, 8],
+  [-30, 26],
+  [-8, 14],
+  [12, 30],
+  [30, 18],
+  [48, 36],
+  [66, 20],
+  [84, 32],
+  [104, 16],
+  [130, 28],
+  [160, 10],
+]
 
 const DRIFTS: [number, number, number][] = [
   [8, 34, 26],
@@ -26,7 +42,8 @@ const DRIFTS: [number, number, number][] = [
  */
 export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
   const { width, height } = geometry
-  const horizon = geometry.vertical ? 0.07 : 0.16
+  const horizon = geometry.horizon / height
+  const skyDepth = Math.max(geometry.horizon, SKY_DEPTH)
   return (
     <g className="map-sky" aria-hidden>
       <defs>
@@ -48,42 +65,46 @@ export default function MapSky({ geometry }: { geometry: TrackGeometry }) {
       </defs>
       <rect
         className="map-surround-sky"
-        x={-width * 2}
-        y={-height * 2}
-        width={width * 5}
-        height={height * 2 + 1}
+        x={-width * 4}
+        y={-height * 8}
+        width={width * 9}
+        height={height * 8 + 1}
       />
       <rect
-        x={-width * 2}
-        width={width * 5}
+        x={-width * 4}
+        width={width * 9}
         height={height}
         fill="url(#map-backdrop)"
       />
       <rect
         className="map-surround-snow"
-        x={-width * 2}
+        x={-width * 4}
         y={height - 1}
-        width={width * 5}
-        height={height * 2}
+        width={width * 9}
+        height={height * 8}
       />
       <g className="map-stars">
         {STARS.map((star) => (
           <circle
             key={`${star.x}-${star.y}`}
-            cx={(star.x / 100) * width}
-            cy={(star.y / 100) * height * horizon}
+            cx={(star.x / 100) * width * 1.6 - width * 0.3}
+            cy={geometry.horizon - (star.y / 100) * skyDepth}
             r={star.size}
           />
         ))}
       </g>
       <g
         className="map-moon"
-        transform={`translate(${width - 34} ${Math.max(18, height * horizon * 0.45)})`}
+        transform={`translate(${width - 40} ${geometry.horizon - skyDepth * 0.55})`}
       >
         <circle r="13" className="map-moon-halo" />
         <circle r="8.5" className="map-moon-disc" />
       </g>
-      <MapSkyline geometry={geometry} horizon={horizon + 0.02} />
+      <path
+        className="map-far-hills"
+        d={`M${-width * 4} ${geometry.horizon + 2}${HILLS.map(([x, rise]) => `L${(x / 100) * width} ${geometry.horizon - rise}`).join('')}L${width * 5} ${geometry.horizon + 2}Z`}
+      />
+      <MapSkyline geometry={geometry} horizon={horizon} />
       <g className="map-drifts">
         {DRIFTS.map(([x, y, rx]) => (
           <ellipse

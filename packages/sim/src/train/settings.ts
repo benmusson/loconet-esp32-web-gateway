@@ -13,14 +13,14 @@ export interface SettingsStore {
 }
 
 const VILLAGE = [
-  'Church',
-  'Eastgate',
-  'Bridge',
-  'Westbury',
+  'Holly Lane',
+  'Westgate',
+  'Curiosity Shop',
+  'Eastbury',
+  'Crowntree Inn',
+  'Village Church',
   'Toy Shop',
-  'Skating Pond',
-  'Tunnel',
-  'Tree Farm',
+  'Bakery',
 ]
 const VILLAGE_STATIONS = [2, 4]
 
@@ -39,7 +39,7 @@ function villageButtons(flags: Flags, fresh: TrainConfig) {
 
 /**
  * The village the simulator comes set up with: eight zones round the village with stations at
- * Eastgate and Westbury, the lights as the only button (as on the real train; two more with
+ * Westgate and Eastbury, the lights as the only button (as on the real train; two more with
  * `--extra-buttons`, none with `--no-functions`), and opening hours in the evening.
  * @param flags The simulator's flags.
  */

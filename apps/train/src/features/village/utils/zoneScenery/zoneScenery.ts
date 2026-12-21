@@ -1,60 +1,133 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import offsetPoint from '../offsetPoint'
+import clearOfTrack from '../clearOfTrack'
+import { type MapBox, overlaps, reach } from '../mapBox'
+import onGround from '../onGround'
 import trackPoint, { type TrackGeometry } from '../trackPoint'
-import zoneSpan from '../zoneSpan'
+
+export interface ZoneSceneryInput {
+  center: number
+  label: { width: number; height: number }
+  station: boolean
+}
 
 export interface ZoneScenery {
   building: { x: number; y: number }
-  plaque: { x: number; y: number; hanging: boolean }
+  plaque: { x: number; y: number }
   platform: { x: number; y: number; angle: number }
   arrival: { x: number; y: number }
+  taken: MapBox[]
 }
 
-const BUILDING_DISTANCE = 48
-const PLAQUE_DISTANCE = 23
-const PLAQUE_BELOW = 23
-const PLATFORM_DISTANCE = 17
-const ARRIVAL_ABOVE = 36
-const ARRIVAL_MARGIN = 14
-const ARRIVAL_HALF_WIDTH = 36
+interface Direction {
+  x: number
+  y: number
+}
+
+const TRACK_CLEAR = 11
+const RAIL_MARGIN = 9
+const PLATFORM_DISTANCE = 16
+const PLATFORM_CLEAR = 24
+const GAP = 3
+const ARRIVAL_CLEAR = 16
+const MARGIN = 14
+const PUSHES = [0, 8, 16, 26, 38, 52]
+const BUILDING = { halfWidth: 17, halfHeight: 19, rise: 5 }
+const ARRIVAL = { halfWidth: 33, halfHeight: 11 }
+const PLATFORM_BOX = { halfWidth: 21, halfHeight: 21 }
+
+const at = (point: Direction, direction: Direction, distance: number) => ({
+  x: point.x + direction.x * distance,
+  y: point.y + direction.y * distance,
+})
+
+const clamp = (value: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, value))
+
+function layOut(
+  point: Direction,
+  direction: Direction,
+  { label, station }: ZoneSceneryInput,
+  push: number
+): MapBox[] {
+  const plaqueBox = { halfWidth: label.width / 2, halfHeight: label.height / 2 }
+  const clear = (station ? PLATFORM_CLEAR : TRACK_CLEAR) + push
+  const plaque = at(point, direction, clear + reach(plaqueBox, direction))
+  const building = at(
+    plaque,
+    direction,
+    reach(plaqueBox, direction) + GAP + reach(BUILDING, direction)
+  )
+  const platform = at(point, direction, PLATFORM_DISTANCE)
+  return [
+    { ...plaque, ...plaqueBox },
+    { ...building, ...BUILDING },
+    ...(station ? [{ ...platform, ...PLATFORM_BOX }] : []),
+  ]
+}
+
+function penalty(
+  [plaque, building, platform]: MapBox[],
+  geometry: TrackGeometry,
+  taken: readonly MapBox[]
+): number {
+  const own = platform ? [plaque, building, platform] : [plaque, building]
+  const crowded = own.some((box) => taken.some((other) => overlaps(box, other)))
+  return (
+    (crowded ? 8 : 0) +
+    (clearOfTrack(plaque, geometry, RAIL_MARGIN) ? 0 : 4) +
+    (clearOfTrack(building, geometry, RAIL_MARGIN) ? 0 : 2) +
+    (onGround(building, geometry, MARGIN) ? 0 : 1)
+  )
+}
 
 /**
- * Where a zone's building, nameplate, platform and arrival sign go: the building outside the loop
- * beside the middle of the zone's stretch of track; the nameplate between building and track
- * where the track runs across, or under the building where it runs up and down; the arrival sign
- * just above the building, or below it where the nameplate is above, and never past the edge.
- * @param zone The zone number, counted from 1.
- * @param zoneCount How many zones the loop has.
+ * Where a zone's nameplate, building, platform and arrival sign go, beside the middle of its
+ * stretch of track: the plate just clear of the rails (past the platform at a station) and the
+ * building just beyond it, outside the loop if they fit there, inside otherwise, moved further
+ * out until they keep off the rails and out of the way of what is already placed (or as near to
+ * that as the room allows). The arrival sign pops up across the track from the platform, never
+ * past the edge. Also the boxes they take up, so the rest of the village can make room.
+ * @param input The middle of the zone's stretch, the size of its nameplate, and whether it is a
+ * station.
  * @param geometry The track's shape.
+ * @param taken What other zones have taken already.
  */
 export default function zoneScenery(
-  zone: number,
-  zoneCount: number,
-  geometry: TrackGeometry
+  input: ZoneSceneryInput,
+  geometry: TrackGeometry,
+  taken: readonly MapBox[] = []
 ): ZoneScenery {
-  const { center } = zoneSpan(zone, zoneCount)
-  const point = trackPoint(center, geometry)
-  const building = offsetPoint(center, BUILDING_DISTANCE, geometry)
-  const across = Math.abs(Math.sin(((point.angle - 90) * Math.PI) / 180))
-  const plaque =
-    across > 0.7
-      ? { ...offsetPoint(center, PLAQUE_DISTANCE, geometry), hanging: false }
-      : { x: building.x, y: building.y + PLAQUE_BELOW, hanging: true }
-  const platform = offsetPoint(center, PLATFORM_DISTANCE, geometry)
-  const below = building.y > point.y && across > 0.7
+  const point = trackPoint(input.center, geometry)
+  const radians = ((point.angle + 90) * Math.PI) / 180
+  const outward = { x: Math.cos(radians), y: Math.sin(radians) }
+  const inward = { x: -outward.x, y: -outward.y }
+  const tries = [outward, inward].flatMap((direction, side) =>
+    PUSHES.map((push) => ({
+      side,
+      direction,
+      boxes: layOut(point, direction, input, push),
+    }))
+  )
+  const scored = tries.map((attempt) => ({
+    ...attempt,
+    penalty: penalty(attempt.boxes, geometry, taken),
+  }))
+  const chosen = scored.reduce((best, attempt) =>
+    attempt.penalty < best.penalty ? attempt : best
+  )
+  const [plaque, building] = chosen.boxes
+  const platform = at(point, chosen.direction, PLATFORM_DISTANCE)
+  const across = { x: -chosen.direction.x, y: -chosen.direction.y }
+  const sign = at(point, across, ARRIVAL_CLEAR + reach(ARRIVAL, across))
   const arrival = {
-    x: Math.min(
-      geometry.width - ARRIVAL_HALF_WIDTH,
-      Math.max(ARRIVAL_HALF_WIDTH, building.x)
-    ),
-    y: below
-      ? Math.min(geometry.height - ARRIVAL_MARGIN, building.y + ARRIVAL_ABOVE)
-      : Math.max(ARRIVAL_MARGIN, building.y - ARRIVAL_ABOVE),
+    x: clamp(sign.x, ARRIVAL.halfWidth, geometry.width - ARRIVAL.halfWidth),
+    y: clamp(sign.y, ARRIVAL.halfHeight, geometry.height - ARRIVAL.halfHeight),
   }
   return {
-    building,
-    plaque,
-    platform: { ...platform, angle: point.angle },
+    building: { x: building.x, y: building.y + BUILDING.rise },
+    plaque: { x: plaque.x, y: plaque.y },
+    platform: { ...platform, angle: point.angle + chosen.side * 180 },
     arrival,
+    taken: chosen.boxes,
   }
 }

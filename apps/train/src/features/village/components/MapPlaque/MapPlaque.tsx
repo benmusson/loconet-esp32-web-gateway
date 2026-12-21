@@ -1,50 +1,41 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import mapTransform from '../../utils/mapTransform'
-import plaqueWidth from '../../utils/plaqueWidth'
 
 export interface MapPlaqueProps {
-  name: string
+  text: string
+  width: number
+  scale: number
   x: number
   y: number
-  hanging: boolean
   current: boolean
   next: boolean
-  station: boolean
 }
 
 /**
- * A zone's nameplate: a small painted board with the name, hung from its building. Stations get
- * a larger navy board with gold lettering.
+ * A zone's nameplate: a small painted board with the name, beside its stretch of track.
  */
 export default function MapPlaque({
-  name,
+  text,
+  width,
+  scale,
   x,
   y,
-  hanging,
   current,
   next,
-  station,
 }: MapPlaqueProps) {
-  const { text, width } = plaqueWidth(name, station ? 1.15 : 1)
+  const plate = width / scale
   return (
     <g
       className="map-plaque"
       data-current={current || undefined}
       data-next={next || undefined}
-      data-station={station || undefined}
-      transform={mapTransform({ x, y })}
+      transform={`${mapTransform({ x, y })} scale(${scale})`}
     >
-      {hanging && (
-        <path
-          className="map-plaque-chains"
-          d={`M${-width / 2 + 6} -7V-12M${width / 2 - 6} -7V-12`}
-        />
-      )}
       <rect
         className="map-plaque-board"
-        x={-width / 2}
+        x={-plate / 2}
         y="-7.5"
-        width={width}
+        width={plate}
         height="15"
         rx="3"
       />

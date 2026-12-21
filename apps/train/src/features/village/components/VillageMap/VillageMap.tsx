@@ -8,39 +8,35 @@ import {
   useInView,
   useMediaQuery,
 } from '@loconet-web-gateway/ui'
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
 import isPowered from '../../../../utils/isPowered'
 import isTimetableRunning from '../../../../utils/isTimetableRunning'
-import numberedZones from '../../../../utils/numberedZones'
+import useMapCamera from '../../hooks/useMapCamera'
 import useMapFocus from '../../hooks/useMapFocus'
-import useMapGeometry from '../../hooks/useMapGeometry'
 import usePageVisible from '../../hooks/usePageVisible'
 import useStartMoment from '../../hooks/useStartMoment'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
-import buildingFor from '../../utils/buildingFor'
+import useVillageLayout from '../../hooks/useVillageLayout'
+import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
+import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
 import trainSound from '../../utils/trainSound'
-import zoneScenery from '../../utils/zoneScenery'
-import zoneSpan from '../../utils/zoneSpan'
 import MapArrival from '../MapArrival'
-import MapBuilding from '../MapBuilding'
-import MapDecor from '../MapDecor'
-import MapLamps from '../MapLamps'
+import MapGround from '../MapGround'
 import MapLife from '../MapLife'
-import MapPaths from '../MapPaths'
 import MapPlaque from '../MapPlaque'
 import MapRiver from '../MapRiver'
 import MapSky from '../MapSky'
-import MapSquare from '../MapSquare'
 import MapStation from '../MapStation'
+import MapStationSign from '../MapStationSign'
 import MapTopLayer from '../MapTopLayer'
 import MapTrack from '../MapTrack'
 import MapTrain from '../MapTrain'
-import MapTunnel from '../MapTunnel'
+import MapVillage from '../MapVillage'
 import './villageMap.css'
 
 export interface VillageMapProps {
@@ -48,6 +44,9 @@ export interface VillageMapProps {
   config: TrainConfig
   insets: Insets
 }
+
+const SMALL_SCREEN = '(max-width: 699px)'
+const SMALL_LABELS = 1.3
 
 function viewBoxText({ x, y, width, height }: Rect): string {
   return [x, y, width, height].map((value) => value.toFixed(1)).join(' ')
@@ -63,16 +62,24 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
 }
 
 /**
- * The village at night: each zone's building beside its own stretch of track with its name on a
- * hanging board, the stations with gold nameboards and people waiting, gas lamps along the
- * line, the village square in the middle, snow falling, and the train gliding round. Tall on
- * phones, wide elsewhere. The village is drawn once; the train and what moves in the village run
+ * The village at night, drawn like the real layout along the bay window: one loop with a long
+ * straight at the back, rows of lit shops and houses, snowy rocks at both ends and the skating
+ * pond at the front left. Each zone has its own building and nameplate beside its stretch of
+ * track, the two stations have running-in boards, platforms and people waiting, gas lamps stand
+ * where zones meet, snow falls and the train glides round. Where the whole layout fits only
+ * small, as on a phone, the view moves in and rides along with the train while it runs. The village is drawn once; the train and what moves in the village run
  * on the compositor over it, and everything holds still while the map is off screen or the page
  * is hidden.
  */
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
-  const geometry = useMapGeometry()
+  const small = useMediaQuery(SMALL_SCREEN)
+  const layout = useVillageLayout(
+    config.zones,
+    geometry,
+    small ? SMALL_LABELS : 1
+  )
   const drawing = useRef<SVGSVGElement>(null)
+  const camera = useRef<HTMLDivElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const focusGroup = useRef<SVGGElement>(null)
   const [watch, inView] = useInView<HTMLElement>()
@@ -87,77 +94,78 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const visible = usePageVisible()
   const active = inView && visible
   const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
-  const zoneCount = config.zones.length
   const focus = useMapFocus(
     focusGroup,
     geometry,
-    `${geometry.vertical}:${config.zones.map((zone) => zone.name).join('|')}`
+    `${small}:${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
   )
   const view =
     box.width > 0 && box.height > 0
       ? mapCamera(box, insets, focus)
       : { x: 0, y: 0, width: geometry.width, height: geometry.height }
   useViewBoxFit(drawing, layer, view)
+  const rigText = JSON.stringify(
+    box.width > 0 ? cameraRig(box, insets, focus, view) : null
+  )
+  const rig = useMemo<CameraRig | null>(() => JSON.parse(rigText), [rigText])
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
   const stop = describeStatus(train, config, power).nextStopZone
   const lightsOn =
     config.lights_function !== null &&
     (train.functions[config.lights_function] ?? false)
-  const lost = train.zone === null || train.zone > zoneCount
+  const lost = train.zone === null || train.zone > config.zones.length
   const running = isTimetableRunning(train)
-  const zones = numberedZones(config.zones).map(({ zone, number }) => ({
-    zone,
-    number,
-    kind: buildingFor(zone.name, number),
-    center: zoneSpan(number, zoneCount).center,
-    scenery: zoneScenery(number, zoneCount, geometry),
-    current: train.zone === number,
-    next: stop === number && train.zone !== number,
+  useMapCamera({
+    element: camera,
+    rig,
+    follow: running || isMoving(train) || train.state === 'stalled',
+    config,
+    geometry,
+    reduced,
+    active,
+  })
+  const zones = layout.zones.map((laid) => ({
+    ...laid,
+    current: train.zone === laid.number,
+    next: stop === laid.number && train.zone !== laid.number,
   }))
-  const tunnels = zones
-    .filter(({ kind }) => kind === 'tunnel')
-    .map(({ center }) => center)
+  const stations = zones.filter(({ zone }) => zone.station)
+  const christmasTree = layout.sprites.find(
+    ({ kind }) => kind === 'christmasTree'
+  )
 
   return (
     <figure
       ref={frame}
       className="village-map"
-      data-shape={geometry.vertical ? 'tall' : 'wide'}
+      data-camera={rig ? 'follows' : 'fitted'}
       data-running={running ? 'on' : 'off'}
       data-power={isPowered(power) ? undefined : 'off'}
     >
-      <svg
-        ref={drawing}
-        className="map-drawing"
-        viewBox={viewBoxText(view)}
-        role="img"
-        aria-label={mapLabel(train, config)}
-      >
-        <g>
-          <MapSky geometry={geometry} />
-          <MapDecor geometry={geometry} />
-          <MapPaths
-            geometry={geometry}
-            to={zones
-              .filter(({ zone }) => zone.station)
-              .map(({ scenery }) => scenery.platform)}
-          />
-          {zones
-            .filter(({ kind }) => kind === 'bridge')
-            .map(({ number, center }) => (
-              <MapRiver key={number} fraction={center} geometry={geometry} />
-            ))}
-          <MapSquare geometry={geometry} />
-          <MapLamps zoneCount={zoneCount} geometry={geometry} />
-          <g ref={focusGroup}>
-            <MapTrack geometry={geometry} />
-            {tunnels.map((center) => (
-              <MapTunnel key={center} center={center} geometry={geometry} />
-            ))}
+      <div ref={camera} className="map-camera">
+        <svg
+          ref={drawing}
+          className="map-drawing"
+          viewBox={viewBoxText(view)}
+          role="img"
+          aria-label={mapLabel(train, config)}
+        >
+          <g>
+            <MapSky geometry={geometry} />
+            <MapGround />
             {zones
-              .filter(({ zone }) => zone.station)
-              .map(({ number, scenery }) => (
+              .filter(({ kind }) => kind === 'bridge')
+              .map(({ number, span }) => (
+                <MapRiver
+                  key={number}
+                  fraction={span.center}
+                  geometry={geometry}
+                />
+              ))}
+            <g ref={focusGroup}>
+              <MapTrack geometry={geometry} />
+              {stations.map(({ number, scenery }) => (
                 <MapStation
                   key={number}
                   {...scenery.platform}
@@ -167,31 +175,30 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
                   }
                 />
               ))}
-            {zones.map(({ number, kind, scenery, current }) => (
-              <MapBuilding
-                key={number}
-                kind={kind}
-                x={scenery.building.x}
-                y={scenery.building.y}
-                lit={current}
+              <MapVillage
+                sprites={layout.sprites}
+                buildings={zones.map(({ number, kind, scenery, current }) => ({
+                  number,
+                  kind,
+                  ...scenery.building,
+                  lit: current,
+                }))}
+                lamps={layout.lamps}
               />
-            ))}
-            {zones.map(({ zone, number, kind, scenery, current, next }) => (
-              <MapPlaque
-                key={number}
-                name={zone.name}
-                {...(kind === 'tunnel'
-                  ? { ...scenery.building, hanging: false }
-                  : scenery.plaque)}
-                current={current}
-                next={next}
-                station={zone.station}
-              />
-            ))}
-          </g>
-          {zones
-            .filter(({ zone }) => zone.station)
-            .map(({ number, scenery }) => (
+              {zones.map(({ zone, number, label, scenery, current, next }) => {
+                const Sign = zone.station ? MapStationSign : MapPlaque
+                return (
+                  <Sign
+                    key={number}
+                    {...label}
+                    {...scenery.plaque}
+                    current={current}
+                    next={next}
+                  />
+                )
+              })}
+            </g>
+            {stations.map(({ number, scenery }) => (
               <MapArrival
                 key={number}
                 x={scenery.arrival.x}
@@ -202,47 +209,49 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
                 }
               />
             ))}
-        </g>
-      </svg>
-      <div
-        ref={layer}
-        className="map-layer"
-        style={{ width: geometry.width, height: geometry.height }}
-        aria-hidden
-      >
-        <MapLife
+          </g>
+        </svg>
+        <div
+          ref={layer}
+          className="map-layer"
+          style={{ width: geometry.width, height: geometry.height }}
+          aria-hidden
+        >
+          <MapLife
+            geometry={geometry}
+            zones={zones.map(({ number, kind, scenery }) => ({
+              number,
+              kind,
+              building: scenery.building,
+              platform: scenery.platform,
+            }))}
+            tree={christmasTree ?? null}
+            nextStop={train.state === 'boarding' ? null : stop}
+            active={active}
+            reduced={reduced}
+          />
+          <MapTrain
+            config={config}
+            geometry={geometry}
+            lightsOn={lightsOn}
+            moving={isMoving(train)}
+            stalled={train.state === 'stalled'}
+            pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
+            sound={
+              trainSound(train, config) ?? (celebrating ? 'whistle' : null)
+            }
+            reduced={reduced}
+            active={active}
+          />
+        </div>
+        <MapTopLayer
           geometry={geometry}
-          zones={zones.map(({ number, kind, scenery }) => ({
-            number,
-            kind,
-            building: scenery.building,
-            platform: scenery.platform,
-          }))}
-          nextStop={train.state === 'boarding' ? null : stop}
-          active={active}
-          reduced={reduced}
-        />
-        <MapTrain
-          config={config}
-          geometry={geometry}
-          tunnels={tunnels}
-          lightsOn={lightsOn}
-          moving={isMoving(train)}
-          stalled={train.state === 'stalled'}
-          pace={Math.min(1, train.speed / Math.max(1, config.speed_limit))}
-          sound={trainSound(train, config) ?? (celebrating ? 'whistle' : null)}
-          reduced={reduced}
-          active={active}
+          viewBox={viewBoxText(view)}
+          lost={
+            lost ? (train.state === 'locating' ? 'locating' : 'stopped') : null
+          }
         />
       </div>
-      <MapTopLayer
-        geometry={geometry}
-        viewBox={viewBoxText(view)}
-        tunnels={tunnels}
-        lost={
-          lost ? (train.state === 'locating' ? 'locating' : 'stopped') : null
-        }
-      />
     </figure>
   )
 }

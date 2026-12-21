@@ -3,6 +3,7 @@ import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 
 import type { TrainAppState } from '../../../../store/trainReducer'
 import isMoving from '../isMoving'
+import type { TrackGeometry } from '../trackPoint'
 import zoneProgress from '../zoneProgress'
 import zoneSpan from '../zoneSpan'
 import zoneTravelMs from '../zoneTravelMs'
@@ -30,6 +31,7 @@ function standsHere(train: TrainStatus, atStation: boolean): boolean {
  * @param position The train status, when it arrived, when the train entered recent zones and
  * when it last left a platform.
  * @param config The train configuration.
+ * @param geometry The track's shape.
  * @param now The current browser time, in ms since the epoch.
  * @param reduced Whether to leave out the motion.
  * @returns The fraction, or null when the train has not been found.
@@ -37,13 +39,14 @@ function standsHere(train: TrainStatus, atStation: boolean): boolean {
 export default function trainFraction(
   { train, trainAt, zoneEntries, departure }: Position,
   config: TrainConfig,
+  geometry: TrackGeometry,
   now: number,
   reduced = false
 ): number | null {
   if (!train || train.zone === null) return null
   const zone = config.zones[train.zone - 1]
   if (!zone) return null
-  const span = zoneSpan(train.zone, config.zones.length)
+  const span = zoneSpan(train.zone, config.zones, geometry)
   if (reduced) return span.center
   const enteredAt =
     zoneEntries.findLast((entry) => entry.zone === train.zone)?.at ??
