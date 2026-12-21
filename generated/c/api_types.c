@@ -1,0 +1,2280 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Generated from apps/api/src by npm run generate. Do not edit. */
+/* Input sha256: a922960141823aebb1e349cfdf0702a2a027cb9c5226be4cc658d1ee135c69d6 */
+
+#include "api_types.h"
+
+static const ApiCodecField api_status_firmware_fields[] = {
+    {
+        .name = "version",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusFirmware, version),
+    },
+    {
+        .name = "idf",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusFirmware, idf),
+    },
+    {
+        .name = "built",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusFirmware, built),
+    },
+};
+
+static const ApiCodecType api_status_firmware_codec = {
+    .fields = api_status_firmware_fields,
+    .field_count = sizeof(api_status_firmware_fields) / sizeof(api_status_firmware_fields[0]),
+    .size = sizeof(ApiStatusFirmware),
+};
+
+cJSON *api_status_firmware_to_json(const ApiStatusFirmware *const value) {
+    return api_codec_encode(&api_status_firmware_codec, value);
+}
+
+const char *const api_status_system_ota_state_names[API_STATUS_SYSTEM_OTA_STATE_COUNT] = {
+    [API_STATUS_SYSTEM_OTA_STATE_NEW] = "new",
+    [API_STATUS_SYSTEM_OTA_STATE_PENDING_VERIFY] = "pending_verify",
+    [API_STATUS_SYSTEM_OTA_STATE_VALID] = "valid",
+    [API_STATUS_SYSTEM_OTA_STATE_INVALID] = "invalid",
+    [API_STATUS_SYSTEM_OTA_STATE_ABORTED] = "aborted",
+    [API_STATUS_SYSTEM_OTA_STATE_UNDEFINED] = "undefined",
+};
+
+static const ApiCodecEnum api_status_system_ota_state_enum = {
+    .names = api_status_system_ota_state_names,
+    .count = API_STATUS_SYSTEM_OTA_STATE_COUNT,
+};
+
+static const ApiCodecField api_status_system_fields[] = {
+    {
+        .name = "uptime_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusSystem, uptime_ms),
+    },
+    {
+        .name = "free_heap",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusSystem, free_heap),
+    },
+    {
+        .name = "min_free_heap",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusSystem, min_free_heap),
+    },
+    {
+        .name = "reset_reason",
+        .kind = API_CODEC_TEXT_POINTER,
+        API_CODEC_MEMBER(ApiStatusSystem, reset_reason),
+    },
+    {
+        .name = "partition",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusSystem, partition),
+    },
+    {
+        .name = "ota_state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiStatusSystem, ota_state),
+        .rule.enumeration = &api_status_system_ota_state_enum,
+    },
+    {
+        .name = "crash_dump",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiStatusSystem, crash_dump),
+    },
+    {
+        .name = "time",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiStatusSystem, time),
+        .has_offset = offsetof(ApiStatusSystem, has_time),
+    },
+};
+
+static const ApiCodecType api_status_system_codec = {
+    .fields = api_status_system_fields,
+    .field_count = sizeof(api_status_system_fields) / sizeof(api_status_system_fields[0]),
+    .size = sizeof(ApiStatusSystem),
+};
+
+cJSON *api_status_system_to_json(const ApiStatusSystem *const value) {
+    return api_codec_encode(&api_status_system_codec, value);
+}
+
+static const ApiCodecField api_status_network_station_fields[] = {
+    {
+        .name = "configured",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiStatusNetworkStation, configured),
+    },
+    {
+        .name = "connected",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiStatusNetworkStation, connected),
+    },
+    {
+        .name = "ssid",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusNetworkStation, ssid),
+    },
+    {
+        .name = "ip",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusNetworkStation, ip),
+    },
+    {
+        .name = "rssi",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusNetworkStation, rssi),
+    },
+};
+
+static const ApiCodecType api_status_network_station_codec = {
+    .fields = api_status_network_station_fields,
+    .field_count = sizeof(api_status_network_station_fields) / sizeof(api_status_network_station_fields[0]),
+    .size = sizeof(ApiStatusNetworkStation),
+};
+
+cJSON *api_status_network_station_to_json(const ApiStatusNetworkStation *const value) {
+    return api_codec_encode(&api_status_network_station_codec, value);
+}
+
+static const ApiCodecField api_status_network_access_point_fields[] = {
+    {
+        .name = "active",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiStatusNetworkAccessPoint, active),
+    },
+    {
+        .name = "ssid",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusNetworkAccessPoint, ssid),
+    },
+    {
+        .name = "ip",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusNetworkAccessPoint, ip),
+    },
+};
+
+static const ApiCodecType api_status_network_access_point_codec = {
+    .fields = api_status_network_access_point_fields,
+    .field_count = sizeof(api_status_network_access_point_fields) / sizeof(api_status_network_access_point_fields[0]),
+    .size = sizeof(ApiStatusNetworkAccessPoint),
+};
+
+cJSON *api_status_network_access_point_to_json(const ApiStatusNetworkAccessPoint *const value) {
+    return api_codec_encode(&api_status_network_access_point_codec, value);
+}
+
+static const ApiCodecField api_status_network_fields[] = {
+    {
+        .name = "hostname",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiStatusNetwork, hostname),
+    },
+    {
+        .name = "station",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatusNetwork, station),
+        .rule.type = &api_status_network_station_codec,
+    },
+    {
+        .name = "access_point",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatusNetwork, access_point),
+        .rule.type = &api_status_network_access_point_codec,
+    },
+};
+
+static const ApiCodecType api_status_network_codec = {
+    .fields = api_status_network_fields,
+    .field_count = sizeof(api_status_network_fields) / sizeof(api_status_network_fields[0]),
+    .size = sizeof(ApiStatusNetwork),
+};
+
+cJSON *api_status_network_to_json(const ApiStatusNetwork *const value) {
+    return api_codec_encode(&api_status_network_codec, value);
+}
+
+static const ApiCodecField api_status_loconet_fields[] = {
+    {
+        .name = "received",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, received),
+    },
+    {
+        .name = "sent",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, sent),
+    },
+    {
+        .name = "bad_checksums",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, bad_checksums),
+    },
+    {
+        .name = "dropped_packets",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, dropped_packets),
+    },
+    {
+        .name = "busy_messages",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, busy_messages),
+    },
+    {
+        .name = "collisions",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, collisions),
+    },
+    {
+        .name = "throttle_id",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusLoconet, throttle_id),
+    },
+    {
+        .name = "last_packet_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiStatusLoconet, last_packet_ms),
+        .has_offset = offsetof(ApiStatusLoconet, has_last_packet_ms),
+    },
+};
+
+static const ApiCodecType api_status_loconet_codec = {
+    .fields = api_status_loconet_fields,
+    .field_count = sizeof(api_status_loconet_fields) / sizeof(api_status_loconet_fields[0]),
+    .size = sizeof(ApiStatusLoconet),
+};
+
+cJSON *api_status_loconet_to_json(const ApiStatusLoconet *const value) {
+    return api_codec_encode(&api_status_loconet_codec, value);
+}
+
+static const ApiCodecField api_status_fields[] = {
+    {
+        .name = "firmware",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatus, firmware),
+        .rule.type = &api_status_firmware_codec,
+    },
+    {
+        .name = "system",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatus, system),
+        .rule.type = &api_status_system_codec,
+    },
+    {
+        .name = "network",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatus, network),
+        .rule.type = &api_status_network_codec,
+    },
+    {
+        .name = "loconet",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatus, loconet),
+        .rule.type = &api_status_loconet_codec,
+    },
+    {
+        .name = "clients",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatus, clients),
+    },
+};
+
+static const ApiCodecType api_status_codec = {
+    .fields = api_status_fields,
+    .field_count = sizeof(api_status_fields) / sizeof(api_status_fields[0]),
+    .size = sizeof(ApiStatus),
+};
+
+cJSON *api_status_to_json(const ApiStatus *const value) {
+    return api_codec_encode(&api_status_codec, value);
+}
+
+const char *const api_power_state_names[API_POWER_STATE_COUNT] = {
+    [API_POWER_STATE_ON] = "on",
+    [API_POWER_STATE_OFF] = "off",
+    [API_POWER_STATE_EMERGENCY_STOP] = "emergency_stop",
+    [API_POWER_STATE_UNKNOWN] = "unknown",
+};
+
+static const ApiCodecEnum api_power_state_enum = {
+    .names = api_power_state_names,
+    .count = API_POWER_STATE_COUNT,
+};
+
+static const ApiCodecField api_power_fields[] = {
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiPower, state),
+        .rule.enumeration = &api_power_state_enum,
+    },
+    {
+        .name = "updated_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiPower, updated_ms),
+        .has_offset = offsetof(ApiPower, has_updated_ms),
+    },
+};
+
+static const ApiCodecType api_power_codec = {
+    .fields = api_power_fields,
+    .field_count = sizeof(api_power_fields) / sizeof(api_power_fields[0]),
+    .size = sizeof(ApiPower),
+};
+
+cJSON *api_power_to_json(const ApiPower *const value) {
+    return api_codec_encode(&api_power_codec, value);
+}
+
+const char *const api_set_power_body_state_names[API_SET_POWER_BODY_STATE_COUNT] = {
+    [API_SET_POWER_BODY_STATE_ON] = "on",
+    [API_SET_POWER_BODY_STATE_OFF] = "off",
+    [API_SET_POWER_BODY_STATE_EMERGENCY_STOP] = "emergency_stop",
+};
+
+static const ApiCodecEnum api_set_power_body_state_enum = {
+    .names = api_set_power_body_state_names,
+    .count = API_SET_POWER_BODY_STATE_COUNT,
+};
+
+static const ApiCodecField api_set_power_body_fields[] = {
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSetPowerBody, state),
+        .rule.enumeration = &api_set_power_body_state_enum,
+    },
+};
+
+static const ApiCodecType api_set_power_body_codec = {
+    .fields = api_set_power_body_fields,
+    .field_count = sizeof(api_set_power_body_fields) / sizeof(api_set_power_body_fields[0]),
+    .size = sizeof(ApiSetPowerBody),
+};
+
+bool api_set_power_body_from_json(const cJSON *const json, ApiSetPowerBody *const out, ApiError *const error) {
+    return api_codec_decode(&api_set_power_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+const char *const api_slot_status_activity_names[API_SLOT_STATUS_ACTIVITY_COUNT] = {
+    [API_SLOT_STATUS_ACTIVITY_FREE] = "free",
+    [API_SLOT_STATUS_ACTIVITY_COMMON] = "common",
+    [API_SLOT_STATUS_ACTIVITY_IDLE] = "idle",
+    [API_SLOT_STATUS_ACTIVITY_IN_USE] = "in_use",
+};
+
+static const ApiCodecEnum api_slot_status_activity_enum = {
+    .names = api_slot_status_activity_names,
+    .count = API_SLOT_STATUS_ACTIVITY_COUNT,
+};
+
+const char *const api_slot_status_consist_names[API_SLOT_STATUS_CONSIST_COUNT] = {
+    [API_SLOT_STATUS_CONSIST_NONE] = "none",
+    [API_SLOT_STATUS_CONSIST_TOP] = "top",
+    [API_SLOT_STATUS_CONSIST_MID] = "mid",
+    [API_SLOT_STATUS_CONSIST_MEMBER] = "member",
+};
+
+static const ApiCodecEnum api_slot_status_consist_enum = {
+    .names = api_slot_status_consist_names,
+    .count = API_SLOT_STATUS_CONSIST_COUNT,
+};
+
+const char *const api_speed_steps_names[API_SPEED_STEPS_COUNT] = {
+    [API_SPEED_STEPS_28] = "28",
+    [API_SPEED_STEPS_28_TRINARY] = "28_trinary",
+    [API_SPEED_STEPS_14] = "14",
+    [API_SPEED_STEPS_128] = "128",
+};
+
+static const ApiCodecEnum api_speed_steps_enum = {
+    .names = api_speed_steps_names,
+    .count = API_SPEED_STEPS_COUNT,
+};
+
+static const ApiCodecField api_slot_status_fields[] = {
+    {
+        .name = "activity",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSlotStatus, activity),
+        .rule.enumeration = &api_slot_status_activity_enum,
+    },
+    {
+        .name = "consist",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSlotStatus, consist),
+        .rule.enumeration = &api_slot_status_consist_enum,
+    },
+    {
+        .name = "speed_steps",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSlotStatus, speed_steps),
+        .rule.enumeration = &api_speed_steps_enum,
+    },
+    {
+        .name = "advanced_consisting",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiSlotStatus, advanced_consisting),
+    },
+};
+
+static const ApiCodecType api_slot_status_codec = {
+    .fields = api_slot_status_fields,
+    .field_count = sizeof(api_slot_status_fields) / sizeof(api_slot_status_fields[0]),
+    .size = sizeof(ApiSlotStatus),
+};
+
+cJSON *api_slot_status_to_json(const ApiSlotStatus *const value) {
+    return api_codec_encode(&api_slot_status_codec, value);
+}
+
+const char *const api_direction_names[API_DIRECTION_COUNT] = {
+    [API_DIRECTION_FORWARD] = "forward",
+    [API_DIRECTION_REVERSE] = "reverse",
+};
+
+static const ApiCodecEnum api_direction_enum = {
+    .names = api_direction_names,
+    .count = API_DIRECTION_COUNT,
+};
+
+static const ApiCodecField api_slot_track_fields[] = {
+    {
+        .name = "power",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiSlotTrack, power),
+    },
+    {
+        .name = "running",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiSlotTrack, running),
+    },
+    {
+        .name = "loconet_1_1",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiSlotTrack, loconet_1_1),
+    },
+    {
+        .name = "programming_busy",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiSlotTrack, programming_busy),
+    },
+};
+
+static const ApiCodecType api_slot_track_codec = {
+    .fields = api_slot_track_fields,
+    .field_count = sizeof(api_slot_track_fields) / sizeof(api_slot_track_fields[0]),
+    .size = sizeof(ApiSlotTrack),
+};
+
+cJSON *api_slot_track_to_json(const ApiSlotTrack *const value) {
+    return api_codec_encode(&api_slot_track_codec, value);
+}
+
+static const ApiCodecArray api_slot_functions_array = {
+    .min_items = 13,
+    .max_items = 13,
+};
+
+static const ApiCodecField api_slot_fields[] = {
+    {
+        .name = "slot",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSlot, slot),
+    },
+    {
+        .name = "status",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSlot, status),
+        .rule.type = &api_slot_status_codec,
+    },
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSlot, address),
+    },
+    {
+        .name = "speed",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSlot, speed),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSlot, direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_ITEMS(ApiSlot, functions),
+        .has_offset = offsetof(ApiSlot, has_functions),
+        .array = &api_slot_functions_array,
+    },
+    {
+        .name = "track",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSlot, track),
+        .rule.type = &api_slot_track_codec,
+    },
+    {
+        .name = "throttle_id",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSlot, throttle_id),
+    },
+    {
+        .name = "updated_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiSlot, updated_ms),
+    },
+};
+
+static const ApiCodecType api_slot_codec = {
+    .fields = api_slot_fields,
+    .field_count = sizeof(api_slot_fields) / sizeof(api_slot_fields[0]),
+    .size = sizeof(ApiSlot),
+};
+
+cJSON *api_slot_to_json(const ApiSlot *const value) {
+    return api_codec_encode(&api_slot_codec, value);
+}
+
+cJSON *api_slot_list_to_json(const ApiSlotList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiSlot item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_slot_to_json(&item));
+    }
+    return array;
+}
+
+static cJSON *api_slot_list_member(const void *const member) {
+    return api_slot_list_to_json(member);
+}
+
+static const ApiCodecField api_scan_slots_response_fields[] = {
+    {
+        .name = "slots",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiScanSlotsResponse, slots),
+    },
+};
+
+static const ApiCodecType api_scan_slots_response_codec = {
+    .fields = api_scan_slots_response_fields,
+    .field_count = sizeof(api_scan_slots_response_fields) / sizeof(api_scan_slots_response_fields[0]),
+    .size = sizeof(ApiScanSlotsResponse),
+};
+
+cJSON *api_scan_slots_response_to_json(const ApiScanSlotsResponse *const value) {
+    return api_codec_encode(&api_scan_slots_response_codec, value);
+}
+
+const char *const api_switch_direction_names[API_SWITCH_DIRECTION_COUNT] = {
+    [API_SWITCH_DIRECTION_CLOSED] = "closed",
+    [API_SWITCH_DIRECTION_THROWN] = "thrown",
+};
+
+static const ApiCodecEnum api_switch_direction_enum = {
+    .names = api_switch_direction_names,
+    .count = API_SWITCH_DIRECTION_COUNT,
+};
+
+static const ApiCodecField api_switch_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSwitch, address),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSwitch, direction),
+        .rule.enumeration = &api_switch_direction_enum,
+    },
+    {
+        .name = "updated_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiSwitch, updated_ms),
+    },
+};
+
+static const ApiCodecType api_switch_codec = {
+    .fields = api_switch_fields,
+    .field_count = sizeof(api_switch_fields) / sizeof(api_switch_fields[0]),
+    .size = sizeof(ApiSwitch),
+};
+
+cJSON *api_switch_to_json(const ApiSwitch *const value) {
+    return api_codec_encode(&api_switch_codec, value);
+}
+
+cJSON *api_switch_list_to_json(const ApiSwitchList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiSwitch item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_switch_to_json(&item));
+    }
+    return array;
+}
+
+static cJSON *api_switch_list_member(const void *const member) {
+    return api_switch_list_to_json(member);
+}
+
+static const ApiCodecField api_set_switch_body_fields[] = {
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSetSwitchBody, direction),
+        .rule.enumeration = &api_switch_direction_enum,
+    },
+};
+
+static const ApiCodecType api_set_switch_body_codec = {
+    .fields = api_set_switch_body_fields,
+    .field_count = sizeof(api_set_switch_body_fields) / sizeof(api_set_switch_body_fields[0]),
+    .size = sizeof(ApiSetSwitchBody),
+};
+
+bool api_set_switch_body_from_json(const cJSON *const json, ApiSetSwitchBody *const out, ApiError *const error) {
+    return api_codec_decode(&api_set_switch_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecField api_set_switch_response_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSetSwitchResponse, address),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSetSwitchResponse, direction),
+        .rule.enumeration = &api_switch_direction_enum,
+    },
+};
+
+static const ApiCodecType api_set_switch_response_codec = {
+    .fields = api_set_switch_response_fields,
+    .field_count = sizeof(api_set_switch_response_fields) / sizeof(api_set_switch_response_fields[0]),
+    .size = sizeof(ApiSetSwitchResponse),
+};
+
+cJSON *api_set_switch_response_to_json(const ApiSetSwitchResponse *const value) {
+    return api_codec_encode(&api_set_switch_response_codec, value);
+}
+
+const char *const api_sensor_source_names[API_SENSOR_SOURCE_COUNT] = {
+    [API_SENSOR_SOURCE_AUX] = "aux",
+    [API_SENSOR_SOURCE_SWITCH] = "switch",
+};
+
+static const ApiCodecEnum api_sensor_source_enum = {
+    .names = api_sensor_source_names,
+    .count = API_SENSOR_SOURCE_COUNT,
+};
+
+const char *const api_sensor_state_names[API_SENSOR_STATE_COUNT] = {
+    [API_SENSOR_STATE_ON] = "on",
+    [API_SENSOR_STATE_OFF] = "off",
+};
+
+static const ApiCodecEnum api_sensor_state_enum = {
+    .names = api_sensor_state_names,
+    .count = API_SENSOR_STATE_COUNT,
+};
+
+static const ApiCodecField api_sensor_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiSensor, address),
+    },
+    {
+        .name = "source",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSensor, source),
+        .rule.enumeration = &api_sensor_source_enum,
+    },
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiSensor, state),
+        .rule.enumeration = &api_sensor_state_enum,
+    },
+    {
+        .name = "updated_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiSensor, updated_ms),
+    },
+};
+
+static const ApiCodecType api_sensor_codec = {
+    .fields = api_sensor_fields,
+    .field_count = sizeof(api_sensor_fields) / sizeof(api_sensor_fields[0]),
+    .size = sizeof(ApiSensor),
+};
+
+cJSON *api_sensor_to_json(const ApiSensor *const value) {
+    return api_codec_encode(&api_sensor_codec, value);
+}
+
+cJSON *api_sensor_list_to_json(const ApiSensorList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiSensor item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_sensor_to_json(&item));
+    }
+    return array;
+}
+
+static cJSON *api_sensor_list_member(const void *const member) {
+    return api_sensor_list_to_json(member);
+}
+
+const char *const api_throttle_state_names[API_THROTTLE_STATE_COUNT] = {
+    [API_THROTTLE_STATE_REQUESTING] = "requesting",
+    [API_THROTTLE_STATE_CLAIMING] = "claiming",
+    [API_THROTTLE_STATE_IN_USE] = "in_use",
+    [API_THROTTLE_STATE_FAILED] = "failed",
+    [API_THROTTLE_STATE_LOST] = "lost",
+    [API_THROTTLE_STATE_RELEASED] = "released",
+};
+
+static const ApiCodecEnum api_throttle_state_enum = {
+    .names = api_throttle_state_names,
+    .count = API_THROTTLE_STATE_COUNT,
+};
+
+const char *const api_throttle_error_names[API_THROTTLE_ERROR_COUNT] = {
+    [API_THROTTLE_ERROR_NO_FREE_SLOT] = "no_free_slot",
+    [API_THROTTLE_ERROR_IN_USE] = "in_use",
+    [API_THROTTLE_ERROR_REFUSED] = "refused",
+    [API_THROTTLE_ERROR_TIMEOUT] = "timeout",
+    [API_THROTTLE_ERROR_SEND_FAILED] = "send_failed",
+};
+
+static const ApiCodecEnum api_throttle_error_enum = {
+    .names = api_throttle_error_names,
+    .count = API_THROTTLE_ERROR_COUNT,
+};
+
+static const ApiCodecArray api_throttle_functions_array = {
+    .min_items = 29,
+    .max_items = 29,
+};
+
+static const ApiCodecField api_throttle_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiThrottle, address),
+    },
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiThrottle, state),
+        .rule.enumeration = &api_throttle_state_enum,
+    },
+    {
+        .name = "error",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiThrottle, error),
+        .has_offset = offsetof(ApiThrottle, has_error),
+        .rule.enumeration = &api_throttle_error_enum,
+    },
+    {
+        .name = "slot",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiThrottle, slot),
+        .has_offset = offsetof(ApiThrottle, has_slot),
+    },
+    {
+        .name = "speed",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiThrottle, speed),
+    },
+    {
+        .name = "emergency_stop",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiThrottle, emergency_stop),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiThrottle, direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_ITEMS(ApiThrottle, functions),
+        .array = &api_throttle_functions_array,
+    },
+    {
+        .name = "speed_steps",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiThrottle, speed_steps),
+        .rule.enumeration = &api_speed_steps_enum,
+    },
+};
+
+static const ApiCodecType api_throttle_codec = {
+    .fields = api_throttle_fields,
+    .field_count = sizeof(api_throttle_fields) / sizeof(api_throttle_fields[0]),
+    .size = sizeof(ApiThrottle),
+};
+
+cJSON *api_throttle_to_json(const ApiThrottle *const value) {
+    return api_codec_encode(&api_throttle_codec, value);
+}
+
+cJSON *api_throttle_list_to_json(const ApiThrottleList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiThrottle item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_throttle_to_json(&item));
+    }
+    return array;
+}
+
+static cJSON *api_throttle_list_member(const void *const member) {
+    return api_throttle_list_to_json(member);
+}
+
+static const ApiCodecRange api_range_0_9999 = {.minimum = 0, .maximum = 9999};
+
+static const ApiCodecField api_acquire_throttle_body_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiAcquireThrottleBody, address),
+        .rule.range = &api_range_0_9999,
+    },
+    {
+        .name = "steal",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_OPTIONAL | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiAcquireThrottleBody, steal),
+        .has_offset = offsetof(ApiAcquireThrottleBody, has_steal),
+    },
+};
+
+const ApiAcquireThrottleBody api_acquire_throttle_body_default = {
+    .has_steal = true,
+    .steal = false,
+};
+
+static const ApiCodecType api_acquire_throttle_body_codec = {
+    .fields = api_acquire_throttle_body_fields,
+    .field_count = sizeof(api_acquire_throttle_body_fields) / sizeof(api_acquire_throttle_body_fields[0]),
+    .size = sizeof(ApiAcquireThrottleBody),
+    .defaults = &api_acquire_throttle_body_default,
+};
+
+bool api_acquire_throttle_body_from_json(
+    const cJSON *const json,
+    ApiAcquireThrottleBody *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_acquire_throttle_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecRange api_range_0_126 = {.minimum = 0, .maximum = 126};
+
+static const ApiCodecRange api_range_0_28 = {.minimum = 0, .maximum = 28};
+
+static const ApiCodecField api_drive_throttle_body_fields[] = {
+    {
+        .name = "speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiDriveThrottleBody, speed),
+        .has_offset = offsetof(ApiDriveThrottleBody, has_speed),
+        .rule.range = &api_range_0_126,
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiDriveThrottleBody, direction),
+        .has_offset = offsetof(ApiDriveThrottleBody, has_direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "emergency_stop",
+        .kind = API_CODEC_TRUE,
+        .flags = API_CODEC_OPTIONAL,
+        .has_offset = offsetof(ApiDriveThrottleBody, has_emergency_stop),
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_FLAGS,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiDriveThrottleBody, functions),
+        .has_offset = offsetof(ApiDriveThrottleBody, has_functions),
+        .rule.range = &api_range_0_28,
+    },
+};
+
+static const ApiCodecType api_drive_throttle_body_codec = {
+    .fields = api_drive_throttle_body_fields,
+    .field_count = sizeof(api_drive_throttle_body_fields) / sizeof(api_drive_throttle_body_fields[0]),
+    .size = sizeof(ApiDriveThrottleBody),
+};
+
+bool api_drive_throttle_body_from_json(
+    const cJSON *const json,
+    ApiDriveThrottleBody *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_drive_throttle_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+const char *const api_train_status_state_names[API_TRAIN_STATUS_STATE_COUNT] = {
+    [API_TRAIN_STATUS_STATE_STOPPED] = "stopped",
+    [API_TRAIN_STATUS_STATE_STARTING] = "starting",
+    [API_TRAIN_STATUS_STATE_LOCATING] = "locating",
+    [API_TRAIN_STATUS_STATE_RUNNING] = "running",
+    [API_TRAIN_STATUS_STATE_ARRIVING] = "arriving",
+    [API_TRAIN_STATUS_STATE_BOARDING] = "boarding",
+    [API_TRAIN_STATUS_STATE_STALLED] = "stalled",
+};
+
+static const ApiCodecEnum api_train_status_state_enum = {
+    .names = api_train_status_state_names,
+    .count = API_TRAIN_STATUS_STATE_COUNT,
+};
+
+const char *const api_train_status_mode_names[API_TRAIN_STATUS_MODE_COUNT] = {
+    [API_TRAIN_STATUS_MODE_TIMETABLE] = "timetable",
+    [API_TRAIN_STATUS_MODE_MANUAL] = "manual",
+};
+
+static const ApiCodecEnum api_train_status_mode_enum = {
+    .names = api_train_status_mode_names,
+    .count = API_TRAIN_STATUS_MODE_COUNT,
+};
+
+const char *const api_train_pace_names[API_TRAIN_PACE_COUNT] = {
+    [API_TRAIN_PACE_LEISURELY] = "leisurely",
+    [API_TRAIN_PACE_REGULAR] = "regular",
+    [API_TRAIN_PACE_EXPRESS] = "express",
+};
+
+static const ApiCodecEnum api_train_pace_enum = {
+    .names = api_train_pace_names,
+    .count = API_TRAIN_PACE_COUNT,
+};
+
+static const ApiCodecField api_train_trip_fields[] = {
+    {
+        .name = "from",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainTrip, from),
+        .has_offset = offsetof(ApiTrainTrip, has_from),
+    },
+    {
+        .name = "to",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainTrip, to),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainTrip, direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "pace",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainTrip, pace),
+        .rule.enumeration = &api_train_pace_enum,
+    },
+    {
+        .name = "laps",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainTrip, laps),
+    },
+    {
+        .name = "departs_in_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainTrip, departs_in_ms),
+        .has_offset = offsetof(ApiTrainTrip, has_departs_in_ms),
+    },
+    {
+        .name = "arrives_in_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainTrip, arrives_in_ms),
+        .has_offset = offsetof(ApiTrainTrip, has_arrives_in_ms),
+    },
+};
+
+static const ApiCodecType api_train_trip_codec = {
+    .fields = api_train_trip_fields,
+    .field_count = sizeof(api_train_trip_fields) / sizeof(api_train_trip_fields[0]),
+    .size = sizeof(ApiTrainTrip),
+};
+
+cJSON *api_train_trip_to_json(const ApiTrainTrip *const value) {
+    return api_codec_encode(&api_train_trip_codec, value);
+}
+
+const char *const api_train_status_problem_names[API_TRAIN_STATUS_PROBLEM_COUNT] = {
+    [API_TRAIN_STATUS_PROBLEM_STALLED] = "stalled",
+    [API_TRAIN_STATUS_PROBLEM_NOT_FOUND] = "not_found",
+    [API_TRAIN_STATUS_PROBLEM_POWER_OFF] = "power_off",
+    [API_TRAIN_STATUS_PROBLEM_NO_CONTROL] = "no_control",
+    [API_TRAIN_STATUS_PROBLEM_TAKEN_OVER] = "taken_over",
+    [API_TRAIN_STATUS_PROBLEM_ZONE_SKIPPED] = "zone_skipped",
+};
+
+static const ApiCodecEnum api_train_status_problem_enum = {
+    .names = api_train_status_problem_names,
+    .count = API_TRAIN_STATUS_PROBLEM_COUNT,
+};
+
+static const ApiCodecField api_train_zone_stats_fields[] = {
+    {
+        .name = "entered_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainZoneStats, entered_ms),
+        .has_offset = offsetof(ApiTrainZoneStats, has_entered_ms),
+    },
+    {
+        .name = "last_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainZoneStats, last_ms),
+        .has_offset = offsetof(ApiTrainZoneStats, has_last_ms),
+    },
+    {
+        .name = "average_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainZoneStats, average_ms),
+        .has_offset = offsetof(ApiTrainZoneStats, has_average_ms),
+    },
+};
+
+static const ApiCodecType api_train_zone_stats_codec = {
+    .fields = api_train_zone_stats_fields,
+    .field_count = sizeof(api_train_zone_stats_fields) / sizeof(api_train_zone_stats_fields[0]),
+    .size = sizeof(ApiTrainZoneStats),
+};
+
+cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *const value) {
+    return api_codec_encode(&api_train_zone_stats_codec, value);
+}
+
+static const ApiCodecField api_train_status_hours_fields[] = {
+    {
+        .name = "scheduled",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiTrainStatusHours, scheduled),
+    },
+    {
+        .name = "open",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiTrainStatusHours, open),
+    },
+};
+
+static const ApiCodecType api_train_status_hours_codec = {
+    .fields = api_train_status_hours_fields,
+    .field_count = sizeof(api_train_status_hours_fields) / sizeof(api_train_status_hours_fields[0]),
+    .size = sizeof(ApiTrainStatusHours),
+};
+
+cJSON *api_train_status_hours_to_json(const ApiTrainStatusHours *const value) {
+    return api_codec_encode(&api_train_status_hours_codec, value);
+}
+
+static const ApiCodecArray api_train_status_functions_array = {
+    .min_items = 29,
+    .max_items = 29,
+};
+
+static const ApiCodecArray api_train_status_timetable_array = {
+    .min_items = 0,
+    .max_items = 4,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainStatus, timetable_count),
+};
+
+static const ApiCodecArray api_train_status_zones_array = {
+    .min_items = 0,
+    .max_items = 8,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainStatus, zones_count),
+};
+
+static const ApiCodecField api_train_status_fields[] = {
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainStatus, state),
+        .rule.enumeration = &api_train_status_state_enum,
+    },
+    {
+        .name = "mode",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainStatus, mode),
+        .rule.enumeration = &api_train_status_mode_enum,
+    },
+    {
+        .name = "finishing",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiTrainStatus, finishing),
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainStatus, direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "zone",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, zone),
+        .has_offset = offsetof(ApiTrainStatus, has_zone),
+    },
+    {
+        .name = "next_zone",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, next_zone),
+        .has_offset = offsetof(ApiTrainStatus, has_next_zone),
+    },
+    {
+        .name = "speed",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainStatus, speed),
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_ITEMS(ApiTrainStatus, functions),
+        .array = &api_train_status_functions_array,
+    },
+    {
+        .name = "timetable",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiTrainStatus, timetable),
+        .array = &api_train_status_timetable_array,
+        .rule.type = &api_train_trip_codec,
+    },
+    {
+        .name = "trips",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTrainStatus, trips),
+    },
+    {
+        .name = "problem",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, problem),
+        .has_offset = offsetof(ApiTrainStatus, has_problem),
+        .rule.enumeration = &api_train_status_problem_enum,
+    },
+    {
+        .name = "zones",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiTrainStatus, zones),
+        .array = &api_train_status_zones_array,
+        .rule.type = &api_train_zone_stats_codec,
+    },
+    {
+        .name = "running_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTrainStatus, running_ms),
+    },
+    {
+        .name = "message",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, message),
+        .has_offset = offsetof(ApiTrainStatus, has_message),
+    },
+    {
+        .name = "hours",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiTrainStatus, hours),
+        .rule.type = &api_train_status_hours_codec,
+    },
+    {
+        .name = "time",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainStatus, time),
+        .has_offset = offsetof(ApiTrainStatus, has_time),
+    },
+};
+
+static const ApiCodecType api_train_status_codec = {
+    .fields = api_train_status_fields,
+    .field_count = sizeof(api_train_status_fields) / sizeof(api_train_status_fields[0]),
+    .size = sizeof(ApiTrainStatus),
+};
+
+cJSON *api_train_status_to_json(const ApiTrainStatus *const value) {
+    return api_codec_encode(&api_train_status_codec, value);
+}
+
+static const ApiCodecField api_train_drive_fields[] = {
+    {
+        .name = "speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiTrainDrive, speed),
+        .has_offset = offsetof(ApiTrainDrive, has_speed),
+        .rule.range = &api_range_0_126,
+    },
+    {
+        .name = "direction",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiTrainDrive, direction),
+        .has_offset = offsetof(ApiTrainDrive, has_direction),
+        .rule.enumeration = &api_direction_enum,
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_FLAGS,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiTrainDrive, functions),
+        .has_offset = offsetof(ApiTrainDrive, has_functions),
+        .rule.range = &api_range_0_28,
+    },
+};
+
+static const ApiCodecType api_train_drive_codec = {
+    .fields = api_train_drive_fields,
+    .field_count = sizeof(api_train_drive_fields) / sizeof(api_train_drive_fields[0]),
+    .size = sizeof(ApiTrainDrive),
+};
+
+cJSON *api_train_drive_to_json(const ApiTrainDrive *const value) {
+    return api_codec_encode(&api_train_drive_codec, value);
+}
+
+bool api_train_drive_from_json(const cJSON *const json, ApiTrainDrive *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_drive_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecText api_text_1 = {.min_length = 1};
+
+static const ApiCodecRange api_range_1_2048 = {.minimum = 1, .maximum = 2048};
+
+static const ApiCodecRange api_range_0_600 = {.minimum = 0, .maximum = 600};
+
+static const ApiCodecRange api_range_5_600 = {.minimum = 5, .maximum = 600};
+
+static const ApiCodecField api_train_zone_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTrainZone, name),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "sensor",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainZone, sensor),
+        .rule.range = &api_range_1_2048,
+    },
+    {
+        .name = "station",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainZone, station),
+    },
+    {
+        .name = "approach_speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainZone, approach_speed),
+        .rule.range = &api_range_0_126,
+    },
+    {
+        .name = "stop_delay_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainZone, stop_delay_s),
+        .rule.range = &api_range_0_600,
+    },
+    {
+        .name = "timeout_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainZone, timeout_s),
+        .rule.range = &api_range_5_600,
+    },
+};
+
+const ApiTrainZone api_train_zone_default = {
+    .station = false,
+    .approach_speed = 20,
+    .stop_delay_s = 3,
+    .timeout_s = 30,
+};
+
+static const ApiCodecType api_train_zone_codec = {
+    .fields = api_train_zone_fields,
+    .field_count = sizeof(api_train_zone_fields) / sizeof(api_train_zone_fields[0]),
+    .size = sizeof(ApiTrainZone),
+    .defaults = &api_train_zone_default,
+};
+
+cJSON *api_train_zone_to_json(const ApiTrainZone *const value) {
+    return api_codec_encode(&api_train_zone_codec, value);
+}
+
+bool api_train_zone_from_json(const cJSON *const json, ApiTrainZone *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_zone_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecField api_train_function_fields[] = {
+    {
+        .name = "number",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainFunction, number),
+        .rule.range = &api_range_0_28,
+    },
+    {
+        .name = "label",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTrainFunction, label),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "momentary",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainFunction, momentary),
+    },
+};
+
+const ApiTrainFunction api_train_function_default = {
+    .momentary = false,
+};
+
+static const ApiCodecType api_train_function_codec = {
+    .fields = api_train_function_fields,
+    .field_count = sizeof(api_train_function_fields) / sizeof(api_train_function_fields[0]),
+    .size = sizeof(ApiTrainFunction),
+    .defaults = &api_train_function_default,
+};
+
+cJSON *api_train_function_to_json(const ApiTrainFunction *const value) {
+    return api_codec_encode(&api_train_function_codec, value);
+}
+
+bool api_train_function_from_json(const cJSON *const json, ApiTrainFunction *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_function_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecRange api_range_1_126 = {.minimum = 1, .maximum = 126};
+
+static const ApiCodecRange api_range_0_3600 = {.minimum = 0, .maximum = 3600};
+
+static const ApiCodecRange api_range_0_100 = {.minimum = 0, .maximum = 100};
+
+static const ApiCodecRange api_range_1_3 = {.minimum = 1, .maximum = 3};
+
+static const ApiCodecField api_train_timetable_fields[] = {
+    {
+        .name = "regular_speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, regular_speed),
+        .rule.range = &api_range_1_126,
+    },
+    {
+        .name = "leisurely_speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, leisurely_speed),
+        .rule.range = &api_range_1_126,
+    },
+    {
+        .name = "express_speed",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, express_speed),
+        .rule.range = &api_range_1_126,
+    },
+    {
+        .name = "dwell_min_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, dwell_min_s),
+        .rule.range = &api_range_0_3600,
+    },
+    {
+        .name = "dwell_max_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, dwell_max_s),
+        .rule.range = &api_range_0_3600,
+    },
+    {
+        .name = "reverse_percent",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, reverse_percent),
+        .rule.range = &api_range_0_100,
+    },
+    {
+        .name = "extra_laps_percent",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, extra_laps_percent),
+        .rule.range = &api_range_0_100,
+    },
+    {
+        .name = "extra_laps_max",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, extra_laps_max),
+        .rule.range = &api_range_1_3,
+    },
+    {
+        .name = "pace_percent",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainTimetable, pace_percent),
+        .rule.range = &api_range_0_100,
+    },
+};
+
+const ApiTrainTimetable api_train_timetable_default = {
+    .regular_speed = 40,
+    .leisurely_speed = 25,
+    .express_speed = 60,
+    .dwell_min_s = 15,
+    .dwell_max_s = 45,
+    .reverse_percent = 30,
+    .extra_laps_percent = 25,
+    .extra_laps_max = 2,
+    .pace_percent = 50,
+};
+
+static const ApiCodecType api_train_timetable_codec = {
+    .fields = api_train_timetable_fields,
+    .field_count = sizeof(api_train_timetable_fields) / sizeof(api_train_timetable_fields[0]),
+    .size = sizeof(ApiTrainTimetable),
+    .defaults = &api_train_timetable_default,
+};
+
+cJSON *api_train_timetable_to_json(const ApiTrainTimetable *const value) {
+    return api_codec_encode(&api_train_timetable_codec, value);
+}
+
+bool api_train_timetable_from_json(const cJSON *const json, ApiTrainTimetable *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_timetable_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_train_timetable_from_json_lenient(
+    const cJSON *const json,
+    ApiTrainTimetable *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_train_timetable_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecText api_text_5_clock_time = {.min_length = 5, .pattern = &api_codec_clock_time};
+
+static const ApiCodecField api_train_hours_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainHours, enabled),
+    },
+    {
+        .name = "open",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainHours, open),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "close",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainHours, close),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "time_zone",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainHours, time_zone),
+        .rule.text = &api_text_1,
+    },
+};
+
+const ApiTrainHours api_train_hours_default = {
+    .enabled = false,
+    .open = "17:00",
+    .close = "21:00",
+    .time_zone = "UTC0",
+};
+
+static const ApiCodecType api_train_hours_codec = {
+    .fields = api_train_hours_fields,
+    .field_count = sizeof(api_train_hours_fields) / sizeof(api_train_hours_fields[0]),
+    .size = sizeof(ApiTrainHours),
+    .defaults = &api_train_hours_default,
+};
+
+cJSON *api_train_hours_to_json(const ApiTrainHours *const value) {
+    return api_codec_encode(&api_train_hours_codec, value);
+}
+
+bool api_train_hours_from_json(const cJSON *const json, ApiTrainHours *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_hours_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_train_hours_from_json_lenient(const cJSON *const json, ApiTrainHours *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_hours_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecArray api_train_config_zones_array = {
+    .min_items = 1,
+    .max_items = 8,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainConfig, zones_count),
+};
+
+static const ApiCodecArray api_train_config_functions_array = {
+    .min_items = 0,
+    .max_items = 8,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainConfig, functions_count),
+};
+
+static const ApiCodecField api_train_config_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, address),
+        .rule.range = &api_range_0_9999,
+    },
+    {
+        .name = "speed_limit",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, speed_limit),
+        .rule.range = &api_range_0_126,
+    },
+    {
+        .name = "lights_function",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, lights_function),
+        .has_offset = offsetof(ApiTrainConfig, has_lights_function),
+        .rule.range = &api_range_0_28,
+    },
+    {
+        .name = "zones",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiTrainConfig, zones),
+        .array = &api_train_config_zones_array,
+        .rule.type = &api_train_zone_codec,
+    },
+    {
+        .name = "functions",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiTrainConfig, functions),
+        .array = &api_train_config_functions_array,
+        .rule.type = &api_train_function_codec,
+    },
+    {
+        .name = "timetable",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, timetable),
+        .rule.type = &api_train_timetable_codec,
+    },
+    {
+        .name = "hours",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, hours),
+        .rule.type = &api_train_hours_codec,
+    },
+    {
+        .name = "guest_mode",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainConfig, guest_mode),
+    },
+};
+
+const ApiTrainConfig api_train_config_default = {
+    .address = 2,
+    .speed_limit = 80,
+    .has_lights_function = true,
+    .lights_function = 0,
+    .zones =
+        {
+            {
+                .name = "Zone 1",
+                .sensor = 1,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Station 1",
+                .sensor = 2,
+                .station = true,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Zone 3",
+                .sensor = 3,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Station 2",
+                .sensor = 4,
+                .station = true,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Zone 5",
+                .sensor = 5,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Zone 6",
+                .sensor = 6,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Zone 7",
+                .sensor = 7,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+            {
+                .name = "Zone 8",
+                .sensor = 8,
+                .station = false,
+                .approach_speed = 20,
+                .stop_delay_s = 3,
+                .timeout_s = 30,
+            },
+        },
+    .zones_count = 8,
+    .functions =
+        {
+            {
+                .number = 0,
+                .label = "Lights",
+                .momentary = false,
+            },
+        },
+    .functions_count = 1,
+    .timetable =
+        {
+            .regular_speed = 40,
+            .leisurely_speed = 25,
+            .express_speed = 60,
+            .dwell_min_s = 15,
+            .dwell_max_s = 45,
+            .reverse_percent = 30,
+            .extra_laps_percent = 25,
+            .extra_laps_max = 2,
+            .pace_percent = 50,
+        },
+    .hours =
+        {
+            .enabled = false,
+            .open = "17:00",
+            .close = "21:00",
+            .time_zone = "UTC0",
+        },
+    .guest_mode = false,
+};
+
+static const ApiCodecType api_train_config_codec = {
+    .fields = api_train_config_fields,
+    .field_count = sizeof(api_train_config_fields) / sizeof(api_train_config_fields[0]),
+    .size = sizeof(ApiTrainConfig),
+    .defaults = &api_train_config_default,
+};
+
+cJSON *api_train_config_to_json(const ApiTrainConfig *const value) {
+    return api_codec_encode(&api_train_config_codec, value);
+}
+
+bool api_train_config_from_json(const cJSON *const json, ApiTrainConfig *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_config_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_train_config_from_json_lenient(const cJSON *const json, ApiTrainConfig *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_config_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecField api_train_settings_fields[] = {
+    {
+        .name = "saved",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiTrainSettings, saved),
+    },
+    {
+        .name = "config",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrainSettings, config),
+        .rule.type = &api_train_config_codec,
+    },
+};
+
+static const ApiCodecType api_train_settings_codec = {
+    .fields = api_train_settings_fields,
+    .field_count = sizeof(api_train_settings_fields) / sizeof(api_train_settings_fields[0]),
+    .size = sizeof(ApiTrainSettings),
+};
+
+cJSON *api_train_settings_to_json(const ApiTrainSettings *const value) {
+    return api_codec_encode(&api_train_settings_codec, value);
+}
+
+static const ApiCodecField api_packet_fields[] = {
+    {
+        .name = "ts",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPacket, ts),
+    },
+    {
+        .name = "opcode",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiPacket, opcode),
+    },
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT_POINTER,
+        API_CODEC_MEMBER(ApiPacket, name),
+    },
+    {
+        .name = "bytes",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiPacket, bytes),
+    },
+    {
+        .name = "fields",
+        .kind = API_CODEC_JSON,
+        API_CODEC_MEMBER(ApiPacket, fields),
+    },
+};
+
+static const ApiCodecType api_packet_codec = {
+    .fields = api_packet_fields,
+    .field_count = sizeof(api_packet_fields) / sizeof(api_packet_fields[0]),
+    .size = sizeof(ApiPacket),
+};
+
+cJSON *api_packet_to_json(const ApiPacket *const value) {
+    return api_codec_encode(&api_packet_codec, value);
+}
+
+cJSON *api_packet_list_to_json(const ApiPacketList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiPacket item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_packet_to_json(&item));
+    }
+    return array;
+}
+
+static cJSON *api_packet_list_member(const void *const member) {
+    return api_packet_list_to_json(member);
+}
+
+static const ApiCodecField api_snapshot_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "snapshot",
+    },
+    {
+        .name = "ts",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiSnapshot, ts),
+    },
+    {
+        .name = "status",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSnapshot, status),
+        .rule.type = &api_status_codec,
+    },
+    {
+        .name = "power",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSnapshot, power),
+        .rule.type = &api_power_codec,
+    },
+    {
+        .name = "slots",
+        .kind = API_CODEC_CUSTOM,
+        API_CODEC_MEMBER(ApiSnapshot, slots),
+        .rule.encode = api_slot_list_member,
+    },
+    {
+        .name = "switches",
+        .kind = API_CODEC_CUSTOM,
+        API_CODEC_MEMBER(ApiSnapshot, switches),
+        .rule.encode = api_switch_list_member,
+    },
+    {
+        .name = "sensors",
+        .kind = API_CODEC_CUSTOM,
+        API_CODEC_MEMBER(ApiSnapshot, sensors),
+        .rule.encode = api_sensor_list_member,
+    },
+    {
+        .name = "throttles",
+        .kind = API_CODEC_CUSTOM,
+        API_CODEC_MEMBER(ApiSnapshot, throttles),
+        .rule.encode = api_throttle_list_member,
+    },
+    {
+        .name = "train",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSnapshot, train),
+        .rule.type = &api_train_status_codec,
+    },
+    {
+        .name = "packets",
+        .kind = API_CODEC_CUSTOM,
+        API_CODEC_MEMBER(ApiSnapshot, packets),
+        .rule.encode = api_packet_list_member,
+    },
+};
+
+static const ApiCodecType api_snapshot_codec = {
+    .fields = api_snapshot_fields,
+    .field_count = sizeof(api_snapshot_fields) / sizeof(api_snapshot_fields[0]),
+    .size = sizeof(ApiSnapshot),
+};
+
+cJSON *api_snapshot_to_json(const ApiSnapshot *const value) {
+    return api_codec_encode(&api_snapshot_codec, value);
+}
+
+static const ApiCodecField api_packet_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "packet",
+    },
+    {
+        .name = "packet",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiPacketEvent, packet),
+        .rule.type = &api_packet_codec,
+    },
+};
+
+static const ApiCodecType api_packet_event_codec = {
+    .fields = api_packet_event_fields,
+    .field_count = sizeof(api_packet_event_fields) / sizeof(api_packet_event_fields[0]),
+    .size = sizeof(ApiPacketEvent),
+};
+
+cJSON *api_packet_event_to_json(const ApiPacketEvent *const value) {
+    return api_codec_encode(&api_packet_event_codec, value);
+}
+
+const char *const api_transmit_event_result_names[API_TRANSMIT_EVENT_RESULT_COUNT] = {
+    [API_TRANSMIT_EVENT_RESULT_OK] = "ok",
+    [API_TRANSMIT_EVENT_RESULT_BUS_BUSY] = "bus_busy",
+    [API_TRANSMIT_EVENT_RESULT_NO_ECHO] = "no_echo",
+    [API_TRANSMIT_EVENT_RESULT_DISCONNECTED] = "disconnected",
+    [API_TRANSMIT_EVENT_RESULT_CANCELLED] = "cancelled",
+};
+
+static const ApiCodecEnum api_transmit_event_result_enum = {
+    .names = api_transmit_event_result_names,
+    .count = API_TRANSMIT_EVENT_RESULT_COUNT,
+};
+
+static const ApiCodecField api_transmit_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "transmit",
+    },
+    {
+        .name = "ts",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTransmitEvent, ts),
+    },
+    {
+        .name = "result",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTransmitEvent, result),
+        .rule.enumeration = &api_transmit_event_result_enum,
+    },
+    {
+        .name = "packet",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiTransmitEvent, packet),
+        .rule.type = &api_packet_codec,
+    },
+};
+
+static const ApiCodecType api_transmit_event_codec = {
+    .fields = api_transmit_event_fields,
+    .field_count = sizeof(api_transmit_event_fields) / sizeof(api_transmit_event_fields[0]),
+    .size = sizeof(ApiTransmitEvent),
+};
+
+cJSON *api_transmit_event_to_json(const ApiTransmitEvent *const value) {
+    return api_codec_encode(&api_transmit_event_codec, value);
+}
+
+static const ApiCodecField api_power_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "power",
+    },
+    {
+        .name = "power",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiPowerEvent, power),
+        .rule.type = &api_power_codec,
+    },
+};
+
+static const ApiCodecType api_power_event_codec = {
+    .fields = api_power_event_fields,
+    .field_count = sizeof(api_power_event_fields) / sizeof(api_power_event_fields[0]),
+    .size = sizeof(ApiPowerEvent),
+};
+
+cJSON *api_power_event_to_json(const ApiPowerEvent *const value) {
+    return api_codec_encode(&api_power_event_codec, value);
+}
+
+static const ApiCodecField api_slot_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "slot",
+    },
+    {
+        .name = "slot",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSlotEvent, slot),
+        .rule.type = &api_slot_codec,
+    },
+};
+
+static const ApiCodecType api_slot_event_codec = {
+    .fields = api_slot_event_fields,
+    .field_count = sizeof(api_slot_event_fields) / sizeof(api_slot_event_fields[0]),
+    .size = sizeof(ApiSlotEvent),
+};
+
+cJSON *api_slot_event_to_json(const ApiSlotEvent *const value) {
+    return api_codec_encode(&api_slot_event_codec, value);
+}
+
+static const ApiCodecField api_switch_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "switch",
+    },
+    {
+        .name = "switch",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSwitchEvent, switch_),
+        .rule.type = &api_switch_codec,
+    },
+};
+
+static const ApiCodecType api_switch_event_codec = {
+    .fields = api_switch_event_fields,
+    .field_count = sizeof(api_switch_event_fields) / sizeof(api_switch_event_fields[0]),
+    .size = sizeof(ApiSwitchEvent),
+};
+
+cJSON *api_switch_event_to_json(const ApiSwitchEvent *const value) {
+    return api_codec_encode(&api_switch_event_codec, value);
+}
+
+static const ApiCodecField api_sensor_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "sensor",
+    },
+    {
+        .name = "sensor",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSensorEvent, sensor),
+        .rule.type = &api_sensor_codec,
+    },
+};
+
+static const ApiCodecType api_sensor_event_codec = {
+    .fields = api_sensor_event_fields,
+    .field_count = sizeof(api_sensor_event_fields) / sizeof(api_sensor_event_fields[0]),
+    .size = sizeof(ApiSensorEvent),
+};
+
+cJSON *api_sensor_event_to_json(const ApiSensorEvent *const value) {
+    return api_codec_encode(&api_sensor_event_codec, value);
+}
+
+static const ApiCodecField api_throttle_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "throttle",
+    },
+    {
+        .name = "throttle",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiThrottleEvent, throttle),
+        .rule.type = &api_throttle_codec,
+    },
+};
+
+static const ApiCodecType api_throttle_event_codec = {
+    .fields = api_throttle_event_fields,
+    .field_count = sizeof(api_throttle_event_fields) / sizeof(api_throttle_event_fields[0]),
+    .size = sizeof(ApiThrottleEvent),
+};
+
+cJSON *api_throttle_event_to_json(const ApiThrottleEvent *const value) {
+    return api_codec_encode(&api_throttle_event_codec, value);
+}
+
+static const ApiCodecField api_train_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "train",
+    },
+    {
+        .name = "train",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiTrainEvent, train),
+        .rule.type = &api_train_status_codec,
+    },
+};
+
+static const ApiCodecType api_train_event_codec = {
+    .fields = api_train_event_fields,
+    .field_count = sizeof(api_train_event_fields) / sizeof(api_train_event_fields[0]),
+    .size = sizeof(ApiTrainEvent),
+};
+
+cJSON *api_train_event_to_json(const ApiTrainEvent *const value) {
+    return api_codec_encode(&api_train_event_codec, value);
+}
+
+static const ApiCodecField api_status_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "status",
+    },
+    {
+        .name = "status",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiStatusEvent, status),
+        .rule.type = &api_status_codec,
+    },
+};
+
+static const ApiCodecType api_status_event_codec = {
+    .fields = api_status_event_fields,
+    .field_count = sizeof(api_status_event_fields) / sizeof(api_status_event_fields[0]),
+    .size = sizeof(ApiStatusEvent),
+};
+
+cJSON *api_status_event_to_json(const ApiStatusEvent *const value) {
+    return api_codec_encode(&api_status_event_codec, value);
+}
+
+cJSON *api_message_to_json(const ApiMessage *const value) {
+    switch (value->type) {
+    case API_MESSAGE_SNAPSHOT:
+        return api_snapshot_to_json(&value->as.snapshot);
+    case API_MESSAGE_PACKET:
+        return api_packet_event_to_json(&value->as.packet);
+    case API_MESSAGE_TRANSMIT:
+        return api_transmit_event_to_json(&value->as.transmit);
+    case API_MESSAGE_POWER:
+        return api_power_event_to_json(&value->as.power);
+    case API_MESSAGE_SLOT:
+        return api_slot_event_to_json(&value->as.slot);
+    case API_MESSAGE_SWITCH:
+        return api_switch_event_to_json(&value->as.switch_);
+    case API_MESSAGE_SENSOR:
+        return api_sensor_event_to_json(&value->as.sensor);
+    case API_MESSAGE_THROTTLE:
+        return api_throttle_event_to_json(&value->as.throttle);
+    case API_MESSAGE_TRAIN:
+        return api_train_event_to_json(&value->as.train);
+    case API_MESSAGE_STATUS:
+        return api_status_event_to_json(&value->as.status);
+    default:
+        return cJSON_CreateNull();
+    }
+}
+
+static const ApiCodecField api_network_settings_fields[] = {
+    {
+        .name = "ssid",
+        .kind = API_CODEC_TEXT_POINTER,
+        API_CODEC_MEMBER(ApiNetworkSettings, ssid),
+    },
+    {
+        .name = "hostname",
+        .kind = API_CODEC_TEXT_POINTER,
+        API_CODEC_MEMBER(ApiNetworkSettings, hostname),
+    },
+};
+
+static const ApiCodecType api_network_settings_codec = {
+    .fields = api_network_settings_fields,
+    .field_count = sizeof(api_network_settings_fields) / sizeof(api_network_settings_fields[0]),
+    .size = sizeof(ApiNetworkSettings),
+};
+
+cJSON *api_network_settings_to_json(const ApiNetworkSettings *const value) {
+    return api_codec_encode(&api_network_settings_codec, value);
+}
+
+static const ApiCodecText api_text_0 = {.min_length = 0};
+
+static const ApiCodecText api_text_0_hostname = {.min_length = 0, .pattern = &api_codec_hostname};
+
+static const ApiCodecField api_set_network_body_fields[] = {
+    {
+        .name = "ssid",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiSetNetworkBody, ssid),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "password",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiSetNetworkBody, password),
+        .has_offset = offsetof(ApiSetNetworkBody, has_password),
+        .rule.text = &api_text_0,
+    },
+    {
+        .name = "hostname",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_OPTIONAL,
+        API_CODEC_MEMBER(ApiSetNetworkBody, hostname),
+        .has_offset = offsetof(ApiSetNetworkBody, has_hostname),
+        .rule.text = &api_text_0_hostname,
+    },
+};
+
+static const ApiCodecType api_set_network_body_codec = {
+    .fields = api_set_network_body_fields,
+    .field_count = sizeof(api_set_network_body_fields) / sizeof(api_set_network_body_fields[0]),
+    .size = sizeof(ApiSetNetworkBody),
+};
+
+bool api_set_network_body_from_json(const cJSON *const json, ApiSetNetworkBody *const out, ApiError *const error) {
+    return api_codec_decode(&api_set_network_body_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecField api_install_firmware_response_fields[] = {
+    {
+        .name = "bytes",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiInstallFirmwareResponse, bytes),
+    },
+    {
+        .name = "partition",
+        .kind = API_CODEC_TEXT_POINTER,
+        API_CODEC_MEMBER(ApiInstallFirmwareResponse, partition),
+    },
+};
+
+static const ApiCodecType api_install_firmware_response_codec = {
+    .fields = api_install_firmware_response_fields,
+    .field_count = sizeof(api_install_firmware_response_fields) / sizeof(api_install_firmware_response_fields[0]),
+    .size = sizeof(ApiInstallFirmwareResponse),
+};
+
+cJSON *api_install_firmware_response_to_json(const ApiInstallFirmwareResponse *const value) {
+    return api_codec_encode(&api_install_firmware_response_codec, value);
+}
+
+cJSON *api_event_to_json(const ApiEvent *const value) {
+    switch (value->type) {
+    case API_EVENT_PACKET:
+        return api_packet_event_to_json(&value->as.packet);
+    case API_EVENT_TRANSMIT:
+        return api_transmit_event_to_json(&value->as.transmit);
+    case API_EVENT_POWER:
+        return api_power_event_to_json(&value->as.power);
+    case API_EVENT_SLOT:
+        return api_slot_event_to_json(&value->as.slot);
+    case API_EVENT_SWITCH:
+        return api_switch_event_to_json(&value->as.switch_);
+    case API_EVENT_SENSOR:
+        return api_sensor_event_to_json(&value->as.sensor);
+    case API_EVENT_THROTTLE:
+        return api_throttle_event_to_json(&value->as.throttle);
+    case API_EVENT_TRAIN:
+        return api_train_event_to_json(&value->as.train);
+    case API_EVENT_STATUS:
+        return api_status_event_to_json(&value->as.status);
+    default:
+        return cJSON_CreateNull();
+    }
+}

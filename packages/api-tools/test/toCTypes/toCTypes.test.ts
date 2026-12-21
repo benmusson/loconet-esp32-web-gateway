@@ -60,4 +60,13 @@ describe('toCTypes', () => {
     const types = toCTypes(toCModel(api), options)
     expect(types.header).toContain('api_create_item_body_from_json_lenient')
   })
+  it('puts the notice after the license in both files', () => {
+    const noticed = toCTypes(toCModel(testApi()), {
+      ...options,
+      notice: ['Generated.'],
+    })
+    const start = '/* SPDX-License-Identifier: MIT */\n/* Generated. */\n\n'
+    expect(noticed.header.startsWith(start)).toBe(true)
+    expect(noticed.source.startsWith(start)).toBe(true)
+  })
 })

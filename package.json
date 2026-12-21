@@ -2,15 +2,22 @@
   "name": "loconet-esp32-web-gateway",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benmusson/loconet-esp32-web-gateway"
+  },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "tools/*"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "check": "biome check .",
-    "smooth": "npm run build -w @loconet-gateway/train -w @loconet-gateway/station && npm run generate -w @loconet-gateway/api -- ../e2e/generated && npm run smooth -w @loconet-gateway/e2e",
+    "generate": "npm run generate -w @loconet-gateway/generate",
+    "test:host": "npm run host -w @loconet-gateway/host-tests",
+    "smooth": "npm run generate && npm run smooth -w @loconet-gateway/e2e",
     "format": "biome format --write ."
   },
   "devDependencies": {

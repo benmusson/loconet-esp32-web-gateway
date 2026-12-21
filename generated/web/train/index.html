@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="christmas">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#11291d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Christmas Train" />
+    <script>
+      (() => {
+        const stored = localStorage.getItem("loconet-train-theme");
+        const preference = ["light", "dark", "christmas"].includes(stored)
+          ? stored
+          : "christmas";
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          preference === "system" ? (dark ? "dark" : "light") : preference;
+      })();
+    </script>
+    <style>:root{background:oklch(98.5% 0 0)}:root[data-theme=dark]{background:oklch(16% 0 0)}:root[data-theme=christmas]{background:oklch(21% .045 155)}</style>
+    <title>Christmas Train</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="module" crossorigin src="/assets/index-CLsvKyOS.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/style-CqY0fES3.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

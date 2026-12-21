@@ -2,7 +2,7 @@ import type { CApi, CReply, CRoute } from '../types'
 import { cIf, cList } from '../utils/cLayout'
 import { upperCase } from '../utils/cNames'
 import { functionPrefix, typeName } from '../utils/cSymbols'
-import { cString, docComment } from '../utils/cText'
+import { cString, docComment, fileHeader } from '../utils/cText'
 import wildcardUri from '../utils/wildcardUri'
 
 export interface CRoutesOptions {
@@ -16,6 +16,8 @@ export interface CRoutesOptions {
   typesHeader: string
   /** The SPDX license identifier for the generated files. */
   license: string
+  /** Comment lines after the license line, such as where the files came from. */
+  notice?: string[]
 }
 
 export interface CRoutes {
@@ -202,7 +204,7 @@ const rejectBodyHelper = [
 
 function header(routes: CRoute[], options: CRoutesOptions): string {
   return [
-    `/* SPDX-License-Identifier: ${options.license} */`,
+    ...fileHeader(options.license, options.notice),
     '',
     `#ifndef ${options.guard}`,
     `#define ${options.guard}`,
@@ -227,7 +229,7 @@ function source(routes: CRoute[], options: CRoutesOptions): string {
   const withBody = routes.filter((route) => route.body)
   const table = options.tableName
   return [
-    `/* SPDX-License-Identifier: ${options.license} */`,
+    ...fileHeader(options.license, options.notice),
     '',
     `#include "${options.headerName}"`,
     '',
@@ -257,7 +259,7 @@ function source(routes: CRoute[], options: CRoutesOptions): string {
  * JSON body gets a wrapper that parses and checks them, and replies 400 with the problem before the handler runs.
  * Exact paths come before parameterised ones, so the server's wildcard matching tries them first.
  * @param api The C types and routes, from toCModel.
- * @param options Names for the header, guard, route table, types header and license.
+ * @param options Names for the header, guard, route table and types header, the license and the notice.
  * @returns The header, and the source that defines the wrappers, replies and route table.
  */
 export default function toCRoutes(api: CApi, options: CRoutesOptions): CRoutes {

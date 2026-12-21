@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 
 project(gateway_host_tests LANGUAGES C)
 
@@ -10,20 +10,18 @@ FetchContent_MakeAvailable(loconet cjson)
 add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
 target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
 
-set(GATEWAY_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+get_filename_component(GATEWAY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(GATEWAY_MAIN ${GATEWAY_ROOT}/main)
 set(GATEWAY_GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
 set(API_CODEC ${GATEWAY_ROOT}/components/api_codec)
 
-find_program(NPM NAMES npm.cmd npm REQUIRED)
-file(GLOB_RECURSE api_sources CONFIGURE_DEPENDS "${GATEWAY_ROOT}/apps/api/src/*" "${GATEWAY_ROOT}/packages/api-tools/src/*")
-add_custom_command(
-    OUTPUT ${GATEWAY_GENERATED}/api_types.h ${GATEWAY_GENERATED}/api_types.c
-    COMMAND ${NPM} run generate -w @loconet-gateway/api -- ${GATEWAY_GENERATED}
-    DEPENDS ${api_sources}
-    WORKING_DIRECTORY ${GATEWAY_ROOT}
-    COMMENT "Generating the API types and codecs"
-    VERBATIM)
+include(${GATEWAY_ROOT}/tools/generate/cmake/generated.cmake)
+generated_check(
+    NAME gateway_generated
+    ROOT ${GATEWAY_ROOT}
+    STAMPS api
+    COPY c/api_types.h c/api_types.c
+    OUTPUT ${GATEWAY_GENERATED})
 
 add_library(api_codec
     ${API_CODEC}/api_codec_decode.c
@@ -33,9 +31,10 @@ add_library(api_codec
     ${API_CODEC}/api_codec_path.c
     ${API_CODEC}/api_codec_patterns.c
     ${API_CODEC}/api_codec_uri.c
-    ${GATEWAY_GENERATED}/api_types.c
+    ${GATEWAY_GENERATED}/c/api_types.c
 )
-target_include_directories(api_codec PUBLIC ${API_CODEC}/include ${GATEWAY_GENERATED})
+add_dependencies(api_codec gateway_generated)
+target_include_directories(api_codec PUBLIC ${API_CODEC}/include ${GATEWAY_GENERATED}/c)
 target_link_libraries(api_codec PUBLIC cjson)
 
 add_library(gateway_core

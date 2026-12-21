@@ -1,0 +1,11 @@
+{
+  "name": "LocoNet ESP32 Web Gateway",
+  "version": "dev",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "loconet-esp32-web-gateway-merged.bin", "offset": 0 }]
+    }
+  ]
+}

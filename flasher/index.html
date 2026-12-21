@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Install the LocoNet ESP32 Web Gateway</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e8a33d'/%3E%3Cpath d='M7 21h18M9 21v-7h10l4 4v3M12 14v-3h5v3' stroke='%231b1d21' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <script
+      type="module"
+      src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"
+    ></script>
+    <style>
+      :root {
+        --background: oklch(0.985 0 0);
+        --foreground: oklch(0.145 0 0);
+        --card: oklch(1 0 0);
+        --primary: oklch(0.205 0 0);
+        --primary-foreground: oklch(0.985 0 0);
+        --muted-foreground: oklch(0.5 0 0);
+        --border: oklch(0.91 0 0);
+        --accent: #e8a33d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: oklch(0.16 0 0);
+          --foreground: oklch(0.96 0 0);
+          --card: oklch(0.205 0 0);
+          --primary: oklch(0.93 0 0);
+          --primary-foreground: oklch(0.205 0 0);
+          --muted-foreground: oklch(0.7 0 0);
+          --border: oklch(1 0 0 / 10%);
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          14px/20px ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 32px 16px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header img {
+        width: 32px;
+        height: 32px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 28px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      p,
+      ol {
+        margin: 0 0 8px;
+      }
+      ol {
+        padding-left: 20px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      section {
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+      }
+      .muted {
+        color: var(--muted-foreground);
+      }
+      esp-web-install-button button {
+        margin: 8px 0;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img
+          alt=""
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e8a33d'/%3E%3Cpath d='M7 21h18M9 21v-7h10l4 4v3M12 14v-3h5v3' stroke='%231b1d21' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+        />
+        <div>
+          <h1>LocoNet ESP32 Web Gateway</h1>
+          <span class="muted" id="version"></span>
+        </div>
+      </header>
+      <section>
+        <h2>Install</h2>
+        <ol>
+          <li>Set DIP switches 6 and 8 to ON.</li>
+          <li>Connect the board's USB-C port to this computer.</li>
+          <li>Press Install and pick the board's serial port.</li>
+        </ol>
+        <esp-web-install-button manifest="manifest.json">
+          <button type="button" slot="activate">Install</button>
+          <p slot="unsupported">
+            This browser can't flash a board. Use Chrome or Edge on a computer.
+          </p>
+          <p slot="not-allowed">Flashing needs this page served over https.</p>
+        </esp-web-install-button>
+        <p class="muted">
+          The installer asks whether to erase the board first. Erasing removes
+          the saved network and train settings. On Windows the board needs the
+          CP210x driver.
+        </p>
+      </section>
+      <section>
+        <h2>Set up</h2>
+        <p>
+          The gateway opens a Wi-Fi network named LocoNet-GW- and four letters
+          or digits. Join it, open <code>http://192.168.4.1/</code> and enter
+          your network on the System page.
+        </p>
+      </section>
+      <section>
+        <h2>Update</h2>
+        <p>
+          Download <code>loconet-esp32-web-gateway.bin</code> from the
+          <a href="__REPOSITORY_URL__/releases/latest">latest release</a> and
+          install it under Firmware on the gateway's System page.
+        </p>
+      </section>
+    </main>
+    <script type="module">
+      const manifest = await fetch("manifest.json").then((response) =>
+        response.json(),
+      );
+      document.getElementById("version").textContent =
+        `Version ${manifest.version}`;
+    </script>
+  </body>
+</html>
