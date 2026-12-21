@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,6 +8,7 @@ import checkContract from './checkContract'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const build = join(root, 'build', 'host')
+const source = join(root, 'firmware', 'test')
 const configureArguments = process.argv.slice(2)
 
 const installed = (command: string) =>
@@ -41,6 +43,15 @@ function output(command: string): string {
   return result.stdout
 }
 
+function builtFromElsewhere(): boolean {
+  const cache = join(build, 'CMakeCache.txt')
+  if (!existsSync(cache)) return false
+  const home = readFileSync(cache, 'utf8').match(
+    /^CMAKE_HOME_DIRECTORY:INTERNAL=(.*)$/m
+  )?.[1]
+  return home !== undefined && home !== source.replaceAll('\\', '/')
+}
+
 const missing = missingTools()
 if (missing.length > 0) {
   console.error(
@@ -49,7 +60,14 @@ if (missing.length > 0) {
   process.exit(1)
 }
 
-run('cmake', ['-S', 'firmware/test', '-B', build, ...configureArguments])
+run('cmake', [
+  '-S',
+  source,
+  '-B',
+  build,
+  ...(builtFromElsewhere() ? ['--fresh'] : []),
+  ...configureArguments,
+])
 run('cmake', ['--build', build, '-j'])
 run(join(build, 'gateway_tests'))
 const { matched, failures } = checkContract(
