@@ -3,9 +3,11 @@ import type { TrainConfig } from '@loconet-web-gateway/api'
 
 import HoursGroup from '../../components/HoursGroup'
 import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
+import BackupGroup from '../../features/settings/components/BackupGroup'
 import ButtonsGroup from '../../features/settings/components/ButtonsGroup'
 import PlacesGroup from '../../features/settings/components/PlacesGroup'
 import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
+import TestLapGroup from '../../features/settings/components/TestLapGroup'
 import TimetableGroup from '../../features/settings/components/TimetableGroup'
 import TrainGroup from '../../features/settings/components/TrainGroup'
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
@@ -13,20 +15,25 @@ import type { ConfigErrors } from '../../utils/validateConfig'
 
 export interface SettingsRootProps {
   config: TrainConfig
+  saved: TrainConfig
   errors: ConfigErrors
   problems: SettingsProblem[]
   onChange: (config: TrainConfig) => void
+  onRestored: (config: TrainConfig) => void
 }
 
 /**
  * The first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places, the opening hours, the train, its buttons and the way to the Command Station.
+ * the places and the test lap, the opening hours, the train, its buttons, backups and the way to
+ * the Command Station.
  */
 export default function SettingsRoot({
   config,
+  saved,
   errors,
   problems,
   onChange,
+  onRestored,
 }: SettingsRootProps) {
   return (
     <>
@@ -41,6 +48,7 @@ export default function SettingsRoot({
         errors={errors}
         onChange={(zones) => onChange({ ...config, zones })}
       />
+      <TestLapGroup />
       <HoursGroup
         header="Opening hours"
         hours={config.hours}
@@ -53,6 +61,7 @@ export default function SettingsRoot({
         errors={errors}
         onChange={(functions) => onChange({ ...config, functions })}
       />
+      <BackupGroup saved={saved} onRestored={onRestored} />
       <AdvancedGroup />
     </>
   )

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import backupFile, {
   BACKUP_KIND,
-} from '../../../../../src/features/season/utils/backupFile'
-import readBackup from '../../../../../src/features/season/utils/readBackup'
+} from '../../../../../src/features/backup/utils/backupFile'
+import readBackup from '../../../../../src/features/backup/utils/readBackup'
 
 describe('readBackup', () => {
   it('reads back a backup', () => {

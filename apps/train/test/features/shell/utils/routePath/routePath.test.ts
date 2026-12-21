@@ -12,7 +12,7 @@ describe('routePath', () => {
       'places',
       '2',
     ])
-    expect(routePath(['season'])).toEqual(['season'])
+    expect(routePath(['setup'])).toEqual(['setup'])
   })
   it('goes home for an empty, unknown or home path', () => {
     expect(routePath([])).toEqual(['home'])

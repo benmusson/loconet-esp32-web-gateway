@@ -37,7 +37,6 @@ import shouldBlockLeave from '../../utils/shouldBlockLeave'
 import LeaveSheet from '../LeaveSheet'
 import './app.css'
 
-const seasonPage = preloadable(() => import('../../../../pages/Season'))
 const setupPage = preloadable(() => import('../../../../pages/Setup'))
 
 const SETUP_SKIPPED_KEY = 'loconet-train-setup-skipped'
@@ -47,9 +46,9 @@ function hashForPath(path: readonly string[]): string {
 }
 
 /**
- * The Christmas Train app: the railway station on one fixed home screen, the settings and the
- * season's jobs sliding up over it with their details pushed in from the side, and a first-time
- * setup while the train has never been set up.
+ * The Christmas Train app: the railway station on one fixed home screen, the settings sliding up
+ * over it with their details pushed in from the side, and a first-time setup while the train has
+ * never been set up.
  */
 export default function App() {
   const hash = useHash()
@@ -90,7 +89,6 @@ export default function App() {
   useEffect(
     () =>
       whenIdle(() => {
-        seasonPage.preload()
         setupPage.preload()
       }),
     []
@@ -153,9 +151,6 @@ export default function App() {
         {route === 'home' && <HomePage setupSkipped={skipped} />}
         {route === 'settings' && <SettingsPage path={details} />}
         <Suspense>
-          {route === 'season' && (
-            <Preloaded view={seasonPage} props={{ path: details }} />
-          )}
           {route === 'setup' && (
             <Preloaded
               view={setupPage}

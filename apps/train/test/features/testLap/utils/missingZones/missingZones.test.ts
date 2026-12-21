@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-import missingZones from '../../../../../src/features/season/utils/missingZones'
+import missingZones from '../../../../../src/features/testLap/utils/missingZones'
 
 describe('missingZones', () => {
   it('lists the zones that have not answered', () => {

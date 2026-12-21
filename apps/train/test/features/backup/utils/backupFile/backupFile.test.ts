@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import backupFile, {
   BACKUP_KIND,
-} from '../../../../../src/features/season/utils/backupFile'
+} from '../../../../../src/features/backup/utils/backupFile'
 
 describe('backupFile', () => {
   it('names the file after the day and wraps the configuration', () => {

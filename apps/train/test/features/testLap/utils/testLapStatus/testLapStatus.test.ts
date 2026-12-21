@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 
-import testLapStatus from '../../../../../src/features/season/utils/testLapStatus'
+import testLapStatus from '../../../../../src/features/testLap/utils/testLapStatus'
 
 const lap = {
   started: true,

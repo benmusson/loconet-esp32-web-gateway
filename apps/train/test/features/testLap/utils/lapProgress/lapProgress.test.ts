@@ -2,7 +2,7 @@
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import lapProgress from '../../../../../src/features/season/utils/lapProgress'
+import lapProgress from '../../../../../src/features/testLap/utils/lapProgress'
 
 const zones = trainConfig().zones.slice(0, 3)
 

@@ -12,7 +12,7 @@ import replaceAt from '../../utils/replaceAt'
 import type { ConfigErrors } from '../../utils/validateConfig'
 
 export interface SettingsDetailProps {
-  view: Exclude<SettingsView, { page: 'root' }>
+  view: Exclude<SettingsView, { page: 'root' } | { page: 'lap' }>
   config: TrainConfig
   errors: ConfigErrors
   onChange: (config: TrainConfig) => void

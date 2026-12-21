@@ -6,13 +6,13 @@ import shouldBlockLeave from '../../../../../src/features/shell/utils/shouldBloc
 describe('shouldBlockLeave', () => {
   it('asks before leaving settings with unsaved changes', () => {
     expect(shouldBlockLeave('settings', 'home', true)).toBe(true)
-    expect(shouldBlockLeave('settings', 'season', true)).toBe(true)
+    expect(shouldBlockLeave('settings', 'setup', true)).toBe(true)
   })
   it('lets you go when everything is saved', () => {
     expect(shouldBlockLeave('settings', 'home', false)).toBe(false)
   })
   it('only guards the settings page', () => {
-    expect(shouldBlockLeave('home', 'season', true)).toBe(false)
+    expect(shouldBlockLeave('home', 'setup', true)).toBe(false)
     expect(shouldBlockLeave('settings', 'settings', true)).toBe(false)
   })
 })

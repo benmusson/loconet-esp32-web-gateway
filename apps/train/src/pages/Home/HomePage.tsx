@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { useFixedPage, useMediaQuery } from '@loconet-web-gateway/ui'
+import {
+  hashFor,
+  Icon,
+  useFixedPage,
+  useMediaQuery,
+} from '@loconet-web-gateway/ui'
 
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
-import HomeMenu from './HomeMenu'
 import HomeNotices from './HomeNotices'
 import HomePhone from './HomePhone'
 import HomeSkeleton from './HomeSkeleton'
@@ -27,7 +31,15 @@ export default function HomePage({ setupSkipped }: HomePageProps) {
   const train = useTrain((state) => state.train)
   const settings = useSettings()
   const config = settings.data?.config
-  const menu = <HomeMenu />
+  const menu = (
+    <a
+      className="home-menu-button"
+      href={hashFor('settings')}
+      aria-label="Settings"
+    >
+      <Icon name="ellipsis" size={22} />
+    </a>
+  )
 
   if (!train || !config) {
     return (

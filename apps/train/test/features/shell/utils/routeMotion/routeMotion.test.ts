@@ -6,7 +6,7 @@ import routeMotion from '../../../../../src/features/shell/utils/routeMotion'
 describe('routeMotion', () => {
   it('presents pages over home and dismisses them back to it', () => {
     expect(routeMotion(['home'], ['settings'])).toBe('present')
-    expect(routeMotion(['season', 'lap'], ['home'])).toBe('dismiss')
+    expect(routeMotion(['settings', 'lap'], ['home'])).toBe('dismiss')
   })
   it('pushes details in and pops them back', () => {
     expect(routeMotion(['settings'], ['settings', 'places', '1'])).toBe('push')
@@ -16,6 +16,6 @@ describe('routeMotion', () => {
     expect(
       routeMotion(['settings', 'places', '1'], ['settings', 'places', '2'])
     ).toBeNull()
-    expect(routeMotion(['settings'], ['season'])).toBeNull()
+    expect(routeMotion(['settings'], ['setup'])).toBeNull()
   })
 })

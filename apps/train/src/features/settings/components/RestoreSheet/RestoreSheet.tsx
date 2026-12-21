@@ -1,16 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
+import type { TrainConfig } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
 import { Button, useAsyncAction } from '@loconet-web-gateway/ui'
 
-import SheetPrompt from '../../components/SheetPrompt'
-import type { BackupResult } from '../../features/season/utils/readBackup'
-import { saveSettings } from '../../store'
+import SheetPrompt from '../../../../components/SheetPrompt'
+import { saveSettings } from '../../../../store'
+import type { BackupResult } from '../../../backup/utils/readBackup'
 
 export interface RestoreSheetProps {
   open: boolean
   backup: BackupResult | null
   onClose: () => void
-  onRestored: () => void
+  onRestored: (config: TrainConfig) => void
 }
 
 /**
@@ -42,7 +44,7 @@ export default function RestoreSheet({
               config &&
               run(async () => {
                 await saveSettings(config)
-                onRestored()
+                onRestored(config)
               })
             }
           >

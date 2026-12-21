@@ -11,3 +11,12 @@
   display: grid;
   color: var(--ui-danger);
 }
+
+.settings-lap-actions {
+  display: flex;
+  gap: var(--ui-space-3);
+}
+
+.settings-lap-actions > :first-child {
+  flex: 1;
+}

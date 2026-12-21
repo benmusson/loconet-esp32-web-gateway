@@ -22,6 +22,7 @@ import {
 } from '../../store'
 import validateConfig from '../../utils/validateConfig'
 import SettingsDetail from './SettingsDetail'
+import SettingsLap from './SettingsLap'
 import SettingsRoot from './SettingsRoot'
 import './settings.css'
 
@@ -31,7 +32,8 @@ export interface SettingsPageProps {
 
 /**
  * Every train setting, opened over the station with Cancel and Save: the everyday choices on one
- * page in groups, and the details of each place, button and the timetable a step further in.
+ * page in groups, and the details of each place, button and the timetable, and the test lap, a
+ * step further in.
  * Changes are kept until saved or discarded, and Save says what to fix first.
  */
 export default function SettingsPage({ path }: SettingsPageProps) {
@@ -73,6 +75,8 @@ export default function SettingsPage({ path }: SettingsPageProps) {
     else window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  if (view.page === 'lap') return <SettingsLap saved={saved} />
+
   if (view.page !== 'root') {
     return (
       <SettingsDetail
@@ -106,9 +110,14 @@ export default function SettingsPage({ path }: SettingsPageProps) {
       <ErrorText error={save.error} />
       <SettingsRoot
         config={draft}
+        saved={saved}
         errors={errors}
         problems={tried ? problems : []}
         onChange={setDraft}
+        onRestored={(config) => {
+          storeDraft(null)
+          setDraft(config)
+        }}
       />
     </Screen>
   )

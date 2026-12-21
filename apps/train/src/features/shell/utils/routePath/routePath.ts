@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /** The pages of the app. */
-export const ROUTES = ['home', 'settings', 'season', 'setup'] as const
+export const ROUTES = ['home', 'settings', 'setup'] as const
 
 export type Route = (typeof ROUTES)[number]
 

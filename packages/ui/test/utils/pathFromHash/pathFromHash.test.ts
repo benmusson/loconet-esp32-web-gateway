@@ -10,7 +10,7 @@ describe('pathFromHash', () => {
       'places',
       '2',
     ])
-    expect(pathFromHash('#season')).toEqual(['season'])
+    expect(pathFromHash('#settings')).toEqual(['settings'])
   })
   it('ignores the query and empty parts', () => {
     expect(pathFromHash('#/settings//timetable/?x=1')).toEqual([
