@@ -1,0 +1,67 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(gateway_host_tests LANGUAGES C)
+
+include(FetchContent)
+FetchContent_Declare(loconet GIT_REPOSITORY https://github.com/benmusson/loconet-c.git GIT_TAG v0.1.1)
+FetchContent_Declare(cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.18 SOURCE_SUBDIR sources-only)
+set(LOCONET_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(loconet cjson)
+add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
+target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
+add_library(json ALIAS cjson)
+add_library(loconet-esp32 ALIAS loconet)
+
+get_filename_component(GATEWAY_COMPONENTS "${CMAKE_CURRENT_SOURCE_DIR}/../components" ABSOLUTE)
+
+function(gateway_host_target target)
+    set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    if(GATEWAY_SANITIZE)
+        target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
+        target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+    endif()
+endfunction()
+
+function(idf_component_register)
+    cmake_parse_arguments(ARG "" "" "SRCS;INCLUDE_DIRS;REQUIRES;PRIV_REQUIRES" ${ARGN})
+    get_filename_component(name "${CMAKE_CURRENT_SOURCE_DIR}" NAME)
+    add_library(${name} ${ARG_SRCS})
+    target_include_directories(${name} PUBLIC ${ARG_INCLUDE_DIRS})
+    target_link_libraries(${name} PUBLIC ${ARG_REQUIRES} PRIVATE ${ARG_PRIV_REQUIRES})
+    gateway_host_target(${name})
+    set(COMPONENT_LIB ${name} PARENT_SCOPE)
+endfunction()
+
+foreach(component api_codec api_types loconet_state train gateway_state gateway_api)
+    add_subdirectory(${GATEWAY_COMPONENTS}/${component} ${component})
+endforeach()
+
+enable_testing()
+
+add_executable(gateway_tests
+    unit/main.c
+    unit/test.c
+    unit/messages.c
+    unit/test_layout.c
+    unit/test_packets.c
+    unit/test_dcc.c
+    unit/test_throttle.c
+    unit/test_api_codec.c
+    unit/test_api_map.c
+    unit/test_api_map_train.c
+    unit/test_train_saved.c
+    unit/train_harness.c
+    unit/test_train.c
+    unit/test_train_service.c
+    unit/test_train_plan.c
+)
+target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
+target_link_libraries(gateway_tests PRIVATE loconet_state train gateway_api)
+gateway_host_target(gateway_tests)
+add_test(NAME gateway_tests COMMAND gateway_tests)
+
+add_executable(contract_fixtures contract/fixtures.c unit/messages.c)
+target_include_directories(contract_fixtures PRIVATE unit)
+target_link_libraries(contract_fixtures PRIVATE gateway_api)
+gateway_host_target(contract_fixtures)

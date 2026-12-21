@@ -1,0 +1,20 @@
+{
+  "name": "@loconet-web-gateway/api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The LocoNet web gateway's HTTP and WebSocket API, defined once with TypeBox.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./operations": "./src/operations.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@loconet-web-gateway/api-tools": "*",
+    "@sinclair/typebox": "0.34.52"
+  }
+}

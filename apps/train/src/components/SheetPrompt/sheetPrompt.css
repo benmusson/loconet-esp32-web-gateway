@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.sheet-prompt {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4);
+  text-align: center;
+}
+
+.sheet-prompt-title {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-title2);
+  font-weight: 700;
+  line-height: var(--ui-leading-title2);
+}
+
+.sheet-prompt-text {
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-callout);
+  line-height: var(--ui-leading-callout);
+  text-wrap: pretty;
+}
+
+.sheet-prompt-text p {
+  margin: 0;
+}
+
+.sheet-prompt-text p + p {
+  margin-top: var(--ui-space-2);
+}
+
+.sheet-prompt-actions {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.sheet-prompt .ui-button[data-variant="ghost"] {
+  color: var(--ui-highlight);
+}
+
+.sheet-prompt .sheet-prompt-danger {
+  color: var(--ui-danger);
+}

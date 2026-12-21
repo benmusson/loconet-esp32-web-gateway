@@ -1,0 +1,425 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root {
+  --station-accent: oklch(0.72 0.15 65);
+  --station-accent-surface: color-mix(
+    in oklab,
+    var(--station-accent) 14%,
+    var(--ui-card)
+  );
+  --station-lit: oklch(0.8 0.16 80);
+  --station-sidebar: 248px;
+  --station-header-height: 0px;
+  --ui-font-root: 14px;
+  --ui-leading-root: 20px;
+  --ui-control-sm: 32px;
+  --ui-control-md: 36px;
+  --ui-control-lg: 48px;
+  --ui-control-text-lg: 15px;
+  --ui-field-height: 36px;
+  --ui-radius-control: var(--ui-radius-md);
+}
+
+:root[data-theme="dark"] {
+  --station-accent: oklch(0.78 0.15 72);
+}
+
+:root[data-theme="christmas"] {
+  --station-accent: var(--xmas-gold);
+  --station-lit: var(--xmas-gold);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: var(--station-sidebar) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+}
+
+.app[data-layout="rail"] {
+  --station-sidebar: 76px;
+}
+
+.app[data-layout="phone"] {
+  --station-header-height: 56px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  grid-row: 1 / -1;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  padding: 16px 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--ui-border);
+  background: color-mix(in oklab, var(--ui-card) 55%, var(--ui-background));
+  scrollbar-width: thin;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.app-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(160deg, oklch(0.8 0.15 75), oklch(0.68 0.16 60));
+  color: #1b1d21;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.app-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 17px;
+}
+
+.app-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-host {
+  overflow: hidden;
+  color: var(--ui-muted-foreground);
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-connection {
+  padding: 0 2px;
+}
+
+.app-sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.app-sidebar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.app-sidebar-link:hover {
+  color: var(--ui-foreground);
+  text-decoration: underline;
+}
+
+.palette-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-card);
+  color: var(--ui-muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  transition: 0.15s var(--ui-ease);
+}
+
+.palette-button span {
+  flex: 1;
+  text-align: left;
+}
+
+.palette-button kbd {
+  padding: 0 5px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+}
+
+.palette-button:hover {
+  border-color: var(--station-accent);
+  color: var(--ui-foreground);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 28px max(28px, env(safe-area-inset-right)) 40px 28px;
+}
+
+.app-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-notices:empty {
+  display: none;
+}
+
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  text-align: center;
+}
+
+.app-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.app-footer a:hover {
+  color: var(--ui-foreground);
+}
+
+.app[data-layout="rail"] .app-sidebar {
+  align-items: center;
+  padding: 14px 10px;
+}
+
+.app[data-layout="rail"]
+  :is(
+    .app-title,
+    .palette-button span,
+    .palette-button kbd,
+    .side-nav-label,
+    .side-nav-count,
+    .app-sidebar-link span
+  ) {
+  display: none;
+}
+
+.app[data-layout="rail"] .palette-button,
+.app[data-layout="rail"] .side-nav a {
+  justify-content: center;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+}
+
+.app[data-layout="rail"] .app-connection .ui-badge {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+  justify-content: center;
+}
+
+.app[data-layout="rail"] .app-sidebar-foot {
+  align-items: center;
+}
+
+.app[data-layout="rail"] .app-sidebar-foot .ui-toggle-group {
+  flex-direction: column;
+}
+
+.app[data-layout="rail"] .app-sidebar-foot .ui-toggle-group .ui-toggle {
+  margin: -1px 0 0;
+  border-radius: 0;
+}
+
+.app[data-layout="rail"]
+  .app-sidebar-foot
+  .ui-toggle-group
+  .ui-toggle:first-child {
+  margin: 0;
+  border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+}
+
+.app[data-layout="rail"]
+  .app-sidebar-foot
+  .ui-toggle-group
+  .ui-toggle:last-child {
+  border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md);
+}
+
+.app[data-layout="rail"] .app-main {
+  padding: 24px 20px 36px;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(var(--station-header-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0
+    max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-background);
+}
+
+.app-header .app-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.app[data-layout="phone"] .palette-button {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+}
+
+.app[data-layout="phone"] .palette-button :is(span, kbd) {
+  display: none;
+}
+
+.app[data-layout="phone"] .app-main {
+  padding: 16px max(12px, env(safe-area-inset-right)) 24px
+    max(12px, env(safe-area-inset-left));
+}
+
+.app[data-layout="phone"] .app-footer {
+  grid-column: 1;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.app-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(6px, env(safe-area-inset-left));
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-background);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.muted {
+  color: var(--ui-muted-foreground);
+}
+
+.mono {
+  font-family: var(--ui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-section-title {
+  font-size: 20px;
+}
+
+:root[data-theme="christmas"] .christmas-sidebar {
+  border-right-color: color-mix(in oklab, var(--xmas-gold) 45%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--xmas-red) 35%, var(--ui-background)),
+    color-mix(in oklab, var(--ui-card) 60%, var(--ui-background)) 40%
+  );
+}
+
+:root[data-theme="christmas"] .app-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.app-lights {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: var(--station-sidebar);
+  z-index: 5;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--xmas-red),
+    var(--xmas-gold),
+    var(--xmas-green)
+  );
+}
+
+:root[data-theme="christmas"] :is(.panel, .throttle-card, .side-card) {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--xmas-red) 0 8px,
+      var(--xmas-snow) 8px 16px
+    )
+    top / 100% 4px no-repeat,
+    var(--ui-card);
+}
+
+:root[data-theme="christmas"] .panel-title,
+:root[data-theme="christmas"] .side-card-title {
+  color: var(--xmas-gold);
+}
+
+.ui-toggle[data-selected],
+:root[data-theme="christmas"] .ui-toggle[data-selected] {
+  border-color: var(--station-accent);
+  background: color-mix(in oklab, var(--station-accent) 22%, var(--ui-card));
+  color: var(--ui-foreground);
+}
+
+:root[data-theme="christmas"] .ui-button[data-variant="primary"] {
+  background: var(--xmas-gold);
+  color: oklch(0.2 0.03 155);
+}
+
+.button-stop.ui-button {
+  border-color: color-mix(in oklab, var(--ui-danger) 60%, transparent);
+  color: var(--ui-danger);
+}
+
+@media (max-width: 420px) {
+  .app-header .app-name {
+    font-size: 0;
+  }
+}
+
+:is(.palette-list, .ui-table, .system-log, .app-sidebar) {
+  scrollbar-color: color-mix(in oklab, var(--ui-foreground) 25%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}

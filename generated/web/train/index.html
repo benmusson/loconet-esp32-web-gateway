@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070d24" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Christmas Train" />
+    <meta name="format-detection" content="telephone=no" />
+    <style>:root{background:#070d24}.boot{z-index:2147483647;background:linear-gradient(#38416e 15%,#707ab2 23%,#6973ad 60%,#5f6aa6);position:fixed;inset:0}.boot-status{top:calc(env(safe-area-inset-top,0px) + 8px);right:max(12px, env(safe-area-inset-right,0px));left:max(12px, env(safe-area-inset-left,0px));box-sizing:border-box;color:#bcb5a7;background:#0e1524bd;border:.5px solid #ffeecc29;border-radius:24px;height:139px;padding:52px 20px 0;font:700 34px/41px Iowan Old Style,Palatino Linotype,Palatino,Book Antiqua,Georgia,serif;position:absolute;box-shadow:0 8px 24px #02050e73,0 1px 3px #0000004d}.boot-menu{background:#f6f0e41a;border-radius:50%;width:44px;height:44px;position:absolute;top:4px;right:8px}@media (width>=700px){.boot-status{width:380px;right:auto}}</style>
+    <script>
+      const booted = new Set()
+      function bootDone(part) {
+        booted.add(part)
+        if (booted.size === 2) document.getElementById('boot')?.remove()
+      }
+    </script>
+    <title>Christmas Train</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="module" crossorigin src="/assets/index-ClEx0Xm3.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BLXQ4ufn.js">
+  </head>
+  <body ontouchstart="">
+    <div id="boot" class="boot" aria-hidden="true">
+      <div class="boot-status">Connecting<span class="boot-menu"></span></div>
+    </div>
+    <div id="root"></div>
+    <script>
+      new MutationObserver((_, observer) => {
+        observer.disconnect()
+        bootDone('app')
+      }).observe(document.getElementById('root'), { childList: true })
+    </script>
+  <script>setTimeout(() => Promise.all(["/assets/style-EMuUE72F.css"].map((href) => new Promise((loaded) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = href
+      link.onload = link.onerror = loaded
+      document.head.append(link)
+    }))).then(() => bootDone('style')))</script></body>
+</html>

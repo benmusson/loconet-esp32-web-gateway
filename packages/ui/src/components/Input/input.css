@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--ui-field-height);
+  padding: 0 10px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-card);
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--ui-font-root));
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.ui-input::placeholder {
+  color: var(--ui-muted-foreground);
+}
+
+.ui-input:focus-visible {
+  border-color: var(--ui-ring);
+  outline-offset: 0;
+}
+
+.ui-input:disabled {
+  opacity: 0.5;
+}
+
+.ui-input[aria-invalid="true"] {
+  border-color: var(--ui-danger);
+}
+
+.ui-input[type="file"] {
+  height: auto;
+  padding: 6px;
+  font-size: 14px;
+}
+
+.ui-input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-secondary);
+  color: var(--ui-secondary-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .ui-input {
+    font-size: var(--ui-font-root);
+  }
+}

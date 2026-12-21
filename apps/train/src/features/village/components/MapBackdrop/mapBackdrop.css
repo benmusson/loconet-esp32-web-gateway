@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.map-backdrop .map-drawing {
+  height: 100%;
+  opacity: 0.45;
+}
+
+.map-backdrop-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 244 220 / 0.09) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: map-backdrop-shimmer 2.4s var(--ui-ease-out) infinite;
+}
+
+@keyframes map-backdrop-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-backdrop-shimmer {
+    animation: none;
+    opacity: 0;
+  }
+}

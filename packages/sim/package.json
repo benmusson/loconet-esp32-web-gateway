@@ -1,0 +1,16 @@
+{
+  "name": "@loconet-web-gateway/sim",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A simulated gateway for developing and testing the apps without hardware: the HTTP API and the live WebSocket on port 5300.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@loconet-web-gateway/api-tools": "*",
+    "@loconet-web-gateway/api": "*",
+    "@sinclair/typebox": "0.34.52"
+  }
+}

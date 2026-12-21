@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root {
+  color-scheme: dark;
+  --ui-font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --ui-background: #0b1220;
+  --ui-foreground: #f6f0e4;
+  --ui-card: #141d2d;
+  --ui-primary: #b52f26;
+  --ui-primary-foreground: #fff8ee;
+  --ui-secondary: #222d40;
+  --ui-secondary-foreground: #f6f0e4;
+  --ui-muted: #1b2536;
+  --ui-muted-foreground: #bcb5a7;
+  --ui-border: rgb(246 240 228 / 0.12);
+  --ui-input: rgb(246 240 228 / 0.24);
+  --ui-ring: #ecc766;
+  --ui-danger: #ff7363;
+  --ui-danger-foreground: #1d0b08;
+  --ui-warning: #f2bd4c;
+  --ui-warning-surface: #3a2d12;
+  --ui-success: #74d39b;
+  --ui-info: #a5c8ec;
+  --ui-highlight: #f2c14e;
+  --ui-highlight-foreground: #2b1d04;
+  --ui-switch-on: #2f8a55;
+  --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ui-shadow-md: 0 2px 6px rgb(0 0 0 / 0.4);
+  --ui-elevation-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ui-elevation-2: 0 8px 24px rgb(2 5 14 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+  --ui-elevation-3: 0 -8px 32px rgb(2 5 14 / 0.5);
+  --ui-material: rgb(14 21 36 / 0.74);
+  --ui-material-edge: rgb(255 238 204 / 0.16);
+  --ui-sheet-surface: rgb(13 19 32 / 0.94);
+  --ui-bar-material: rgb(11 18 32 / 0.94);
+  --ui-key-surface: #263247;
+  --ui-scrim: rgb(2 5 12 / 0.4);
+  --gaslight: #ecc766;
+  --holly: #b52f26;
+  --board-surface: #16120e;
+  --board-edge: #3a2e1d;
+  --board-ink: #f3e7c4;
+  --board-gold: #d9b45a;
+  --board-dim: #a8987a;
+  --board-rule: rgb(217 180 90 / 0.28);
+  --board-tile: #26221d;
+  --board-tile-lower: #14110d;
+  --board-tile-ink: #ffcf5c;
+  --map-sign: #2b2018;
+  --map-sign-edge: #b8944a;
+  --map-sign-ink: #f4ead0;
+  --map-sign-deboss: rgb(0 0 0 / 0.45);
+  --map-sign-station: #17213a;
+  --map-sign-station-edge: #e6be5c;
+  --map-sign-station-ink: #f2cf72;
+  --map-sign-current: #9e221c;
+  --map-sign-current-ink: #fff4dc;
+}

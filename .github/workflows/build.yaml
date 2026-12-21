@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag, such as v1.2.0. The firmware's version is the tag without its v.
+        type: string
+        required: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint, format and type check
+        run: npm run check
+      - name: Test
+        run: npm test
+      - name: Generated files
+        run: |
+          npm run generate
+          stale=$(git status --porcelain generated/)
+          if [ -n "$stale" ]; then
+            echo "$stale"
+            echo "::error::generated/ does not match its sources. Run npm run generate and commit the result."
+            exit 1
+          fi
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Host tests and API contract
+        run: npm run test:host -- -DGATEWAY_SANITIZE=ON
+
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -C firmware ${TAG:+-DPROJECT_VER="${TAG#v}"} build
+          cd firmware/build
+          esptool.py --chip esp32 merge_bin -o loconet-esp32-web-gateway-merged.bin @flash_args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/build/loconet-esp32-web-gateway.bin
+            firmware/build/loconet-esp32-web-gateway-merged.bin
+            firmware/build/loconet-esp32-web-gateway.elf
+            firmware/build/bootloader/bootloader.bin
+            firmware/build/partition_table/partition-table.bin
+            firmware/build/ota_data_initial.bin
+            firmware/build/flash_args
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install clang-format
+        run: pip install clang-format==21.1.8
+      - name: Check formatting
+        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror
+      - name: Check the generated C is formatted
+        run: |
+          cp generated/c/* "$RUNNER_TEMP"
+          clang-format --style=file:.clang-format --dry-run --Werror "$RUNNER_TEMP"/*.c "$RUNNER_TEMP"/*.h

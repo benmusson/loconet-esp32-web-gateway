@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.split-flap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.08em;
+}
+
+.split-flap-tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.45em;
+  border-radius: 0.14em;
+  background: linear-gradient(
+    180deg,
+    var(--board-tile) 0 49%,
+    var(--board-tile-lower) 51% 100%
+  );
+  color: var(--board-tile-ink);
+  font-family: var(--ui-font-mono);
+  font-weight: 700;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
+}
+
+.split-flap-tile::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: rgb(0 0 0 / 0.7);
+}

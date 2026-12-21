@@ -1,0 +1,207 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.home {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #070d24;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.home > .village-map {
+  position: absolute;
+  inset: 0;
+}
+
+.home > .village-map .map-drawing {
+  width: 100%;
+  height: 100%;
+}
+
+.home-top {
+  position: absolute;
+  top: calc(var(--ui-safe-top) + var(--ui-space-2));
+  right: max(var(--ui-space-3), var(--ui-safe-right));
+  left: max(var(--ui-space-3), var(--ui-safe-left));
+  z-index: 20;
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.home-menu-button {
+  display: grid;
+  place-items: center;
+  width: var(--ui-control-sm);
+  height: var(--ui-control-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-foreground) 10%, transparent);
+  color: var(--ui-foreground);
+  cursor: pointer;
+  transition:
+    transform var(--ui-duration-quick) var(--ui-ease-out),
+    opacity var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.home-menu-button:active {
+  opacity: 0.6;
+  transform: scale(calc(1 - 0.08 * var(--ui-motion)));
+  transition-duration: 0s;
+}
+
+.home-notices {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.home-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: var(--ui-control-sm);
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--ui-radius-card);
+  font-size: var(--ui-text-callout);
+  line-height: var(--ui-leading-callout);
+}
+
+.home-notice svg {
+  flex: none;
+  color: var(--ui-highlight);
+}
+
+.home-notice > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-notice-action {
+  display: inline-grid;
+  align-items: center;
+  min-height: var(--ui-control-sm);
+  padding: 0 var(--ui-space-2);
+  color: var(--ui-highlight);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-tray-section {
+  display: grid;
+  gap: var(--ui-space-5);
+  padding: var(--ui-space-1) var(--ui-space-4)
+    max(var(--ui-space-5), var(--ui-safe-bottom));
+}
+
+.home-tray .ui-sheet-content {
+  padding-bottom: 0;
+}
+
+.home-skeleton .station-status-label:empty {
+  min-height: var(--ui-leading-caption);
+}
+
+.home-skeleton-bar {
+  position: absolute;
+  right: max(var(--ui-space-4), var(--ui-safe-right));
+  bottom: calc(var(--ui-safe-bottom) + var(--ui-space-4));
+  left: max(var(--ui-space-4), var(--ui-safe-left));
+  z-index: 20;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.home[data-layout="wide"] .home-top {
+  right: auto;
+  width: 380px;
+}
+
+.home-side {
+  --shadow-room: var(--ui-space-8);
+  position: absolute;
+  top: calc(var(--ui-safe-top) + var(--ui-space-4) - var(--shadow-room));
+  left: calc(var(--ui-safe-left) + var(--ui-space-4) - var(--shadow-room));
+  z-index: 20;
+  max-height: calc(
+    100% -
+    var(--ui-safe-top) -
+    var(--ui-safe-bottom) -
+    200px +
+    2 *
+    var(--shadow-room)
+  );
+  padding: var(--shadow-room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.home-side-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  width: 380px;
+}
+
+.home-side-status,
+.home-side-board {
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-3);
+}
+
+.home-facts {
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--ui-radius-card);
+}
+
+@media (orientation: portrait) {
+  .home-side {
+    right: calc(var(--ui-safe-right) + var(--ui-space-4) - var(--shadow-room));
+  }
+
+  .home-side-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: auto;
+  }
+}
+
+.home-bar {
+  position: absolute;
+  right: calc(var(--ui-safe-right) + var(--ui-space-4));
+  bottom: calc(var(--ui-safe-bottom) + var(--ui-space-4));
+  left: calc(var(--ui-safe-left) + var(--ui-space-4));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-6);
+  padding: var(--ui-space-4) var(--ui-space-5);
+  border: 0.5px solid var(--ui-material-edge);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ui-material);
+  -webkit-backdrop-filter: var(--ui-material-blur);
+  backdrop-filter: var(--ui-material-blur);
+  box-shadow: var(--ui-elevation-2);
+}
+
+.home-bar .main-action {
+  flex: 0 1 400px;
+  min-width: 0;
+}
+
+.home-bar .function-keys {
+  flex: 1;
+}
+
+.home-bar .function-keys-row {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.home-notice[data-tone="warning"] svg {
+  color: var(--ui-warning);
+}

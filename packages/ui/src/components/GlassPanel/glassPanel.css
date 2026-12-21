@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-glass {
+  position: relative;
+  border: 0.5px solid var(--ui-material-edge);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ui-material);
+  -webkit-backdrop-filter: var(--ui-material-blur);
+  backdrop-filter: var(--ui-material-blur);
+  box-shadow: var(--ui-elevation-2);
+  color: var(--ui-foreground);
+}

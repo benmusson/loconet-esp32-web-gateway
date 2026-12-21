@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.button-row-lights {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-fill);
+  color: var(--ui-muted-foreground);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--ui-duration-quick) var(--ui-ease-out),
+    color var(--ui-duration-quick) var(--ui-ease-out);
+}
+
+.button-row-lights[aria-pressed="true"] {
+  background: var(--ui-highlight);
+  color: var(--ui-highlight-foreground);
+}
+
+.button-row-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}

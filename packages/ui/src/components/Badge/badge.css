@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-badge {
+  --tone: var(--ui-muted-foreground);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-secondary);
+  color: var(--ui-secondary-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.ui-badge[data-dot]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.ui-badge[data-tone="outline"] {
+  border-color: var(--ui-border);
+  background: transparent;
+  color: var(--ui-foreground);
+}
+
+.ui-badge[data-tone="success"] {
+  --tone: var(--ui-success);
+}
+
+.ui-badge[data-tone="warning"] {
+  --tone: var(--ui-warning);
+}
+
+.ui-badge[data-tone="danger"] {
+  --tone: var(--ui-danger);
+}
+
+.ui-badge[data-tone="info"] {
+  --tone: var(--ui-info);
+}
+
+.ui-badge:is(
+  [data-tone="success"],
+  [data-tone="warning"],
+  [data-tone="danger"],
+  [data-tone="info"]
+) {
+  background: color-mix(in oklab, var(--tone) 14%, transparent);
+  color: var(--tone);
+}

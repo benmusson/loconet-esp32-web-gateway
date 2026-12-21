@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-slider {
+  --thumb: 18px;
+  --track: 6px;
+  position: relative;
+  width: 100%;
+  height: var(--thumb);
+  margin: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ui-slider[data-size="lg"] {
+  --thumb: 32px;
+  --track: 10px;
+  height: 44px;
+}
+
+.ui-slider[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ui-slider-track {
+  position: relative;
+  height: 100%;
+}
+
+.ui-slider-track::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--track) / 2);
+  right: 0;
+  left: 0;
+  height: var(--track);
+  border-radius: var(--ui-radius-full);
+  background: linear-gradient(
+    to right,
+    var(--ui-primary) var(--fill),
+    var(--ui-muted) var(--fill)
+  );
+}
+
+.ui-slider-thumb {
+  position: absolute;
+  top: calc(50% - var(--thumb) / 2);
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--ui-primary);
+  border-radius: 50%;
+  background: var(--ui-card);
+  box-shadow: var(--ui-shadow-md);
+}
+
+.ui-slider-thumb[data-focus-visible] {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ui-ring) 45%, transparent);
+}

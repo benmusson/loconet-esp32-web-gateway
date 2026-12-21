@@ -1,0 +1,53 @@
+# Check that generated/ matches its inputs, regenerate it with npm when it doesn't, then copy the files a build
+# uses into the build directory, writing only those that changed.
+#   ROOT    The repository root.
+#   STAMPS  The stamps to check, separated by commas, such as api,web.
+#   COPY    The files in generated/ to copy, separated by commas.
+#   OUTPUT  Where to copy them.
+include("${CMAKE_CURRENT_LIST_DIR}/inputHash.cmake")
+
+function(stale_stamps output)
+    set(stale)
+    foreach(stamp IN LISTS ARGN)
+        input_hash(hash "${ROOT}" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../inputs/${stamp}.txt")
+        set(recorded "")
+        if(EXISTS "${ROOT}/generated/${stamp}.sha256")
+            file(STRINGS "${ROOT}/generated/${stamp}.sha256" recorded LIMIT_COUNT 1)
+        endif()
+        if(NOT hash STREQUAL recorded)
+            list(APPEND stale "${stamp}")
+        endif()
+    endforeach()
+    set(${output} "${stale}" PARENT_SCOPE)
+endfunction()
+
+function(regenerate stale)
+    find_program(NPM NAMES npm.cmd npm)
+    if(NOT NPM)
+        message(FATAL_ERROR "API or UI sources changed: run npm run generate")
+    endif()
+    list(JOIN stale ", " names)
+    message(STATUS "generated/ is out of date (${names}): running npm run generate")
+    set(installed "${ROOT}/node_modules/.package-lock.json")
+    if(NOT EXISTS "${installed}" OR "${ROOT}/package-lock.json" IS_NEWER_THAN "${installed}")
+        execute_process(COMMAND "${NPM}" ci --no-audit --no-fund WORKING_DIRECTORY "${ROOT}" COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+    execute_process(COMMAND "${NPM}" run generate WORKING_DIRECTORY "${ROOT}" COMMAND_ERROR_IS_FATAL ANY)
+endfunction()
+
+string(REPLACE "," ";" stamps "${STAMPS}")
+string(REPLACE "," ";" copies "${COPY}")
+stale_stamps(stale ${stamps})
+if(stale)
+    regenerate("${stale}")
+    stale_stamps(still_stale ${stamps})
+    if(still_stale)
+        list(JOIN still_stale ", " names)
+        message(FATAL_ERROR "npm run generate left generated/ out of date (${names})")
+    endif()
+endif()
+foreach(file IN LISTS copies)
+    get_filename_component(folder "${OUTPUT}/${file}" DIRECTORY)
+    file(MAKE_DIRECTORY "${folder}")
+    file(COPY_FILE "${ROOT}/generated/${file}" "${OUTPUT}/${file}" ONLY_IF_DIFFERENT)
+endforeach()

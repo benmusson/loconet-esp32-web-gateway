@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-fade-swap {
+  display: grid;
+  min-width: 0;
+}
+
+.ui-fade-swap-item {
+  grid-area: 1 / 1;
+  min-width: 0;
+}

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.departure-countdown {
+  flex: none;
+  font-size: var(--ui-text-title1);
+  line-height: 1;
+}

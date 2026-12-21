@@ -1,0 +1,198 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/**
+ * @file api_codec.h
+ * @brief JSON encoding and decoding of C structs, driven by the field tables api-tools generates from an API's
+ *        TypeBox schemas. Decoding checks every rule the schema states and reports the first value that breaks one.
+ */
+
+#ifndef API_CODEC_H
+#define API_CODEC_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "cJSON.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define API_ERROR_SIZE 128
+
+/** @brief The offset and size of a struct member, for an ApiCodecField. */
+#define API_CODEC_MEMBER(type, member) .offset = offsetof(type, member), .size = sizeof(((type *)0)->member)
+
+/** @brief The offset of an array member and the size of one of its items, for an ApiCodecField. */
+#define API_CODEC_ITEMS(type, member) .offset = offsetof(type, member), .size = sizeof(((type *)0)->member[0])
+
+/** @brief The field may be missing; its `has_` flag says whether it was there. */
+#define API_CODEC_OPTIONAL 0x01u
+
+/** @brief The field may be null; its `has_` flag says whether it holds a value. Per item for an array. */
+#define API_CODEC_NULLABLE 0x02u
+
+/** @brief The field has a default, which lenient decoding keeps when the field is missing. */
+#define API_CODEC_DEFAULTED 0x04u
+
+/** @brief Why a value was rejected: where it is and the rule it broke, such as "zones[2].name: is required". */
+typedef struct ApiError {
+    char message[API_ERROR_SIZE];
+} ApiError;
+
+/**
+ * @brief Strict decoding needs every required field. Lenient decoding, for stored data written by an older
+ *        version, keeps the default of a missing field that has one.
+ */
+typedef enum ApiCodecMode {
+    API_CODEC_STRICT = 0,
+    API_CODEC_LENIENT,
+} ApiCodecMode;
+
+typedef enum ApiCodecKind {
+    API_CODEC_BOOL = 0,
+    API_CODEC_SIGNED,
+    API_CODEC_UNSIGNED,
+    /** @brief A char array. */
+    API_CODEC_TEXT,
+    /** @brief A `const char *` the caller keeps alive while encoding. Encode only. */
+    API_CODEC_TEXT_POINTER,
+    API_CODEC_ENUM,
+    API_CODEC_OBJECT,
+    /** @brief A fixed string, such as an event's type. It has no member. */
+    API_CODEC_LITERAL,
+    /** @brief The value true. It has no member, only a `has_` flag. */
+    API_CODEC_TRUE,
+    /** @brief An ApiFlags member. */
+    API_CODEC_FLAGS,
+    /** @brief An ApiJson member. Encode only. */
+    API_CODEC_JSON,
+    /** @brief A member encoded by the field's own function, such as a list. Encode only. */
+    API_CODEC_CUSTOM,
+} ApiCodecKind;
+
+/** @brief The bounds of an integer, or of the keys of ApiFlags. */
+typedef struct ApiCodecRange {
+    int64_t minimum;
+    int64_t maximum;
+} ApiCodecRange;
+
+typedef struct ApiCodecEnum {
+    const char *const *names;
+    size_t count;
+} ApiCodecEnum;
+
+/** @brief A string pattern the schema uses, checked in C. */
+typedef struct ApiCodecPattern {
+    bool (*matches)(const char *text);
+    /** @brief Completes "must be ", such as "a time as HH:MM". */
+    const char *description;
+} ApiCodecPattern;
+
+/** @brief The rules of a string. Its longest length is the size of its char array less one. */
+typedef struct ApiCodecText {
+    size_t min_length;
+    const ApiCodecPattern *pattern;
+} ApiCodecText;
+
+/** @brief An array member. A counted one has a `_count` member of type size_t; any other always has max_items. */
+typedef struct ApiCodecArray {
+    size_t min_items;
+    size_t max_items;
+    bool counted;
+    size_t count_offset;
+} ApiCodecArray;
+
+/** @brief A JSON value built while encoding, for a free-form schema. A NULL @c encode gives an empty object. */
+typedef struct ApiJson {
+    cJSON *(*encode)(const void *context);
+    const void *context;
+} ApiJson;
+
+/** @brief Booleans keyed by small numbers, such as {"0": true, "28": false}. Bit n is key n. */
+typedef struct ApiFlags {
+    /** @brief The keys present. */
+    uint32_t mask;
+    /** @brief Their values. */
+    uint32_t values;
+} ApiFlags;
+
+typedef cJSON *(*ApiCodecEncode)(const void *member);
+
+typedef struct ApiCodecType ApiCodecType;
+
+/** @brief One property of an object and the member that holds it. Offsets and sizes fit structs up to 64 KB. */
+typedef struct ApiCodecField {
+    const char *name;
+    /** @brief NULL unless the field is an array. */
+    const ApiCodecArray *array;
+    /** @brief The rule for the field's kind; NULL for an integer bounded only by its type. */
+    union {
+        const ApiCodecRange *range;
+        const ApiCodecText *text;
+        const ApiCodecEnum *enumeration;
+        const ApiCodecType *type;
+        const char *literal;
+        ApiCodecEncode encode;
+    } rule;
+    uint16_t offset;
+    /** @brief The member's size, or one item's for an array. */
+    uint16_t size;
+    /** @brief The `bool has_` member of an optional or nullable field; an array of them for nullable items. */
+    uint16_t has_offset;
+    /** @brief An ApiCodecKind. */
+    uint8_t kind;
+    uint8_t flags;
+} ApiCodecField;
+
+/** @brief An object: its fields, the size of its struct and the defaults lenient decoding starts from. */
+struct ApiCodecType {
+    const ApiCodecField *fields;
+    size_t field_count;
+    size_t size;
+    /** @brief NULL when no field has a default. */
+    const void *defaults;
+};
+
+/** @brief The JSON for @p value, a struct described by @p type. The caller frees it. */
+cJSON *api_codec_encode(const ApiCodecType *type, const void *value);
+
+/** @brief @p json as unformatted text, freeing @p json. The caller frees the text; NULL when out of memory. */
+char *api_codec_print(cJSON *json);
+
+/**
+ * @brief Decode @p json into @p out, a struct described by @p type, checking every rule.
+ * @param mode Strict starts from zeros; lenient starts from the type's defaults and keeps those of missing fields.
+ * @param error Receives the first problem found.
+ * @return false when @p json breaks a rule. @p out is then incomplete.
+ */
+bool api_codec_decode(const ApiCodecType *type, const cJSON *json, void *out, ApiCodecMode mode, ApiError *error);
+
+/**
+ * @brief Read the integer in the last segment of a request path, such as 12 in /api/slots/12?x=1.
+ * @param name The parameter's name, for the error.
+ */
+bool api_codec_path_integer(
+    const char *uri,
+    const char *name,
+    int64_t minimum,
+    int64_t maximum,
+    int64_t *out,
+    ApiError *error
+);
+
+/** @brief Local time as HH:MM, 00:00 to 23:59. */
+extern const ApiCodecPattern api_codec_clock_time;
+
+/** @brief A hostname label: lowercase letters, digits and -, not starting with -. */
+extern const ApiCodecPattern api_codec_hostname;
+
+/** @brief A server's name or address: letters, digits, . and -. */
+extern const ApiCodecPattern api_codec_server_name;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

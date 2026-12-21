@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=5.3"
+  loconet-esp32:
+    git: https://github.com/benmusson/loconet-esp32.git
+    version: v0.1.0

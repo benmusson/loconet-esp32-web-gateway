@@ -1,0 +1,142 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.power-control {
+  --lamp: var(--ui-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.power-control[data-state="on"] {
+  --lamp: var(--ui-success);
+}
+
+.power-control:is([data-state="off"], [data-state="emergency_stop"]) {
+  --lamp: var(--ui-danger);
+}
+
+.power-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--ui-input);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.power-toggle:hover {
+  background: var(--ui-muted);
+}
+
+.power-toggle:active {
+  translate: 0 1px;
+}
+
+.power-toggle:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.power-lamp {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent);
+}
+
+.power-control[data-state="on"] .power-lamp {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
+    0 0 10px 1px color-mix(in oklab, var(--lamp) 60%, transparent);
+}
+
+.power-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.power-state {
+  font-weight: 600;
+}
+
+.power-action {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+
+.power-control[data-variant="side"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.power-control[data-variant="side"] {
+  grid-template-columns: 1fr;
+}
+
+.power-control[data-variant="rail"] {
+  flex-direction: column;
+}
+
+.power-control[data-variant="side"] .power-toggle {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--ui-radius-lg);
+}
+
+.power-control[data-variant="rail"] .power-toggle {
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--ui-radius-lg);
+}
+
+.power-control[data-variant="side"] .power-text {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  line-height: 18px;
+}
+
+.power-control[data-variant="side"] .power-stop {
+  width: 100%;
+  border-radius: var(--ui-radius-lg);
+  font-weight: 650;
+}
+
+.power-control[data-variant="rail"] .power-stop {
+  border-radius: var(--ui-radius-lg);
+}
+
+.power-control:is([data-state="off"], [data-state="emergency_stop"])
+  .power-toggle {
+  border-color: var(--ui-danger);
+  background: color-mix(in oklab, var(--ui-danger) 14%, var(--ui-card));
+}
+
+.power-control[data-state="on"] .power-action {
+  color: var(--ui-danger);
+}
+
+.power-control[data-variant="header"] .power-toggle {
+  height: 36px;
+  padding: 0 10px;
+}
+
+.power-control[data-variant="header"] .power-text {
+  gap: 0;
+}
+
+.power-control[data-variant="header"] .power-action {
+  display: none;
+}

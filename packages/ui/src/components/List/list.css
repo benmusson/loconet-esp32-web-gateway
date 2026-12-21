@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-list {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.ui-list-header {
+  margin: 0;
+  padding: 0 var(--ui-space-4);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+  font-weight: 400;
+  line-height: var(--ui-leading-footnote);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ui-list-rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-card);
+  list-style: none;
+}
+
+.ui-list-rows:empty {
+  display: none;
+}
+
+.ui-list-footer {
+  padding: 0 var(--ui-space-4);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+  line-height: var(--ui-leading-footnote);
+  text-wrap: pretty;
+}
+
+.ui-list-footer p {
+  margin: 0;
+}
+
+.ui-list-footer p + p {
+  margin-top: var(--ui-space-2);
+}

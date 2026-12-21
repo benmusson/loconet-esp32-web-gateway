@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.drive-readout {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3);
+  border: 1.5px solid var(--map-sign-station-edge);
+  border-radius: var(--ui-radius-control);
+  background: var(--map-sign-station);
+  box-shadow:
+    var(--ui-elevation-2),
+    inset 0 0 0 3px var(--map-sign-station),
+    inset 0 0 0 4px rgb(230 190 92 / 0.35);
+  color: var(--map-sign-station-ink);
+}
+
+.drive-readout-speed {
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-text-title1);
+  font-weight: 700;
+  line-height: var(--ui-leading-title1);
+  letter-spacing: 0.02em;
+}
+
+.drive-readout-where {
+  color: var(--map-sign-ink);
+  font-size: var(--ui-text-footnote);
+  line-height: var(--ui-leading-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-readout-badge {
+  margin-top: var(--ui-space-1);
+  padding: 2px var(--ui-space-2);
+  border-radius: var(--ui-radius-full);
+  background: color-mix(in oklab, var(--ui-warning) 22%, transparent);
+  color: var(--ui-warning);
+  font-size: var(--ui-text-caption);
+  font-weight: 600;
+}

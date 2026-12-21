@@ -1,0 +1,346 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "api_map_snapshot.h"
+#include "api_map_train.h"
+#include "messages.h"
+
+static GatewayState state;
+
+static void apply(const LocoNetMessageRaw *const message, const int64_t now_ms) {
+    ThrottleOutbox outbox = {.count = 0};
+    layout_apply(&state.layout, message, now_ms);
+    throttle_table_message(&state.throttles, message, now_ms, &outbox);
+    packets_add(&state.packets, message, now_ms);
+}
+
+static void build_layout(void) {
+    TrainConfig train;
+    train_default_config(&train);
+    gateway_state_init(&state, 0x1234, &train, false, 7);
+    LocoNetMessageRaw message = message_power_on();
+    apply(&message, 5);
+    message = message_switch_request(12, LOCONET_SWITCH_DIRECTION_THROWN);
+    apply(&message, 10);
+    const LocoNetMessageInputReport input = {
+        .address = 2048,
+        .source = LOCONET_INPUT_SOURCE_SWITCH,
+        .state = LOCONET_INPUT_STATE_ON,
+    };
+    loconet_message_input_report_encode(&input, &message);
+    apply(&message, 20);
+    const LocoNetMessageSlotData slot = {
+        .slot = 3,
+        .status = {.activity = LOCONET_SLOT_ACTIVITY_IN_USE, .speed_steps = LOCONET_SPEED_STEPS_28_TRINARY},
+        .address = 1234,
+        .speed = 40,
+        .direction = LOCONET_DIRECTION_REVERSE,
+        .functions = LOCONET_FUNCTION(0) | LOCONET_FUNCTION(8),
+        .track = {.power = true, .running = true, .loconet_1_1 = true},
+        .throttle_id = 0x1234,
+    };
+    message = message_slot_read(&slot);
+    apply(&message, 30);
+    const LocoNetMessageLocoF912 f912 = {.slot = 3, .functions = LOCONET_FUNCTION(11)};
+    loconet_message_loco_f912_encode(&f912, &message);
+    apply(&message, 40);
+    const LocoNetMessageImmediatePacket immediate = {.packet = {0x03, 0xA1}, .size = 2, .repeat = 4};
+    loconet_message_immediate_packet_encode(&immediate, &message);
+    apply(&message, 50);
+    const uint8_t unknown[] = {0xD0, 0x01, 0x02, 0x03, 0x04};
+    message = (LocoNetMessageRaw){.size = sizeof(unknown)};
+    memcpy(message.data, unknown, sizeof(unknown));
+    loconet_message_raw_seal(&message);
+    apply(&message, 60);
+}
+
+static void build_throttles(void) {
+    ThrottleOutbox outbox = {.count = 0};
+    Throttle *requesting;
+    throttle_acquire(&state.throttles, 3, false, 0, &outbox, &requesting);
+    Throttle *in_use;
+    throttle_acquire(&state.throttles, 1234, false, 0, &outbox, &in_use);
+    *in_use = (Throttle){
+        .active = true,
+        .address = 1234,
+        .state = THROTTLE_IN_USE,
+        .slot = state.layout.slots[3].data,
+        .speed = 126,
+        .direction = LOCONET_DIRECTION_REVERSE,
+        .functions = LOCONET_FUNCTION(0) | LOCONET_FUNCTION(28),
+    };
+    Throttle *failed;
+    throttle_acquire(&state.throttles, 0, false, 0, &outbox, &failed);
+    *failed = (Throttle){
+        .active = true,
+        .address = 0,
+        .state = THROTTLE_FAILED,
+        .error = THROTTLE_ERROR_NO_FREE_SLOT,
+        .direction = LOCONET_DIRECTION_FORWARD,
+    };
+}
+
+static ApiStatus example_status(void) {
+    const ApiStatusFirmware firmware = {.version = "1.0.0", .idf = "v5.5.1", .built = "Dec 20 2026 12:00:00"};
+    const ApiStatusSystem system = {
+        .uptime_ms = 123456,
+        .free_heap = 150000,
+        .min_free_heap = 120000,
+        .reset_reason = "power_on",
+        .partition = "ota_0",
+        .ota_state = API_STATUS_SYSTEM_OTA_STATE_VALID,
+        .crash_dump = false,
+        .has_time = true,
+        .time = "2026-12-20T17:05:00",
+        .clock = API_CLOCK_SOURCE_NETWORK,
+    };
+    const ApiStatusNetworkStation station = {
+        .configured = true,
+        .connected = true,
+        .ssid = "layout",
+        .ip = "192.168.1.50",
+        .rssi = -61,
+    };
+    const ApiStatusNetworkAccessPoint access_point = {.active = false};
+    const ApiStatusNetwork network = {.hostname = "loconet-gw", .station = station, .access_point = access_point};
+    const ApiStatusLoconet loconet = {.throttle_id = 0x1234, .has_last_packet_ms = false};
+    const ApiStatus status = {
+        .firmware = firmware,
+        .system = system,
+        .network = network,
+        .loconet = loconet,
+        .clients = 2,
+    };
+    return status;
+}
+
+static cJSON *one(cJSON *const item) {
+    cJSON *const array = cJSON_CreateArray();
+    cJSON_AddItemToArray(array, item);
+    return array;
+}
+
+static cJSON *power_json(const LayoutPower *const power) {
+    ApiPower wire;
+    api_map_power(power, &wire);
+    return api_power_to_json(&wire);
+}
+
+static cJSON *switch_json(const LayoutSwitch *const switch_) {
+    ApiSwitch wire;
+    api_map_switch(switch_, &wire);
+    return api_switch_to_json(&wire);
+}
+
+static cJSON *sensor_json(const LayoutSensor *const sensor) {
+    ApiSensor wire;
+    api_map_sensor(sensor, &wire);
+    return api_sensor_to_json(&wire);
+}
+
+static cJSON *train_json(const Train *const train, const int64_t now_ms) {
+    ApiTrainStatus wire;
+    api_map_train_status(train, now_ms, &wire);
+    return api_train_status_to_json(&wire);
+}
+
+static cJSON *settings_json(const bool saved, const TrainConfig *const config) {
+    const ApiTrainSettings settings = {.saved = saved, .config = *config};
+    return api_train_settings_to_json(&settings);
+}
+
+static void add_event(cJSON *const array, const ApiEvent *const event) {
+    cJSON_AddItemToArray(array, api_event_to_json(event));
+}
+
+static void add_layout_events(cJSON *const array) {
+    ApiEvent event = {.type = API_EVENT_POWER};
+    api_map_power(&state.layout.power, &event.as.power.power);
+    add_event(array, &event);
+    event.type = API_EVENT_SLOT;
+    api_map_slot(&state.layout.slots[3], &event.as.slot.slot);
+    add_event(array, &event);
+    event.type = API_EVENT_SWITCH;
+    api_map_switch(&state.layout.switches[0], &event.as.switch_.switch_);
+    add_event(array, &event);
+    event.type = API_EVENT_SENSOR;
+    api_map_sensor(&state.layout.sensors[0], &event.as.sensor.sensor);
+    add_event(array, &event);
+}
+
+static cJSON *events(const ApiStatus *const status) {
+    cJSON *const array = cJSON_CreateArray();
+    const Packet *const packet = packets_at(&state.packets, 1);
+    ApiEvent event = {.type = API_EVENT_PACKET};
+    api_map_packet(&packet->message, packet->ts_ms, &event.as.packet.packet);
+    add_event(array, &event);
+    event.type = API_EVENT_TRANSMIT;
+    api_map_transmit(&packets_at(&state.packets, 0)->message, LOCONET_TRANSMIT_NO_ECHO, 80, &event.as.transmit);
+    add_event(array, &event);
+    add_layout_events(array);
+    event.type = API_EVENT_THROTTLE;
+    api_map_throttle(&state.throttles.throttles[0], &event.as.throttle.throttle);
+    add_event(array, &event);
+    event.type = API_EVENT_STATUS;
+    event.as.status.status = *status;
+    add_event(array, &event);
+    event.type = API_EVENT_TRAIN;
+    api_map_train_status(&state.train, 80, &event.as.train.train);
+    add_event(array, &event);
+    return array;
+}
+
+static void add_lists(cJSON *const fixtures) {
+    ApiMapSnapshotCursors cursors;
+    const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout);
+    const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles);
+    const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets);
+    cJSON_AddItemToObject(fixtures, "Slot", api_slot_list_to_json(&slots));
+    cJSON_AddItemToObject(fixtures, "Throttle", api_throttle_list_to_json(&throttles));
+    cJSON_AddItemToObject(fixtures, "Packet", api_packet_list_to_json(&packets));
+}
+
+static cJSON *snapshot_json(const ApiStatus *const status) {
+    ApiMapSnapshotCursors cursors;
+    ApiSnapshot snapshot;
+    api_map_snapshot(&state, status, 70, &cursors, &snapshot);
+    return api_snapshot_to_json(&snapshot);
+}
+
+#define FIXTURE_MINUTE (4 * 24 * 60 + 17 * 60 + 5)
+#define FIXTURE_CROSSING_MS 8000
+#define FIXTURE_STEP_LIMIT 64
+
+static const TrainLink fixture_held = {.held = true};
+
+static Train fixture_train(const uint8_t reverse_percent, const int64_t now_ms) {
+    TrainConfig config = state.train.config;
+    config.timetable.reverse_percent = reverse_percent;
+    config.schedule.enabled = true;
+    Train train;
+    train_init(&train, &config, 7);
+    train_tick(&train, now_ms, FIXTURE_MINUTE, fixture_held);
+    return train;
+}
+
+static void start_at(Train *const train, const uint8_t zone, const int64_t now_ms) {
+    train_sensor(train, train->config.zones[zone - 1].sensor, true, now_ms);
+    train_start(train);
+    train_tick(train, now_ms, FIXTURE_MINUTE, fixture_held);
+    train_tick(train, now_ms, FIXTURE_MINUTE, fixture_held);
+}
+
+static bool waiting(const Train *const train) {
+    const bool stopping = train->state == TRAIN_ARRIVING && train->zone == train->plan[0].to;
+    return stopping || train->state == TRAIN_BOARDING;
+}
+
+static int64_t step(Train *const train, const int64_t now_ms) {
+    if (waiting(train)) {
+        const int64_t deadline_ms = train->deadline_ms > now_ms ? train->deadline_ms : now_ms;
+        train_tick(train, deadline_ms, FIXTURE_MINUTE, fixture_held);
+        return deadline_ms;
+    }
+    const int64_t entered_ms = now_ms + FIXTURE_CROSSING_MS;
+    const uint8_t next = train_next_zone(train, train->zone);
+    train_sensor(train, train->config.zones[next - 1].sensor, true, entered_ms);
+    return entered_ms;
+}
+
+static int64_t run_until(Train *const train, const TrainState goal, int64_t now_ms) {
+    for (int i = 0; i < FIXTURE_STEP_LIMIT && train->state != goal; i++) now_ms = step(train, now_ms);
+    return now_ms;
+}
+
+static int64_t run_steps(Train *const train, const int steps, int64_t now_ms) {
+    for (int i = 0; i < steps; i++) now_ms = step(train, now_ms);
+    return now_ms;
+}
+
+static cJSON *train_statuses(void) {
+    cJSON *const array = cJSON_CreateArray();
+    cJSON_AddItemToArray(array, train_json(&state.train, 40000));
+    Train forward = fixture_train(0, 1000);
+    start_at(&forward, 4, 1000);
+    int64_t now_ms = run_steps(&forward, 12, 1000);
+    cJSON_AddItemToArray(array, train_json(&forward, now_ms + 2000));
+    now_ms = run_until(&forward, TRAIN_ARRIVING, now_ms);
+    cJSON_AddItemToArray(array, train_json(&forward, now_ms + 1000));
+    now_ms = run_until(&forward, TRAIN_BOARDING, now_ms);
+    cJSON_AddItemToArray(array, train_json(&forward, forward.deadline_ms - 9000));
+    Train reverse = fixture_train(100, 1000);
+    start_at(&reverse, 2, 1000);
+    now_ms = run_steps(&reverse, 2, 1000);
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
+    train_finish(&reverse, true, now_ms + 500);
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 500));
+    train_tick(&reverse, now_ms + 600000, FIXTURE_MINUTE, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&reverse, now_ms + 600000));
+    Train inactive = fixture_train(0, 1000);
+    train_tick(&inactive, 2000, FIXTURE_MINUTE + 5 * 60, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&inactive, 2000));
+    Train unset = fixture_train(0, 1000);
+    train_tick(&unset, 2000, TRAIN_MINUTE_UNKNOWN, fixture_held);
+    cJSON_AddItemToArray(array, train_json(&unset, 2000));
+    return array;
+}
+
+static cJSON *train_settings(void) {
+    cJSON *const array = cJSON_CreateArray();
+    cJSON_AddItemToArray(array, settings_json(false, &state.train.config));
+    TrainConfig config = state.train.config;
+    config.timetable = (TrainTimetable){
+        .regular_speed = 35,
+        .leisurely_speed = 20,
+        .express_speed = 70,
+        .dwell_min_s = 0,
+        .dwell_max_s = 3600,
+        .reverse_percent = 100,
+        .extra_laps_percent = 0,
+        .extra_laps_max = 3,
+        .pace_percent = 100,
+    };
+    config.schedule.enabled = true;
+    config.schedule.days[0] = (ApiTrainDay){.enabled = true, .start = "22:00", .stop = "01:30"};
+    config.schedule.days[6].enabled = false;
+    strcpy(config.schedule.time_zone, "CST6CDT");
+    config.train.functions[0].lights = false;
+    config.zones_count = 4;
+    cJSON_AddItemToArray(array, settings_json(true, &config));
+    return array;
+}
+
+static cJSON *clock_json(void) {
+    const ApiGatewayClock clock = {
+        .has_time = true,
+        .time = "2026-12-20T17:05:00",
+        .source = API_CLOCK_SOURCE_MANUAL,
+        .settings = api_time_settings_default,
+    };
+    return api_gateway_clock_to_json(&clock);
+}
+
+int main(void) {
+    build_layout();
+    build_throttles();
+    const ApiStatus status = example_status();
+    cJSON *const fixtures = cJSON_CreateObject();
+    cJSON_AddItemToObject(fixtures, "Power", one(power_json(&state.layout.power)));
+    cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));
+    cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));
+    add_lists(fixtures);
+    cJSON_AddItemToObject(fixtures, "Status", one(api_status_to_json(&status)));
+    cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
+    cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
+    cJSON_AddItemToObject(fixtures, "GatewayClock", one(clock_json()));
+    cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
+    cJSON_AddItemToObject(fixtures, "Event", events(&status));
+    char *const text = cJSON_Print(fixtures);
+    puts(text);
+    free(text);
+    cJSON_Delete(fixtures);
+    return 0;
+}

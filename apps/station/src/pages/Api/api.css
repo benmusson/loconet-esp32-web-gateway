@@ -1,0 +1,260 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.api-intro h2 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  line-height: 30px;
+}
+
+.api-intro p {
+  max-width: 72ch;
+  margin: 6px 0 0;
+}
+
+.api-summary {
+  font-size: 15px;
+}
+
+.api-operations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.api-operation {
+  --method: var(--ui-muted-foreground);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-card);
+}
+
+.api-operation[data-method="get"] {
+  --method: var(--ui-info);
+}
+
+.api-operation[data-method="post"] {
+  --method: var(--ui-success);
+}
+
+.api-operation[data-method="put"],
+.api-operation[data-method="patch"] {
+  --method: var(--ui-warning);
+}
+
+.api-operation[data-method="delete"] {
+  --method: var(--ui-danger);
+}
+
+.api-operation > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-lg);
+  cursor: pointer;
+}
+
+.api-operation > summary:hover {
+  background: var(--ui-muted);
+}
+
+.api-method {
+  min-width: 56px;
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in oklab, var(--method) 15%, transparent);
+  color: var(--method);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.api-path {
+  font-weight: 600;
+}
+
+.api-operation-summary {
+  color: var(--ui-muted-foreground);
+}
+
+.api-operation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 14px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.api-operation-body h4 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+
+.api-operation-body p {
+  max-width: 72ch;
+  margin: 8px 0 0;
+}
+
+.api-properties,
+.api-responses {
+  margin: 4px 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.api-properties li,
+.api-responses li {
+  margin: 4px 0;
+}
+
+.api-responses {
+  padding-left: 0;
+  list-style: none;
+}
+
+.api-status {
+  font-family: var(--ui-font-mono);
+  font-weight: 700;
+}
+
+.api-status[data-class="2"],
+.api-status[data-class="1"] {
+  color: var(--ui-success);
+}
+
+.api-status[data-class="4"],
+.api-status[data-class="5"] {
+  color: var(--ui-danger);
+}
+
+.api-type {
+  color: var(--ui-info);
+  font-family: var(--ui-font-mono);
+  font-size: 12px;
+}
+
+.api-enum {
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-muted);
+}
+
+.api-description {
+  color: var(--ui-muted-foreground);
+}
+
+.api-ref {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.api-ref-summary {
+  cursor: pointer;
+}
+
+.api-body {
+  margin-left: 4px;
+}
+
+.api-version {
+  padding: 1px 8px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-muted);
+  color: var(--ui-muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.api-machine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-muted-foreground);
+}
+
+.api-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.api-index {
+  position: sticky;
+  top: calc(var(--station-header-height) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.api-index ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.api-index a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-muted-foreground);
+  font-weight: 500;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+
+.api-index a:hover {
+  background: var(--ui-muted);
+  color: var(--ui-foreground);
+}
+
+.api-count {
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.api-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.api-group {
+  scroll-margin-top: calc(var(--station-header-height) + 16px);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+.api-group .ui-section-title {
+  text-transform: capitalize;
+}
+
+@media (max-width: 1099px) {
+  .api-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .api-index {
+    position: static;
+  }
+
+  .api-index ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .api-index a {
+    gap: 6px;
+    border: 1px solid var(--ui-border);
+  }
+}
