@@ -1,29 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Navigate, type RouteObject } from 'react-router'
 
+import ApiPage from '../../../pages/Api'
+import LayoutPage from '../../../pages/Layout'
+import MonitorPage from '../../../pages/Monitor'
 import OverviewPage from '../../../pages/Overview'
+import SystemPage from '../../../pages/System'
+import ThrottlesPage from '../../../pages/Throttles'
+import TrainPage from '../../../pages/Train'
 import App from '../components/App'
 
-const pages = {
-  throttles: () => import('../../../pages/Throttles'),
-  train: () => import('../../../pages/Train'),
-  layout: () => import('../../../pages/Layout'),
-  monitor: () => import('../../../pages/Monitor'),
-  system: () => import('../../../pages/System'),
-  api: () => import('../../../pages/Api'),
-}
-
-function lazyPage(id: keyof typeof pages): RouteObject {
-  return {
-    id,
-    path: id,
-    lazy: async () => ({ Component: (await pages[id]()).default }),
-  }
-}
-
 /**
- * The Command Station's routes: the overview at the root and one route for each other page, each
- * loaded on first use.
+ * The Command Station's routes: the overview at the root and one route for each other page. The
+ * pages are in the main bundle, in the order their styles cascade.
  */
 export const routes: RouteObject[] = [
   {
@@ -32,18 +21,13 @@ export const routes: RouteObject[] = [
     Component: App,
     children: [
       { id: 'overview', index: true, Component: OverviewPage },
-      lazyPage('throttles'),
-      lazyPage('train'),
-      lazyPage('layout'),
-      lazyPage('monitor'),
-      lazyPage('system'),
-      lazyPage('api'),
+      { id: 'throttles', path: 'throttles', Component: ThrottlesPage },
+      { id: 'train', path: 'train', Component: TrainPage },
+      { id: 'layout', path: 'layout', Component: LayoutPage },
+      { id: 'monitor', path: 'monitor', Component: MonitorPage },
+      { id: 'system', path: 'system', Component: SystemPage },
+      { id: 'api', path: 'api', Component: ApiPage },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
 ]
-
-/** Load every page ahead of time, so each opens without waiting. */
-export function preloadPages(): void {
-  for (const load of Object.values(pages)) load()
-}

@@ -23,10 +23,10 @@
   transition: translate var(--ui-duration-quick) var(--ui-ease-out);
 }
 
-[data-selected] > .ui-row-body > .ui-switch-track {
+[data-selected] .ui-switch-track {
   background: var(--ui-switch-on, var(--ui-primary));
 }
 
-[data-selected] > .ui-row-body > .ui-switch-track > .ui-switch-thumb {
+[data-selected] .ui-switch-thumb {
   translate: 20px 0;
 }

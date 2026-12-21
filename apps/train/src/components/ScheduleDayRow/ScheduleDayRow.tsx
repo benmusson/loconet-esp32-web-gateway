@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainDay } from '@loconet-web-gateway/api'
+import { Switch } from '@loconet-web-gateway/ui'
 import './scheduleDayRow.css'
 
 export interface ScheduleDayRowProps {
@@ -69,18 +70,12 @@ export default function ScheduleDayRow({
             )}
             {error && <span className="ui-row-error">{error}</span>}
           </span>
-          <button
-            type="button"
-            role="switch"
+          <Switch
             className="schedule-day-switch"
-            aria-checked={day.enabled}
-            aria-label={`${name} enabled`}
-            onClick={() => onChange({ ...day, enabled: !day.enabled })}
-          >
-            <span className="ui-switch-track" aria-hidden>
-              <span className="ui-switch-thumb" />
-            </span>
-          </button>
+            label={`${name} enabled`}
+            checked={day.enabled}
+            onCheckedChange={(enabled) => onChange({ ...day, enabled })}
+          />
         </span>
       </div>
     </li>

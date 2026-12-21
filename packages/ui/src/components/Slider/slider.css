@@ -22,8 +22,8 @@
 }
 
 .ui-slider-track {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  height: 100%;
 }
 
 .ui-slider-track::before {

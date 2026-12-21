@@ -14,10 +14,10 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 
 import { THEME_KEY } from './features/shell/components/App'
-import { preloadPages, routes } from './features/shell/routes'
+import { routes } from './features/shell/routes'
 import { dispatch, openApiQuery, queryClient } from './store'
 
-const PRELOAD_AFTER_MS = 1_500
+const PREFETCH_AFTER_MS = 1_500
 
 initTheme(THEME_KEY, EXTRA_THEMES)
 connectLive({ client: queryClient, dispatch })
@@ -37,7 +37,4 @@ if (root) {
     </StrictMode>
   )
 }
-setTimeout(() => {
-  preloadPages()
-  queryClient.prefetchQuery(openApiQuery)
-}, PRELOAD_AFTER_MS)
+setTimeout(() => queryClient.prefetchQuery(openApiQuery), PREFETCH_AFTER_MS)
