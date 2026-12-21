@@ -25,7 +25,7 @@
     },
     {
       "name": "train",
-      "description": "One train running a loop of block-detected zones: a timetable between stations, stall detection and opening hours."
+      "description": "One train running a loop of block-detected zones: a timetable between stations, stall detection and a weekly schedule."
     },
     {
       "name": "events",
@@ -909,7 +909,7 @@
         "tags": [
           "train"
         ],
-        "summary": "The train, its zones, timetable and hours",
+        "summary": "The train, its zones, timetable and schedule",
         "operationId": "getTrainSettings",
         "responses": {
           "200": {
@@ -928,7 +928,7 @@
         "tags": [
           "train"
         ],
-        "summary": "Save the train, its zones, timetable and hours",
+        "summary": "Save the train, its zones, timetable and schedule",
         "description": "Takes effect at once and is kept across restarts. A running train is stopped first.",
         "operationId": "setTrainSettings",
         "requestBody": {
@@ -2542,19 +2542,19 @@
         ]
       },
       "TrainDay": {
-        "description": "One day’s hours. A closing time at or before the opening time is after midnight, in the next day’s early hours.",
+        "description": "One day’s schedule. A stop time at or before the start time is after midnight, in the next day’s early hours.",
         "type": "object",
         "required": [
           "enabled",
-          "open",
-          "close"
+          "start",
+          "stop"
         ],
         "properties": {
           "enabled": {
             "default": true,
             "type": "boolean"
           },
-          "open": {
+          "start": {
             "minLength": 5,
             "maxLength": 5,
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
@@ -2562,7 +2562,7 @@
             "type": "string",
             "default": "17:00"
           },
-          "close": {
+          "stop": {
             "minLength": 5,
             "maxLength": 5,
             "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
@@ -2572,8 +2572,8 @@
           }
         }
       },
-      "TrainHours": {
-        "description": "On each day that is on, the timetable starts at opening time and finishes at the next station at closing time.",
+      "TrainSchedule": {
+        "description": "On each enabled day, the timetable starts at the start time and finishes at the next station at the stop time.",
         "type": "object",
         "required": [
           "enabled",
@@ -2583,7 +2583,7 @@
         "properties": {
           "enabled": {
             "default": false,
-            "description": "Run on a schedule: start and finish by the days’ hours.",
+            "description": "Start and stop the timetable at the times of each enabled day.",
             "type": "boolean"
           },
           "days": {
@@ -2592,38 +2592,38 @@
             "default": [
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               },
               {
                 "enabled": true,
-                "open": "17:00",
-                "close": "21:00"
+                "start": "17:00",
+                "stop": "21:00"
               }
             ],
             "description": "Monday to Sunday.",
@@ -2647,7 +2647,7 @@
           "train",
           "zones",
           "timetable",
-          "hours"
+          "schedule"
         ],
         "properties": {
           "train": {
@@ -2731,8 +2731,8 @@
           "timetable": {
             "$ref": "#/components/schemas/TrainTimetable"
           },
-          "hours": {
-            "$ref": "#/components/schemas/TrainHours"
+          "schedule": {
+            "$ref": "#/components/schemas/TrainSchedule"
           }
         }
       },
@@ -2887,7 +2887,7 @@
           }
         }
       },
-      "TrainOpening": {
+      "TrainStart": {
         "type": "object",
         "required": [
           "day",
@@ -2923,7 +2923,7 @@
           "zones",
           "running_ms",
           "message",
-          "hours",
+          "schedule",
           "time",
           "day"
         ],
@@ -3091,36 +3091,36 @@
               }
             ]
           },
-          "hours": {
+          "schedule": {
             "type": "object",
             "required": [
-              "scheduled",
-              "open",
-              "opens",
-              "closes"
+              "enabled",
+              "active",
+              "starts",
+              "stops"
             ],
             "properties": {
-              "scheduled": {
-                "description": "Hours are enabled and the gateway knows the time.",
+              "enabled": {
+                "description": "The schedule is on and the gateway knows the time.",
                 "type": "boolean"
               },
-              "open": {
-                "description": "The current time is between a day’s opening and closing.",
+              "active": {
+                "description": "The current time is between a day’s start and stop.",
                 "type": "boolean"
               },
-              "opens": {
-                "description": "The next opening while scheduled and closed. Null while open, or with no day on.",
+              "starts": {
+                "description": "The next start while the schedule is enabled and not active. Null while active, or with no day enabled.",
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/TrainOpening"
+                    "$ref": "#/components/schemas/TrainStart"
                   },
                   {
                     "type": "null"
                   }
                 ]
               },
-              "closes": {
-                "description": "When the current opening closes. Null while closed.",
+              "stops": {
+                "description": "When the active window stops. Null while not active.",
                 "anyOf": [
                   {
                     "minLength": 5,

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
+/* Input sha256: 9da4788daeb88d20df7bf85ba02a8aa2a59930103615fac7c25b2785183b4c3f */
 
 #include "api_types.h"
 
@@ -1114,66 +1114,66 @@ static const ApiCodecEnum api_weekday_enum = {
     .count = API_WEEKDAY_COUNT,
 };
 
-static const ApiCodecField api_train_opening_fields[] = {
+static const ApiCodecField api_train_start_fields[] = {
     {
         .name = "day",
         .kind = API_CODEC_ENUM,
-        API_CODEC_MEMBER(ApiTrainOpening, day),
+        API_CODEC_MEMBER(ApiTrainStart, day),
         .rule.enumeration = &api_weekday_enum,
     },
     {
         .name = "time",
         .kind = API_CODEC_TEXT,
-        API_CODEC_MEMBER(ApiTrainOpening, time),
+        API_CODEC_MEMBER(ApiTrainStart, time),
     },
 };
 
-static const ApiCodecType api_train_opening_codec = {
-    .fields = api_train_opening_fields,
-    .field_count = sizeof(api_train_opening_fields) / sizeof(api_train_opening_fields[0]),
-    .size = sizeof(ApiTrainOpening),
+static const ApiCodecType api_train_start_codec = {
+    .fields = api_train_start_fields,
+    .field_count = sizeof(api_train_start_fields) / sizeof(api_train_start_fields[0]),
+    .size = sizeof(ApiTrainStart),
 };
 
-cJSON *api_train_opening_to_json(const ApiTrainOpening *const value) {
-    return api_codec_encode(&api_train_opening_codec, value);
+cJSON *api_train_start_to_json(const ApiTrainStart *const value) {
+    return api_codec_encode(&api_train_start_codec, value);
 }
 
-static const ApiCodecField api_train_status_hours_fields[] = {
+static const ApiCodecField api_train_status_schedule_fields[] = {
     {
-        .name = "scheduled",
+        .name = "enabled",
         .kind = API_CODEC_BOOL,
-        API_CODEC_MEMBER(ApiTrainStatusHours, scheduled),
+        API_CODEC_MEMBER(ApiTrainStatusSchedule, enabled),
     },
     {
-        .name = "open",
+        .name = "active",
         .kind = API_CODEC_BOOL,
-        API_CODEC_MEMBER(ApiTrainStatusHours, open),
+        API_CODEC_MEMBER(ApiTrainStatusSchedule, active),
     },
     {
-        .name = "opens",
+        .name = "starts",
         .kind = API_CODEC_OBJECT,
         .flags = API_CODEC_NULLABLE,
-        API_CODEC_MEMBER(ApiTrainStatusHours, opens),
-        .has_offset = offsetof(ApiTrainStatusHours, has_opens),
-        .rule.type = &api_train_opening_codec,
+        API_CODEC_MEMBER(ApiTrainStatusSchedule, starts),
+        .has_offset = offsetof(ApiTrainStatusSchedule, has_starts),
+        .rule.type = &api_train_start_codec,
     },
     {
-        .name = "closes",
+        .name = "stops",
         .kind = API_CODEC_TEXT,
         .flags = API_CODEC_NULLABLE,
-        API_CODEC_MEMBER(ApiTrainStatusHours, closes),
-        .has_offset = offsetof(ApiTrainStatusHours, has_closes),
+        API_CODEC_MEMBER(ApiTrainStatusSchedule, stops),
+        .has_offset = offsetof(ApiTrainStatusSchedule, has_stops),
     },
 };
 
-static const ApiCodecType api_train_status_hours_codec = {
-    .fields = api_train_status_hours_fields,
-    .field_count = sizeof(api_train_status_hours_fields) / sizeof(api_train_status_hours_fields[0]),
-    .size = sizeof(ApiTrainStatusHours),
+static const ApiCodecType api_train_status_schedule_codec = {
+    .fields = api_train_status_schedule_fields,
+    .field_count = sizeof(api_train_status_schedule_fields) / sizeof(api_train_status_schedule_fields[0]),
+    .size = sizeof(ApiTrainStatusSchedule),
 };
 
-cJSON *api_train_status_hours_to_json(const ApiTrainStatusHours *const value) {
-    return api_codec_encode(&api_train_status_hours_codec, value);
+cJSON *api_train_status_schedule_to_json(const ApiTrainStatusSchedule *const value) {
+    return api_codec_encode(&api_train_status_schedule_codec, value);
 }
 
 static const ApiCodecArray api_train_status_functions_array = {
@@ -1284,10 +1284,10 @@ static const ApiCodecField api_train_status_fields[] = {
         .has_offset = offsetof(ApiTrainStatus, has_message),
     },
     {
-        .name = "hours",
+        .name = "schedule",
         .kind = API_CODEC_OBJECT,
-        API_CODEC_MEMBER(ApiTrainStatus, hours),
-        .rule.type = &api_train_status_hours_codec,
+        API_CODEC_MEMBER(ApiTrainStatus, schedule),
+        .rule.type = &api_train_status_schedule_codec,
     },
     {
         .name = "time",
@@ -1661,25 +1661,25 @@ static const ApiCodecField api_train_day_fields[] = {
         API_CODEC_MEMBER(ApiTrainDay, enabled),
     },
     {
-        .name = "open",
+        .name = "start",
         .kind = API_CODEC_TEXT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainDay, open),
+        API_CODEC_MEMBER(ApiTrainDay, start),
         .rule.text = &api_text_5_clock_time,
     },
     {
-        .name = "close",
+        .name = "stop",
         .kind = API_CODEC_TEXT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainDay, close),
+        API_CODEC_MEMBER(ApiTrainDay, stop),
         .rule.text = &api_text_5_clock_time,
     },
 };
 
 const ApiTrainDay api_train_day_default = {
     .enabled = true,
-    .open = "17:00",
-    .close = "21:00",
+    .start = "17:00",
+    .stop = "21:00",
 };
 
 static const ApiCodecType api_train_day_codec = {
@@ -1701,95 +1701,95 @@ bool api_train_day_from_json_lenient(const cJSON *const json, ApiTrainDay *const
     return api_codec_decode(&api_train_day_codec, json, out, API_CODEC_LENIENT, error);
 }
 
-static const ApiCodecArray api_train_hours_days_array = {
+static const ApiCodecArray api_train_schedule_days_array = {
     .min_items = 7,
     .max_items = 7,
 };
 
-static const ApiCodecField api_train_hours_fields[] = {
+static const ApiCodecField api_train_schedule_fields[] = {
     {
         .name = "enabled",
         .kind = API_CODEC_BOOL,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainHours, enabled),
+        API_CODEC_MEMBER(ApiTrainSchedule, enabled),
     },
     {
         .name = "days",
         .kind = API_CODEC_OBJECT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_ITEMS(ApiTrainHours, days),
-        .array = &api_train_hours_days_array,
+        API_CODEC_ITEMS(ApiTrainSchedule, days),
+        .array = &api_train_schedule_days_array,
         .rule.type = &api_train_day_codec,
     },
     {
         .name = "time_zone",
         .kind = API_CODEC_TEXT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainHours, time_zone),
+        API_CODEC_MEMBER(ApiTrainSchedule, time_zone),
         .rule.text = &api_text_1,
     },
 };
 
-const ApiTrainHours api_train_hours_default = {
+const ApiTrainSchedule api_train_schedule_default = {
     .enabled = false,
     .days =
         {
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
             {
                 .enabled = true,
-                .open = "17:00",
-                .close = "21:00",
+                .start = "17:00",
+                .stop = "21:00",
             },
         },
     .time_zone = "UTC0",
 };
 
-static const ApiCodecType api_train_hours_codec = {
-    .fields = api_train_hours_fields,
-    .field_count = sizeof(api_train_hours_fields) / sizeof(api_train_hours_fields[0]),
-    .size = sizeof(ApiTrainHours),
-    .defaults = &api_train_hours_default,
+static const ApiCodecType api_train_schedule_codec = {
+    .fields = api_train_schedule_fields,
+    .field_count = sizeof(api_train_schedule_fields) / sizeof(api_train_schedule_fields[0]),
+    .size = sizeof(ApiTrainSchedule),
+    .defaults = &api_train_schedule_default,
 };
 
-cJSON *api_train_hours_to_json(const ApiTrainHours *const value) {
-    return api_codec_encode(&api_train_hours_codec, value);
+cJSON *api_train_schedule_to_json(const ApiTrainSchedule *const value) {
+    return api_codec_encode(&api_train_schedule_codec, value);
 }
 
-bool api_train_hours_from_json(const cJSON *const json, ApiTrainHours *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_hours_codec, json, out, API_CODEC_STRICT, error);
+bool api_train_schedule_from_json(const cJSON *const json, ApiTrainSchedule *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_schedule_codec, json, out, API_CODEC_STRICT, error);
 }
 
-bool api_train_hours_from_json_lenient(const cJSON *const json, ApiTrainHours *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_hours_codec, json, out, API_CODEC_LENIENT, error);
+bool api_train_schedule_from_json_lenient(const cJSON *const json, ApiTrainSchedule *const out, ApiError *const error) {
+    return api_codec_decode(&api_train_schedule_codec, json, out, API_CODEC_LENIENT, error);
 }
 
 static const ApiCodecArray api_train_config_zones_array = {
@@ -1823,11 +1823,11 @@ static const ApiCodecField api_train_config_fields[] = {
         .rule.type = &api_train_timetable_codec,
     },
     {
-        .name = "hours",
+        .name = "schedule",
         .kind = API_CODEC_OBJECT,
         .flags = API_CODEC_DEFAULTED,
-        API_CODEC_MEMBER(ApiTrainConfig, hours),
-        .rule.type = &api_train_hours_codec,
+        API_CODEC_MEMBER(ApiTrainConfig, schedule),
+        .rule.type = &api_train_schedule_codec,
     },
 };
 
@@ -1927,45 +1927,45 @@ const ApiTrainConfig api_train_config_default = {
             .extra_laps_max = 2,
             .pace_percent = 50,
         },
-    .hours =
+    .schedule =
         {
             .enabled = false,
             .days =
                 {
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                     {
                         .enabled = true,
-                        .open = "17:00",
-                        .close = "21:00",
+                        .start = "17:00",
+                        .stop = "21:00",
                     },
                 },
             .time_zone = "UTC0",

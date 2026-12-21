@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
+/* Input sha256: 9da4788daeb88d20df7bf85ba02a8aa2a59930103615fac7c25b2785183b4c3f */
 
 #include "api_routes.h"
 
@@ -13,7 +13,7 @@
 #define API_ACQUIRE_THROTTLE_BODY_LIMIT 256
 #define API_DRIVE_THROTTLE_BODY_LIMIT 764
 #define API_DRIVE_TRAIN_BODY_LIMIT 720
-#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8788
+#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8794
 #define API_SET_NETWORK_BODY_LIMIT 1616
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816

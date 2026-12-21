@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
+/* Input sha256: 9da4788daeb88d20df7bf85ba02a8aa2a59930103615fac7c25b2785183b4c3f */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -92,11 +92,11 @@ esp_err_t api_finish_train_accepted(httpd_req_t *req, const ApiTrainStatus *body
 esp_err_t api_stop_train(httpd_req_t *req);
 esp_err_t api_stop_train_accepted(httpd_req_t *req, const ApiTrainStatus *body);
 
-/** @brief GET /api/train/settings: The train, its zones, timetable and hours. */
+/** @brief GET /api/train/settings: The train, its zones, timetable and schedule. */
 esp_err_t api_get_train_settings(httpd_req_t *req);
 esp_err_t api_get_train_settings_ok(httpd_req_t *req, const ApiTrainSettings *body);
 
-/** @brief PUT /api/train/settings: Save the train, its zones, timetable and hours. */
+/** @brief PUT /api/train/settings: Save the train, its zones, timetable and schedule. */
 esp_err_t api_set_train_settings(httpd_req_t *req, const ApiTrainConfig *body);
 esp_err_t api_set_train_settings_ok(httpd_req_t *req, const ApiTrainSettings *body);
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8fbcc80b77ead48367d9ee09c5a8960f94333eacb6c6b2fd512f322b870ed4e0 */
+/* Input sha256: 9da4788daeb88d20df7bf85ba02a8aa2a59930103615fac7c25b2785183b4c3f */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -494,28 +494,30 @@ typedef enum ApiWeekday {
 
 extern const char *const api_weekday_names[API_WEEKDAY_COUNT];
 
-typedef struct ApiTrainOpening {
+typedef struct ApiTrainStart {
     ApiWeekday day;
     /** @brief Local time as HH:MM. */
     char time[6];
-} ApiTrainOpening;
+} ApiTrainStart;
 
-cJSON *api_train_opening_to_json(const ApiTrainOpening *value);
+cJSON *api_train_start_to_json(const ApiTrainStart *value);
 
-typedef struct ApiTrainStatusHours {
-    /** @brief Hours are enabled and the gateway knows the time. */
-    bool scheduled;
-    /** @brief The current time is between a day’s opening and closing. */
-    bool open;
-    bool has_opens;
-    /** @brief The next opening while scheduled and closed. Null while open, or with no day on. */
-    ApiTrainOpening opens;
-    bool has_closes;
-    /** @brief When the current opening closes. Null while closed. */
-    char closes[6];
-} ApiTrainStatusHours;
+typedef struct ApiTrainStatusSchedule {
+    /** @brief The schedule is on and the gateway knows the time. */
+    bool enabled;
+    /** @brief The current time is between a day’s start and stop. */
+    bool active;
+    bool has_starts;
+    /**
+     * @brief The next start while the schedule is enabled and not active. Null while active, or with no day enabled.
+     */
+    ApiTrainStart starts;
+    bool has_stops;
+    /** @brief When the active window stops. Null while not active. */
+    char stops[6];
+} ApiTrainStatusSchedule;
 
-cJSON *api_train_status_hours_to_json(const ApiTrainStatusHours *value);
+cJSON *api_train_status_schedule_to_json(const ApiTrainStatusSchedule *value);
 
 typedef struct ApiTrainStatus {
     /**
@@ -556,7 +558,7 @@ typedef struct ApiTrainStatus {
     bool has_message;
     /** @brief Why the train stopped or what it is doing, in plain words. */
     char message[96];
-    ApiTrainStatusHours hours;
+    ApiTrainStatusSchedule schedule;
     bool has_time;
     /** @brief The gateway’s local time, once its clock is set. */
     char time[6];
@@ -674,15 +676,14 @@ bool api_train_timetable_from_json(const cJSON *json, ApiTrainTimetable *out, Ap
 bool api_train_timetable_from_json_lenient(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
 
 /**
- * @brief One day’s hours. A closing time at or before the opening time is after midnight, in the next day’s early
- * hours.
+ * @brief One day’s schedule. A stop time at or before the start time is after midnight, in the next day’s early hours.
  */
 typedef struct ApiTrainDay {
     bool enabled;
     /** @brief Local time as HH:MM. */
-    char open[6];
+    char start[6];
     /** @brief Local time as HH:MM. */
-    char close[6];
+    char stop[6];
 } ApiTrainDay;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
@@ -696,26 +697,26 @@ bool api_train_day_from_json(const cJSON *json, ApiTrainDay *out, ApiError *erro
 bool api_train_day_from_json_lenient(const cJSON *json, ApiTrainDay *out, ApiError *error);
 
 /**
- * @brief On each day that is on, the timetable starts at opening time and finishes at the next station at closing time.
+ * @brief On each enabled day, the timetable starts at the start time and finishes at the next station at the stop time.
  */
-typedef struct ApiTrainHours {
-    /** @brief Run on a schedule: start and finish by the days’ hours. */
+typedef struct ApiTrainSchedule {
+    /** @brief Start and stop the timetable at the times of each enabled day. */
     bool enabled;
     /** @brief Monday to Sunday. */
     ApiTrainDay days[7];
     /** @brief A POSIX TZ string, such as CST6CDT,M3.2.0,M11.1.0. */
     char time_zone[48];
-} ApiTrainHours;
+} ApiTrainSchedule;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiTrainHours api_train_hours_default;
+extern const ApiTrainSchedule api_train_schedule_default;
 
-cJSON *api_train_hours_to_json(const ApiTrainHours *value);
+cJSON *api_train_schedule_to_json(const ApiTrainSchedule *value);
 
-bool api_train_hours_from_json(const cJSON *json, ApiTrainHours *out, ApiError *error);
+bool api_train_schedule_from_json(const cJSON *json, ApiTrainSchedule *out, ApiError *error);
 
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_hours_from_json_lenient(const cJSON *json, ApiTrainHours *out, ApiError *error);
+bool api_train_schedule_from_json_lenient(const cJSON *json, ApiTrainSchedule *out, ApiError *error);
 
 typedef struct ApiTrainConfig {
     ApiTrainLoco train;
@@ -723,7 +724,7 @@ typedef struct ApiTrainConfig {
     ApiTrainZone zones[8];
     size_t zones_count;
     ApiTrainTimetable timetable;
-    ApiTrainHours hours;
+    ApiTrainSchedule schedule;
 } ApiTrainConfig;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
