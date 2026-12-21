@@ -22,16 +22,20 @@ function position(time: number, damping: number, omega: number): number {
 }
 
 function settleTime(damping: number, omega: number): number {
-  return -Math.log(SETTLED) / (Math.min(damping, 1) * omega)
+  const envelope = -Math.log(SETTLED) / (Math.min(damping, 1) * omega)
+  if (damping < 1) return envelope
+  let time = envelope
+  while (1 - position(time, damping, omega) > SETTLED) time += envelope / STEPS
+  return time
 }
 
 /**
  * A spring as a CSS `linear()` easing and the time it takes to settle, for transitions and the
  * Web Animations API.
  * @param response Roughly how long one swing takes, in seconds, as SwiftUI's springs.
- * @param damping 1 settles without overshoot; lower values bounce a little.
+ * @param damping 1 settles without overshoot, as iOS sheets do; lower values bounce a little.
  */
-export default function springEasing(response = 0.35, damping = 0.85): Spring {
+export default function springEasing(response = 0.35, damping = 1): Spring {
   const omega = (2 * Math.PI) / response
   const total = settleTime(damping, omega)
   const stops = Array.from({ length: STEPS + 1 }, (_, step) => {

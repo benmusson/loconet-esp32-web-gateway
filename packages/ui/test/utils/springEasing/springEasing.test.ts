@@ -21,8 +21,11 @@ describe('springEasing', () => {
   it('never overshoots when critically damped', () => {
     expect(Math.max(...stops(springEasing(0.35, 1).easing))).toBe(1)
   })
+  it('reaches its target before the last stop when critically damped', () => {
+    expect(stops(springEasing(0.35, 1).easing).at(-2)).toBeGreaterThan(0.998)
+  })
   it('settles in about the time a sheet takes', () => {
-    const { durationMs } = springEasing(0.35, 0.85)
+    const { durationMs } = springEasing(0.35, 1)
     expect(durationMs).toBeGreaterThan(300)
     expect(durationMs).toBeLessThan(900)
   })

@@ -13,7 +13,7 @@ import sheetOffset from '../../utils/sheetOffset'
 import springEasing from '../../utils/springEasing'
 import useMediaQuery from '../useMediaQuery'
 
-const SPRING = springEasing(0.35, 0.85)
+const SPRING = springEasing(0.35, 1)
 const FADE_MS = 220
 const SLOP = 8
 const NO_DRAG = 'input, textarea, select, [data-sheet-no-drag]'
