@@ -43,10 +43,7 @@ export default function ClockDetail() {
   return (
     <>
       <ErrorText error={action.error} />
-      <List
-        header="Gateway clock"
-        footer="Times are in the time zone of the schedule."
-      >
+      <List header="Gateway clock">
         <Row label="Time" value={reading.time} />
         <Row label="Set from" value={reading.source} />
         <Row

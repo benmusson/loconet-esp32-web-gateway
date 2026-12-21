@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainDay } from '@loconet-web-gateway/api'
-import { Switch } from '@loconet-web-gateway/ui'
+import { Switch, TimeField } from '@loconet-web-gateway/ui'
 import './scheduleDayRow.css'
 
 export interface ScheduleDayRowProps {
@@ -8,26 +8,6 @@ export interface ScheduleDayRowProps {
   day: TrainDay
   error?: string
   onChange: (day: TrainDay) => void
-}
-
-interface TimeChipProps {
-  label: string
-  value: string
-  invalid: boolean
-  onChange: (value: string) => void
-}
-
-function TimeChip({ label, value, invalid, onChange }: TimeChipProps) {
-  return (
-    <input
-      className="schedule-day-time"
-      type="time"
-      aria-label={label}
-      aria-invalid={invalid ? true : undefined}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
-  )
 }
 
 /**
@@ -50,14 +30,13 @@ export default function ScheduleDayRow({
             <span className="ui-row-label">{name}</span>
             {day.enabled ? (
               <span className="schedule-day-times">
-                <TimeChip
+                <TimeField
                   label={`${name} start`}
                   value={day.start}
-                  invalid={false}
                   onChange={(start) => onChange({ ...day, start })}
                 />
                 <span className="schedule-day-to">to</span>
-                <TimeChip
+                <TimeField
                   label={`${name} stop`}
                   value={day.stop}
                   invalid={Boolean(error)}

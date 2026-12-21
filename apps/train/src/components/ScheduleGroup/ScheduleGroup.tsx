@@ -5,7 +5,6 @@ import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
 
 import replaceAt from '../../utils/replaceAt'
 import sameTimesEveryDay from '../../utils/sameTimesEveryDay'
-import timeZoneChoices from '../../utils/timeZoneChoices'
 import type { ConfigErrors } from '../../utils/validateConfig'
 import ScheduleDayRow from '../ScheduleDayRow'
 
@@ -17,9 +16,7 @@ export interface ScheduleGroupProps {
 }
 
 function hasDayErrors(errors: ConfigErrors): boolean {
-  return Object.keys(errors).some(
-    (path) => path.startsWith('schedule.days.') || path === 'schedule.time_zone'
-  )
+  return Object.keys(errors).some((path) => path.startsWith('schedule.days.'))
 }
 
 function isSameEveryDay(schedule: TrainSchedule): boolean {
@@ -31,8 +28,8 @@ function isSameEveryDay(schedule: TrainSchedule): boolean {
 
 /**
  * The train's schedule as a list: a switch to run on a schedule, then, while it is on, each day
- * from Monday with its own start and stop times and a switch, a way to give every day the same
- * times, and the time zone.
+ * from Monday with its own start and stop times and a switch, and a way to give every day the
+ * same times. The times are in the time zone set with the clock.
  */
 export default function ScheduleGroup({
   schedule,
@@ -77,21 +74,6 @@ export default function ScheduleGroup({
               onClick={() => onChange(sameTimesEveryDay(schedule))}
             />
           )}
-          <Row label="Time zone" field error={errors['schedule.time_zone']}>
-            <select
-              className="ui-row-select"
-              value={schedule.time_zone}
-              onChange={(event) =>
-                onChange({ ...schedule, time_zone: event.target.value })
-              }
-            >
-              {timeZoneChoices(schedule.time_zone).map((choice) => (
-                <option key={choice.value} value={choice.value}>
-                  {choice.label}
-                </option>
-              ))}
-            </select>
-          </Row>
         </>
       )}
     </List>

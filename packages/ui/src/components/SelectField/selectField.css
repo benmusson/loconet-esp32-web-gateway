@@ -1,0 +1,89 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--ui-control-sm);
+  margin: 0;
+  padding: 0 22px 0 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right center;
+  color: var(--ui-muted-foreground);
+  font: inherit;
+  font-size: max(16px, var(--ui-text-body));
+  text-align: right;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-select:focus-visible {
+  outline: none;
+}
+
+button.ui-select:is(:focus-visible, [data-open]) {
+  color: var(--ui-foreground);
+}
+
+.ui-select-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-popover-underlay {
+  position: fixed;
+  inset: 0;
+}
+
+.ui-popover {
+  z-index: 100;
+  box-sizing: border-box;
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 32px));
+  overflow-y: auto;
+  border: 0.5px solid var(--ui-material-edge, var(--ui-border));
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-card);
+  box-shadow: var(--ui-elevation-2);
+  color: var(--ui-foreground);
+  overscroll-behavior: contain;
+}
+
+.ui-listbox {
+  margin: 0;
+  padding: var(--ui-space-1);
+  list-style: none;
+  outline: none;
+}
+
+.ui-listbox-option {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-height: 36px;
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  font-size: var(--ui-text-callout);
+  line-height: var(--ui-leading-callout);
+  outline: none;
+  cursor: default;
+}
+
+.ui-listbox-option[data-focused] {
+  background: var(--ui-fill);
+}
+
+.ui-listbox-option[data-selected] {
+  color: var(--ui-highlight);
+}
+
+.ui-listbox-label {
+  flex: 1;
+  min-width: 0;
+}

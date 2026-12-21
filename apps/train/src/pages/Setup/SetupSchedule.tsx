@@ -3,8 +3,8 @@ import ScheduleGroup from '../../components/ScheduleGroup'
 import type { SetupStepProps } from './setupStep'
 
 /**
- * Setup step 5: the days the train runs, when it starts and stops on each, and in which time
- * zone.
+ * Setup step 5: the days the train runs, and when it starts and stops on each. The time zone
+ * comes from this phone, and can be changed later with the clock in the settings.
  */
 export default function SetupSchedule({
   config,

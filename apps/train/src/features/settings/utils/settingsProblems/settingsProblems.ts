@@ -64,6 +64,14 @@ function dayProblem(path: string, message: string): SettingsProblem | null {
 
 const ON_ROOT = /^timetable\.dwell_/
 
+function pageFor(path: string): string | null {
+  if (path === 'schedule.time_zone') return settingsPath('clock')
+  if (path.startsWith('timetable.') && !ON_ROOT.test(path)) {
+    return settingsPath('timetable')
+  }
+  return null
+}
+
 function itemProblem(
   path: string,
   message: string,
@@ -109,10 +117,7 @@ export default function settingsProblems(
         path,
         title: FIELDS[path] ?? path,
         message,
-        link:
-          path.startsWith('timetable.') && !ON_ROOT.test(path)
-            ? settingsPath('timetable')
-            : null,
+        link: pageFor(path),
       }
   )
 }

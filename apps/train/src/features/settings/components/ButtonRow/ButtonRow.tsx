@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainFunction } from '@loconet-web-gateway/api'
 import { Icon } from '@loconet-web-gateway/ui'
+import { Link } from 'react-router'
+
 import './buttonRow.css'
 
 export interface ButtonRowProps {
@@ -34,7 +36,7 @@ export default function ButtonRow({
         >
           <Icon name="lightbulb" size={18} />
         </button>
-        <a className="ui-row-body button-row-link" href={href}>
+        <Link className="ui-row-body button-row-link" to={href}>
           <span className="ui-row-text">
             <span className="ui-row-label">{name}</span>
             <span className="ui-row-detail">
@@ -50,7 +52,7 @@ export default function ButtonRow({
           <span className="ui-row-accessory" aria-hidden>
             <Icon name="chevronRight" />
           </span>
-        </a>
+        </Link>
       </div>
     </li>
   )
