@@ -192,6 +192,11 @@ static esp_err_t wifi_manager_join(void) {
     return result == ESP_OK ? esp_wifi_set_config(WIFI_IF_STA, &config) : result;
 }
 
+static void wifi_manager_stay_awake(void) {
+    const esp_err_t result = esp_wifi_set_ps(WIFI_PS_NONE);
+    if (result != ESP_OK) ESP_LOGW(TAG, "Radio power save stays on: %s", esp_err_to_name(result));
+}
+
 static esp_err_t wifi_manager_start_mdns(void) {
     const esp_err_t result = mdns_init();
     if (result != ESP_OK) return result;
@@ -239,6 +244,7 @@ esp_err_t wifi_manager_start(const WifiManagerConfig *const config) {
         wifi_manager_open_access_point();
     }
     if (result == ESP_OK) result = esp_wifi_start();
+    if (result == ESP_OK) wifi_manager_stay_awake();
     return result == ESP_OK ? wifi_manager_start_mdns() : result;
 }
 

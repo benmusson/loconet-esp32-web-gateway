@@ -4,7 +4,8 @@
  * @file wifi_manager.h
  * @brief Wi-Fi for a device managed from its own web UI. It joins the saved network, opens a setup
  *        access point when there is none or it can't connect, advertises itself over mDNS, and undoes
- *        a network change that never connects.
+ *        a network change that never connects. The radio never sleeps, so replies go out at once
+ *        instead of at the next beacon; the device must be mains powered.
  */
 
 #ifndef WIFI_MANAGER_H
