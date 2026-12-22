@@ -3,6 +3,7 @@
 export * from './commands.ts'
 export * from './constants.ts'
 export * from './estimate.ts'
+export * from './learn.ts'
 export * from './motion.ts'
 export * from './plan.ts'
 export * from './random.ts'

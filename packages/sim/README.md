@@ -2,7 +2,8 @@
 
 A gateway with no hardware. It answers every route of the API, checking path parameters and bodies against the
 schemas as the firmware does, sends the live WebSocket, and runs the firmware's train logic (timetable, estimates,
-stall timeouts and the schedule) on a loop of eight zones. It also serves the apps built by `npm run generate`.
+stall timeouts, the schedule and learning the track) on a loop of eight detector sections, numbered 1 to 8 like the
+zones. Each section reports occupied as the front of the train enters it and clear once the last car has left. It also serves the apps built by `npm run generate`.
 
 ```powershell
 npm start -w @loconet-web-gateway/sim -- --fresh
@@ -12,7 +13,7 @@ npm run dev -w @loconet-web-gateway/train
 
 | Flag | Effect |
 |---|---|
-| `--fresh` | Never set up, so the schema's default settings are in use |
+| `--fresh` | Never set up, so the schema's default settings are in use: two stations on a loop of twelve sections |
 | `--unknown` | The gateway doesn't know where the train is; starting the timetable finds it |
 | `--stalled` | The train starts stalled in the timetable |
 | `--stall-soon` | The train stops making progress after a few zones, so it stalls |

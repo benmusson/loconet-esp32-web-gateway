@@ -58,6 +58,7 @@ export const createTrain = (config: TrainConfig, seed: number): Train => ({
   finishing: false,
   finish_lights_off: false,
   minute: null,
+  learning: false,
 })
 
 const sameZones = (a: TrainConfig, b: TrainConfig) =>
@@ -72,6 +73,7 @@ const sameZones = (a: TrainConfig, b: TrainConfig) =>
 export function configure(train: Train, config: TrainConfig): TrainOutput {
   const same = sameZones(train.config, config)
   train.config = config
+  train.learning = false
   halt(train, 'stopped')
   endTimetable(train)
   train.message = null
@@ -87,6 +89,7 @@ export function configure(train: Train, config: TrainConfig): TrainOutput {
  * @param train The train.
  */
 export function start(train: Train): TrainOutput {
+  train.learning = false
   train.plan = []
   train.finishing = false
   train.mode = 'timetable'
@@ -134,6 +137,7 @@ export function finish(
  * @param train The train.
  */
 export function stop(train: Train): TrainOutput {
+  train.learning = false
   halt(train, 'stopped')
   endTimetable(train)
   return changed()
@@ -174,6 +178,7 @@ export function drive(train: Train, request: TrainDriveRequest): TrainOutput {
   if (request.speed === undefined && request.direction === undefined) {
     return changed()
   }
+  train.learning = false
   takeOver(train)
   if (request.direction !== undefined) turn(train, request.direction)
   if (request.speed !== undefined) driveSpeed(train, request.speed)

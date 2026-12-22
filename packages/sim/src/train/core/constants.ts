@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { TRAIN_LEARN_LIMIT, TRAIN_ZONE_LIMIT } from '@loconet-web-gateway/api'
+
 /** The most zones a loop can have. */
-export const ZONE_LIMIT = 8
+export const ZONE_LIMIT = TRAIN_ZONE_LIMIT
+
+/** The most sections one measured lap records. */
+export const LEARN_LIMIT = TRAIN_LEARN_LIMIT
 
 /** How many trips the plan holds. */
 export const TIMETABLE_LENGTH = 4

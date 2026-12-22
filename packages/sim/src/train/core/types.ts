@@ -99,4 +99,5 @@ export interface Train {
   finishing: boolean
   finish_lights_off: boolean
   minute: number | null
+  learning: boolean
 }
