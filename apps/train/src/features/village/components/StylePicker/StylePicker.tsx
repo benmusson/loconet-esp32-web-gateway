@@ -19,20 +19,22 @@ export default function StylePicker({
 }: StylePickerProps) {
   return (
     <fieldset className="style-picker" aria-label="Style">
-      {STYLE_ORDER.map((choice) => (
-        <button
-          key={choice}
-          type="button"
-          className="style-choice"
-          aria-pressed={choice === style}
-          onClick={() => onChange(choice)}
-        >
-          <StyleThumb style={choice} mirror={mirror} />
-          <span className="style-choice-label">
-            {VILLAGE_STYLES[choice].label}
-          </span>
-        </button>
-      ))}
+      <div className="style-picker-grid">
+        {STYLE_ORDER.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            className="style-choice"
+            aria-pressed={choice === style}
+            onClick={() => onChange(choice)}
+          >
+            <StyleThumb style={choice} mirror={mirror} />
+            <span className="style-choice-label">
+              {VILLAGE_STYLES[choice].label}
+            </span>
+          </button>
+        ))}
+      </div>
     </fieldset>
   )
 }

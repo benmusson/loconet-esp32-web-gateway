@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { useGesture } from '@use-gesture/react'
-import { type RefObject, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 
 import buildingAt from '../../utils/buildingAt'
+import edgePush, { type ClearArea } from '../../utils/edgePush'
 import {
   clampCamera,
   type EditorCamera,
-  type Size,
   toWorld,
   zoomAround,
 } from '../../utils/editorCamera'
@@ -22,7 +22,7 @@ export interface Carried {
 
 export interface EditorGesturesInput {
   target: RefObject<HTMLElement | null>
-  size: Size
+  area: ClearArea
   camera: EditorCamera
   buildings: readonly VillageBuilding[]
   onCamera: (camera: EditorCamera) => void
@@ -30,10 +30,14 @@ export interface EditorGesturesInput {
   onDrop: (carried: Carried) => void
 }
 
+interface Carry {
+  id: number
+  offset: { x: number; y: number }
+  point: { x: number; y: number }
+}
+
 type Drag =
-  | { kind: 'carry'; id: number; offset: { x: number; y: number } }
-  | { kind: 'pan'; camera: EditorCamera }
-  | { kind: 'done' }
+  { kind: 'carry' } | { kind: 'pan'; camera: EditorCamera } | { kind: 'done' }
 
 interface Pinch {
   camera: EditorCamera
@@ -46,16 +50,17 @@ const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value))
 
 /**
- * The editor's touch handling. One finger on a building carries it, one finger on open snow pans, two fingers pinch
- * to zoom round the spot between them, and a tap picks the building under it, or nothing. A pinch that starts while a
- * building is carried puts it back.
- * @param input The element that takes the touches, its size, the camera, the buildings, and what to call as the
- * camera moves, on a tap and when a building is let go.
+ * The editor's touch handling. One finger on a building carries it wherever the finger goes, over the track too, and
+ * pans the map when it nears an edge; one finger on open snow pans; two fingers pinch to zoom round the spot between
+ * them; and a tap picks the building under it, or nothing. Where a carried building may stand is judged only when it
+ * is let go. A pinch that starts while a building is carried puts it back.
+ * @param input The element that takes the touches, the part of it a finger can see, the camera, the buildings, and
+ * what to call as the camera moves, on a tap and when a building is let go.
  * @returns The building being carried, if any.
  */
 export default function useEditorGestures({
   target,
-  size,
+  area,
   camera,
   buildings,
   onCamera,
@@ -63,34 +68,64 @@ export default function useEditorGestures({
   onDrop,
 }: EditorGesturesInput): Carried | null {
   const [carried, setCarried] = useState<Carried | null>(null)
+  const view = useRef(camera)
+  view.current = camera
+  const carry = useRef<Carry | null>(null)
+  const frame = useRef(0)
+  const latest = useRef({ area, onCamera })
+  latest.current = { area, onCamera }
+
   const local = ([x, y]: [number, number]) => {
     const rect = target.current?.getBoundingClientRect()
     return { x: x - (rect?.left ?? 0), y: y - (rect?.top ?? 0) }
   }
-  const touched = (point: { x: number; y: number }) =>
-    buildingAt(buildings, toWorld(camera, point), REACH_PX / camera.scale)
+  const touched = (point: { x: number; y: number }) => {
+    const now = view.current
+    return buildingAt(buildings, toWorld(now, point), REACH_PX / now.scale)
+  }
+  const spot = ({ id, offset, point }: Carry): Carried => {
+    const world = toWorld(view.current, point)
+    return {
+      id,
+      x: Math.round(clamp(world.x - offset.x, 0, PLAN_WIDTH)),
+      y: Math.round(clamp(world.y - offset.y, 0, PLAN_HEIGHT)),
+    }
+  }
+  const moveCamera = (next: EditorCamera) => {
+    view.current = next
+    latest.current.onCamera(next)
+  }
+
+  const follow = () => {
+    const held = carry.current
+    if (!held) return
+    const { area: now } = latest.current
+    const step = edgePush(held.point, now)
+    if (step.x !== 0 || step.y !== 0) {
+      const { x, y, scale } = view.current
+      moveCamera(clampCamera({ x: x + step.x, y: y + step.y, scale }, now))
+      setCarried(spot(held))
+    }
+    frame.current = requestAnimationFrame(follow)
+  }
+  const letGo = () => {
+    cancelAnimationFrame(frame.current)
+    carry.current = null
+    setCarried(null)
+  }
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   function start(point: { x: number; y: number }): Drag {
     const hit = touched(point)
-    if (!hit) return { kind: 'pan', camera }
-    const world = toWorld(camera, point)
-    return {
-      kind: 'carry',
+    if (!hit) return { kind: 'pan', camera: view.current }
+    const world = toWorld(view.current, point)
+    carry.current = {
       id: hit.id,
       offset: { x: world.x - hit.x, y: world.y - hit.y },
+      point,
     }
-  }
-
-  function carry(
-    drag: Extract<Drag, { kind: 'carry' }>,
-    point: { x: number; y: number }
-  ): Carried {
-    const world = toWorld(camera, point)
-    return {
-      id: drag.id,
-      x: Math.round(clamp(world.x - drag.offset.x, 0, PLAN_WIDTH)),
-      y: Math.round(clamp(world.y - drag.offset.y, 0, PLAN_HEIGHT)),
-    }
+    frame.current = requestAnimationFrame(follow)
+    return { kind: 'carry' }
   }
 
   useGesture(
@@ -107,34 +142,44 @@ export default function useEditorGestures({
       }) => {
         const point = local(xy)
         if (tap) {
-          setCarried(null)
+          letGo()
           if (last) onTap(touched(point)?.id ?? null)
           return { kind: 'done' }
         }
         const drag: Drag =
           first || !memo ? start(local(initial)) : (memo as Drag)
         if (pinching || drag.kind === 'done') {
-          setCarried(null)
+          letGo()
           return { kind: 'done' }
         }
         if (drag.kind === 'pan') {
           const { x, y, scale } = drag.camera
-          onCamera(clampCamera({ x: x + dx, y: y + dy, scale }, size))
+          moveCamera(clampCamera({ x: x + dx, y: y + dy, scale }, area))
           return drag
         }
-        const spot = carry(drag, point)
-        setCarried(last ? null : spot)
-        if (last) onDrop(spot)
+        const held = carry.current
+        if (!held) return { kind: 'done' }
+        held.point = point
+        const now = spot(held)
+        if (last) {
+          letGo()
+          onDrop(now)
+        } else {
+          setCarried(now)
+        }
         return drag
       },
       onPinch: ({ origin, movement: [ratio], first, memo }) => {
         const pinch: Pinch =
           first || !memo
-            ? { camera, world: toWorld(camera, local(origin)) }
+            ? {
+                camera: view.current,
+                world: toWorld(view.current, local(origin)),
+              }
             : (memo as Pinch)
         const scale = pinch.camera.scale * ratio
-        onCamera(
-          clampCamera(zoomAround(pinch.world, local(origin), scale), size)
+        moveCamera(
+          clampCamera(zoomAround(pinch.world, local(origin), scale), area)
         )
         return pinch
       },

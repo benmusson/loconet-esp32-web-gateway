@@ -13,6 +13,7 @@ export interface EditorBarsProps {
   wrong: boolean
   canUndo: boolean
   notice: string | null
+  tools: boolean
   error: ReactNode
   onClose: () => void
   onSave: () => void
@@ -22,7 +23,7 @@ export interface EditorBarsProps {
 
 /**
  * The editor's bars over the village: Close, the title and Save along the top, Undo and "Add a building" along the
- * bottom, and a short line between them for what just happened.
+ * bottom while no building's sheet is open, and a short line between them for what just happened.
  */
 export default function EditorBars({
   dirty,
@@ -32,6 +33,7 @@ export default function EditorBars({
   wrong,
   canUndo,
   notice,
+  tools,
   error,
   onClose,
   onSave,
@@ -73,20 +75,22 @@ export default function EditorBars({
           )}
         </AnimatePresence>
       </div>
-      <footer className="village-editor-bottom">
-        <Button
-          variant="secondary"
-          size="lg"
-          icon="rotateCcw"
-          disabled={!canUndo}
-          onClick={onUndo}
-        >
-          Undo
-        </Button>
-        <Button variant="primary" size="lg" icon="plus" onClick={onAdd}>
-          Add a building
-        </Button>
-      </footer>
+      {tools && (
+        <footer className="village-editor-bottom">
+          <Button
+            variant="secondary"
+            size="lg"
+            icon="rotateCcw"
+            disabled={!canUndo}
+            onClick={onUndo}
+          >
+            Undo
+          </Button>
+          <Button variant="primary" size="lg" icon="plus" onClick={onAdd}>
+            Add a building
+          </Button>
+        </footer>
+      )}
     </>
   )
 }

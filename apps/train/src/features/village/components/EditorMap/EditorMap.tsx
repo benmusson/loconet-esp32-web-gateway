@@ -2,6 +2,7 @@
 import type { TrainZone, VillageBuilding } from '@loconet-web-gateway/api'
 import { useMemo } from 'react'
 
+import type { Carried } from '../../hooks/useEditorGestures'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import buildingBox from '../../utils/buildingBox'
 import type { EditorCamera } from '../../utils/editorCamera'
@@ -9,6 +10,7 @@ import type { MapBox } from '../../utils/mapBox'
 import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
+import MapStyledBuilding from '../MapStyledBuilding'
 import MapTrack from '../MapTrack'
 import MapVillage from '../MapVillage'
 import '../VillageMap/villageMap.css'
@@ -17,11 +19,9 @@ import './editorMap.css'
 export interface EditorMapProps {
   zones: readonly TrainZone[]
   buildings: readonly VillageBuilding[]
-  shown: readonly VillageBuilding[]
   camera: EditorCamera
   selected: number | null
-  blocked: boolean
-  carried: number | null
+  carried: Carried | null
 }
 
 const NO_LIGHTS = new Map<number, boolean>()
@@ -42,19 +42,19 @@ function Outline({ box, kind }: { box: MapBox; kind: string }) {
 
 /**
  * The village to arrange, seen from above like the home map: the track, the trees and the zones' own buildings laid
- * out round the village's buildings where they were last put down, and the buildings as they are now, the one picked
- * outlined and one carried onto the track outlined in red.
+ * out round the village's buildings where they were last put down, the one picked outlined. A building being carried
+ * stays faint where it was and follows the finger on top of everything, so the rest of the drawing holds still.
  */
 export default function EditorMap({
   zones,
   buildings,
-  shown,
   camera,
   selected,
-  blocked,
   carried,
 }: EditorMapProps) {
   const layout = useVillageLayout(zones, geometry, 1, buildings)
+  const lifted = carried?.id ?? null
+  const ghost = buildings.find(({ id }) => id === lifted) ?? null
   const drawing = useMemo(
     () => (
       <>
@@ -63,7 +63,7 @@ export default function EditorMap({
         <MapTrack geometry={geometry} />
         <MapVillage
           sprites={layout.sprites}
-          houses={shown}
+          houses={buildings.filter(({ id }) => id !== lifted)}
           buildings={layout.zones.map(({ number, kind, scenery }) => ({
             number,
             kind,
@@ -75,14 +75,9 @@ export default function EditorMap({
         />
       </>
     ),
-    [layout, shown]
+    [layout, buildings, lifted]
   )
-  const marked = shown.flatMap((building) => {
-    if (building.id === carried) {
-      return [{ building, kind: blocked ? 'blocked' : 'carried' }]
-    }
-    return building.id === selected ? [{ building, kind: 'selected' }] : []
-  })
+  const picked = buildings.find(({ id }) => id === selected && id !== lifted)
   return (
     <div className="village-map editor-map">
       <div
@@ -99,13 +94,19 @@ export default function EditorMap({
           aria-hidden
         >
           {drawing}
-          {marked.map(({ building, kind }) => (
-            <Outline
-              key={building.id}
-              box={buildingBox(building)}
-              kind={kind}
-            />
-          ))}
+          {picked && <Outline box={buildingBox(picked)} kind="selected" />}
+          {ghost && carried && (
+            <>
+              <g className="editor-ghost">
+                <MapStyledBuilding building={ghost} />
+              </g>
+              <MapStyledBuilding building={{ ...ghost, ...carried }} />
+              <Outline
+                box={buildingBox({ ...ghost, ...carried })}
+                kind="carried"
+              />
+            </>
+          )}
         </svg>
       </div>
     </div>

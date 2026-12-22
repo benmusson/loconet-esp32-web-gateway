@@ -46,20 +46,24 @@ export function clampCamera(camera: EditorCamera, size: Size): EditorCamera {
 }
 
 /**
- * Where the editor opens: close enough that the snow fills most of the height, looking at a spot.
+ * Where the editor opens: close enough that the snow fills most of the height, with a spot in the middle of the part
+ * the bars leave clear.
  * @param size The editor's size in pixels.
  * @param at The spot to look at, in drawing units.
+ * @param covered How much of the top and bottom the bars cover, in pixels.
  */
 export function startCamera(
   size: Size,
-  at = { x: PLAN_WIDTH / 2, y: HORIZON + GROUND / 2 }
+  at = { x: PLAN_WIDTH / 2, y: HORIZON + GROUND / 2 },
+  covered = { top: 0, bottom: 0 }
 ): EditorCamera {
   const scale = (size.height * START_SHARE) / GROUND
+  const middle = (covered.top + size.height - covered.bottom) / 2
   return clampCamera(
     {
       scale,
       x: size.width / 2 - at.x * scale,
-      y: size.height / 2 - at.y * scale,
+      y: middle - at.y * scale,
     },
     size
   )

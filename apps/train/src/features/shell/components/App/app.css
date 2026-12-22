@@ -16,3 +16,14 @@
   position: fixed;
   inset: 0;
 }
+
+:root:has(.train-app:not([data-route="home"])),
+:root:has(.train-app:not([data-route="home"])) body {
+  overscroll-behavior: none;
+  background: var(--ui-background);
+}
+
+.train-app:not([data-route="home"]) > .app-home {
+  visibility: hidden;
+  transition: visibility 0s linear 0.6s;
+}

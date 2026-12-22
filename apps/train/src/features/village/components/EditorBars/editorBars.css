@@ -11,6 +11,12 @@
   background: var(--ui-material);
   -webkit-backdrop-filter: var(--ui-material-blur);
   backdrop-filter: var(--ui-material-blur);
+  pointer-events: none;
+}
+
+.village-editor-top > *,
+.village-editor-bottom > * {
+  pointer-events: auto;
 }
 
 .village-editor-top {
@@ -48,7 +54,7 @@
 .village-editor-messages {
   position: absolute;
   right: var(--ui-space-4);
-  bottom: calc(var(--ui-safe-bottom) + 88px);
+  bottom: calc(var(--ui-safe-bottom) + 96px);
   left: var(--ui-space-4);
   z-index: 2;
   display: flex;

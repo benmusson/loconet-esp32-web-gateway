@@ -33,9 +33,6 @@
   stroke-dasharray: none;
 }
 
-.editor-outline[data-kind="blocked"] {
-  fill: rgb(224 54 47 / 22%);
-  stroke: #e0362f;
-  stroke-dasharray: none;
-  stroke-width: 2;
+.editor-ghost {
+  opacity: 0.35;
 }
