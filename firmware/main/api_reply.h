@@ -10,6 +10,8 @@ esp_err_t api_reply_bad_request(httpd_req_t *req, const char *message);
 
 esp_err_t api_reply_not_found(httpd_req_t *req, const char *message);
 
+esp_err_t api_reply_conflict(httpd_req_t *req, const char *message);
+
 esp_err_t api_reply_internal(httpd_req_t *req, const char *message);
 
 esp_err_t api_reply_no_memory(httpd_req_t *req);

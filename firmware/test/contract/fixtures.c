@@ -6,7 +6,9 @@
 
 #include "api_map_snapshot.h"
 #include "api_map_train.h"
+#include "lights.h"
 #include "messages.h"
+#include "wled_effects.h"
 
 static GatewayState state;
 
@@ -323,6 +325,71 @@ static cJSON *clock_json(void) {
     return api_gateway_clock_to_json(&clock);
 }
 
+static const ApiLightsBoard fixture_board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
+
+static LightsConfig lights_village(void) {
+    LightsConfig config;
+    lights_default_config(&config);
+    config.wled = (ApiLightsWled){.enabled = true, .address = "wled-village.local"};
+    config.houses_count = 2;
+    config.houses[0] = api_lights_house_default;
+    strcpy(config.houses[0].name, "Bakery");
+    config.houses[0].has_building = true;
+    strcpy(config.houses[0].building, "back-2");
+    config.houses[1] = api_lights_house_default;
+    strcpy(config.houses[1].name, "Inn");
+    config.houses[1].first_led = 7;
+    config.houses[1].look =
+        (ApiLightsLook){.color = {255, 0, 0}, .color_count = 3, .brightness = 80, .effect = "Solid"};
+    return config;
+}
+
+static cJSON *lights_settings(void) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiLightsSettings settings = {.saved = false};
+    lights_default_config(&settings.config);
+    cJSON_AddItemToArray(array, api_lights_settings_to_json(&settings));
+    settings = (ApiLightsSettings){.saved = true, .config = lights_village()};
+    cJSON_AddItemToArray(array, api_lights_settings_to_json(&settings));
+    return array;
+}
+
+static Lights fixture_lights;
+
+static cJSON *lights_status_json(void) {
+    ApiLightsStatus status;
+    lights_status(&fixture_lights, &status);
+    return api_lights_status_to_json(&status);
+}
+
+static cJSON *lights_statuses(void) {
+    const LightsConfig config = lights_village();
+    lights_init(&fixture_lights, &config);
+    cJSON *const array = cJSON_CreateArray();
+    cJSON_AddItemToArray(array, lights_status_json());
+    lights_effects_parse(wled_effects_0_14, &fixture_lights.effects);
+    lights_connected(&fixture_lights, &fixture_board);
+    lights_switch_house(&fixture_lights, 1, false);
+    cJSON_AddItemToArray(array, lights_status_json());
+    return array;
+}
+
+static cJSON *lights_effects(void) {
+    cJSON *const array = cJSON_CreateArray();
+    LightsEffectCursor cursor = {.offset = 0, .id = 0};
+    ApiLightsEffect effect;
+    while (lights_effects_next(&fixture_lights.effects, &cursor, &effect)) {
+        if (effect.id % 40 == 0 || effect.id == 102) cJSON_AddItemToArray(array, api_lights_effect_to_json(&effect));
+    }
+    return array;
+}
+
+static void add_lights_event(cJSON *const events) {
+    ApiEvent event = {.type = API_EVENT_LIGHTS};
+    lights_status(&fixture_lights, &event.as.lights.lights);
+    add_event(events, &event);
+}
+
 int main(void) {
     build_layout();
     build_throttles();
@@ -337,7 +404,12 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "GatewayClock", one(clock_json()));
     cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
-    cJSON_AddItemToObject(fixtures, "Event", events(&status));
+    cJSON_AddItemToObject(fixtures, "LightsSettings", lights_settings());
+    cJSON_AddItemToObject(fixtures, "LightsStatus", lights_statuses());
+    cJSON_AddItemToObject(fixtures, "LightsEffect", lights_effects());
+    cJSON *const all_events = events(&status);
+    add_lights_event(all_events);
+    cJSON_AddItemToObject(fixtures, "Event", all_events);
     char *const text = cJSON_Print(fixtures);
     puts(text);
     free(text);

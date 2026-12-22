@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+#include <stdlib.h>
+
+#include "api_reply.h"
+#include "api_routes.h"
+#include "gateway_lights.h"
+
+#define API_LIGHTS_NO_HOUSE "No such house"
+
+typedef struct ApiLightsEffectWalk {
+    const LightsEffects *effects;
+    LightsEffectCursor cursor;
+} ApiLightsEffectWalk;
+
+esp_err_t api_get_lights(httpd_req_t *const req) {
+    ApiLightsStatus status;
+    gateway_lights_status(&status);
+    return api_get_lights_ok(req, &status);
+}
+
+esp_err_t api_switch_lights(httpd_req_t *const req, const ApiLightsSwitch *const body) {
+    ApiLightsStatus status;
+    gateway_lights_switch(body->on, &status);
+    return api_switch_lights_ok(req, &status);
+}
+
+esp_err_t api_switch_house(httpd_req_t *const req, const uint8_t house, const ApiLightsSwitch *const body) {
+    ApiLightsStatus status;
+    if (!gateway_lights_switch_house((uint8_t)(house - 1), body->on, &status)) {
+        return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
+    }
+    return api_switch_house_ok(req, &status);
+}
+
+esp_err_t api_find_house(httpd_req_t *const req, const uint8_t house) {
+    ApiLightsStatus status;
+    switch (gateway_lights_find((uint8_t)(house - 1), &status)) {
+    case LIGHTS_FIND_NO_HOUSE:
+        return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
+    case LIGHTS_FIND_NOT_CONNECTED:
+        return api_reply_conflict(req, "The lights board isn't connected");
+    default:
+        return api_find_house_accepted(req, &status);
+    }
+}
+
+static bool api_lights_next_effect(void *const context, ApiLightsEffect *const out) {
+    ApiLightsEffectWalk *const walk = context;
+    return lights_effects_next(walk->effects, &walk->cursor, out);
+}
+
+esp_err_t api_list_lights_effects(httpd_req_t *const req) {
+    LightsEffects *const effects = gateway_lights_effects();
+    if (!effects) return api_reply_no_memory(req);
+    ApiLightsEffectWalk walk = {.effects = effects, .cursor = {.offset = 0, .id = 0}};
+    const ApiLightsEffectList list = {.context = &walk, .next = api_lights_next_effect};
+    const esp_err_t result = api_list_lights_effects_ok(req, &list);
+    free(effects);
+    return result;
+}
+
+typedef esp_err_t (*ApiLightsSettingsReply)(httpd_req_t *req, const ApiLightsSettings *body);
+
+static esp_err_t api_lights_settings_reply(httpd_req_t *const req, const ApiLightsSettingsReply reply) {
+    ApiLightsSettings *const settings = malloc(sizeof(ApiLightsSettings));
+    if (!settings) return api_reply_no_memory(req);
+    gateway_lights_settings(settings);
+    const esp_err_t result = reply(req, settings);
+    free(settings);
+    return result;
+}
+
+esp_err_t api_get_lights_settings(httpd_req_t *const req) {
+    return api_lights_settings_reply(req, api_get_lights_settings_ok);
+}
+
+esp_err_t api_set_lights_settings(httpd_req_t *const req, const ApiLightsConfig *const body) {
+    const char *const problem = gateway_lights_problem(body);
+    if (problem) return api_reply_bad_request(req, problem);
+    if (gateway_lights_configure(body) != ESP_OK) return api_reply_internal(req, "The lights settings can't be saved");
+    return api_lights_settings_reply(req, api_set_lights_settings_ok);
+}
