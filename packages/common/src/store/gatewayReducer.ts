@@ -2,6 +2,7 @@
 
 import type {
   Event,
+  LightsStatus,
   Message,
   Power,
   Sensor,
@@ -25,6 +26,7 @@ export interface GatewayState {
   sensors: Record<number, Sensor>
   throttles: Record<number, Throttle>
   train: TrainStatus | null
+  lights: LightsStatus | null
 }
 
 export type GatewayAction =
@@ -32,6 +34,7 @@ export type GatewayAction =
   | { type: 'message'; message: Message; receivedAt: number }
   | { type: 'throttleResponse'; throttle: Throttle }
   | { type: 'trainResponse'; train: TrainStatus }
+  | { type: 'lightsResponse'; lights: LightsStatus }
 
 export const initialGatewayState: GatewayState = {
   connection: 'connecting',
@@ -44,6 +47,7 @@ export const initialGatewayState: GatewayState = {
   sensors: {},
   throttles: {},
   train: null,
+  lights: null,
 }
 
 function keyed<T>(items: T[], key: (item: T) => number): Record<number, T> {
@@ -80,6 +84,7 @@ function applySnapshot<State extends GatewayState>(
       (throttle) => throttle.address
     ),
     train: snapshot.train,
+    lights: snapshot.lights,
   }
 }
 
@@ -115,6 +120,8 @@ function applyEvent<State extends GatewayState>(
       }
     case 'train':
       return { ...state, train: event.train }
+    case 'lights':
+      return { ...state, lights: event.lights }
     case 'status':
       return { ...state, status: event.status }
   }
@@ -155,5 +162,7 @@ export default function gatewayReducer<State extends GatewayState>(
       return applyThrottleResponse(state, action.throttle)
     case 'trainResponse':
       return { ...state, train: action.train }
+    case 'lightsResponse':
+      return { ...state, lights: action.lights }
   }
 }

@@ -6,7 +6,7 @@ import gatewayReducer, {
   type GatewayState,
   initialGatewayState,
 } from '../../src/store/gatewayReducer'
-import { packet, snapshot, throttle, train } from '../fixtures'
+import { lights, packet, snapshot, throttle, train } from '../fixtures'
 
 const receivedAt = 1_700_000_000_000
 
@@ -122,6 +122,14 @@ describe('gatewayReducer: responses', () => {
     expect(
       gatewayReducer(synced(), { type: 'trainResponse', train: stopped }).train
     ).toBe(stopped)
+  })
+  it('takes the lights from a lights event and a response', () => {
+    const off = lights({ on: false })
+    expect(synced().lights?.board?.led_count).toBe(224)
+    expect(receive(synced(), { type: 'lights', lights: off }).lights).toBe(off)
+    expect(
+      gatewayReducer(synced(), { type: 'lightsResponse', lights: off }).lights
+    ).toBe(off)
   })
   it('ignores a late acquire response once the throttle moved on', () => {
     const state = gatewayReducer(synced(), {

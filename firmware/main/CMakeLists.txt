@@ -12,12 +12,17 @@ idf_component_register(
         "status.c"
         "leds.c"
         "train_store.c"
+        "lights_store.c"
+        "lights_fetch.c"
+        "gateway_lights.c"
+        "gateway_lights_link.c"
         "api_reply.c"
         "api_status.c"
         "api_layout.c"
         "api_throttles.c"
         "api_system.c"
         "api_train.c"
+        "api_lights.c"
         "${GATEWAY_GENERATED}/c/api_routes.c"
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
@@ -26,6 +31,7 @@ idf_component_register(
         api_types
         loconet_state
         train
+        lights
         gateway_state
         gateway_api
         web_server
@@ -40,6 +46,8 @@ idf_component_register(
         esp_timer
         esp_app_format
         nvs_flash
+        esp_http_client
+        esp_websocket_client
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

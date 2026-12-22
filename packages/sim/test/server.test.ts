@@ -6,10 +6,14 @@ import type { ApiRoute } from '@loconet-web-gateway/api-tools'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Handlers } from '../src/api/handlers.ts'
+import { lightsWorld } from '../src/lights/index.ts'
+import { villageLights } from '../src/lights/settings.ts'
 import { createSimServer } from '../src/server.ts'
 import { trainWorld } from '../src/train/index.ts'
 import { villageConfig } from '../src/train/settings.ts'
+import { createStandInWled } from '../src/wled/standIn.ts'
 import { responseErrors, schemaErrors } from './apiSchemas.ts'
+import { house } from './lights/houses.ts'
 
 interface Example {
   path?: string
@@ -52,6 +56,13 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   getLog: {},
   getCrashDump: { status: 404 },
   deleteCrashDump: {},
+  getLights: {},
+  switchLights: { body: { on: true } },
+  switchHouse: { path: '/api/lights/houses/1', body: { on: true } },
+  findHouse: { path: '/api/lights/find/1', status: 409 },
+  listLightsEffects: {},
+  getLightsSettings: {},
+  setLightsSettings: { body: villageLights('localhost:5301') },
 }
 
 const server = createSimServer()
@@ -98,7 +109,7 @@ describe('the simulated gateway', () => {
         route.operationId
       ).toBeNull()
     }
-  })
+  }, 15_000)
 
   it('refuses a bad drive request and bad settings', async () => {
     const drive = await call('patch', '/api/train', { speed: 300 })
@@ -196,6 +207,91 @@ describe('the simulated gateway', () => {
     expect([...types]).toEqual(
       expect.arrayContaining(['train', 'throttle', 'slot', 'power', 'packet'])
     )
+    for (const message of messages) {
+      expect(schemaErrors('Message', message)).toBeNull()
+    }
+  }, 10_000)
+
+  it('sets up and drives the stand-in board’s segments', async () => {
+    const wled = createStandInWled(() => {})
+    await new Promise<void>((resolve) => wled.server.listen(0, resolve))
+    const address = `localhost:${(wled.server.address() as AddressInfo).port}`
+    const messages: unknown[] = []
+    const socket = new WebSocket(`ws://${base}/api/events`)
+    socket.addEventListener('message', (event) =>
+      messages.push(JSON.parse(String(event.data)))
+    )
+    await new Promise((resolve) => socket.addEventListener('open', resolve))
+    const ticker = setInterval(lightsWorld.tick, 50)
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms))
+    const checked = async (
+      operationId: string,
+      ...request: [string, string, unknown?]
+    ) => {
+      const answer = await call(...request)
+      expect(
+        responseErrors(routeFor(operationId), answer.status, answer.body)
+      ).toBeNull()
+      return answer
+    }
+    const config = {
+      wled: { enabled: true, address },
+      houses: [house('Bakery', 0), house('Crowntree Inn', 14)],
+    }
+    await checked('setLightsSettings', 'put', '/api/lights/settings', config)
+    await wait(600)
+    expect(lightsWorld.status().connected).toBe(true)
+    expect(wled.state.seg.map(({ start, stop }) => [start, stop])).toEqual([
+      [0, 7],
+      [14, 21],
+    ])
+    expect(wled.state.seg[0]).toMatchObject({ fx: 102, bri: 192, on: true })
+    const effects = await checked(
+      'listLightsEffects',
+      'get',
+      '/api/lights/effects'
+    )
+    expect(effects.body).toContainEqual({ id: 102, name: 'Candle Multi' })
+    const off = await checked('switchHouse', 'put', '/api/lights/houses/2', {
+      on: false,
+    })
+    expect(off.body.houses).toEqual([{ on: true }, { on: false }])
+    expect(
+      (await call('put', '/api/lights/houses/3', { on: true })).status
+    ).toBe(404)
+    const found = await checked('findHouse', 'post', '/api/lights/find/1')
+    expect(found.status).toBe(202)
+    await wait(300)
+    expect(wled.state.seg[1].on).toBe(false)
+    expect(wled.state.seg[0]).toMatchObject({
+      fx: 1,
+      bri: 255,
+      col: [
+        [255, 255, 255, 255],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+    })
+    await wait(3000)
+    expect(wled.state.seg[0]).toMatchObject({ fx: 102, bri: 192 })
+    await checked('switchLights', 'put', '/api/lights', { on: false })
+    await wait(300)
+    expect(wled.state.seg.map(({ on }) => on)).toEqual([false, false])
+    await call('put', '/api/lights/settings', {
+      ...config,
+      wled: { enabled: false, address },
+    })
+    await wait(200)
+    clearInterval(ticker)
+    socket.close()
+    wled.closeClients()
+    wled.server.close()
+    expect(lightsWorld.status().connected).toBe(false)
+    const lights = messages.filter(
+      (message) => (message as { type: string }).type === 'lights'
+    )
+    expect(lights.length).toBeGreaterThan(3)
     for (const message of messages) {
       expect(schemaErrors('Message', message)).toBeNull()
     }

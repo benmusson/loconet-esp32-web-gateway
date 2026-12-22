@@ -7,23 +7,17 @@ import settingsPath from '../../features/settings/utils/settingsPath'
 
 export interface DetailScreenProps {
   title: string
+  back?: { label: string; href: string }
   children: ReactNode
 }
 
 /**
- * A settings page one step in from the first, with a back button to it.
+ * A settings page one step in from the first, with a back button to it, or to the page given as `back`.
  */
-export default function DetailScreen({ title, children }: DetailScreenProps) {
-  return (
-    <Screen
-      nav={
-        <NavBar
-          title={title}
-          back={{ label: 'Settings', href: settingsPath() }}
-        />
-      }
-    >
-      {children}
-    </Screen>
-  )
+export default function DetailScreen({
+  title,
+  back = { label: 'Settings', href: settingsPath() },
+  children,
+}: DetailScreenProps) {
+  return <Screen nav={<NavBar title={title} back={back} />}>{children}</Screen>
 }

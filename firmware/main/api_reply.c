@@ -27,6 +27,10 @@ esp_err_t api_reply_not_found(httpd_req_t *const req, const char *const message)
     return web_server_send_error(req, "404 Not Found", "not_found", message);
 }
 
+esp_err_t api_reply_conflict(httpd_req_t *const req, const char *const message) {
+    return web_server_send_error(req, "409 Conflict", "conflict", message);
+}
+
 esp_err_t api_reply_internal(httpd_req_t *const req, const char *const message) {
     return web_server_send_error(req, "500 Internal Server Error", "internal", message);
 }

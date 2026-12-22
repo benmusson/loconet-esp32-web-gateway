@@ -2,6 +2,7 @@
 export * from './common'
 export * from './events'
 export * from './layout'
+export * from './lights'
 export * from './status'
 export * from './throttle'
 export * from './train'

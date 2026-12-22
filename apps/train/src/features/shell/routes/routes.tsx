@@ -22,7 +22,7 @@ async function settingsLoaded() {
 
 /**
  * The app's routes: home at the root, the settings with a page for the speeds and chances, the
- * clock, the test lap, each place and each button, the first-time setup, and driving the train by
+ * clock, the test lap, each place and each button, the village lights and each house, the first-time setup, and driving the train by
  * hand. The settings, the setup and driving load on first use, and wait for the train settings
  * before they open.
  */
@@ -61,6 +61,12 @@ export const routes: RouteObject[] = [
             id: 'button',
             path: 'buttons/:number',
             lazy: settingsPage('ButtonPage'),
+          },
+          { id: 'lights', path: 'lights', lazy: settingsPage('LightsPage') },
+          {
+            id: 'house',
+            path: 'lights/houses/:number',
+            lazy: settingsPage('HousePage'),
           },
           { path: '*', element: <Navigate to="/settings" replace /> },
         ],

@@ -21,24 +21,36 @@ export interface MapVillageProps {
   sprites: PlacedSprite[]
   buildings: VillageBuilding[]
   lamps: { x: number; y: number }[]
+  lights: ReadonlyMap<string, boolean>
 }
 
 const BUILDING_BASE = 11 * BUILDING_SCALE
 
 /**
  * Everything that stands up in the village, the zones' own buildings among the rest, drawn from
- * the back of the picture to the front so nearer things stand in front.
+ * the back of the picture to the front so nearer things stand in front. Houses that show a real house's lights
+ * are lit or dark as `lights` says, by building key.
  */
 export default function MapVillage({
   sprites,
   buildings,
   lamps,
+  lights,
 }: MapVillageProps) {
   const standing: { key: string; base: number; node: ReactNode }[] = [
-    ...sprites.map(({ key, kind, x, y, scale, tint }) => ({
+    ...sprites.map(({ key, kind, x, y, scale, tint, building }) => ({
       key,
       base: y,
-      node: <MapSprite kind={kind} x={x} y={y} scale={scale} tint={tint} />,
+      node: (
+        <MapSprite
+          kind={kind}
+          x={x}
+          y={y}
+          scale={scale}
+          tint={tint}
+          lit={building === null ? undefined : lights.get(building)}
+        />
+      ),
     })),
     ...buildings.map(({ number, kind, x, y, lit }) => ({
       key: `zone-${number}`,

@@ -28,6 +28,10 @@
       "description": "One train running a loop of block-detected zones: a timetable between stations, stall detection and a weekly schedule."
     },
     {
+      "name": "lights",
+      "description": "The village’s house lights on a WLED board: each house is a segment the gateway switches and flashes."
+    },
+    {
       "name": "events",
       "description": "Live state and bus traffic over a WebSocket."
     },
@@ -948,6 +952,280 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrainSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights": {
+      "get": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "The village lights: the switch, each house and the board",
+        "operationId": "getLights",
+        "responses": {
+          "200": {
+            "description": "Lights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "Switch the whole village on or off",
+        "description": "Each house keeps its own switch, so houses turned off stay off when the village comes on. While the board is away the change waits and is sent when it connects.",
+        "operationId": "switchLights",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightsSwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Switched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights/houses/{house}": {
+      "put": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "Switch one house on or off",
+        "operationId": "switchHouse",
+        "parameters": [
+          {
+            "name": "house",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 32,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightsSwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Switched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights/find/{house}": {
+      "post": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "Flash one house for 3 s",
+        "description": "The house blinks white, whether or not it is on, then goes back to how it was.",
+        "operationId": "findHouse",
+        "parameters": [
+          {
+            "name": "house",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 32,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Flashing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights/effects": {
+      "get": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "The effects the board has, by name",
+        "description": "Read from the board when the gateway connects. Empty until it has connected once.",
+        "operationId": "listLightsEffects",
+        "responses": {
+          "200": {
+            "description": "Effects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LightsEffect"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights/settings": {
+      "get": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "The lights board and the houses",
+        "operationId": "getLightsSettings",
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "Save the lights board and the houses",
+        "description": "Takes effect at once and is kept across restarts. The board’s segments are set up again; houses keep their switches by position.",
+        "operationId": "setLightsSettings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightsConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsSettings"
                 }
               }
             }
@@ -2132,6 +2410,7 @@
           "sensors",
           "throttles",
           "train",
+          "lights",
           "packets"
         ],
         "properties": {
@@ -2176,6 +2455,9 @@
           },
           "train": {
             "$ref": "#/components/schemas/TrainStatus"
+          },
+          "lights": {
+            "$ref": "#/components/schemas/LightsStatus"
           },
           "packets": {
             "description": "The most recent packets, oldest first, up to 64.",
@@ -3204,6 +3486,251 @@
           }
         }
       },
+      "LightsWled": {
+        "description": "The WLED board that drives the LEDs.",
+        "type": "object",
+        "required": [
+          "enabled",
+          "address"
+        ],
+        "properties": {
+          "enabled": {
+            "default": false,
+            "description": "Keep a connection to the lights board.",
+            "type": "boolean"
+          },
+          "address": {
+            "maxLength": 63,
+            "pattern": "^[A-Za-z0-9.:-]*$",
+            "default": "",
+            "description": "The WLED board’s name or IP address, with a port if it is not 80, such as wled-village.local or 192.168.1.40:8080.",
+            "type": "string"
+          }
+        }
+      },
+      "LightsLook": {
+        "type": "object",
+        "required": [
+          "color",
+          "brightness",
+          "effect"
+        ],
+        "properties": {
+          "color": {
+            "minItems": 3,
+            "maxItems": 4,
+            "default": [
+              255,
+              146,
+              39,
+              0
+            ],
+            "description": "Red, green, blue and, on RGBW LEDs, white. The default is a warm candle colour, about 2200 K.",
+            "type": "array",
+            "items": {
+              "minimum": 0,
+              "maximum": 255,
+              "type": "integer"
+            }
+          },
+          "brightness": {
+            "minimum": 1,
+            "maximum": 255,
+            "default": 192,
+            "type": "integer"
+          },
+          "effect": {
+            "minLength": 1,
+            "maxLength": 31,
+            "default": "Candle Multi",
+            "description": "A WLED effect by name, as GET /api/lights/effects lists them. An effect the board doesn’t have shows as Solid.",
+            "type": "string"
+          }
+        }
+      },
+      "LightsHouse": {
+        "description": "A house with its own LEDs, which become one WLED segment. No two houses share an LED.",
+        "type": "object",
+        "required": [
+          "name",
+          "first_led",
+          "led_count",
+          "building",
+          "look"
+        ],
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "maxLength": 23,
+            "type": "string"
+          },
+          "first_led": {
+            "minimum": 0,
+            "maximum": 1499,
+            "description": "The house’s first LED, counted from 0 across every output of the board.",
+            "type": "integer"
+          },
+          "led_count": {
+            "minimum": 1,
+            "maximum": 32,
+            "default": 7,
+            "type": "integer"
+          },
+          "building": {
+            "default": null,
+            "description": "The key of the building on the app’s village map that shows this house, or null.",
+            "anyOf": [
+              {
+                "minLength": 1,
+                "maxLength": 23,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "look": {
+            "$ref": "#/components/schemas/LightsLook"
+          }
+        }
+      },
+      "LightsConfig": {
+        "type": "object",
+        "required": [
+          "wled",
+          "houses"
+        ],
+        "properties": {
+          "wled": {
+            "$ref": "#/components/schemas/LightsWled"
+          },
+          "houses": {
+            "maxItems": 32,
+            "default": [],
+            "description": "In segment order: the first house is segment 0. At most as many as the board allows segments.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LightsHouse"
+            }
+          }
+        }
+      },
+      "LightsSettings": {
+        "type": "object",
+        "required": [
+          "saved",
+          "config"
+        ],
+        "properties": {
+          "saved": {
+            "description": "False until a configuration has been saved: the defaults are in use.",
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/LightsConfig"
+          }
+        }
+      },
+      "LightsBoard": {
+        "description": "What the WLED board reported.",
+        "type": "object",
+        "required": [
+          "version",
+          "led_count",
+          "segment_limit"
+        ],
+        "properties": {
+          "version": {
+            "maxLength": 31,
+            "description": "WLED’s version.",
+            "type": "string"
+          },
+          "led_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "segment_limit": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      },
+      "LightsStatus": {
+        "type": "object",
+        "required": [
+          "connected",
+          "on",
+          "houses",
+          "board"
+        ],
+        "properties": {
+          "connected": {
+            "description": "The gateway is connected to the WLED board.",
+            "type": "boolean"
+          },
+          "on": {
+            "description": "The village switch. A house is lit while it and the village are both on.",
+            "type": "boolean"
+          },
+          "houses": {
+            "maxItems": 32,
+            "description": "One entry per configured house, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "on"
+              ],
+              "properties": {
+                "on": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "board": {
+            "description": "Null until the gateway has connected to the board.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LightsBoard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LightsEffect": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "minimum": 0,
+            "description": "WLED’s number for it.",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 31,
+            "type": "string"
+          }
+        }
+      },
+      "LightsSwitch": {
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        }
+      },
       "TrainEvent": {
         "type": "object",
         "required": [
@@ -3217,6 +3744,22 @@
           },
           "train": {
             "$ref": "#/components/schemas/TrainStatus"
+          }
+        }
+      },
+      "LightsEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "lights"
+        ],
+        "properties": {
+          "type": {
+            "const": "lights",
+            "type": "string"
+          },
+          "lights": {
+            "$ref": "#/components/schemas/LightsStatus"
           }
         }
       },
@@ -3262,6 +3805,9 @@
           },
           {
             "$ref": "#/components/schemas/TrainEvent"
+          },
+          {
+            "$ref": "#/components/schemas/LightsEvent"
           },
           {
             "$ref": "#/components/schemas/StatusEvent"

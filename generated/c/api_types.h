@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e5f27eb3a04195646e7621093e482d0d97a9090a8a8302c0d45924ded5eb7ba0 */
+/* Input sha256: 5c2f8b6b751b0305dc50a3ea0e5fcd03bc95c7b341320f65d43c1aa94fb17c49 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -745,6 +745,148 @@ typedef struct ApiTrainSettings {
 
 cJSON *api_train_settings_to_json(const ApiTrainSettings *value);
 
+typedef struct ApiLightsStatusHousesItem {
+    bool on;
+} ApiLightsStatusHousesItem;
+
+cJSON *api_lights_status_houses_item_to_json(const ApiLightsStatusHousesItem *value);
+
+/** @brief What the WLED board reported. */
+typedef struct ApiLightsBoard {
+    /** @brief WLED’s version. */
+    char version[32];
+    int64_t led_count;
+    int64_t segment_limit;
+} ApiLightsBoard;
+
+cJSON *api_lights_board_to_json(const ApiLightsBoard *value);
+
+typedef struct ApiLightsStatus {
+    /** @brief The gateway is connected to the WLED board. */
+    bool connected;
+    /** @brief The village switch. A house is lit while it and the village are both on. */
+    bool on;
+    /** @brief One entry per configured house, in order. */
+    ApiLightsStatusHousesItem houses[32];
+    size_t houses_count;
+    bool has_board;
+    /** @brief Null until the gateway has connected to the board. */
+    ApiLightsBoard board;
+} ApiLightsStatus;
+
+cJSON *api_lights_status_to_json(const ApiLightsStatus *value);
+
+typedef struct ApiLightsSwitch {
+    bool on;
+} ApiLightsSwitch;
+
+cJSON *api_lights_switch_to_json(const ApiLightsSwitch *value);
+
+bool api_lights_switch_from_json(const cJSON *json, ApiLightsSwitch *out, ApiError *error);
+
+typedef struct ApiLightsEffect {
+    /** @brief WLED’s number for it. */
+    int64_t id;
+    char name[32];
+} ApiLightsEffect;
+
+cJSON *api_lights_effect_to_json(const ApiLightsEffect *value);
+
+/** @brief ApiLightsEffect items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiLightsEffectList {
+    void *context;
+    bool (*next)(void *context, ApiLightsEffect *out);
+} ApiLightsEffectList;
+
+cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *value);
+
+/** @brief The WLED board that drives the LEDs. */
+typedef struct ApiLightsWled {
+    /** @brief Keep a connection to the lights board. */
+    bool enabled;
+    /**
+     * @brief The WLED board’s name or IP address, with a port if it is not 80, such as wled-village.local or
+     * 192.168.1.40:8080.
+     */
+    char address[64];
+} ApiLightsWled;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsWled api_lights_wled_default;
+
+cJSON *api_lights_wled_to_json(const ApiLightsWled *value);
+
+bool api_lights_wled_from_json(const cJSON *json, ApiLightsWled *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_wled_from_json_lenient(const cJSON *json, ApiLightsWled *out, ApiError *error);
+
+typedef struct ApiLightsLook {
+    /** @brief Red, green, blue and, on RGBW LEDs, white. The default is a warm candle colour, about 2200 K. */
+    uint8_t color[4];
+    size_t color_count;
+    uint8_t brightness;
+    /**
+     * @brief A WLED effect by name, as GET /api/lights/effects lists them. An effect the board doesn’t have shows as
+     * Solid.
+     */
+    char effect[32];
+} ApiLightsLook;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsLook api_lights_look_default;
+
+cJSON *api_lights_look_to_json(const ApiLightsLook *value);
+
+bool api_lights_look_from_json(const cJSON *json, ApiLightsLook *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_look_from_json_lenient(const cJSON *json, ApiLightsLook *out, ApiError *error);
+
+/** @brief A house with its own LEDs, which become one WLED segment. No two houses share an LED. */
+typedef struct ApiLightsHouse {
+    char name[24];
+    /** @brief The house’s first LED, counted from 0 across every output of the board. */
+    uint16_t first_led;
+    uint8_t led_count;
+    bool has_building;
+    /** @brief The key of the building on the app’s village map that shows this house, or null. */
+    char building[24];
+    ApiLightsLook look;
+} ApiLightsHouse;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsHouse api_lights_house_default;
+
+cJSON *api_lights_house_to_json(const ApiLightsHouse *value);
+
+bool api_lights_house_from_json(const cJSON *json, ApiLightsHouse *out, ApiError *error);
+
+typedef struct ApiLightsConfig {
+    ApiLightsWled wled;
+    /** @brief In segment order: the first house is segment 0. At most as many as the board allows segments. */
+    ApiLightsHouse houses[32];
+    size_t houses_count;
+} ApiLightsConfig;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsConfig api_lights_config_default;
+
+cJSON *api_lights_config_to_json(const ApiLightsConfig *value);
+
+bool api_lights_config_from_json(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_config_from_json_lenient(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+
+typedef struct ApiLightsSettings {
+    /** @brief False until a configuration has been saved: the defaults are in use. */
+    bool saved;
+    ApiLightsConfig config;
+} ApiLightsSettings;
+
+cJSON *api_lights_settings_to_json(const ApiLightsSettings *value);
+
 typedef struct ApiPacket {
     /** @brief Milliseconds since the gateway started. */
     int64_t ts;
@@ -777,6 +919,7 @@ typedef struct ApiSnapshot {
     ApiSensorList sensors;
     ApiThrottleList throttles;
     ApiTrainStatus train;
+    ApiLightsStatus lights;
     /** @brief The most recent packets, oldest first, up to 64. */
     ApiPacketList packets;
 } ApiSnapshot;
@@ -848,6 +991,12 @@ typedef struct ApiTrainEvent {
 
 cJSON *api_train_event_to_json(const ApiTrainEvent *value);
 
+typedef struct ApiLightsEvent {
+    ApiLightsStatus lights;
+} ApiLightsEvent;
+
+cJSON *api_lights_event_to_json(const ApiLightsEvent *value);
+
 /** @brief Sent every 5 s. */
 typedef struct ApiStatusEvent {
     ApiStatus status;
@@ -865,6 +1014,7 @@ typedef enum ApiMessageType {
     API_MESSAGE_SENSOR,
     API_MESSAGE_THROTTLE,
     API_MESSAGE_TRAIN,
+    API_MESSAGE_LIGHTS,
     API_MESSAGE_STATUS,
 } ApiMessageType;
 
@@ -880,6 +1030,7 @@ typedef struct ApiMessage {
         ApiSensorEvent sensor;
         ApiThrottleEvent throttle;
         ApiTrainEvent train;
+        ApiLightsEvent lights;
         ApiStatusEvent status;
     } as;
 } ApiMessage;
@@ -956,6 +1107,7 @@ typedef enum ApiEventType {
     API_EVENT_SENSOR,
     API_EVENT_THROTTLE,
     API_EVENT_TRAIN,
+    API_EVENT_LIGHTS,
     API_EVENT_STATUS,
 } ApiEventType;
 
@@ -970,6 +1122,7 @@ typedef struct ApiEvent {
         ApiSensorEvent sensor;
         ApiThrottleEvent throttle;
         ApiTrainEvent train;
+        ApiLightsEvent lights;
         ApiStatusEvent status;
     } as;
 } ApiEvent;

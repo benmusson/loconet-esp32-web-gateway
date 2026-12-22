@@ -191,6 +191,9 @@ extern const ApiCodecPattern api_codec_hostname;
 /** @brief A server's name or address: letters, digits, . and -. */
 extern const ApiCodecPattern api_codec_server_name;
 
+/** @brief A device's name or address with an optional port: letters, digits, ., : and -, or nothing. */
+extern const ApiCodecPattern api_codec_device_address;
+
 #ifdef __cplusplus
 }
 #endif

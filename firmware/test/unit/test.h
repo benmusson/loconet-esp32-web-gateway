@@ -35,5 +35,7 @@ extern const TestSuite train_saved_tests;
 extern const TestSuite train_tests;
 extern const TestSuite train_service_tests;
 extern const TestSuite train_plan_tests;
+extern const TestSuite lights_tests;
+extern const TestSuite lights_saved_tests;
 
 #endif

@@ -70,6 +70,11 @@
   pointer-events: none;
 }
 
+.map-layer-art {
+  position: absolute;
+  inset: 0;
+}
+
 .map-sky-top {
   stop-color: var(--map-sky-top);
 }
@@ -622,4 +627,25 @@
 
 .map-room {
   fill: none;
+}
+
+.village-map .map-house[data-lights] .map-window {
+  opacity: 1;
+  transition:
+    fill 0.9s var(--ui-ease),
+    stroke 0.9s var(--ui-ease);
+}
+
+.village-map .map-house[data-lights="on"] .map-window {
+  fill: #ffd98a;
+  stroke: #ffcf6b;
+}
+
+.village-map .map-house[data-lights="off"] .map-window {
+  fill: #2f2a33;
+  stroke: #4a3a2a;
+}
+
+.village-map .map-house[data-lights="off"] .map-building-glow {
+  opacity: 0;
 }

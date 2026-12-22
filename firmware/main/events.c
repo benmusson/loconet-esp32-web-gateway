@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "gateway.h"
+#include "gateway_lights.h"
 #include "status.h"
 #include "web_server.h"
 
@@ -52,6 +53,7 @@ static char *events_snapshot_text(const Status *const status) {
     ApiMapSnapshotCursors cursors;
     ApiSnapshot snapshot;
     api_map_snapshot(state, status, device_uptime_ms(), &cursors, &snapshot);
+    gateway_lights_status(&snapshot.lights);
     char *const text = api_codec_print(api_snapshot_to_json(&snapshot));
     free(state);
     return text;

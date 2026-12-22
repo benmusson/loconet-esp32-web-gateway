@@ -66,6 +66,7 @@ function arrayLines(
   const count = field.array?.counted
     ? [`${indent}.${field.member}_count = ${items.length},`]
     : []
+  if (items.length === 0) return count
   if (value.kind !== 'object') {
     const list = items.map((item) => scalar(value, item, path)).join(', ')
     return [`${indent}.${field.member} = {${list}},`, ...count]

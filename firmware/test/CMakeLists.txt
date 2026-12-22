@@ -33,7 +33,7 @@ function(idf_component_register)
     set(COMPONENT_LIB ${name} PARENT_SCOPE)
 endfunction()
 
-foreach(component api_codec api_types loconet_state train gateway_state gateway_api)
+foreach(component api_codec api_types loconet_state train lights gateway_state gateway_api)
     add_subdirectory(${GATEWAY_COMPONENTS}/${component} ${component})
 endforeach()
 
@@ -55,13 +55,16 @@ add_executable(gateway_tests
     unit/test_train.c
     unit/test_train_service.c
     unit/test_train_plan.c
+    unit/wled_effects.c
+    unit/test_lights.c
+    unit/test_lights_saved.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
-target_link_libraries(gateway_tests PRIVATE loconet_state train gateway_api)
+target_link_libraries(gateway_tests PRIVATE loconet_state train lights gateway_api)
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 
-add_executable(contract_fixtures contract/fixtures.c unit/messages.c)
+add_executable(contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c)
 target_include_directories(contract_fixtures PRIVATE unit)
-target_link_libraries(contract_fixtures PRIVATE gateway_api)
+target_link_libraries(contract_fixtures PRIVATE gateway_api lights)
 gateway_host_target(contract_fixtures)

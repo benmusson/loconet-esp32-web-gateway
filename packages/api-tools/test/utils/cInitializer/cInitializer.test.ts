@@ -58,6 +58,11 @@ describe('cInitializer', () => {
       '    .points_count = 1,',
     ])
   })
+  it('leaves an empty array zero, with its count', () => {
+    expect(structLines(shape, { points: [] }, '    ', 'Shape')).toEqual([
+      '    .points_count = 0,',
+    ])
+  })
   it('opens the brace of the last member on its designator line', () => {
     const lines = structLines(
       frame,

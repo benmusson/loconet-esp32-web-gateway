@@ -15,33 +15,42 @@ export interface MapSpriteProps {
   y: number
   scale: number
   tint: number
+  lit?: boolean
 }
 
-const drawings: Record<SpriteKind, (tint: number) => ReactNode> = {
-  shop: (tint) => <MapHouse kind="shop" tint={tint} />,
-  timbered: (tint) => <MapHouse kind="timbered" tint={tint} />,
-  terrace: (tint) => <MapHouse kind="terrace" tint={tint} />,
-  tree: (tint) => (
-    <g transform="scale(1.25 1.4)">
-      <MapBrushTree tint={tint} />
-    </g>
-  ),
-  lamp: () => <MapGasLamp />,
-  carriage: (tint) => <MapCarriage tint={tint} />,
-  christmasTree: () => <MapChristmasTree />,
-  carolers: () => <MapCarolers />,
-}
+const drawings: Record<SpriteKind, (tint: number, lit?: boolean) => ReactNode> =
+  {
+    shop: (tint, lit) => <MapHouse kind="shop" tint={tint} lit={lit} />,
+    timbered: (tint, lit) => <MapHouse kind="timbered" tint={tint} lit={lit} />,
+    terrace: (tint, lit) => <MapHouse kind="terrace" tint={tint} lit={lit} />,
+    tree: (tint) => (
+      <g transform="scale(1.25 1.4)">
+        <MapBrushTree tint={tint} />
+      </g>
+    ),
+    lamp: () => <MapGasLamp />,
+    carriage: (tint) => <MapCarriage tint={tint} />,
+    christmasTree: () => <MapChristmasTree />,
+    carolers: () => <MapCarolers />,
+  }
 
 /**
- * One piece of the village standing upright at its place on the map.
+ * One piece of the village standing upright at its place on the map, a house lit or dark when `lit` says so.
  */
-export default function MapSprite({ kind, x, y, scale, tint }: MapSpriteProps) {
+export default function MapSprite({
+  kind,
+  x,
+  y,
+  scale,
+  tint,
+  lit,
+}: MapSpriteProps) {
   return (
     <g
       transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale})`}
       aria-hidden
     >
-      {drawings[kind](tint)}
+      {drawings[kind](tint, lit)}
     </g>
   )
 }

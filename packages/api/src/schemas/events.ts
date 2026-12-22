@@ -3,6 +3,7 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import { Milliseconds } from './common'
 import { Power, Sensor, Slot, Switch } from './layout'
+import { LightsStatus } from './lights'
 import { Status } from './status'
 import { Throttle } from './throttle'
 import { TrainStatus } from './train'
@@ -50,6 +51,7 @@ export const Snapshot = Type.Object(
     sensors: Type.Array(Sensor),
     throttles: Type.Array(Throttle),
     train: TrainStatus,
+    lights: LightsStatus,
     packets: Type.Array(Packet, {
       description: 'The most recent packets, oldest first, up to 64.',
     }),
@@ -101,6 +103,10 @@ export const TrainEvent = Type.Object(
   { type: Type.Literal('train'), train: TrainStatus },
   { $id: 'TrainEvent' }
 )
+export const LightsEvent = Type.Object(
+  { type: Type.Literal('lights'), lights: LightsStatus },
+  { $id: 'LightsEvent' }
+)
 export const StatusEvent = Type.Object(
   { type: Type.Literal('status'), status: Status },
   { $id: 'StatusEvent', description: 'Sent every 5 s.' }
@@ -116,6 +122,7 @@ export const Event = Type.Union(
     SensorEvent,
     ThrottleEvent,
     TrainEvent,
+    LightsEvent,
     StatusEvent,
   ],
   { $id: 'Event' }

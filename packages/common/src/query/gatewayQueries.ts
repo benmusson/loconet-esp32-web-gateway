@@ -7,6 +7,7 @@ import { gateway } from '../api'
 export const gatewayKeys = {
   all: ['gateway'] as const,
   trainSettings: ['gateway', 'train', 'settings'] as const,
+  lightsSettings: ['gateway', 'lights', 'settings'] as const,
   time: ['gateway', 'time'] as const,
   network: ['gateway', 'network'] as const,
   log: ['gateway', 'log'] as const,
@@ -16,6 +17,12 @@ export const gatewayKeys = {
 export const trainSettingsQuery = queryOptions({
   queryKey: gatewayKeys.trainSettings,
   queryFn: () => gateway.getTrainSettings(),
+})
+
+/** The village lights board, the houses and whether they were ever saved. */
+export const lightsSettingsQuery = queryOptions({
+  queryKey: gatewayKeys.lightsSettings,
+  queryFn: () => gateway.getLightsSettings(),
 })
 
 /** The gateway's clock and time zone. */
