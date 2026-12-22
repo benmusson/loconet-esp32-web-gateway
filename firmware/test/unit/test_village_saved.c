@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "test.h"
+#include "village_board_v5.h"
 #include "village_saved.h"
 #include "village_worst.h"
 
@@ -149,7 +150,20 @@ static void a_layout_saved_with_objects_still_reads(void) {
     TEST_ASSERT(read.scenery_count == 1 && read.scenery[0].size == 100 && read.scenery_saved);
 }
 
+static void a_board_saved_before_free_pieces_keeps_its_village_on_the_default_track(void) {
+    TEST_ASSERT(village_saved_parse(village_board_v5, &read, &error));
+    TEST_ASSERT(read.buildings_count == 44 && read.scenery_count == 61 && read.scenery_saved);
+    TEST_ASSERT(read.buildings[0].style == API_VILLAGE_STYLE_TIMBERED && read.buildings[0].x == 119);
+    TEST_ASSERT(read.buildings[0].has_lights && read.buildings[0].lights.led_count == 7);
+    TEST_ASSERT(read.buildings[0].lights.look.brightness == 192);
+    TEST_ASSERT(read.buildings[1].id == 2 && read.buildings[1].x == 734 && !read.buildings[1].has_lights);
+    TEST_ASSERT(read.track.pieces_count == api_village_track_default.pieces_count);
+    TEST_ASSERT(memcmp(read.track.pieces, api_village_track_default.pieces, sizeof(read.track.pieces)) == 0);
+}
+
 static const Test tests[] = {
+    {.name = "a board saved before free pieces keeps its village on the default track",
+     .run = a_board_saved_before_free_pieces_keeps_its_village_on_the_default_track},
     {.name = "the largest village saves twice over", .run = the_largest_village_saves_twice_over},
     {.name = "a layout saved with objects still reads", .run = a_layout_saved_with_objects_still_reads},
     {.name = "a full village comes back the same", .run = a_full_village_comes_back_the_same},

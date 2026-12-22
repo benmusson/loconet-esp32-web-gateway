@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: d809cfa1d3cbe21fc199ea6c90cc34521dace475992bc2258ae84d7f7aa3c72f */
+/* Input sha256: 68e2371f4c8926d2ec0e264ebc0b147f1ce2f4a593856b108e9360d44afa837f */
 
 #include "api_types.h"
 
@@ -3258,6 +3258,7 @@ static const ApiCodecField api_village_track_fields[] = {
     {
         .name = "pieces",
         .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
         API_CODEC_ITEMS(ApiVillageTrack, pieces),
         .array = &api_village_track_pieces_array,
         .rule.type = &api_track_piece_codec,

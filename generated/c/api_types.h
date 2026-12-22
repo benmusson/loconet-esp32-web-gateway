@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: d809cfa1d3cbe21fc199ea6c90cc34521dace475992bc2258ae84d7f7aa3c72f */
+/* Input sha256: 68e2371f4c8926d2ec0e264ebc0b147f1ce2f4a593856b108e9360d44afa837f */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1262,7 +1262,7 @@ typedef struct ApiVillageTrack {
     /**
      * @brief The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them
      * in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest
-     * joined run with a flex piece.
+     * joined run with a flex piece. A track saved without pieces takes the default loop.
      */
     ApiTrackPiece pieces[64];
     size_t pieces_count;

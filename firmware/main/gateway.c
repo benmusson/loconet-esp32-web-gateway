@@ -273,10 +273,12 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     gateway.lock = xSemaphoreCreateMutex();
     gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
     if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
-    TrainConfig train;
-    const bool train_saved = train_store_load(&train);
-    network_time_set_zone(train.schedule.time_zone);
-    gateway_state_init(&gateway.state, gateway_throttle_id(), &train, train_saved, esp_random());
+    TrainConfig *const train = malloc(sizeof(TrainConfig));
+    if (!train) return ESP_ERR_NO_MEM;
+    const bool train_saved = train_store_load(train);
+    network_time_set_zone(train->schedule.time_zone);
+    gateway_state_init(&gateway.state, gateway_throttle_id(), train, train_saved, esp_random());
+    free(train);
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;
     const BaseType_t created =

@@ -31,16 +31,14 @@ bool train_store_load(TrainConfig *const out) {
     train_default_config(out);
     char *const text = train_store_read();
     if (!text) return false;
-    TrainConfig saved;
-    ApiError error;
-    const bool parsed = train_saved_parse(text, &saved, &error);
+    TrainConfig *const saved = malloc(sizeof(TrainConfig));
+    ApiError error = {.message = "out of memory"};
+    const bool parsed = saved && train_saved_parse(text, saved, &error);
     free(text);
-    if (!parsed) {
-        ESP_LOGW(TAG, "Saved train settings can't be used (%s); using the defaults", error.message);
-        return false;
-    }
-    *out = saved;
-    return true;
+    if (parsed) *out = *saved;
+    free(saved);
+    if (!parsed) ESP_LOGW(TAG, "Saved train settings can't be used (%s); using the defaults", error.message);
+    return parsed;
 }
 
 esp_err_t train_store_save(const TrainConfig *const config) {
