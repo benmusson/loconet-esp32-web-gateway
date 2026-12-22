@@ -8,7 +8,7 @@ export interface VillageLightsKeyProps {
 }
 
 /**
- * The key that lights the whole village or puts it dark, beside the train's keys. Houses switched off one by one
+ * The key that lights the whole village or puts it dark, beside the train's keys. Buildings switched off one by one
  * stay off when the village comes on.
  */
 export default function VillageLightsKey({ lights }: VillageLightsKeyProps) {

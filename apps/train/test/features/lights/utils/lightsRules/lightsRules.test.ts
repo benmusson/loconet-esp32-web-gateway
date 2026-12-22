@@ -7,7 +7,7 @@ describe('lightsRules', () => {
   it('needs an address while the board is in use', () => {
     const config = { wled: { enabled: true, address: ' ' } }
     expect(lightsRules(config, null)['wled.address']).toBe(
-      'Enter the board’s name or address.'
+      'Enter the Light Controller’s name or address.'
     )
   })
   it('needs nothing while the board is not in use', () => {

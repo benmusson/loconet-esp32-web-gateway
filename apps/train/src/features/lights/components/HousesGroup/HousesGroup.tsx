@@ -5,33 +5,32 @@ import { List, Row } from '@loconet-web-gateway/ui'
 import AddRow from '../../../../components/AddRow'
 import settingsPath from '../../../settings/utils/settingsPath'
 import buildingName from '../../../village/utils/buildingName'
-import villagePath from '../../../village/utils/villagePath'
 import ledSpan from '../../utils/ledSpan'
 import type { LightsErrors } from '../../utils/lightsRules'
 
 export interface HousesGroupProps {
   buildings: VillageBuilding[]
   errors: LightsErrors
-  onArrange: (path: string) => void
+  onAssign: () => void
 }
 
 /**
  * The village's buildings with their own LEDs, each with the LEDs it uses and opening its own page, and a row that
- * opens the village to give another building lights.
+ * gives another building lights.
  */
 export default function HousesGroup({
   buildings,
   errors,
-  onArrange,
+  onAssign,
 }: HousesGroupProps) {
   return (
     <List
-      header="Houses"
+      header="Buildings"
       footer={
         <>
           <p>
             Each lit building is a set of LEDs in a row, counted from 0 across
-            every output of the board, as WLED counts them.
+            every output of the Light Controller, as WLED counts them.
           </p>
           {errors.buildings && (
             <p className="settings-error">{errors.buildings}</p>
@@ -45,7 +44,7 @@ export default function HousesGroup({
             key={building.id}
             label={buildingName(building)}
             value={ledSpan(building.lights)}
-            href={settingsPath('lights', 'houses', building.id)}
+            href={settingsPath('village', building.id)}
             accessory="chevron"
             error={
               Object.keys(errors).some((path) =>
@@ -57,10 +56,7 @@ export default function HousesGroup({
           />
         ) : null
       )}
-      <AddRow
-        label="Give a building lights"
-        onAdd={() => onArrange(villagePath())}
-      />
+      <AddRow label="Assign" onAdd={onAssign} />
     </List>
   )
 }

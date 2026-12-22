@@ -11,6 +11,8 @@ export interface AutosaveDraft<T> {
   unsaved: boolean
   saveError: Error | null
   onChange: (value: T) => void
+  onSave: (value: T) => void
+  saving: boolean
 }
 
 /** What an autosaving draft edits and how. */
@@ -24,7 +26,8 @@ export interface AutosaveOptions<T> {
 
 /**
  * Settings to edit that save themselves. A change shows at once and is saved a moment after the last one, as long as
- * nothing in it needs fixing; leaving the page saves what is waiting. Saves run one at a time.
+ * nothing in it needs fixing; leaving the page saves what is waiting. A value can also be saved at once, as with a Save
+ * button. Saves run one at a time.
  * @param options What is saved now, what is wrong with a value, how it is tidied and saved, and a name for the queue.
  */
 export default function useAutosaveDraft<T>({
@@ -35,7 +38,7 @@ export default function useAutosaveDraft<T>({
   save,
 }: AutosaveOptions<T>): AutosaveDraft<T> {
   const [draft, setDraft] = useState<T | null>(null)
-  const { mutate, error } = useMutation({
+  const { mutate, error, isPending } = useMutation({
     mutationKey: [key],
     scope: { id: key },
     mutationFn: save,
@@ -61,6 +64,12 @@ export default function useAutosaveDraft<T>({
     errors: value === null ? {} : errorsOf(value),
     unsaved: draft !== null,
     saveError: error,
+    saving: isPending,
+    onSave: (next) => {
+      setDraft(next)
+      waiting.current = next
+      flush.current()
+    },
     onChange: (next) => {
       setDraft(next)
       clearTimeout(timer.current)

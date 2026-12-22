@@ -46,11 +46,11 @@ function boardErrors(lit: readonly Lit[], board: LightsBoard): LightsErrors {
   for (const item of lit) {
     if (end(item) > board.led_count) {
       errors[firstLed(item.index)] =
-        `The board has LEDs 0 to ${board.led_count - 1}.`
+        `The Light Controller has LEDs 0 to ${board.led_count - 1}.`
     }
   }
   if (lit.length > board.segment_limit) {
-    errors.buildings = `The board takes ${board.segment_limit} buildings with lights at most.`
+    errors.buildings = `The Light Controller takes ${board.segment_limit} buildings with lights at most.`
   }
   return errors
 }

@@ -12,15 +12,3 @@
   font-size: var(--ui-text-headline);
   text-align: center;
 }
-
-.building-sheet-note {
-  margin: calc(-1 * var(--ui-space-2)) var(--ui-space-4) 0;
-  color: var(--ui-muted-foreground);
-  font-size: var(--ui-text-footnote);
-}
-
-.building-sheet-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ui-space-4);
-}

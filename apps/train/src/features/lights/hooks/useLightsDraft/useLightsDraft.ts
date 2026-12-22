@@ -9,10 +9,10 @@ import useTrain from '../../../../hooks/useTrain'
 import { saveLightsSettings } from '../../../../store'
 import lightsErrors, { lightsToSave } from '../../utils/lightsErrors'
 
-/** The lights board's settings being edited, saved as they change. */
+/** The Light Controller's settings being edited, saved as they change. */
 export type LightsDraft = AutosaveDraft<LightsConfig>
 
-/** The lights board's settings to edit, saved a moment after each change that needs no fixing. */
+/** The Light Controller's settings to edit, saved a moment after each change that needs no fixing. */
 export default function useLightsDraft(): LightsDraft {
   const board = useTrain((state) => state.lights?.board ?? null)
   return useAutosaveDraft({

@@ -57,9 +57,10 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   deleteCrashDump: {},
   getLights: {},
   switchLights: { body: { on: true } },
-  switchHouse: { path: '/api/lights/houses/3', body: { on: true } },
-  findHouse: { path: '/api/lights/find/3', status: 409 },
+  switchBuilding: { path: '/api/lights/buildings/3', body: { on: true } },
+  findBuilding: { path: '/api/lights/find/3', status: 409 },
   listLightsEffects: {},
+  discoverLights: {},
   getLightsSettings: {},
   setLightsSettings: {
     body: { wled: { enabled: true, address: 'localhost:5301' } },
@@ -283,17 +284,22 @@ describe('the simulated gateway', () => {
       '/api/lights/effects'
     )
     expect(effects.body).toContainEqual({ id: 102, name: 'Candle Multi' })
-    const off = await checked('switchHouse', 'put', '/api/lights/houses/3', {
-      on: false,
-    })
+    const off = await checked(
+      'switchBuilding',
+      'put',
+      '/api/lights/buildings/3',
+      {
+        on: false,
+      }
+    )
     expect(off.body.houses).toEqual([
       { building: 6, on: true },
       { building: 3, on: false },
     ])
     expect(
-      (await call('put', '/api/lights/houses/1', { on: true })).status
+      (await call('put', '/api/lights/buildings/1', { on: true })).status
     ).toBe(404)
-    const found = await checked('findHouse', 'post', '/api/lights/find/6')
+    const found = await checked('findBuilding', 'post', '/api/lights/find/6')
     expect(found.status).toBe(202)
     await wait(300)
     expect(wled.state.seg[1].on).toBe(false)

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { type HouseAnswer, lightsWorld } from '../lights/index.ts'
+import { wledPort } from '../options.ts'
 import type { Handlers } from './handlers.ts'
 import { badRequest, conflict, notFound, type Reply, reply } from './reply.ts'
 
@@ -16,10 +17,19 @@ function houseReply(answer: HouseAnswer, status: number): Reply {
 export const lightsHandlers = {
   getLights: () => reply(200, lightsWorld.status()),
   switchLights: ({ on }) => reply(200, lightsWorld.switchVillage(on)),
-  switchHouse: (house, { on }) =>
-    houseReply(lightsWorld.switchHouse(house, on), 200),
-  findHouse: (house) => houseReply(lightsWorld.findHouse(house), 202),
+  switchBuilding: (building, { on }) =>
+    houseReply(lightsWorld.switchHouse(building, on), 200),
+  findBuilding: (building) => houseReply(lightsWorld.findHouse(building), 202),
   listLightsEffects: () => reply(200, lightsWorld.effects()),
+  discoverLights: () =>
+    reply(200, [
+      {
+        name: 'WLED stand-in',
+        hostname: 'localhost',
+        ip: '127.0.0.1',
+        port: wledPort,
+      },
+    ]),
   getLightsSettings: () => reply(200, lightsWorld.settings()),
   setLightsSettings: (config) => {
     const problem = lightsWorld.problem(config)

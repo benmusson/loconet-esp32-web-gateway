@@ -46,7 +46,7 @@ export default function EditorBars({
         <Button variant="ghost" size="sm" icon="x" onClick={onClose}>
           Close
         </Button>
-        <h1 className="village-editor-title">Arrange the village</h1>
+        <h1 className="village-editor-title">Arrange</h1>
         <Button
           variant="primary"
           size="sm"

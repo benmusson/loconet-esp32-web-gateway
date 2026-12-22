@@ -15,6 +15,6 @@ export default function lightsRules(
   _board: LightsBoard | null
 ): LightsErrors {
   return config.wled.enabled && config.wled.address.trim() === ''
-    ? { 'wled.address': 'Enter the board’s name or address.' }
+    ? { 'wled.address': 'Enter the Light Controller’s name or address.' }
     : {}
 }

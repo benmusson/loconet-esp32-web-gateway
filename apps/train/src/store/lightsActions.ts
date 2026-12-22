@@ -23,7 +23,7 @@ export async function switchVillage(on: boolean) {
  * @param on Whether it is lit.
  */
 export async function switchHouse(building: number, on: boolean) {
-  receive(await gateway.switchHouse(building, { on }))
+  receive(await gateway.switchBuilding(building, { on }))
 }
 
 /**
@@ -31,7 +31,7 @@ export async function switchHouse(building: number, on: boolean) {
  * @param building The building's id.
  */
 export async function findHouse(building: number) {
-  receive(await gateway.findHouse(building))
+  receive(await gateway.findBuilding(building))
 }
 
 /**

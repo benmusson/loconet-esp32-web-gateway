@@ -33,8 +33,8 @@ describe('villageRules', () => {
       ],
     }
     expect(villageRules(config, board)).toEqual({
-      'buildings.3.lights.first_led': 'The board has LEDs 0 to 223.',
-      buildings: 'The board takes 3 buildings with lights at most.',
+      'buildings.3.lights.first_led': 'The Light Controller has LEDs 0 to 223.',
+      buildings: 'The Light Controller takes 3 buildings with lights at most.',
     })
     expect(villageRules(config, null)).toEqual({})
   })

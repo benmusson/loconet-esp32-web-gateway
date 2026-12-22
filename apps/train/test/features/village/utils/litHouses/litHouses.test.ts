@@ -34,7 +34,7 @@ describe('litHouses', () => {
     const lit = litHouses({ enabled: true, on: false, houses }, buildings)
     expect(lit.byBuilding.get(1)).toBe(false)
   })
-  it('shows nothing while the lights board is not in use', () => {
+  it('shows nothing while the Light Controller is not in use', () => {
     const lit = litHouses({ enabled: false, on: true, houses }, buildings)
     expect(lit.houses).toEqual([])
   })

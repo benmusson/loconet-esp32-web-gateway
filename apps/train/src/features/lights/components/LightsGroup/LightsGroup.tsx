@@ -8,14 +8,14 @@ import settingsPath from '../../../settings/utils/settingsPath'
 import lightsState from '../../utils/lightsState'
 
 /**
- * The way in to the village lights: the board that runs the houses' LEDs and the houses, with how the board is
- * doing. Changes there take effect at once.
+ * The way in to the village lights: the Light Controller that runs the buildings' LEDs and which buildings have
+ * lights, with how the controller is doing.
  */
 export default function LightsGroup() {
   const enabled = useLightsSettings().data?.config.wled.enabled ?? false
   const status = useTrain((state) => state.lights)
   return (
-    <List footer="The lights in the village’s houses. Changes there take effect at once.">
+    <List footer="The Light Controller and which buildings have lights.">
       <Row
         leading={<RowIcon name="house" />}
         label="Village lights"

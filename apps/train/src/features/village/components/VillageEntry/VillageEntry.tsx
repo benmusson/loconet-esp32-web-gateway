@@ -8,7 +8,7 @@ export default function VillageEntry() {
     <EntryCard
       to={villagePath()}
       icon="treePine"
-      title="Arrange the village"
+      title="Arrange"
       detail="Move the buildings and give them lights"
     />
   )
