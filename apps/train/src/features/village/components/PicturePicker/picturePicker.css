@@ -61,12 +61,24 @@
 }
 
 .picture-picker[data-compact] .picture-choice {
-  padding: var(--ui-space-1);
+  gap: 0;
+  min-height: 0;
+  height: var(--ui-control-lg);
+  padding: 2px var(--ui-space-1);
+  justify-content: center;
 }
 
 .picture-picker[data-compact] .picture-thumb {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
+}
+
+.picture-picker[data-compact] .picture-choice-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--ui-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .picture-thumb > * {

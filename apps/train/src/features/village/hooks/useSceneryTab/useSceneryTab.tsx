@@ -15,7 +15,6 @@ import useEditorGestures from '../useEditorGestures'
 import useSceneryEditor from '../useSceneryEditor'
 
 const SMALL = 0
-const TRAY_EXTRA = 60
 const SIZE_STEP = 10
 const SMALLEST = 50
 const LARGEST = 150
@@ -46,7 +45,7 @@ function outline(piece: VillageScenery, kind: string, key: string) {
 /**
  * The layout editor's scenery tab. A tray along the bottom picks a kind of scenery, and a tap on open snow places one
  * there; one finger carries a piece or pans, two fingers zoom, and a tap opens a piece's sheet to make it bigger or
- * smaller, mirror it, copy it beside itself or take it away. A piece let go on the track goes back where it was, and
+ * smaller, mirror it, copy it beside itself or take it away. Undo takes back the last changes, one at a time. A piece let go on the track goes back where it was, and
  * pieces a new track has left on the rails are outlined in red.
  * @param input The editor's map, camera and village.
  */
@@ -67,7 +66,7 @@ export default function useSceneryTab({
   const [selected, setSelected] = useState<number | null>(null)
   const [detent, setDetent] = useState(SMALL)
   const current = active && selected !== null ? editor.scenery[selected] : null
-  const covered = current ? bars.sheet[detent] : bars.bottom + TRAY_EXTRA
+  const covered = current ? bars.sheet[detent] : bars.bottom
 
   const place = (spot: { x: number; y: number }) => {
     const piece = { kind, ...spot, size: 100, tint: 0, mirror: false }
@@ -179,6 +178,7 @@ export default function useSceneryTab({
     carried: null,
     hiddenScenery: active ? lifted : null,
     dimTrack: false,
+    undo: current ? null : { canUndo: editor.canUndo, onUndo: editor.undo },
     covered,
     overlay,
     tools: current ? null : <SceneryTray kind={kind} onKind={setKind} />,

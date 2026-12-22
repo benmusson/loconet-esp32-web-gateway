@@ -89,3 +89,10 @@
   font-size: var(--ui-text-footnote);
   text-align: center;
 }
+
+.village-editor-undo {
+  position: absolute;
+  top: calc(var(--ui-safe-top) + 108px);
+  left: max(var(--ui-space-3), var(--ui-safe-left));
+  z-index: 2;
+}

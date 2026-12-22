@@ -105,29 +105,19 @@ export default function useBuildingsTab({
     carried,
     hiddenScenery: null,
     dimTrack: false,
+    undo: current ? null : { canUndo: editor.canUndo, onUndo: editor.undo },
     covered,
     overlay: null,
     addAt,
     tools: current ? null : (
-      <>
-        <Button
-          variant="secondary"
-          size="lg"
-          icon="rotateCcw"
-          disabled={!editor.canUndo}
-          onClick={editor.undo}
-        >
-          Undo
-        </Button>
-        <Button
-          variant="primary"
-          size="lg"
-          icon="plus"
-          onClick={() => addAt(camera)}
-        >
-          Add a building
-        </Button>
-      </>
+      <Button
+        variant="primary"
+        size="lg"
+        icon="plus"
+        onClick={() => addAt(camera)}
+      >
+        Add a building
+      </Button>
     ),
     sheet: current && (
       <BuildingSheet

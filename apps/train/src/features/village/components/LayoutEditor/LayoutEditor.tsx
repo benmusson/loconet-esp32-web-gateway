@@ -37,7 +37,7 @@ const MIDDLE = 1
  * The village's one map editor: the map on the whole screen with Track, Buildings and Scenery tabs over it, both working on
  * the same map and camera, each with its own sheet below. Opened on the track, the whole loop shows; opened on a
  * building, the map centres on it with its sheet half open; opened for a new one, it adds one in view with its name
- * ready. Every change saves as it is made.
+ * ready. Every change saves as it is made. A tab's notices show only on that tab.
  */
 export default function LayoutEditor({
   zones,
@@ -63,13 +63,16 @@ export default function LayoutEditor({
     [measure]
   )
   const [camera, setCamera] = useState<EditorCamera | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{
+    text: string
+    tab: LayoutTab
+  } | null>(null)
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   )
   const bars = villageEditorBars(safe, size.height)
   const say = (text: string) => {
-    setNotice(text)
+    setNotice({ text, tab })
     clearTimeout(noticeTimer.current)
     noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS)
   }
@@ -135,9 +138,10 @@ export default function LayoutEditor({
       </div>
       <EditorBars
         tab={tab}
-        notice={notice}
+        notice={notice?.tab === tab ? notice.text : null}
         tools={shown.tools}
         covered={shown.covered}
+        undo={shown.undo}
         onTab={onTab}
         onBack={onClose}
       />

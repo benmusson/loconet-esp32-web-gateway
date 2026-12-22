@@ -319,6 +319,7 @@ export default function useTrackTab({
     carried: null,
     hiddenScenery: null,
     dimTrack: building,
+    undo: null,
     covered,
     overlay,
     tools: sheetOpen ? null : tools,

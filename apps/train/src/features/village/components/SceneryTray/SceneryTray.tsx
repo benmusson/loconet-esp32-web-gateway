@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageSceneryKind } from '@loconet-web-gateway/api'
 
-import { SCENERY_LABELS, SCENERY_ORDER } from '../../utils/sceneryKinds'
+import { SCENERY_ORDER, SCENERY_SHORT_LABELS } from '../../utils/sceneryKinds'
 import PicturePicker from '../PicturePicker'
 import SceneryThumb from '../SceneryThumb'
 import './sceneryTray.css'
@@ -20,7 +20,7 @@ export default function SceneryTray({ kind, onKind }: SceneryTrayProps) {
         compact
         choices={SCENERY_ORDER.map((each) => ({
           value: each,
-          label: SCENERY_LABELS[each],
+          label: SCENERY_SHORT_LABELS[each],
           picture: <SceneryThumb kind={each} />,
         }))}
         value={kind}

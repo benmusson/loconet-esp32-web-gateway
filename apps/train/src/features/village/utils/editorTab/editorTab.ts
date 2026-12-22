@@ -7,6 +7,12 @@ import type { EditorCamera, Size } from '../editorCamera'
 import type { TrackGeometry } from '../trackPoint'
 import type { EditorBarsCover } from '../villageEditorBars'
 
+/** Taking back the tab's last change, and whether there is one. */
+export interface EditorUndo {
+  canUndo: boolean
+  onUndo: () => void
+}
+
 /** What the layout editor gives each of its tabs: the shared map, its camera and the village being edited. */
 export interface EditorTabInput {
   active: boolean
@@ -31,6 +37,7 @@ export interface EditorTab {
   carried: Carried | null
   hiddenScenery: number | null
   dimTrack: boolean
+  undo: EditorUndo | null
   covered: number
   overlay: ReactNode
   tools: ReactNode
