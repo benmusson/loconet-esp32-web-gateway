@@ -28,8 +28,9 @@ to 32 segments, with `/json/info`, `/json/eff`, `/json/state` and the `/ws` WebS
 WebSocket message longer than 1428 bytes. Open http://localhost:5301 to watch the LEDs; segments of seven LEDs are
 drawn as houses, a centre LED in a ring of six.
 
-The simulated gateway connects to it at start-up with six example houses, each linked to a building on the
-village map. With `--fresh` the lights start disabled with no houses, as on a new gateway.
+The simulated gateway starts with a saved village layout: the app's own village round the eight zones, six of its
+buildings with seven LEDs each, and connects to the stand-in board. With `--fresh` no layout is saved, so the app draws
+its own, and the lights start disabled, as on a new gateway.
 
 `npm test -w @loconet-web-gateway/sim` checks every response and event the simulator sends against the API
 schemas.

@@ -16,11 +16,11 @@ import { BOARD, config, EFFECTS, house } from '../houses.ts'
 
 describe('lights state', () => {
   it('starts with the village and every house on, not connected', () => {
-    const lights = createLights(config([house('Bakery', 0)]))
+    const lights = createLights(config([house(1, 0)]))
     expect(lightsStatus(lights)).toEqual({
       connected: false,
       on: true,
-      houses: [{ on: true }],
+      houses: [{ building: 1, on: true }],
       board: null,
     })
   })
@@ -39,27 +39,24 @@ describe('lights state', () => {
     })
   })
 
-  it('keeps switches by position when the houses change, new houses on', () => {
-    const lights = createLights(config([house('Bakery', 0), house('Inn', 7)]))
+  it('keeps switches by building when the houses change, new houses on', () => {
+    const lights = createLights(config([house(1, 0), house(2, 7)]))
     switchHouse(lights, 1, false)
     switchVillage(lights, false)
-    configureLights(
-      lights,
-      config([house('Bakery', 0), house('Inn', 7), house('Mill', 14)])
-    )
+    configureLights(lights, config([house(3, 0), house(2, 7), house(1, 14)]))
     expect(lightsStatus(lights).houses).toEqual([
-      { on: true },
-      { on: false },
-      { on: true },
+      { building: 3, on: true },
+      { building: 2, on: false },
+      { building: 1, on: true },
     ])
     expect(lightsStatus(lights).on).toBe(false)
   })
 
   it('sets the board up again when the houses change while connected', () => {
-    const lights = createLights(config([house('Bakery', 0)]))
+    const lights = createLights(config([house(1, 0)]))
     connectLights(lights, { ...BOARD, segment_limit: 2 }, EFFECTS)
     nextMessage(lights)
-    configureLights(lights, config([house('Bakery', 3)]))
+    configureLights(lights, config([house(1, 3)]))
     expect(nextMessage(lights)).toContain('{"id":0,"start":3,"stop":10,"grp":1')
   })
 })

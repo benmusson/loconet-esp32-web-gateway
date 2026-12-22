@@ -115,7 +115,10 @@ export function lights(overrides: Partial<LightsStatus> = {}): LightsStatus {
   return {
     connected: true,
     on: true,
-    houses: [{ on: true }, { on: false }],
+    houses: [
+      { building: 1, on: true },
+      { building: 4, on: false },
+    ],
     board: { version: '0.14.0', led_count: 224, segment_limit: 32 },
     ...overrides,
   }

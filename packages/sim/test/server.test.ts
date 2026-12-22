@@ -7,13 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Handlers } from '../src/api/handlers.ts'
 import { lightsWorld } from '../src/lights/index.ts'
-import { villageLights } from '../src/lights/settings.ts'
 import { createSimServer } from '../src/server.ts'
 import { trainWorld } from '../src/train/index.ts'
 import { villageConfig } from '../src/train/settings.ts'
+import { exampleVillage } from '../src/village/store.ts'
 import { createStandInWled } from '../src/wled/standIn.ts'
 import { responseErrors, schemaErrors } from './apiSchemas.ts'
-import { house } from './lights/houses.ts'
 
 interface Example {
   path?: string
@@ -58,11 +57,15 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   deleteCrashDump: {},
   getLights: {},
   switchLights: { body: { on: true } },
-  switchHouse: { path: '/api/lights/houses/1', body: { on: true } },
-  findHouse: { path: '/api/lights/find/1', status: 409 },
+  switchHouse: { path: '/api/lights/houses/3', body: { on: true } },
+  findHouse: { path: '/api/lights/find/3', status: 409 },
   listLightsEffects: {},
   getLightsSettings: {},
-  setLightsSettings: { body: villageLights('localhost:5301') },
+  setLightsSettings: {
+    body: { wled: { enabled: true, address: 'localhost:5301' } },
+  },
+  getVillage: {},
+  setVillage: { body: exampleVillage() },
 }
 
 const server = createSimServer()
@@ -141,6 +144,27 @@ describe('the simulated gateway', () => {
     expect(lights).toMatchObject({
       status: 400,
       body: { error: { message: 'More than one function is the lights' } },
+    })
+  })
+
+  it('refuses a village whose buildings share an id or LEDs', async () => {
+    const [first, second, third] = exampleVillage().buildings
+    const twice = await call('put', '/api/village', {
+      buildings: [first, { ...second, id: first.id }],
+    })
+    expect(twice).toMatchObject({
+      status: 400,
+      body: { error: { message: 'Two buildings share an id' } },
+    })
+    const sharing = await call('put', '/api/village', {
+      buildings: [
+        third,
+        { ...second, lights: { ...third.lights, first_led: 3 } },
+      ],
+    })
+    expect(sharing).toMatchObject({
+      status: 400,
+      body: { error: { message: 'Two houses share LEDs' } },
     })
   })
 
@@ -235,10 +259,16 @@ describe('the simulated gateway', () => {
       ).toBeNull()
       return answer
     }
-    const config = {
-      wled: { enabled: true, address },
-      houses: [house('Bakery', 0), house('Crowntree Inn', 14)],
+    const config = { wled: { enabled: true, address } }
+    const example = exampleVillage().buildings
+    const village = {
+      buildings: [
+        { ...example[2], lights: { ...example[2].lights, first_led: 14 } },
+        { ...example[5], lights: { ...example[5].lights, first_led: 0 } },
+        example[0],
+      ],
     }
+    await checked('setVillage', 'put', '/api/village', village)
     await checked('setLightsSettings', 'put', '/api/lights/settings', config)
     await wait(600)
     expect(lightsWorld.status().connected).toBe(true)
@@ -253,14 +283,17 @@ describe('the simulated gateway', () => {
       '/api/lights/effects'
     )
     expect(effects.body).toContainEqual({ id: 102, name: 'Candle Multi' })
-    const off = await checked('switchHouse', 'put', '/api/lights/houses/2', {
+    const off = await checked('switchHouse', 'put', '/api/lights/houses/3', {
       on: false,
     })
-    expect(off.body.houses).toEqual([{ on: true }, { on: false }])
+    expect(off.body.houses).toEqual([
+      { building: 6, on: true },
+      { building: 3, on: false },
+    ])
     expect(
-      (await call('put', '/api/lights/houses/3', { on: true })).status
+      (await call('put', '/api/lights/houses/1', { on: true })).status
     ).toBe(404)
-    const found = await checked('findHouse', 'post', '/api/lights/find/1')
+    const found = await checked('findHouse', 'post', '/api/lights/find/6')
     expect(found.status).toBe(202)
     await wait(300)
     expect(wled.state.seg[1].on).toBe(false)
