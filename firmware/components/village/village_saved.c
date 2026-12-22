@@ -2,6 +2,8 @@
 
 #include "village_saved.h"
 
+#include "village_pack.h"
+
 #include <stdio.h>
 
 bool village_saved_parse(const char *const text, VillageConfig *const out, ApiError *const error) {
@@ -21,6 +23,7 @@ bool village_saved_parse(const char *const text, VillageConfig *const out, ApiEr
 
 char *village_saved_print(const VillageConfig *const config) {
     cJSON *const json = api_village_config_to_json(config);
+    village_pack(json);
     cJSON_AddNumberToObject(json, "version", VILLAGE_SAVED_VERSION);
     return api_codec_print(json);
 }

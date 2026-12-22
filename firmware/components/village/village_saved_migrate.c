@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "village_pack.h"
 #include "village_saved.h"
 
 #define VILLAGE_SAVED_FIRST_VERSION 1
@@ -21,6 +22,7 @@ bool village_saved_migrate(cJSON *const json, ApiError *const error) {
         snprintf(error->message, sizeof(error->message), "version %d is unknown to this firmware", version);
         return false;
     }
+    if (version >= VILLAGE_SAVED_PACKED_VERSION) village_unpack(json);
     cJSON_DeleteItemFromObjectCaseSensitive(json, "version");
     return true;
 }

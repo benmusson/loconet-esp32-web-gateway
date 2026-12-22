@@ -5,6 +5,7 @@
 
 #include "test.h"
 #include "village_saved.h"
+#include "village_worst.h"
 
 static ApiError error;
 static VillageConfig config;
@@ -59,7 +60,7 @@ static void a_full_village_comes_back_the_same(void) {
     }
     config.scenery_saved = true;
     char *const text = village_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":4") != NULL && strlen(text) < 36000);
+    TEST_ASSERT(strstr(text, "\"version\":5") != NULL && strlen(text) < VILLAGE_SAVED_MOST);
     TEST_ASSERT(village_saved_parse(text, &read, &error));
     free(text);
     TEST_ASSERT(read.buildings_count == VILLAGE_BUILDING_LIMIT && read.buildings[3].mirror);
@@ -111,7 +112,7 @@ static void missing_values_take_the_defaults(void) {
 }
 
 static void unknown_or_broken_layouts_are_refused(void) {
-    TEST_ASSERT(!village_saved_parse("{\"version\":5}", &read, &error) && strstr(error.message, "version 5") != NULL);
+    TEST_ASSERT(!village_saved_parse("{\"version\":6}", &read, &error) && strstr(error.message, "version 6") != NULL);
     TEST_ASSERT(!village_saved_parse("[1]", &read, &error) && !village_saved_parse("{", &read, &error));
     TEST_ASSERT(!village_saved_parse(
         "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":1,\"y\":90},{\"id\":1,\"style\":\"shop\",\"x\":2,\"y\":90}]"
@@ -122,7 +123,31 @@ static void unknown_or_broken_layouts_are_refused(void) {
     TEST_ASSERT(strcmp(error.message, "Two buildings share an id") == 0);
 }
 
+static void the_largest_village_saves_twice_over(void) {
+    village_worst(&config);
+    char *const text = village_saved_print(&config);
+    TEST_ASSERT(strlen(text) <= VILLAGE_SAVED_MOST);
+    TEST_ASSERT(village_saved_parse(text, &read, &error));
+    char *const again = village_saved_print(&read);
+    TEST_ASSERT(strcmp(text, again) == 0);
+    free(again);
+    free(text);
+}
+
+static void a_layout_saved_with_objects_still_reads(void) {
+    TEST_ASSERT(village_saved_parse(
+        "{\"version\":4,\"buildings\":[{\"id\":7,\"style\":\"inn\",\"x\":10,\"y\":90,\"name\":\"Inn\"}],"
+        "\"scenery\":[{\"kind\":\"lamp\",\"x\":5,\"y\":99}],\"scenery_saved\":true}",
+        &read,
+        &error
+    ));
+    TEST_ASSERT(read.buildings_count == 1 && strcmp(read.buildings[0].name, "Inn") == 0);
+    TEST_ASSERT(read.scenery_count == 1 && read.scenery[0].size == 100 && read.scenery_saved);
+}
+
 static const Test tests[] = {
+    {.name = "the largest village saves twice over", .run = the_largest_village_saves_twice_over},
+    {.name = "a layout saved with objects still reads", .run = a_layout_saved_with_objects_still_reads},
     {.name = "a full village comes back the same", .run = a_full_village_comes_back_the_same},
     {.name = "missing values take the defaults", .run = missing_values_take_the_defaults},
     {.name = "a layout from before the track takes the default loop",

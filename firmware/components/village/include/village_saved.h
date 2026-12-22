@@ -11,9 +11,20 @@
 
 /**
  * @brief The shape of the saved layout. 2 had no track, so it takes the default loop; 3 had no scenery, so the app lays
- *        out its own until scenery is saved.
+ *        out its own until scenery is saved; 4 kept each building, piece and zone as an object rather than an array of
+ *        its values.
  */
-#define VILLAGE_SAVED_VERSION 4
+#define VILLAGE_SAVED_VERSION 5
+
+/** @brief The first version that saves its lists packed by village_pack(). */
+#define VILLAGE_SAVED_PACKED_VERSION 5
+
+/**
+ * @brief The most room one saved layout may take. The village's NVS partition holds 15 pages of 126 entries of 32 bytes
+ *        once one page is kept free; a new copy is written before the old one goes, so two copies and their entry
+ *        headers must fit at once.
+ */
+#define VILLAGE_SAVED_MOST 24576
 
 /**
  * @brief Read a layout saved by this or an older version. A missing value takes the default the API schema gives it.

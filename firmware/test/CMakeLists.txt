@@ -63,6 +63,7 @@ add_executable(gateway_tests
     unit/test_lights_sun.c
     unit/test_lights_moments.c
     unit/test_village_saved.c
+    unit/village_worst.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
 target_link_libraries(gateway_tests PRIVATE loconet_state train lights village gateway_api)
