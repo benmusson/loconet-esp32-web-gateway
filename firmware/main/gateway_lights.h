@@ -9,25 +9,34 @@
 #include "esp_err.h"
 #include "lights.h"
 
-/** @brief Load the lights settings and start the low-priority task that keeps the WLED board in step. */
-esp_err_t gateway_lights_start(void);
+/** @brief Load the board's settings, use the lit buildings of @p village, and start the low-priority task that keeps
+ * the WLED board in step. */
+esp_err_t gateway_lights_start(const ApiVillageConfig *village);
 
 void gateway_lights_status(ApiLightsStatus *out);
 
 void gateway_lights_settings(ApiLightsSettings *out);
 
-/** @brief What is wrong with @p config, checked against the board while it is connected, or NULL. */
-const char *gateway_lights_problem(const LightsConfig *config);
+/** @brief What is wrong with the board's settings and today's houses, checked against the board while it is
+ * connected, or NULL. */
+const char *gateway_lights_problem(const ApiLightsConfig *settings);
 
-/** @brief Save and use a new configuration. */
-esp_err_t gateway_lights_configure(const LightsConfig *config);
+/** @brief Save and use the board's settings. */
+esp_err_t gateway_lights_configure(const ApiLightsConfig *settings);
+
+/** @brief What is wrong with the lights of @p village on today's board, checked against it while it is connected,
+ * or NULL. */
+const char *gateway_lights_village_problem(const ApiVillageConfig *village);
+
+/** @brief Use the lit buildings of @p village as the houses. They keep their switches by building. */
+void gateway_lights_use_village(const ApiVillageConfig *village);
 
 void gateway_lights_switch(bool on, ApiLightsStatus *out);
 
-/** @brief Switch house @p index, counted from 0. False when there is no such house. */
-bool gateway_lights_switch_house(uint8_t index, bool on, ApiLightsStatus *out);
+/** @brief Switch the lights of building @p building. False when it has none. */
+bool gateway_lights_switch_house(uint16_t building, bool on, ApiLightsStatus *out);
 
-LightsFindResult gateway_lights_find(uint8_t index, ApiLightsStatus *out);
+LightsFindResult gateway_lights_find(uint16_t building, ApiLightsStatus *out);
 
 /** @brief A copy of the board's effects. The caller frees it; NULL when out of memory. */
 LightsEffects *gateway_lights_effects(void);

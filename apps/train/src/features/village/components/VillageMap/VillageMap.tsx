@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import type {
+  TrainConfig,
+  TrainStatus,
+  VillageBuilding,
+} from '@loconet-web-gateway/api'
 import { lightsFunction, zoneName } from '@loconet-web-gateway/common'
 import {
   REDUCED_MOTION_QUERY,
@@ -15,11 +19,13 @@ import describeStatus from '../../../../utils/describeStatus'
 import isPowered from '../../../../utils/isPowered'
 import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import useVillageLights from '../../../lights/hooks/useVillageLights'
+import useHouseTaps from '../../hooks/useHouseTaps'
 import useMapCamera from '../../hooks/useMapCamera'
 import useMapFocus from '../../hooks/useMapFocus'
 import usePageVisible from '../../hooks/usePageVisible'
 import useStartMoment from '../../hooks/useStartMoment'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
+import useVillageBuildings from '../../hooks/useVillageBuildings'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
@@ -30,6 +36,7 @@ import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
 import MapHouseLights from '../MapHouseLights'
+import MapHouseTaps from '../MapHouseTaps'
 import MapLabels, { type LabelPart } from '../MapLabels'
 import MapLife from '../MapLife'
 import MapRiver from '../MapRiver'
@@ -47,6 +54,7 @@ export interface VillageMapProps {
   insets: Insets
 }
 
+const NO_BUILDINGS: VillageBuilding[] = []
 const SMALL_SCREEN = '(max-width: 699px)'
 const HIGH_ON_SMALL_SCREEN = 0.3
 const LEGIBLE_SIGN_PX = 12
@@ -79,14 +87,21 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  * track, each station its platform, house and running-in board, gas lamps stand where zones
  * meet, snow falls and the train glides round. Where the whole layout fits only small, as on a
  * phone, it sits high on the screen showing just the station boards, made larger, and the view
- * moves in and rides along with the train while it runs, every name showing. Houses that show a real house's
- * lights glow while it is lit, and while the village is lit a tap on one switches it. The village is
+ * moves in and rides along with the train while it runs, every name showing. The village's buildings stand where
+ * they were arranged; those with real lights glow while lit, and while the village is lit a tap near one switches
+ * it, or moves in first when several are that near. The village is
  * drawn once; the train and what moves in the village run on the compositor over it, and
  * everything holds still while the map is off screen or the page is hidden.
  */
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const small = useMediaQuery(SMALL_SCREEN)
-  const layout = useVillageLayout(config.zones, geometry, 1)
+  const { buildings } = useVillageBuildings()
+  const layout = useVillageLayout(
+    config.zones,
+    geometry,
+    1,
+    buildings ?? NO_BUILDINGS
+  )
   const drawing = useRef<SVGSVGElement>(null)
   const camera = useRef<HTMLDivElement>(null)
   const labels = useRef<LabelPart[]>([])
@@ -144,7 +159,17 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   }))
   const stations = zones.filter(({ zone }) => zone.station)
   const village = useVillageLights()
-  const lit = litHouses(village, layout.sprites)
+  const lit = litHouses(village, buildings ?? NO_BUILDINGS)
+  const tap = useHouseTaps({
+    houses: lit.houses,
+    layer,
+    camera,
+    box,
+    insets,
+    closer: rig !== null && !follow && !reduced,
+    reduced,
+    onSwitch: village.switchHouse,
+  })
   const christmasTree = layout.sprites.find(
     ({ kind }) => kind === 'christmasTree'
   )
@@ -190,17 +215,22 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
                   }
                 />
               ))}
-              <MapVillage
-                sprites={layout.sprites}
-                buildings={zones.map(({ number, kind, scenery, current }) => ({
-                  number,
-                  kind,
-                  ...scenery.building,
-                  lit: current,
-                }))}
-                lamps={layout.lamps}
-                lights={lit.byBuilding}
-              />
+              {buildings && (
+                <MapVillage
+                  sprites={layout.sprites}
+                  houses={buildings}
+                  buildings={zones.map(
+                    ({ number, kind, scenery, current }) => ({
+                      number,
+                      kind,
+                      ...scenery.building,
+                      lit: current,
+                    })
+                  )}
+                  lamps={layout.lamps}
+                  lights={lit.byBuilding}
+                />
+              )}
               {zones.map(({ number, scenery: { taken } }) => (
                 <rect
                   key={number}
@@ -277,6 +307,7 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
           }
         />
       </div>
+      {village.on && lit.houses.length > 0 && <MapHouseTaps onTap={tap} />}
     </figure>
   )
 }

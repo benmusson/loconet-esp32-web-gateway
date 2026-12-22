@@ -4,8 +4,6 @@
 }
 
 .screen-body {
-  display: grid;
-  gap: var(--ui-space-8);
   width: 100%;
   max-width: calc(var(--ui-readable-width) + 2 * var(--ui-space-4));
   margin: 0 auto;

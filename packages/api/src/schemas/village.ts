@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { type Static, Type } from '@sinclair/typebox'
+
+import { LIGHTS_HOUSE_LIMIT, LIGHTS_LED_LIMIT, LightsLook } from './lights'
+
+export const VILLAGE_BUILDING_LIMIT = 64
+export const VILLAGE_WIDTH = 800
+export const VILLAGE_DEPTH = 340
+
+export const VillageStyle = Type.Union(
+  [
+    Type.Literal('shop'),
+    Type.Literal('timbered'),
+    Type.Literal('terrace'),
+    Type.Literal('cottage'),
+    Type.Literal('townhouse'),
+    Type.Literal('inn'),
+    Type.Literal('church'),
+    Type.Literal('bakery'),
+    Type.Literal('toyshop'),
+    Type.Literal('tower'),
+  ],
+  { $id: 'VillageStyle', description: 'How the app draws a building.' }
+)
+export type VillageStyle = Static<typeof VillageStyle>
+
+export const VillageLights = Type.Object(
+  {
+    first_led: Type.Integer({
+      minimum: 0,
+      maximum: LIGHTS_LED_LIMIT - 1,
+      description:
+        'The building’s first LED, counted from 0 across every output of the board.',
+    }),
+    led_count: Type.Integer({ minimum: 1, maximum: 32, default: 7 }),
+    look: LightsLook,
+  },
+  {
+    $id: 'VillageLights',
+    description:
+      'A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED.',
+  }
+)
+export type VillageLights = Static<typeof VillageLights>
+
+export const VillageBuilding = Type.Object(
+  {
+    id: Type.Integer({
+      minimum: 1,
+      maximum: 65535,
+      description:
+        'Stays the same while the building exists, wherever it moves in the list.',
+    }),
+    style: VillageStyle,
+    x: Type.Integer({
+      minimum: 0,
+      maximum: VILLAGE_WIDTH,
+      description:
+        'Where the building stands across the village, in the app’s map units from the left end.',
+    }),
+    y: Type.Integer({
+      minimum: 0,
+      maximum: VILLAGE_DEPTH,
+      description:
+        'Where the building’s front stands, in map units from the back, along the window.',
+    }),
+    name: Type.String({ maxLength: 23, default: '' }),
+    mirror: Type.Boolean({
+      default: false,
+      description: 'Drawn flipped left to right.',
+    }),
+    lights: Type.Union([VillageLights, Type.Null()], {
+      default: null,
+      description: 'The building’s LEDs, or null when it has none.',
+    }),
+  },
+  { $id: 'VillageBuilding' }
+)
+export type VillageBuilding = Static<typeof VillageBuilding>
+
+export const VillageConfig = Type.Object(
+  {
+    buildings: Type.Array(VillageBuilding, {
+      maxItems: VILLAGE_BUILDING_LIMIT,
+      default: [],
+      description: `No two with the same id, and at most ${LIGHTS_HOUSE_LIMIT} with lights. The lit buildings become the board’s segments in the order of their first LED.`,
+    }),
+  },
+  { $id: 'VillageConfig' }
+)
+export type VillageConfig = Static<typeof VillageConfig>
+
+export const VillageSettings = Type.Object(
+  {
+    saved: Type.Boolean({
+      description:
+        'False until a layout has been saved. Until then the app draws its own village.',
+    }),
+    config: VillageConfig,
+  },
+  { $id: 'VillageSettings' }
+)
+export type VillageSettings = Static<typeof VillageSettings>

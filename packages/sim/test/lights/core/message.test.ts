@@ -19,7 +19,7 @@ const LOOK = '"bri":192,"col":[[255,146,39,0]],"fx":0,"sx":128,"ix":128'
 
 function connected(count: number, segmentLimit = 4) {
   const houses = Array.from({ length: count }, (_, index) =>
-    house(`House ${index + 1}`, index * 7)
+    house(index + 1, index * 7)
   )
   const lights = createLights(config(houses))
   connectLights(lights, { ...BOARD, segment_limit: segmentLimit }, EFFECTS)
@@ -100,14 +100,14 @@ describe('nextMessage', () => {
   })
 
   it('sends nothing before the board is connected', () => {
-    const lights = createLights(config([house('Bakery', 0)]))
+    const lights = createLights(config([house(1, 0)]))
     switchHouse(lights, 0, false)
     expect(nextMessage(lights)).toBeNull()
   })
 
   it('looks effects up by name and sends RGB colours as three values', () => {
-    const lights = createLights(config([house('Bakery', 0)]))
-    lights.config.houses[0].look = {
+    const lights = createLights(config([house(1, 0)]))
+    lights.config.houses[0].lights.look = {
       color: [10, 20, 30],
       brightness: 50,
       effect: 'Breathe',

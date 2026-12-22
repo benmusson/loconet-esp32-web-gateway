@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, StatusRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../components/RowIcon'
 
@@ -13,21 +13,24 @@ export default function SetupWelcome() {
         Let's get the Christmas train ready. It takes about five minutes.
       </p>
       <List>
-        <Row
+        <StatusRow
           leading={<RowIcon name="train" />}
           label="Put the train on the track"
         />
-        <Row
+        <StatusRow
           leading={<RowIcon name="refresh" />}
           label="Let it drive one lap"
           detail="So it learns the way round"
         />
-        <Row
+        <StatusRow
           leading={<RowIcon name="flag" />}
           label="Name the places"
           detail="And pick the two stations"
         />
-        <Row leading={<RowIcon name="clock" />} label="Set the schedule" />
+        <StatusRow
+          leading={<RowIcon name="clock" />}
+          label="Set the schedule"
+        />
       </List>
     </>
   )

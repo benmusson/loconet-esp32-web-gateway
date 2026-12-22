@@ -2,8 +2,8 @@
 import type { LightsStatus } from '@loconet-web-gateway/api'
 
 /**
- * How the lights board is doing, in a word or two for the settings.
- * @param enabled Whether the board is in use.
+ * How the Light Controller is doing, in a word or two for the settings.
+ * @param enabled Whether the controller is in use.
  * @param status The lights as the gateway reports them, or null before it has.
  */
 export default function lightsState(

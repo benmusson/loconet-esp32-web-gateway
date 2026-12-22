@@ -8,7 +8,7 @@ import letPressPropagate from '../../utils/letPressPropagate'
 import Icon from '../Icon'
 import './row.css'
 
-export type RowAccessory = 'chevron' | 'check' | 'expand'
+export type RowAccessory = 'chevron' | 'external' | 'check' | 'expand'
 
 export type RowTone = 'accent' | 'danger'
 
@@ -28,8 +28,15 @@ export interface RowProps {
   tone?: RowTone
   error?: ReactNode
   className?: string
+  before?: ReactNode
   children?: ReactNode
 }
+
+const ACCESSORY_ICONS = {
+  chevron: 'chevronRight',
+  external: 'external',
+  expand: 'chevronDown',
+} as const
 
 function Accessory({
   accessory,
@@ -47,16 +54,16 @@ function Accessory({
   }
   return (
     <span className="ui-row-accessory" data-accessory={accessory} aria-hidden>
-      <Icon name={accessory === 'expand' ? 'chevronDown' : 'chevronRight'} />
+      <Icon name={ACCESSORY_ICONS[accessory]} />
     </span>
   )
 }
 
 /**
- * One row of a `List`, at least 44 points tall: an optional leading icon or badge, a label with a
- * detail line under it, then a value, a control (its children) and an accessory. With `href` it
- * is a link, with `onClick` a button and with `field` a label for the control inside. An `error`
- * shows under the label, or under the whole row when it has none. The separator under it
+ * The frame every kind of list row is drawn in, at least 44 points tall: an optional leading icon or badge, a
+ * label with a detail line under it, then a value, a control (its children) and an accessory. With `href` it is a
+ * link, with `onClick` a button and with `field` a label for the control inside; `before` stands outside the press
+ * area. An `error` shows under the label, or under the whole row when it has none. The separator under it
  * starts where its text starts.
  */
 export default function Row({
@@ -75,6 +82,7 @@ export default function Row({
   tone,
   error,
   className,
+  before,
   children,
 }: RowProps) {
   const titled = Boolean(label || detail)
@@ -147,7 +155,9 @@ export default function Row({
       data-tone={tone}
       data-invalid={error ? true : undefined}
       data-expanded={expanded || undefined}
+      data-before={before ? true : undefined}
     >
+      {before && <span className="ui-row-before">{before}</span>}
       {main}
     </li>
   )

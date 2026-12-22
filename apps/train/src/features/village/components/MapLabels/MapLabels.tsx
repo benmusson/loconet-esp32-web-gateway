@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type RefObject, useLayoutEffect } from 'react'
-
-import type { ZoneLayout } from '../../hooks/useVillageLayout'
 import type { MapBox } from '../../utils/mapBox'
+import type { ZoneLayout } from '../../utils/placeZones'
 import MapPlaque from '../MapPlaque'
 import MapStationSign from '../MapStationSign'
 

@@ -69,7 +69,9 @@ static bool api_codec_decode_present(
     const bool is_null = (field->flags & API_CODEC_NULLABLE) && cJSON_IsNull(json);
     if (field->flags & (API_CODEC_OPTIONAL | API_CODEC_NULLABLE)) *api_codec_has(field, out, 0) = !is_null;
     if (is_null) return true;
-    return api_codec_decode_value(decoder, field, json, (uint8_t *)out + field->offset);
+    void *const value = (uint8_t *)out + field->offset;
+    if (field->flags & API_CODEC_NULLABLE) api_codec_start_item(field, value, decoder->mode);
+    return api_codec_decode_value(decoder, field, json, value);
 }
 
 static bool api_codec_decode_missing(

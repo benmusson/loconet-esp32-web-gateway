@@ -60,8 +60,8 @@
 .map-label-lift {
   position: absolute;
   transition:
-    transform 0.6s var(--ui-ease),
-    opacity 0.6s var(--ui-ease);
+    transform var(--ui-duration-slow) var(--ui-ease),
+    opacity var(--ui-duration-slow) var(--ui-ease);
 }
 
 .map-label > .map-arrival {
@@ -95,7 +95,7 @@
 .map-arrival-lift {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  transition: transform 0.6s var(--ui-ease);
+  transition: transform var(--ui-duration-slow) var(--ui-ease);
 }
 
 .village-map[data-view="overview"] .map-arrival-lift {

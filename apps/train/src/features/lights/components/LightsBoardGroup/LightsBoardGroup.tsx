@@ -1,59 +1,94 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsStatus, LightsWled } from '@loconet-web-gateway/api'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
-import type { LightsErrors } from '../../utils/lightsRules'
+import {
+  List,
+  StatusRow,
+  SwitchRow,
+  TextFieldRow,
+} from '@loconet-web-gateway/ui'
+
+import PendingActions from '../../../../components/PendingActions'
+import usePendingChanges from '../../../../hooks/usePendingChanges'
+import lightsErrors from '../../utils/lightsErrors'
 import lightsState from '../../utils/lightsState'
+import ControllerChoices from '../ControllerChoices'
 
 export interface LightsBoardGroupProps {
   wled: LightsWled
+  chosen: boolean
   status: LightsStatus | null
-  errors: LightsErrors
+  saving: boolean
   onChange: (wled: LightsWled) => void
+  onSaveAddress: (address: string) => void
 }
 
 const ADDRESS_LENGTH = 63
 
 /**
- * The WLED board that drives the houses' LEDs: whether the gateway uses it, its name or address on the network, and
- * whether the gateway is connected to it, with its version and LED count once it is.
+ * The WLED Light Controller that drives the buildings' LEDs: whether the gateway uses it, its address on the network
+ * (kept here until Save, and pickable from the controllers found on the network), and whether the gateway is
+ * connected to it, with its version and LED count once it is. An address nobody has chosen yet shows as a default
+ * that typing replaces.
  */
 export default function LightsBoardGroup({
   wled,
+  chosen,
   status,
-  errors,
+  saving,
   onChange,
+  onSaveAddress,
 }: LightsBoardGroupProps) {
+  const typed = usePendingChanges(wled.address, (a, b) =>
+    chosen ? a.trim() === b.trim() : false
+  )
+  const address = typed.pending || chosen ? typed.value : ''
+  const error = lightsErrors({ wled: { ...wled, address: typed.value } }, null)[
+    'wled.address'
+  ]
   const board = status?.connected ? status.board : null
+  const save = () => {
+    onSaveAddress(typed.value.trim())
+    typed.discard()
+  }
   return (
     <List
-      header="Lights board"
-      footer="The houses’ LEDs run on a WLED board on the same Wi-Fi. Enter its name, such as wled-village.local, or its IP address."
+      header="Light Controller"
+      footer="The buildings’ LEDs run on a WLED Light Controller on the same Wi-Fi. Find it, or type its name or IP address, with :port when it isn’t 80, then Save."
     >
       <SwitchRow
-        label="Use the lights board"
+        label="Enable"
         checked={wled.enabled}
         onCheckedChange={(enabled) => onChange({ ...wled, enabled })}
       />
-      <Row label="Address" field error={errors['wled.address']}>
-        <input
-          className="ui-row-input"
-          data-align="end"
-          value={wled.address}
-          maxLength={ADDRESS_LENGTH}
-          placeholder="wled-village.local"
-          autoCapitalize="none"
-          autoCorrect="off"
-          autoComplete="off"
-          spellCheck={false}
-          inputMode="url"
-          enterKeyHint="done"
-          aria-invalid={errors['wled.address'] ? true : undefined}
-          onChange={(event) =>
-            onChange({ ...wled, address: event.target.value })
-          }
-        />
-      </Row>
-      <Row
+      <TextFieldRow
+        label="Address"
+        kind="address"
+        error={error}
+        value={address}
+        maxLength={ADDRESS_LENGTH}
+        placeholder={
+          chosen || typed.pending
+            ? 'wled-village.local or 192.168.1.50'
+            : wled.address || 'wled-village.local or 192.168.1.50'
+        }
+        onChange={typed.change}
+      />
+      {typed.pending && (
+        <StatusRow>
+          <PendingActions
+            pending
+            saving={saving}
+            disabled={Boolean(error)}
+            onSave={save}
+            onDiscard={typed.discard}
+          />
+        </StatusRow>
+      )}
+      <ControllerChoices
+        address={typed.pending || chosen ? address : wled.address}
+        onPick={typed.change}
+      />
+      <StatusRow
         label="Status"
         detail={
           board ? `WLED ${board.version}, ${board.led_count} LEDs` : undefined

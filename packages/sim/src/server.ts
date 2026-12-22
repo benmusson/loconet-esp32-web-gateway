@@ -10,6 +10,7 @@ import { routeRequest } from './api/router.ts'
 import { systemHandlers } from './api/system.ts'
 import { throttleHandlers } from './api/throttles.ts'
 import { trainHandlers } from './api/train.ts'
+import { villageHandlers } from './api/village.ts'
 import { serveAsset } from './assets/serveAsset.ts'
 import { snapshot } from './snapshot.ts'
 import { acceptWebSocket } from './webSocket.ts'
@@ -20,6 +21,7 @@ const handlers: Handlers = {
   ...throttleHandlers,
   ...trainHandlers,
   ...lightsHandlers,
+  ...villageHandlers,
 }
 
 const networkDelay = () =>

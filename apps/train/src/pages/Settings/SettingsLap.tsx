@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, List, NavBar, Row } from '@loconet-web-gateway/ui'
+import { Button, List, NavBar, StatusRow } from '@loconet-web-gateway/ui'
 
 import CheckMark from '../../components/CheckMark'
 import Screen from '../../components/Screen'
@@ -47,7 +47,7 @@ export default function SettingsLap() {
       </p>
       <List header={lap.status} footer={lapFooter(lap)}>
         {numberedZones(saved.zones).map(({ zone, number }) => (
-          <Row
+          <StatusRow
             key={number}
             leading={
               <CheckMark done={lap.progress[number - 1]} number={number} />

@@ -1,10 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type {
-  LightsBoard,
-  LightsConfig,
-  LightsStatus,
-} from '@loconet-web-gateway/api'
+import type { LightsBoard, LightsStatus } from '@loconet-web-gateway/api'
 
 import {
   BOUNDS,
@@ -12,6 +8,7 @@ import {
   DEFAULT_SEGMENT_LIMIT,
   FIND_MS,
   type Lights,
+  type LightsSetup,
   LOOK,
   ON,
 } from './types.ts'
@@ -34,7 +31,7 @@ function mark(lights: Lights, id: number, flags: number): void {
  * The lights with a configuration, the village and every house on, and the board not connected.
  * @param config The settings.
  */
-export function createLights(config: LightsConfig): Lights {
+export function createLights(config: LightsSetup): Lights {
   return {
     config,
     villageOn: true,
@@ -77,14 +74,28 @@ export function disconnectLights(lights: Lights): void {
 }
 
 /**
- * Use new settings. Houses keep their switches by position; new ones start on.
+ * The house of a building, from 0 in segment order, or -1 when the building has no lights.
+ * @param lights The lights.
+ * @param building The building's id.
+ */
+export const houseIndex = (lights: Lights, building: number) =>
+  lights.config.houses.findIndex((house) => house.building === building)
+
+/**
+ * Use new settings. Houses keep their switches by building; new ones start on.
  * @param lights The lights.
  * @param config The settings.
  */
-export function configureLights(lights: Lights, config: LightsConfig): void {
+export function configureLights(lights: Lights, config: LightsSetup): void {
+  const before = new Map(
+    lights.config.houses.map(({ building }, index) => [
+      building,
+      lights.housesOn[index] ?? true,
+    ])
+  )
   lights.config = config
   lights.housesOn = config.houses.map(
-    (_, index) => lights.housesOn[index] ?? true
+    ({ building }) => before.get(building) ?? true
   )
   lights.findUntil = config.houses.map(() => null)
   if (lights.connected) setUp(lights)
@@ -150,6 +161,9 @@ export const houseLit = (lights: Lights, index: number) =>
 export const lightsStatus = (lights: Lights): LightsStatus => ({
   connected: lights.connected,
   on: lights.villageOn,
-  houses: lights.housesOn.map((on) => ({ on })),
+  houses: lights.config.houses.map(({ building }, index) => ({
+    building,
+    on: lights.housesOn[index] ?? true,
+  })),
   board: lights.connected ? lights.board : null,
 })

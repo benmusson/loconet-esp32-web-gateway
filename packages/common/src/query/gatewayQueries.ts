@@ -3,11 +3,14 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { gateway } from '../api'
 
+const VILLAGE_FRESH_MS = 60_000
+
 /** The cache keys of what the apps fetch from the gateway, all under `gateway`. */
 export const gatewayKeys = {
   all: ['gateway'] as const,
   trainSettings: ['gateway', 'train', 'settings'] as const,
   lightsSettings: ['gateway', 'lights', 'settings'] as const,
+  village: ['gateway', 'village'] as const,
   time: ['gateway', 'time'] as const,
   network: ['gateway', 'network'] as const,
   log: ['gateway', 'log'] as const,
@@ -19,10 +22,17 @@ export const trainSettingsQuery = queryOptions({
   queryFn: () => gateway.getTrainSettings(),
 })
 
-/** The village lights board, the houses and whether they were ever saved. */
+/** The village lights board and whether it was ever saved. */
 export const lightsSettingsQuery = queryOptions({
   queryKey: gatewayKeys.lightsSettings,
   queryFn: () => gateway.getLightsSettings(),
+})
+
+/** The village layout: each building, where it stands and its lights, and whether it was ever saved. */
+export const villageQuery = queryOptions({
+  queryKey: gatewayKeys.village,
+  queryFn: () => gateway.getVillage(),
+  staleTime: VILLAGE_FRESH_MS,
 })
 
 /** The gateway's clock and time zone. */

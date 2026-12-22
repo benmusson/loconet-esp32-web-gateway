@@ -18,7 +18,7 @@
   cursor: pointer;
   user-select: none;
   transition-property: background-color, border-color, color;
-  transition-duration: 0.12s;
+  transition-duration: var(--ui-duration-press);
   transition-timing-function: var(--ui-ease);
 }
 

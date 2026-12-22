@@ -65,15 +65,65 @@ function paramLines(route: CRoute): string[] {
   ])
 }
 
-function bodyLines(route: CRoute): string[] {
-  if (!route.body) return []
+/** Bodies that may be longer than this many bytes of JSON are decoded on the heap, off the server task's stack. */
+export const HEAP_BODY_LIMIT = 4096
+
+/**
+ * Whether a route's body is decoded into memory from the heap.
+ * @param route The route.
+ */
+export const isHeapBody = (route: CRoute) =>
+  route.body !== undefined && route.bodyLimit > HEAP_BODY_LIMIT
+
+const readLines = (route: CRoute) => [
+  `    cJSON *const json = web_server_read_json(req, ${limitName(route)});`,
+  `    if (!json) return api_route_reject_body(req, ${limitName(route)});`,
+]
+
+function stackBodyLines(route: CRoute, type: string, prefix: string) {
   return [
-    `    cJSON *const json = web_server_read_json(req, ${limitName(route)});`,
-    `    if (!json) return api_route_reject_body(req, ${limitName(route)});`,
-    `    ${typeName(route.body.id)} body;`,
-    `    const bool parsed = ${functionPrefix(route.body.id)}_from_json(json, &body, &error);`,
+    ...readLines(route),
+    `    ${type} body;`,
+    `    const bool parsed = ${prefix}_from_json(json, &body, &error);`,
     '    cJSON_Delete(json);',
     `    if (!parsed) ${reject}`,
+  ]
+}
+
+function heapBodyLines(route: CRoute, type: string, prefix: string) {
+  return [
+    ...readLines(route),
+    `    ${type} *const body = malloc(sizeof(${type}));`,
+    '    if (!body) {',
+    '        cJSON_Delete(json);',
+    '        return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");',
+    '    }',
+    `    const bool parsed = ${prefix}_from_json(json, body, &error);`,
+    '    cJSON_Delete(json);',
+    '    if (!parsed) {',
+    '        free(body);',
+    `        ${reject}`,
+    '    }',
+  ]
+}
+
+function bodyLines(route: CRoute): string[] {
+  if (!route.body) return []
+  const type = typeName(route.body.id)
+  const prefix = functionPrefix(route.body.id)
+  return isHeapBody(route)
+    ? heapBodyLines(route, type, prefix)
+    : stackBodyLines(route, type, prefix)
+}
+
+function callLines(route: CRoute, values: string[]): string[] {
+  if (!isHeapBody(route)) {
+    return cList('    ', `return ${route.handler}`, values, ';')
+  }
+  return [
+    ...cList('    ', `const esp_err_t result = ${route.handler}`, values, ';'),
+    '    free(body);',
+    '    return result;',
   ]
 }
 
@@ -81,14 +131,14 @@ function wrapper(route: CRoute): string[] {
   const values = [
     'req',
     ...route.params.map((param) => `(${param.type})${param.name}`),
-    ...(route.body ? ['&body'] : []),
+    ...(route.body ? [isHeapBody(route) ? 'body' : '&body'] : []),
   ]
   return [
     `static esp_err_t ${wrapperName(route)}(httpd_req_t *const req) {`,
     '    ApiError error;',
     ...paramLines(route),
     ...bodyLines(route),
-    ...cList('    ', `return ${route.handler}`, values, ';'),
+    ...callLines(route, values),
     '}',
     '',
   ]

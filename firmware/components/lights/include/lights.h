@@ -15,13 +15,21 @@
 #define LIGHTS_FIND_MS 3000
 #define LIGHTS_TRANSITION 10
 
-/** @brief The houses and the board, in the API's own type. House i is WLED segment i. */
-typedef ApiLightsConfig LightsConfig;
-
-typedef ApiLightsHouse LightsHouse;
-
 /** @brief The most houses the schema allows, and the most segment ids the gateway looks after. */
-#define LIGHTS_HOUSE_LIMIT ((uint8_t)(sizeof(((LightsConfig *)0)->houses) / sizeof(LightsHouse)))
+#define LIGHTS_HOUSE_LIMIT ((uint8_t)(sizeof(((ApiLightsStatus *)0)->houses) / sizeof(ApiLightsStatusHousesItem)))
+
+/** @brief A building of the village with lights, by its id. */
+typedef struct LightsHouse {
+    uint16_t building;
+    ApiVillageLights lights;
+} LightsHouse;
+
+/** @brief The board and the houses, in order of their first LED. House i is WLED segment i. */
+typedef struct LightsConfig {
+    ApiLightsWled wled;
+    LightsHouse houses[LIGHTS_HOUSE_LIMIT];
+    size_t houses_count;
+} LightsConfig;
 
 typedef enum LightsPending {
     LIGHTS_PENDING_BOUNDS = 1 << 0,
@@ -51,16 +59,25 @@ typedef struct Lights {
 
 void lights_default_config(LightsConfig *out);
 
+/**
+ * @brief The board in @p settings with the buildings of @p village that have lights, in order of their first LED.
+ * @return What is wrong, in words, or NULL.
+ */
+const char *lights_config_compose(const ApiLightsConfig *settings, const ApiVillageConfig *village, LightsConfig *out);
+
+/** @brief What is wrong with the board's settings on their own, in words, or NULL. */
+const char *lights_wled_problem(const ApiLightsWled *wled);
+
 /** @brief Every house and the village on, not connected. */
 void lights_init(Lights *lights, const LightsConfig *config);
 
 /**
- * @brief What is wrong with a configuration, in words, or NULL.
+ * @brief What is wrong with a composed configuration, in words, or NULL.
  * @param board The board's facts, to check the houses against, or NULL when unknown.
  */
 const char *lights_config_problem(const LightsConfig *config, const ApiLightsBoard *board);
 
-/** @brief Use a new configuration. Houses keep their switches by position; new ones are on. */
+/** @brief Use a new configuration. Houses keep their switches by building; new ones are on. */
 void lights_configure(Lights *lights, const LightsConfig *config);
 
 /** @brief The board has answered: set every house up again and clear the segments past them. */
@@ -70,11 +87,11 @@ void lights_disconnected(Lights *lights);
 
 void lights_switch(Lights *lights, bool on);
 
-/** @brief Switch house @p index, counted from 0. False when there is no such house. */
-bool lights_switch_house(Lights *lights, uint8_t index, bool on);
+/** @brief Switch the lights of building @p building. False when it has none. */
+bool lights_switch_house(Lights *lights, uint16_t building, bool on);
 
-/** @brief Flash house @p index white for LIGHTS_FIND_MS, then show it as it was. */
-LightsFindResult lights_find(Lights *lights, uint8_t index, int64_t now_ms);
+/** @brief Flash the lights of building @p building white for LIGHTS_FIND_MS, then show them as they were. */
+LightsFindResult lights_find(Lights *lights, uint16_t building, int64_t now_ms);
 
 /**
  * @brief The next message for the board's WebSocket, with as much of what is pending as fits in LIGHTS_MESSAGE_LIMIT

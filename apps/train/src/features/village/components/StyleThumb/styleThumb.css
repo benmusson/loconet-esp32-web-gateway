@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.village-map.style-thumb {
+  display: block;
+  position: static;
+  overflow: visible;
+  background: transparent;
+}
+
+.style-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

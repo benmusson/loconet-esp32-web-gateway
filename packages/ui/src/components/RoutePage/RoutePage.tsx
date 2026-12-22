@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { m, useIsPresent } from 'motion/react'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { m } from 'motion/react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 
 import classNames from '../../utils/classNames'
 import pageVariants, {
@@ -12,47 +13,43 @@ import './routePage.css'
 export interface RoutePageProps {
   motion: PageMotion
   change: PageChange
+  scrollKey?: string
   className?: string
   children: ReactNode
 }
 
 const VARIANTS = {
-  slide: pageVariants('slide'),
+  push: pageVariants('push'),
   sheet: pageVariants('sheet'),
 }
 
+const scrolledTo = new Map<string, number>()
+
 /**
- * One page of an app inside Motion's `AnimatePresence`; give the `PageChange` to both, as
- * `change` here and `custom` there. The page scrolls the window while it is shown. When it leaves, it is pinned to
- * the screen where it was, scrolled as the reader left it, so the window can scroll to where the
- * next page was left while the old one animates away on top or underneath.
+ * One page of an app inside Motion's `AnimatePresence`; give the `PageChange` to both, as `change` here and `custom`
+ * there. The page fills the screen and scrolls itself, so the window never scrolls: Safari's toolbars hold still
+ * and nothing changes size while pages move, and a page dragged past its ends stays on screen. Coming back to a
+ * page in the history, or to the same `scrollKey`, returns it to where it was scrolled.
  */
 export default function RoutePage({
   motion: kind,
   change,
+  scrollKey,
   className,
   children,
 }: RoutePageProps) {
-  const present = useIsPresent()
   const page = useRef<HTMLDivElement>(null)
-  const scrolled = useRef(0)
-
-  useEffect(() => {
-    if (!present) return
-    const remember = () => {
-      scrolled.current = window.scrollY
-    }
-    remember()
-    window.addEventListener('scroll', remember, { passive: true })
-    return () => window.removeEventListener('scroll', remember)
-  }, [present])
+  const location = useLocation().key
+  const [key] = useState(scrollKey ?? location)
 
   useLayoutEffect(() => {
     const element = page.current
-    if (present || !element) return
-    element.dataset.leaving = ''
-    element.scrollTop = scrolled.current
-  }, [present])
+    if (!element) return
+    element.scrollTop = scrolledTo.get(key) ?? 0
+    const remember = () => scrolledTo.set(key, element.scrollTop)
+    element.addEventListener('scroll', remember, { passive: true })
+    return () => element.removeEventListener('scroll', remember)
+  }, [key])
 
   return (
     <m.div

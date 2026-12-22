@@ -7,7 +7,7 @@ import {
   networkQuery,
   trainSettingsQuery,
 } from '@loconet-web-gateway/common'
-import { initTheme } from '@loconet-web-gateway/ui'
+import { applyMotionTokens, initTheme } from '@loconet-web-gateway/ui'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -20,6 +20,7 @@ import { dispatch, openApiQuery, queryClient } from './store'
 const PREFETCH_AFTER_MS = 1_500
 
 initTheme(THEME_KEY, EXTRA_THEMES)
+applyMotionTokens()
 connectLive({ client: queryClient, dispatch })
 queryClient.prefetchQuery(trainSettingsQuery)
 queryClient.prefetchQuery(networkQuery)

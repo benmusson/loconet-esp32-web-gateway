@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import {
+  ActionRow,
+  List,
+  SwitchRow,
+  TextFieldRow,
+} from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES, ZONE_NAME_LENGTH } from '../../../../utils/configLimits'
@@ -31,21 +36,14 @@ export default function PlaceDetail({
   return (
     <>
       <List footer="The train runs between the stations, and slows down in the place before one by itself.">
-        <Row label="Name" field error={error('name')}>
-          <input
-            className="ui-row-input"
-            data-align="end"
-            value={zone.name}
-            maxLength={ZONE_NAME_LENGTH}
-            placeholder={`Place ${number}`}
-            autoComplete="off"
-            enterKeyHint="done"
-            aria-invalid={error('name') ? true : undefined}
-            onChange={(event) =>
-              onChange({ ...zone, name: event.target.value })
-            }
-          />
-        </Row>
+        <TextFieldRow
+          label="Name"
+          error={error('name')}
+          value={zone.name}
+          maxLength={ZONE_NAME_LENGTH}
+          placeholder={`Place ${number}`}
+          onChange={(name) => onChange({ ...zone, name })}
+        />
         <SwitchRow
           label="Station"
           checked={zone.station}
@@ -107,7 +105,11 @@ export default function PlaceDetail({
       </List>
       {removable && (
         <List>
-          <Row label="Remove this place" tone="danger" onClick={onRemove} />
+          <ActionRow
+            label="Remove this place"
+            tone="danger"
+            onClick={onRemove}
+          />
         </List>
       )}
     </>

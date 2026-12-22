@@ -132,7 +132,7 @@ function source(routes: CRoute[], start: string[]): string {
     '',
     '#include "api_routes.h"',
     '',
-    ...(withBody ? ['#include <stdio.h>', ''] : []),
+    ...(withBody ? ['#include <stdio.h>', '#include <stdlib.h>', ''] : []),
     '#include "web_server.h"',
     '',
     ...cRouteWrappers(routes),

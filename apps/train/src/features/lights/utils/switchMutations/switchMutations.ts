@@ -9,9 +9,9 @@ export const VILLAGE_KEY = ['lights', 'village'] as const
 /** The mutation key of every change to a house's switch. */
 export const HOUSE_KEY = ['lights', 'house'] as const
 
-/** A house's switch turned on or off; houses count from 1. */
+/** A building's light switch turned on or off. */
 export interface HouseChange {
-  house: number
+  building: number
   on: boolean
 }
 
@@ -28,5 +28,5 @@ export const houseMutation = () =>
   mutationOptions({
     mutationKey: HOUSE_KEY,
     scope: { id: 'lights-houses' },
-    mutationFn: ({ house, on }: HouseChange) => switchHouse(house, on),
+    mutationFn: ({ building, on }: HouseChange) => switchHouse(building, on),
   })

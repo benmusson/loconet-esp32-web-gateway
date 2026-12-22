@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { LightsHouse } from '@loconet-web-gateway/api'
+import type { VillageLights } from '@loconet-web-gateway/api'
 
 import { blinkId, effectId } from './effects.ts'
 import { houseLit } from './state.ts'
@@ -29,7 +29,7 @@ interface LookParts {
   speed: number
 }
 
-const bounds = ({ first_led, led_count }: LightsHouse) =>
+const bounds = ({ first_led, led_count }: VillageLights) =>
   `,"start":${first_led},"stop":${first_led + led_count},"grp":1,"spc":0,"of":0`
 
 const look = ({ brightness, color, effect, speed }: LookParts) =>
@@ -45,7 +45,7 @@ function houseLook(lights: Lights, id: number, finding: boolean): LookParts {
       speed: FLASH_SPEED,
     }
   }
-  const house = lights.config.houses[id].look
+  const house = lights.config.houses[id].lights.look
   return {
     brightness: house.brightness,
     color: house.color,
@@ -56,7 +56,7 @@ function houseLook(lights: Lights, id: number, finding: boolean): LookParts {
 
 function segmentItem(lights: Lights, id: number, flags: number): string {
   if (flags & CLEAR) return `{"id":${id},"stop":0}`
-  const house = lights.config.houses[id]
+  const house = lights.config.houses[id].lights
   const finding = lights.findUntil[id] !== null
   const on = finding || houseLit(lights, id)
   return [

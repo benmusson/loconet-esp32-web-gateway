@@ -46,45 +46,13 @@ export const LightsLook = Type.Object(
 )
 export type LightsLook = Static<typeof LightsLook>
 
-export const LightsHouse = Type.Object(
-  {
-    name: Type.String({ minLength: 1, maxLength: 23 }),
-    first_led: Type.Integer({
-      minimum: 0,
-      maximum: LIGHTS_LED_LIMIT - 1,
-      description:
-        'The house’s first LED, counted from 0 across every output of the board.',
-    }),
-    led_count: Type.Integer({ minimum: 1, maximum: 32, default: 7 }),
-    building: Type.Union(
-      [Type.String({ minLength: 1, maxLength: 23 }), Type.Null()],
-      {
-        default: null,
-        description:
-          'The key of the building on the app’s village map that shows this house, or null.',
-      }
-    ),
-    look: LightsLook,
-  },
-  {
-    $id: 'LightsHouse',
-    description:
-      'A house with its own LEDs, which become one WLED segment. No two houses share an LED.',
-  }
-)
-export type LightsHouse = Static<typeof LightsHouse>
-
 export const LightsConfig = Type.Object(
+  { wled: LightsWled },
   {
-    wled: LightsWled,
-    houses: Type.Array(LightsHouse, {
-      maxItems: LIGHTS_HOUSE_LIMIT,
-      default: [],
-      description:
-        'In segment order: the first house is segment 0. At most as many as the board allows segments.',
-    }),
-  },
-  { $id: 'LightsConfig' }
+    $id: 'LightsConfig',
+    description:
+      'The board. The buildings of the village layout that have lights are its houses.',
+  }
 )
 export type LightsConfig = Static<typeof LightsConfig>
 
@@ -119,10 +87,21 @@ export const LightsStatus = Type.Object(
       description:
         'The village switch. A house is lit while it and the village are both on.',
     }),
-    houses: Type.Array(Type.Object({ on: Type.Boolean() }), {
-      maxItems: LIGHTS_HOUSE_LIMIT,
-      description: 'One entry per configured house, in order.',
-    }),
+    houses: Type.Array(
+      Type.Object({
+        building: Type.Integer({
+          minimum: 1,
+          maximum: 65535,
+          description: 'The id of the building in the village layout.',
+        }),
+        on: Type.Boolean(),
+      }),
+      {
+        maxItems: LIGHTS_HOUSE_LIMIT,
+        description:
+          'One entry per building with lights, in segment order: by first LED.',
+      }
+    ),
     board: Type.Union([LightsBoard, Type.Null()], {
       description: 'Null until the gateway has connected to the board.',
     }),
@@ -145,3 +124,23 @@ export const LightsSwitch = Type.Object(
   { $id: 'LightsSwitch' }
 )
 export type LightsSwitch = Static<typeof LightsSwitch>
+
+export const LightsController = Type.Object(
+  {
+    name: Type.String({
+      maxLength: 63,
+      description: 'The name the controller gives itself on the network.',
+    }),
+    hostname: Type.String({
+      maxLength: 63,
+      description: 'Its mDNS host name, such as wled-village.local.',
+    }),
+    ip: Type.String({ maxLength: 15, description: 'Its IPv4 address.' }),
+    port: Type.Integer({ minimum: 1, maximum: 65535 }),
+  },
+  {
+    $id: 'LightsController',
+    description: 'A WLED controller found on the network.',
+  }
+)
+export type LightsController = Static<typeof LightsController>

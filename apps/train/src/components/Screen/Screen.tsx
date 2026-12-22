@@ -3,6 +3,7 @@ import { OfflineNotice } from '@loconet-web-gateway/common'
 import type { ReactNode } from 'react'
 
 import useTrain from '../../hooks/useTrain'
+import Groups from '../Groups'
 import './screen.css'
 
 export interface ScreenProps {
@@ -20,10 +21,10 @@ export default function Screen({ nav, children }: ScreenProps) {
   return (
     <div className="screen">
       {nav}
-      <main className="screen-body">
+      <Groups as="main" className="screen-body">
         <OfflineNotice connection={connection} synced={synced} />
         {children}
-      </main>
+      </Groups>
     </div>
   )
 }

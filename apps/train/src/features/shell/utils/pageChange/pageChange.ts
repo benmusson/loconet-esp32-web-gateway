@@ -11,11 +11,13 @@ function depth(pathname: string): number {
  * @param from The path shown now.
  * @param to The path to show.
  * @param reduced Whether to cut motion down.
+ * @param instant Whether the system has already animated the move, as with Safari's swipe back.
  */
 export default function pageChange(
   from: string,
   to: string,
-  reduced: boolean
+  reduced: boolean,
+  instant = false
 ): PageChange {
-  return { back: depth(to) < depth(from), reduced }
+  return { back: depth(to) < depth(from), reduced, instant }
 }

@@ -1,22 +1,22 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Transition, Variants } from 'motion/react'
 
-/** How a page arrives: `slide` pushes in from the side, `sheet` rises from the bottom. */
-export type PageMotion = 'slide' | 'sheet'
+import { PAGE_SPRING, SHEET_SPRING, seconds } from '../../theme/motion'
 
-/** What the page change is: going back (pop or dismiss), and whether to cut motion down. */
+/** How a page arrives: `push` comes in from the right, `sheet` rises from the bottom. */
+export type PageMotion = 'push' | 'sheet'
+
+/**
+ * What the page change is: going back (pop or dismiss), whether to cut motion down, and whether the system has
+ * already animated it, as Safari does for a swipe back from the edge.
+ */
 export interface PageChange {
   back: boolean
   reduced: boolean
+  instant: boolean
 }
 
-const SPRING: Transition = { type: 'spring', bounce: 0, visualDuration: 0.35 }
-const SHEET_SPRING: Transition = {
-  type: 'spring',
-  bounce: 0,
-  visualDuration: 0.4,
-}
-const FADE: Transition = { duration: 0.2, ease: 'easeOut' }
+const FADE: Transition = { duration: seconds('quick'), ease: 'easeOut' }
 
 const INSTANT: Transition = { duration: 0 }
 
@@ -41,10 +41,11 @@ function leaving(
  * @param motion How the page arrives.
  */
 export default function pageVariants(motion: PageMotion): Variants {
-  const transition = motion === 'sheet' ? SHEET_SPRING : SPRING
+  const transition = motion === 'sheet' ? SHEET_SPRING : PAGE_SPRING
   return {
     enter: (change: PageChange) => {
       const zIndex = covering(change, motion) ? 2 : 1
+      if (change.instant) return { x: 0, y: 0, opacity: 1, zIndex }
       if (change.reduced) return { opacity: 0, zIndex }
       if (motion === 'sheet') return { y: '100vh', zIndex }
       return { x: change.back ? '-30%' : '100%', zIndex }
@@ -53,10 +54,11 @@ export default function pageVariants(motion: PageMotion): Variants {
       x: 0,
       y: 0,
       opacity: 1,
-      transition: change.reduced ? FADE : transition,
+      transition: change.instant ? INSTANT : change.reduced ? FADE : transition,
     }),
     exit: (change: PageChange) => {
       const zIndex = covering(change, motion) && motion !== 'sheet' ? 1 : 2
+      if (change.instant) return leaving({ opacity: 0 }, zIndex, INSTANT)
       if (change.reduced) {
         return leaving({ opacity: motion === 'sheet' ? 0 : 1 }, zIndex, FADE)
       }

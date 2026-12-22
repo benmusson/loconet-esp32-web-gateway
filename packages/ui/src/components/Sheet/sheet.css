@@ -61,6 +61,15 @@
   overflow: hidden;
 }
 
+.ui-sheet[data-vaul-drawer],
+.ui-sheet-scrim[data-vaul-overlay] {
+  transition-duration: var(--ui-duration-sheet);
+  transition-timing-function: var(--ui-ease-page);
+  animation-duration: var(--ui-duration-sheet);
+  animation-timing-function: var(--ui-ease-page);
+}
+
+.ui-sheet[data-modal] .ui-sheet-body,
 .ui-sheet[data-expanded] .ui-sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;

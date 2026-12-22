@@ -1,68 +1,61 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { LightsConfig, type LightsHouse } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
-import { useNavigate } from 'react-router'
+import type { VillageBuilding } from '@loconet-web-gateway/api'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import AddRow from '../../../../components/AddRow'
-import settingsPath from '../../../settings/utils/settingsPath'
+import buildingName from '../../../village/utils/buildingName'
+import villagePath from '../../../village/utils/villagePath'
 import ledSpan from '../../utils/ledSpan'
-import { houseName, type LightsErrors } from '../../utils/lightsRules'
-import newHouse from '../../utils/newHouse'
+import type { LightsErrors } from '../../utils/lightsRules'
 
 export interface HousesGroupProps {
-  houses: LightsHouse[]
+  buildings: VillageBuilding[]
   errors: LightsErrors
-  onChange: (houses: LightsHouse[]) => void
+  onAssign: () => void
 }
 
-const HOUSE_LIMIT = LightsConfig.properties.houses.maxItems ?? 0
-
 /**
- * The houses with their own LEDs, each with the LEDs it uses and opening its own page, and a row to add another
- * after the last LED in use.
+ * The village's buildings with their own LEDs, each with the LEDs it uses and opening its own page, and a row that
+ * gives another building lights.
  */
 export default function HousesGroup({
-  houses,
+  buildings,
   errors,
-  onChange,
+  onAssign,
 }: HousesGroupProps) {
-  const navigate = useNavigate()
-  const add = () => {
-    onChange([...houses, newHouse(houses)])
-    navigate(settingsPath('lights', 'houses', houses.length + 1))
-  }
   return (
     <List
-      header="Houses"
+      header="Buildings"
       footer={
         <>
           <p>
-            Each house is a set of LEDs in a row, counted from 0 across every
-            output of the board, as WLED counts them.
+            Each lit building is a set of LEDs in a row, counted from 0 across
+            every output of the Light Controller, as WLED counts them.
           </p>
-          {errors.houses && <p className="settings-error">{errors.houses}</p>}
+          {errors.buildings && (
+            <p className="settings-error">{errors.buildings}</p>
+          )}
         </>
       }
     >
-      {houses.map((house, index) => {
-        const number = index + 1
-        const wrong = Object.keys(errors).some((path) =>
-          path.startsWith(`houses.${index}.`)
-        )
-        return (
-          <Row
-            key={number}
-            label={houseName(house, index)}
-            value={ledSpan(house)}
-            href={settingsPath('lights', 'houses', number)}
-            accessory="chevron"
-            error={wrong ? 'Something here needs fixing.' : undefined}
+      {buildings.map((building, index) =>
+        building.lights ? (
+          <NavigationRow
+            key={building.id}
+            label={buildingName(building)}
+            value={ledSpan(building.lights)}
+            href={villagePath(building.id)}
+            error={
+              Object.keys(errors).some((path) =>
+                path.startsWith(`buildings.${index}.`)
+              )
+                ? 'Something here needs fixing.'
+                : undefined
+            }
           />
-        )
-      })}
-      {houses.length < HOUSE_LIMIT && (
-        <AddRow label="Add a house" onAdd={add} />
+        ) : null
       )}
+      <AddRow label="Assign" onAdd={onAssign} />
     </List>
   )
 }

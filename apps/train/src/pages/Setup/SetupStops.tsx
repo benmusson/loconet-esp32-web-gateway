@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
+import { ActionRow, List, TextFieldRow } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import PlaceBadge from '../../components/PlaceBadge'
@@ -41,24 +41,17 @@ export default function SetupStops({
         {places.map(({ zone, number }) => {
           const path = `zones.${number - 1}`
           return (
-            <Row
+            <TextFieldRow
               key={number}
               leading={<PlaceBadge number={number} station={zone.station} />}
               error={errors[`${path}.name`] ?? errors[`${path}.sensor`]}
+              value={zone.name}
+              maxLength={ZONE_NAME_LENGTH}
+              placeholder={`Place ${number}`}
+              align="start"
+              inputLabel={`Name of place ${number}`}
+              onChange={(name) => update(number - 1, { ...zone, name })}
             >
-              <input
-                className="ui-row-input"
-                value={zone.name}
-                maxLength={ZONE_NAME_LENGTH}
-                placeholder={`Place ${number}`}
-                autoComplete="off"
-                enterKeyHint="next"
-                aria-label={`Name of place ${number}`}
-                aria-invalid={errors[`${path}.name`] ? true : undefined}
-                onChange={(event) =>
-                  update(number - 1, { ...zone, name: event.target.value })
-                }
-              />
               <StationCheck
                 place={zone.name || `Place ${number}`}
                 checked={zone.station}
@@ -66,7 +59,7 @@ export default function SetupStops({
                   update(number - 1, { ...zone, station })
                 }
               />
-            </Row>
+            </TextFieldRow>
           )
         })}
       </List>
@@ -77,10 +70,9 @@ export default function SetupStops({
             : undefined
         }
       >
-        <Row
+        <ActionRow
           label="Advanced"
           detail="Track spot numbers"
-          accessory="expand"
           expanded={advanced}
           onClick={() => setAdvanced(!advanced)}
         />

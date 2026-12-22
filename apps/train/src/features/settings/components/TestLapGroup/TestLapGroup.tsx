@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../../../components/RowIcon'
 import settingsPath from '../../utils/settingsPath'
@@ -10,11 +10,10 @@ import settingsPath from '../../utils/settingsPath'
 export default function TestLapGroup() {
   return (
     <List footer="Run a test lap after setting the train on the track to check the layout sees it at every place.">
-      <Row
+      <NavigationRow
         leading={<RowIcon name="play" />}
         label="Test lap"
         href={settingsPath('lap')}
-        accessory="chevron"
       />
     </List>
   )

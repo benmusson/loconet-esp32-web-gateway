@@ -27,6 +27,16 @@ describe('routes', () => {
       'settings',
       'button',
     ])
+    expect(matched('/settings/village/arrange')).toEqual([
+      'app',
+      'settings',
+      'arrange',
+    ])
+    expect(matched('/settings/village')).toEqual([
+      'app',
+      'settings',
+      'buildings',
+    ])
   })
   it('has the setup', () => {
     expect(matched('/setup')).toEqual(['app', 'setup'])

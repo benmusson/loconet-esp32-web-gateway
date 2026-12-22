@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, List, Row } from '@loconet-web-gateway/ui'
+import { Button, List, StatusRow } from '@loconet-web-gateway/ui'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
@@ -71,14 +71,14 @@ export default function SetupLap({
           }
         >
           {learned.map((spot, index) => (
-            <Row
+            <StatusRow
               key={spot.address}
               leading={<CheckMark done number={index + 1} />}
               label={`Place ${index + 1}`}
             />
           ))}
           {driving && (
-            <Row
+            <StatusRow
               leading={<span className="setup-waiting" aria-hidden />}
               label={
                 <span className="setup-muted">Watching for the next place</span>

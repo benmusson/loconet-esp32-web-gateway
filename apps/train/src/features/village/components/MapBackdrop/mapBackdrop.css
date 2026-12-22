@@ -14,7 +14,8 @@
     transparent 65%
   );
   transform: translateX(-100%);
-  animation: map-backdrop-shimmer 2.4s var(--ui-ease-out) infinite;
+  animation: map-backdrop-shimmer var(--ui-duration-shimmer) var(--ui-ease-out)
+    infinite;
 }
 
 @keyframes map-backdrop-shimmer {

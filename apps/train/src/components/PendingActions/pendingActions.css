@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.pending-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+}
+
+.pending-actions-note {
+  color: var(--ui-warning);
+  font-size: var(--ui-text-footnote);
+  white-space: nowrap;
+}

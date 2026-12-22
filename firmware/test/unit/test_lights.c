@@ -12,16 +12,15 @@ static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .seg
 static Lights lights;
 static char message[LIGHTS_MESSAGE_LIMIT + 1];
 
-static LightsHouse house(const char *const name, const uint16_t first_led) {
-    LightsHouse built = api_lights_house_default;
-    snprintf(built.name, sizeof(built.name), "%s", name);
-    built.first_led = first_led;
+static LightsHouse house(const uint16_t building, const uint16_t first_led) {
+    LightsHouse built = {.building = building, .lights = api_village_lights_default};
+    built.lights.first_led = first_led;
     return built;
 }
 
 static LightsConfig village(const uint8_t count) {
     LightsConfig config = {.wled = {.enabled = true, .address = "wled.local"}, .houses_count = count};
-    for (uint8_t i = 0; i < count; i++) config.houses[i] = house("House", (uint16_t)(i * 7));
+    for (uint8_t i = 0; i < count; i++) config.houses[i] = house((uint16_t)(i + 1), (uint16_t)(i * 7));
     return config;
 }
 
@@ -73,9 +72,9 @@ static void the_board_reads_from_its_info(void) {
 static void a_configuration_is_checked(void) {
     LightsConfig config = village(3);
     TEST_ASSERT(lights_config_problem(&config, &board) == NULL);
-    config.houses[1].first_led = 10;
+    config.houses[1].lights.first_led = 10;
     TEST_ASSERT(strcmp(lights_config_problem(&config, NULL), "Two houses share LEDs") == 0);
-    config.houses[1].first_led = 220;
+    config.houses[1].lights.first_led = 220;
     TEST_ASSERT(lights_config_problem(&config, NULL) == NULL);
     TEST_ASSERT(strcmp(lights_config_problem(&config, &board), "A house goes past the board's last LED") == 0);
     config = village(32);
@@ -117,9 +116,9 @@ static void a_long_setup_is_split_into_messages_that_fit(void) {
 static void changes_wait_and_merge_into_one_message(void) {
     connect(3);
     drain();
-    lights_switch_house(&lights, 1, false);
     lights_switch_house(&lights, 2, false);
-    lights_switch_house(&lights, 2, true);
+    lights_switch_house(&lights, 3, false);
+    lights_switch_house(&lights, 3, true);
     TEST_ASSERT(next(0) > 0);
     TEST_ASSERT(
         strcmp(message, "{\"on\":true,\"tt\":10,\"seg\":[{\"id\":1,\"on\":false},{\"id\":2,\"on\":true}]}") == 0
@@ -135,7 +134,7 @@ static void the_village_switch_turns_every_house(void) {
     TEST_ASSERT(
         strcmp(message, "{\"on\":true,\"tt\":10,\"seg\":[{\"id\":0,\"on\":false},{\"id\":1,\"on\":false}]}") == 0
     );
-    lights_switch_house(&lights, 0, false);
+    lights_switch_house(&lights, 1, false);
     lights_switch(&lights, true);
     next(0);
     TEST_ASSERT(
@@ -144,15 +143,16 @@ static void the_village_switch_turns_every_house(void) {
     ApiLightsStatus status;
     lights_status(&lights, &status);
     TEST_ASSERT(status.on && status.houses_count == 2 && !status.houses[0].on && status.houses[1].on);
+    TEST_ASSERT(status.houses[0].building == 1 && status.houses[1].building == 2);
     TEST_ASSERT(status.connected && status.has_board && status.board.led_count == 224);
 }
 
 static void find_flashes_a_house_and_puts_it_back(void) {
     connect(2);
     drain();
-    lights_switch_house(&lights, 1, false);
+    lights_switch_house(&lights, 2, false);
     drain();
-    TEST_ASSERT(lights_find(&lights, 1, 1000) == LIGHTS_FIND_STARTED);
+    TEST_ASSERT(lights_find(&lights, 2, 1000) == LIGHTS_FIND_STARTED);
     next(1000);
     TEST_ASSERT(
         strcmp(
@@ -172,36 +172,65 @@ static void find_flashes_a_house_and_puts_it_back(void) {
         )
         == 0
     );
-    TEST_ASSERT(lights_find(&lights, 2, 0) == LIGHTS_FIND_NO_HOUSE);
+    TEST_ASSERT(lights_find(&lights, 3, 0) == LIGHTS_FIND_NO_HOUSE);
 }
 
 static void nothing_is_sent_while_disconnected(void) {
     connect(2);
     lights_disconnected(&lights);
-    lights_switch_house(&lights, 0, false);
-    TEST_ASSERT(next(0) == 0 && lights_find(&lights, 0, 0) == LIGHTS_FIND_NOT_CONNECTED);
+    lights_switch_house(&lights, 1, false);
+    TEST_ASSERT(next(0) == 0 && lights_find(&lights, 1, 0) == LIGHTS_FIND_NOT_CONNECTED);
     ApiLightsStatus status;
     lights_status(&lights, &status);
     TEST_ASSERT(!status.connected && !status.has_board && !status.houses[0].on);
 }
 
-static void a_new_configuration_keeps_switches_by_position(void) {
+static void a_new_configuration_keeps_switches_by_building(void) {
     connect(2);
-    lights_switch_house(&lights, 1, false);
-    const LightsConfig config = village(3);
+    lights_switch_house(&lights, 2, false);
+    LightsConfig config = village(3);
+    config.houses[0].building = 9;
     lights_configure(&lights, &config);
     TEST_ASSERT(lights.house_on[0] && !lights.house_on[1] && lights.house_on[2]);
+    TEST_ASSERT(!lights_switch_house(&lights, 1, true) && lights_switch_house(&lights, 9, false));
     TEST_ASSERT(next(0) > 0 && strstr(message, "{\"id\":2,\"start\":14,\"stop\":21") != NULL);
     TEST_ASSERT(strstr(message, "{\"id\":3,\"stop\":0}") != NULL);
 }
 
 static void a_look_can_be_rgb_with_an_unknown_effect(void) {
     LightsConfig config = village(1);
-    config.houses[0].look = (ApiLightsLook){.color = {10, 20, 30}, .color_count = 3, .brightness = 9, .effect = "Odd"};
+    config.houses[0].lights.look =
+        (ApiLightsLook){.color = {10, 20, 30}, .color_count = 3, .brightness = 9, .effect = "Odd"};
     lights_init(&lights, &config);
     lights_connected(&lights, &(ApiLightsBoard){.led_count = 7, .segment_limit = 1});
     next(0);
     TEST_ASSERT(strstr(message, "\"bri\":9,\"col\":[[10,20,30]],\"fx\":0,") != NULL);
+}
+
+static ApiVillageBuilding lit_building(const uint16_t id, const uint16_t first_led) {
+    ApiVillageBuilding building = api_village_building_default;
+    building.id = id;
+    building.has_lights = true;
+    building.lights = api_village_lights_default;
+    building.lights.first_led = first_led;
+    return building;
+}
+
+static void lit_buildings_become_houses_by_first_led(void) {
+    static ApiVillageConfig layout;
+    layout = (ApiVillageConfig){.buildings_count = 3};
+    layout.buildings[0] = lit_building(4, 30);
+    layout.buildings[1] = api_village_building_default;
+    layout.buildings[1].id = 5;
+    layout.buildings[2] = lit_building(6, 2);
+    const ApiLightsConfig settings = {.wled = {.enabled = true, .address = "wled.local"}};
+    LightsConfig config;
+    TEST_ASSERT(lights_config_compose(&settings, &layout, &config) == NULL);
+    TEST_ASSERT(config.houses_count == 2 && config.wled.enabled);
+    TEST_ASSERT(config.houses[0].building == 6 && config.houses[1].building == 4);
+    layout.buildings_count = 33;
+    for (uint16_t i = 0; i < 33; i++) layout.buildings[i] = lit_building((uint16_t)(i + 1), (uint16_t)(i * 7));
+    TEST_ASSERT(strcmp(lights_config_compose(&settings, &layout, &config), "More than 32 buildings have lights") == 0);
 }
 
 static const Test tests[] = {
@@ -216,7 +245,8 @@ static const Test tests[] = {
     {.name = "the village switch turns every house", .run = the_village_switch_turns_every_house},
     {.name = "find flashes a house and puts it back", .run = find_flashes_a_house_and_puts_it_back},
     {.name = "nothing is sent while disconnected", .run = nothing_is_sent_while_disconnected},
-    {.name = "a new configuration keeps switches by position", .run = a_new_configuration_keeps_switches_by_position},
+    {.name = "a new configuration keeps switches by building", .run = a_new_configuration_keeps_switches_by_building},
+    {.name = "lit buildings become houses by first LED", .run = lit_buildings_become_houses_by_first_led},
     {.name = "a look can be RGB with an unknown effect", .run = a_look_can_be_rgb_with_an_unknown_effect},
 };
 

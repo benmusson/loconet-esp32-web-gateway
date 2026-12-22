@@ -16,7 +16,8 @@
 }
 
 .function-keys .ui-icon-key[data-momentary][aria-pressed="true"] svg {
-  animation: function-key-ring 0.5s ease-in-out infinite alternate;
+  animation: function-key-ring var(--ui-duration-pulse) var(--ui-ease) infinite
+    alternate;
 }
 
 @keyframes function-key-ring {

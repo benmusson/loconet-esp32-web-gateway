@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 
 import AddRow from '../../../../components/AddRow'
@@ -49,13 +49,12 @@ export default function PlacesGroup({
           path.startsWith(`zones.${number - 1}.`)
         )
         return (
-          <Row
+          <NavigationRow
             key={number}
             leading={<PlaceBadge number={number} station={zone.station} />}
             label={zone.name.trim() || `Place ${number}`}
             value={zone.station ? 'Station' : undefined}
             href={settingsPath('places', number)}
-            accessory="chevron"
             error={wrong ? 'Something here needs fixing.' : undefined}
           />
         )

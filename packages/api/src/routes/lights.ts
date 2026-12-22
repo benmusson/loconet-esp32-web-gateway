@@ -3,8 +3,8 @@ import { defineRoutes } from '@loconet-web-gateway/api-tools'
 import { Type } from '@sinclair/typebox'
 
 import {
-  LIGHTS_HOUSE_LIMIT,
   LightsConfig,
+  LightsController,
   LightsEffect,
   LightsSettings,
   LightsStatus,
@@ -12,7 +12,7 @@ import {
 } from '../schemas'
 import { badRequest, conflict, json, notFound } from './responses'
 
-const HouseNumber = Type.Integer({ minimum: 1, maximum: LIGHTS_HOUSE_LIMIT })
+const BuildingId = Type.Integer({ minimum: 1, maximum: 65535 })
 
 export const lightsRoutes = defineRoutes('lights', [
   {
@@ -34,10 +34,12 @@ export const lightsRoutes = defineRoutes('lights', [
   },
   {
     method: 'put',
-    path: '/api/lights/houses/{house}',
-    operationId: 'switchHouse',
-    summary: 'Switch one house on or off',
-    params: { house: HouseNumber },
+    path: '/api/lights/buildings/{building}',
+    operationId: 'switchBuilding',
+    summary: 'Switch one building’s lights on or off',
+    description:
+      'The building is one with lights in the village layout, by its id.',
+    params: { building: BuildingId },
     body: LightsSwitch,
     responses: {
       200: json('Switched', LightsStatus),
@@ -47,12 +49,12 @@ export const lightsRoutes = defineRoutes('lights', [
   },
   {
     method: 'post',
-    path: '/api/lights/find/{house}',
-    operationId: 'findHouse',
-    summary: 'Flash one house for 3 s',
+    path: '/api/lights/find/{building}',
+    operationId: 'findBuilding',
+    summary: 'Flash one building’s lights for 3 s',
     description:
-      'The house blinks white, whether or not it is on, then goes back to how it was.',
-    params: { house: HouseNumber },
+      'The building’s lights blink white, whether or not they are on, then go back to how they were.',
+    params: { building: BuildingId },
     responses: {
       202: json('Flashing', LightsStatus),
       400: badRequest,
@@ -73,18 +75,29 @@ export const lightsRoutes = defineRoutes('lights', [
   },
   {
     method: 'get',
+    path: '/api/lights/discover',
+    operationId: 'discoverLights',
+    summary: 'The WLED controllers on the network',
+    description:
+      'Asks the network for WLED controllers over mDNS (_wled._tcp) and waits up to 2 s for answers. At most 8.',
+    responses: {
+      200: json('Controllers', Type.Array(LightsController, { maxItems: 8 })),
+    },
+  },
+  {
+    method: 'get',
     path: '/api/lights/settings',
     operationId: 'getLightsSettings',
-    summary: 'The lights board and the houses',
+    summary: 'The lights board',
     responses: { 200: json('Settings', LightsSettings) },
   },
   {
     method: 'put',
     path: '/api/lights/settings',
     operationId: 'setLightsSettings',
-    summary: 'Save the lights board and the houses',
+    summary: 'Save the lights board',
     description:
-      'Takes effect at once and is kept across restarts. The board’s segments are set up again; houses keep their switches by position.',
+      'Takes effect at once and is kept across restarts. The board’s segments are set up again.',
     body: LightsConfig,
     responses: { 200: json('Saved', LightsSettings), 400: badRequest },
   },

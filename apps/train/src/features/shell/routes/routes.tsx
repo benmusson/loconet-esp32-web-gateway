@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { trainSettingsQuery } from '@loconet-web-gateway/common'
+import {
+  lightsSettingsQuery,
+  trainSettingsQuery,
+  villageQuery,
+} from '@loconet-web-gateway/common'
 import { Navigate, type RouteObject } from 'react-router'
 
 import { queryClient } from '../../../store'
 import App from '../components/App'
+import type { PageHandle } from '../utils/pageEnter'
 
 const settingsPages = () => import('../../../pages/Settings')
 const setupPage = () => import('../../../pages/Setup')
@@ -15,16 +20,26 @@ function settingsPage(name: keyof SettingsPages) {
   return async () => ({ Component: (await settingsPages())[name] })
 }
 
+const SHEET: PageHandle = { enter: 'sheet' }
+const PUSH: PageHandle = { enter: 'push' }
+
 async function settingsLoaded() {
-  await queryClient.ensureQueryData(trainSettingsQuery).catch(() => null)
+  const loads: Promise<unknown>[] = [
+    queryClient.ensureQueryData(trainSettingsQuery),
+    queryClient.ensureQueryData(villageQuery),
+    queryClient.ensureQueryData(lightsSettingsQuery),
+  ]
+  await Promise.all(loads.map((load) => load.catch(() => null)))
   return null
 }
 
 /**
- * The app's routes: home at the root, the settings with a page for the speeds and chances, the
- * clock, the test lap, each place and each button, the village lights and each house, the first-time setup, and driving the train by
- * hand. The settings, the setup and driving load on first use, and wait for the train settings
- * before they open.
+ * The app's routes: home at the root, the settings with a page for the speeds and chances, the clock, the test lap,
+ * each place and each button, the village lights, the village, arranging it and each building, the first-time setup,
+ * and driving the train by hand. Each top-level page declares how it enters (the settings and the setup rise as
+ * sheets, driving pushes in); every page inside the settings pushes. The settings, the setup and driving load on
+ * first use, and wait for the train settings, the village and the lights before they open, so no page changes size
+ * as it pushes in.
  */
 export const routes: RouteObject[] = [
   {
@@ -37,6 +52,7 @@ export const routes: RouteObject[] = [
       {
         id: 'settings',
         path: 'settings',
+        handle: SHEET,
         loader: settingsLoaded,
         lazy: settingsPage('SettingsLayout'),
         children: [
@@ -64,9 +80,19 @@ export const routes: RouteObject[] = [
           },
           { id: 'lights', path: 'lights', lazy: settingsPage('LightsPage') },
           {
-            id: 'house',
-            path: 'lights/houses/:number',
-            lazy: settingsPage('HousePage'),
+            id: 'assign',
+            path: 'lights/assign',
+            lazy: settingsPage('AssignPage'),
+          },
+          {
+            id: 'buildings',
+            path: 'village',
+            lazy: settingsPage('BuildingsPage'),
+          },
+          {
+            id: 'arrange',
+            path: 'village/arrange',
+            lazy: settingsPage('ArrangePage'),
           },
           { path: '*', element: <Navigate to="/settings" replace /> },
         ],
@@ -74,12 +100,14 @@ export const routes: RouteObject[] = [
       {
         id: 'drive',
         path: 'drive',
+        handle: PUSH,
         loader: settingsLoaded,
         lazy: async () => ({ Component: (await drivePage()).default }),
       },
       {
         id: 'setup',
         path: 'setup',
+        handle: SHEET,
         loader: settingsLoaded,
         lazy: async () => ({ Component: (await setupPage()).default }),
       },

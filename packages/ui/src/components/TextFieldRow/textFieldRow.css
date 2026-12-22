@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ui-text-field {
+  flex: 1;
+  min-width: 0;
+  height: var(--ui-control-sm);
+  margin: calc(-1 * var(--ui-space-2)) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--ui-text-body));
+  appearance: none;
+}
+
+.ui-text-field::placeholder {
+  color: var(--ui-muted-foreground);
+}
+
+.ui-text-field[data-align="end"] {
+  text-align: right;
+  text-align-last: right;
+}
+
+.ui-text-field[aria-invalid="true"] {
+  color: var(--ui-danger);
+}
+
+.ui-text-field:focus-visible {
+  outline: none;
+}

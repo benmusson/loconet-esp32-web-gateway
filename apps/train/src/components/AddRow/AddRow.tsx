@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Icon, Row } from '@loconet-web-gateway/ui'
+import { ActionRow, Icon } from '@loconet-web-gateway/ui'
 import './addRow.css'
 
 export interface AddRowProps {
@@ -12,10 +12,9 @@ export interface AddRowProps {
  */
 export default function AddRow({ label, onAdd }: AddRowProps) {
   return (
-    <Row
+    <ActionRow
       className="add-row"
       label={label}
-      tone="accent"
       leading={
         <span className="add-row-icon">
           <Icon name="plus" size={18} />

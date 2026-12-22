@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { LightsBoard, LightsConfig } from '@loconet-web-gateway/api'
+import type {
+  LightsBoard,
+  LightsWled,
+  VillageLights,
+} from '@loconet-web-gateway/api'
 
 /** A segment's start, stop, grouping, spacing and offset. */
 export const BOUNDS = 1
@@ -22,12 +26,24 @@ export const TRANSITION = 10
 /** The segments to clear when the board hasn't said how many it has. */
 export const DEFAULT_SEGMENT_LIMIT = 32
 
+/** A building of the village with lights, by its id. */
+export interface LightsHouse {
+  building: number
+  lights: VillageLights
+}
+
+/** The board and the lit buildings in order of their first LED, like the firmware's LightsConfig: house i is segment i. */
+export interface LightsSetup {
+  wled: LightsWled
+  houses: LightsHouse[]
+}
+
 /**
  * The village lights as the gateway keeps them, like the firmware's lights component: the
  * settings, the switches, the board once connected, its effects and what still has to be sent.
  */
 export interface Lights {
-  config: LightsConfig
+  config: LightsSetup
   villageOn: boolean
   housesOn: boolean[]
   connected: boolean

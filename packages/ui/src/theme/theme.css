@@ -26,7 +26,6 @@
   --ui-info: oklch(0.55 0.2 260);
   --ui-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06);
   --ui-shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ui-font:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -72,11 +71,6 @@
   --ui-elevation-1: 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.06);
   --ui-elevation-2: 0 4px 12px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.08);
   --ui-elevation-3: 0 16px 40px rgb(0 0 0 / 0.22), 0 4px 10px rgb(0 0 0 / 0.1);
-  --ui-duration-press: 120ms;
-  --ui-duration-quick: 220ms;
-  --ui-duration-sheet: 350ms;
-  --ui-duration-slow: 600ms;
-  --ui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ui-motion: 1;
   --ui-material: color-mix(in oklab, var(--ui-card) 76%, transparent);
   --ui-material-edge: color-mix(

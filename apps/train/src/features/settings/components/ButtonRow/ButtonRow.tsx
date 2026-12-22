@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainFunction } from '@loconet-web-gateway/api'
-import { Icon } from '@loconet-web-gateway/ui'
-import { Link } from 'react-router'
+import { Icon, NavigationRow } from '@loconet-web-gateway/ui'
 
 import './buttonRow.css'
 
@@ -11,6 +10,11 @@ export interface ButtonRowProps {
   href: string
   error?: string
   onLightsChange: (lights: boolean) => void
+}
+
+function use(button: TrainFunction): string {
+  if (button.lights) return 'Lights'
+  return button.momentary ? 'Hold to use' : 'On and off'
 }
 
 /**
@@ -25,8 +29,9 @@ export default function ButtonRow({
   onLightsChange,
 }: ButtonRowProps) {
   return (
-    <li className="ui-row button-row" data-lights={button.lights || undefined}>
-      <div className="ui-row-main">
+    <NavigationRow
+      className="button-row"
+      before={
         <button
           type="button"
           className="button-row-lights"
@@ -36,24 +41,11 @@ export default function ButtonRow({
         >
           <Icon name="lightbulb" size={18} />
         </button>
-        <Link className="ui-row-body button-row-link" to={href}>
-          <span className="ui-row-text">
-            <span className="ui-row-label">{name}</span>
-            <span className="ui-row-detail">
-              Button {button.number} ·{' '}
-              {button.lights
-                ? 'Lights'
-                : button.momentary
-                  ? 'Hold to use'
-                  : 'On and off'}
-            </span>
-            {error && <span className="ui-row-error">{error}</span>}
-          </span>
-          <span className="ui-row-accessory" aria-hidden>
-            <Icon name="chevronRight" />
-          </span>
-        </Link>
-      </div>
-    </li>
+      }
+      label={name}
+      detail={`Button ${button.number} · ${use(button)}`}
+      error={error}
+      href={href}
+    />
   )
 }

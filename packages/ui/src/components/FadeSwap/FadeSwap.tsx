@@ -2,6 +2,7 @@
 import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 
+import { seconds } from '../../theme/motion'
 import classNames from '../../utils/classNames'
 import './fadeSwap.css'
 
@@ -11,7 +12,7 @@ export interface FadeSwapProps {
   children: ReactNode
 }
 
-const QUICK = { duration: 0.22, ease: 'easeOut' } as const
+const QUICK = { duration: seconds('quick'), ease: 'easeOut' } as const
 
 /**
  * Content that cross-fades when `swapKey` changes: the new content rises a little into place

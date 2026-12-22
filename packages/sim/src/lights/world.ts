@@ -5,17 +5,21 @@ import type {
   LightsEffect,
   LightsSettings,
   LightsStatus,
+  VillageConfig,
 } from '@loconet-web-gateway/api'
 
 import type { Flags } from '../train/settings.ts'
 import { readBoard } from './board.ts'
 import {
+  composeLights,
   configureLights,
   connectLights,
   createLights,
   disconnectLights,
   effectList,
   findHouse,
+  houseIndex,
+  type LightsSetup,
   lightsConfigProblem,
   lightsStatus,
   nextMessage,
@@ -33,6 +37,7 @@ export interface LightsWorldOptions {
   flags: Flags
   now: () => number
   address: string
+  village: VillageConfig
   report: (status: LightsStatus) => void
   log?: (line: string) => void
 }
@@ -48,9 +53,11 @@ export interface LightsWorld {
   effects: () => LightsEffect[]
   problem: (config: LightsConfig) => string | null
   configure: (config: LightsConfig) => LightsSettings
+  villageProblem: (village: VillageConfig) => string | null
+  useVillage: (village: VillageConfig) => void
   switchVillage: (on: boolean) => LightsStatus
-  switchHouse: (house: number, on: boolean) => HouseAnswer
-  findHouse: (house: number) => HouseAnswer
+  switchHouse: (building: number, on: boolean) => HouseAnswer
+  findHouse: (building: number) => HouseAnswer
 }
 
 /**
@@ -62,7 +69,9 @@ export interface LightsWorld {
 export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
   const { flags, now, report, log = console.warn } = options
   const store = createLightsStore(flags, options.address)
-  const lights = createLights(store.config)
+  const lights = createLights(
+    composeLights(store.config, options.village).setup
+  )
   let socket: WebSocket | null = null
   let connecting = false
   let generation = 0
@@ -123,11 +132,16 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
     if (message) socket.send(message)
   }
 
+  const withBoard = (config: LightsConfig): LightsSetup => ({
+    ...lights.config,
+    wled: config.wled,
+  })
+
   function configure(config: LightsConfig): LightsSettings {
     const before = lights.config.wled
     store.saved = true
     store.config = config
-    configureLights(lights, config)
+    configureLights(lights, withBoard(config))
     const moved =
       before.address !== config.wled.address ||
       before.enabled !== config.wled.enabled
@@ -140,31 +154,45 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
     return { saved: true, config }
   }
 
-  const house = (number: number, act: (index: number) => void): HouseAnswer => {
-    if (number > lights.config.houses.length) return 'no_house'
-    act(number - 1)
+  const house = (
+    building: number,
+    act: (index: number) => void
+  ): HouseAnswer => {
+    const index = houseIndex(lights, building)
+    if (index < 0) return 'no_house'
+    act(index)
     publish()
     return 'done'
+  }
+
+  function villageProblem(village: VillageConfig): string | null {
+    const { setup, problem } = composeLights(store.config, village)
+    return problem ?? lightsConfigProblem(setup, lights.board)
   }
 
   return {
     tick,
     status: () => lightsStatus(lights),
-    settings: () => ({ saved: store.saved, config: lights.config }),
+    settings: () => ({ saved: store.saved, config: store.config }),
     effects: () => effectList(lights.effects),
-    problem: (config) => lightsConfigProblem(config, lights.board),
+    problem: (config) => lightsConfigProblem(withBoard(config), lights.board),
     configure,
+    villageProblem,
+    useVillage: (village) => {
+      configureLights(lights, composeLights(store.config, village).setup)
+      publish()
+    },
     switchVillage: (on) => {
       switchVillage(lights, on)
       publish()
       return lightsStatus(lights)
     },
-    switchHouse: (number, on) =>
-      house(number, (index) => switchHouse(lights, index, on)),
-    findHouse: (number) => {
-      if (number > lights.config.houses.length) return 'no_house'
+    switchHouse: (building, on) =>
+      house(building, (index) => switchHouse(lights, index, on)),
+    findHouse: (building) => {
+      if (houseIndex(lights, building) < 0) return 'no_house'
       if (!lights.connected) return 'not_connected'
-      return house(number, (index) => findHouse(lights, index, now()))
+      return house(building, (index) => findHouse(lights, index, now()))
     },
   }
 }

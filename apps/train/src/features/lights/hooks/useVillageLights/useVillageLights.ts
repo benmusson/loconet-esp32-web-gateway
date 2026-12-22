@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { useMutation, useMutationState } from '@tanstack/react-query'
 
 import useLightsSettings from '../../../../hooks/useLightsSettings'
 import useTrain from '../../../../hooks/useTrain'
+import useVillageSettings from '../../../../hooks/useVillageSettings'
+import buildingName from '../../../village/utils/buildingName'
 import shownHouses from '../../utils/shownHouses'
 import {
   HOUSE_KEY,
@@ -12,11 +15,10 @@ import {
   villageMutation,
 } from '../../utils/switchMutations'
 
-/** A house with its own lights, as the app shows it. */
+/** A building with its own lights, as the app shows it. */
 export interface LitHouse {
-  number: number
+  building: number
   name: string
-  building: string | null
   on: boolean
 }
 
@@ -27,18 +29,21 @@ export interface VillageLights {
   on: boolean
   houses: LitHouse[]
   switchVillage: (on: boolean) => void
-  switchHouse: (house: number, on: boolean) => void
+  switchHouse: (building: number, on: boolean) => void
 }
 
+const NO_BUILDINGS: VillageBuilding[] = []
+
 /**
- * The village's lights: whether the lights board is in use, the village switch and each house's switch. A change
- * shows at once and goes back to what the gateway reports if it fails.
+ * The village's lights: whether the lights board is in use, the village switch and the switch of each saved building
+ * with lights. A change shows at once and goes back to what the gateway reports if it fails.
  */
 export default function useVillageLights(): VillageLights {
-  const config = useLightsSettings().data?.config
+  const board = useLightsSettings().data?.config
+  const village = useVillageSettings().data
   const status = useTrain((state) => state.lights)
-  const village = useMutation(villageMutation())
-  const house = useMutation(houseMutation())
+  const switchVillage = useMutation(villageMutation())
+  const switchHouse = useMutation(houseMutation())
   const villagePending = useMutationState({
     filters: { mutationKey: VILLAGE_KEY, status: 'pending' },
     select: (mutation) => mutation.state.variables as boolean,
@@ -47,19 +52,24 @@ export default function useVillageLights(): VillageLights {
     filters: { mutationKey: HOUSE_KEY, status: 'pending' },
     select: (mutation) => mutation.state.variables as HouseChange,
   })
-  const houses = config?.houses ?? []
-  const shown = shownHouses(houses.length, status?.houses ?? [], housePending)
+  const lit = (village?.saved ? village.config.buildings : NO_BUILDINGS).filter(
+    ({ lights }) => lights !== null
+  )
+  const shown = shownHouses(
+    lit.map(({ id }) => id),
+    status?.houses ?? [],
+    housePending
+  )
   return {
-    enabled: config?.wled.enabled ?? false,
+    enabled: board?.wled.enabled ?? false,
     connected: status?.connected ?? false,
     on: villagePending.at(-1) ?? status?.on ?? true,
-    houses: houses.map(({ name, building }, index) => ({
-      number: index + 1,
-      name,
-      building,
+    houses: lit.map((building, index) => ({
+      building: building.id,
+      name: buildingName(building),
       on: shown[index],
     })),
-    switchVillage: village.mutate,
-    switchHouse: (number, on) => house.mutate({ house: number, on }),
+    switchVillage: switchVillage.mutate,
+    switchHouse: (building, on) => switchHouse.mutate({ building, on }),
   }
 }

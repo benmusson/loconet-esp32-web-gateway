@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { type VillageBuilding, VillageLights } from '@loconet-web-gateway/api'
+import { Value } from '@sinclair/typebox/value'
+
+/**
+ * Lights for a building that has none yet: the schema's LED count and warm candle look, starting at the first LED
+ * after every building's lights.
+ * @param buildings The village's buildings.
+ */
+export default function newLights(
+  buildings: readonly VillageBuilding[]
+): VillageLights {
+  const first = Math.max(
+    0,
+    ...buildings.flatMap(({ lights }) =>
+      lights ? [lights.first_led + lights.led_count] : []
+    )
+  )
+  return {
+    ...Value.Create(VillageLights),
+    first_led: Math.min(first, VillageLights.properties.first_led.maximum ?? 0),
+  }
+}
