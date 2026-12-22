@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type {
+  LightsStatus,
   Packet,
   Slot,
   Snapshot,
@@ -104,7 +105,18 @@ export function snapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     sensors: [{ address: 7, source: 'aux', state: 'off', updated_ms: 800 }],
     throttles: [throttle()],
     train: train(),
+    lights: lights(),
     packets: [packet(9_000), packet(9_500, 'A0 05 00 5A')],
+    ...overrides,
+  }
+}
+
+export function lights(overrides: Partial<LightsStatus> = {}): LightsStatus {
+  return {
+    connected: true,
+    on: true,
+    houses: [{ on: true }, { on: false }],
+    board: { version: '0.14.0', led_count: 224, segment_limit: 32 },
     ...overrides,
   }
 }

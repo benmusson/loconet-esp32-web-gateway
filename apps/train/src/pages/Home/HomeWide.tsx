@@ -13,6 +13,8 @@ import DepartureBoard from '../../features/board/components/DepartureBoard'
 import DriveEntry from '../../features/drive/components/DriveEntry'
 import FunctionKeys from '../../features/drive/components/FunctionKeys'
 import MainAction from '../../features/drive/components/MainAction'
+import VillageLightsKey from '../../features/lights/components/VillageLightsKey'
+import useVillageLights from '../../features/lights/hooks/useVillageLights'
 import StatusPanel from '../../features/status/components/StatusPanel'
 import TrainFacts from '../../features/status/components/TrainFacts'
 import VillageMap from '../../features/village/components/VillageMap'
@@ -40,6 +42,7 @@ export default function HomeWide({
   const [sideRef, side] = useElementSize<HTMLDivElement>()
   const [barRef, bar] = useElementSize<HTMLDivElement>()
   const upright = useMediaQuery('(orientation: portrait)')
+  const lights = useVillageLights()
   const beside = upright ? 0 : side.width + GAP
   const above = upright ? side.height + GAP : 0
   return (
@@ -70,7 +73,11 @@ export default function HomeWide({
       </div>
       <div ref={barRef} className="home-bar">
         <MainAction train={train} config={config} />
-        <FunctionKeys train={train} buttons={trainButtons(config)} />
+        <FunctionKeys
+          train={train}
+          buttons={trainButtons(config)}
+          extra={lights.enabled && <VillageLightsKey lights={lights} />}
+        />
         <DriveEntry compact />
       </div>
     </div>

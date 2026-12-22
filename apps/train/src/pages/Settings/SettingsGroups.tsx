@@ -2,6 +2,7 @@
 import type { TrainConfig } from '@loconet-web-gateway/api'
 
 import ScheduleGroup from '../../components/ScheduleGroup'
+import LightsGroup from '../../features/lights/components/LightsGroup'
 import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
 import BackupGroup from '../../features/settings/components/BackupGroup'
 import PlacesGroup from '../../features/settings/components/PlacesGroup'
@@ -23,7 +24,7 @@ export interface SettingsGroupsProps {
 
 /**
  * The groups on the first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the schedule, the train and its buttons, backups, the clock
+ * the places and the test lap, the schedule, the train and its buttons, the village lights, backups, the clock
  * and the way to the Command Station.
  */
 export default function SettingsGroups({
@@ -59,6 +60,7 @@ export default function SettingsGroups({
         errors={errors}
         onChange={(train) => onChange({ ...config, train })}
       />
+      <LightsGroup />
       <BackupGroup saved={saved} onRestored={onRestored} />
       <AdvancedGroup />
     </>

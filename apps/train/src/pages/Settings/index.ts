@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 export { default as ButtonPage } from './ButtonPage'
 export { default as ClockPage } from './ClockPage'
+export { default as HousePage } from './HousePage'
+export { default as LightsPage } from './LightsPage'
 export { default as PlacePage } from './PlacePage'
 export { default as SettingsLap } from './SettingsLap'
 export { default as SettingsLayout } from './SettingsLayout'

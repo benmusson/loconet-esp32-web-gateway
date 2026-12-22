@@ -147,18 +147,23 @@ const HOUSES: Record<HouseKind, () => ReactNode> = {
 /**
  * A house of the village standing on its base: a narrow shop with a lit bow window, a
  * half-timbered house with its upper storey jutting out, or a pair of brick houses under two
- * gables, all with snow on the roof and the lamps lit inside.
+ * gables, all with snow on the roof. Its lamps are lit, or follow the real house's lights when one shows on it.
  */
 export default function MapHouse({
   kind,
   tint,
+  lit,
 }: {
   kind: HouseKind
   tint: number
+  lit?: boolean
 }) {
   const House = HOUSES[kind]
   return (
-    <g className={`map-house map-tint-${tint % 4}`}>
+    <g
+      className={`map-house map-tint-${tint % 4}`}
+      data-lights={lit === undefined ? undefined : lit ? 'on' : 'off'}
+    >
       <ellipse
         className="map-building-glow"
         cx="0"

@@ -239,22 +239,34 @@ const FRONT: PlannedSprite[] = [
   ['tree', 150, 300, 0.9, 0],
 ]
 
-/** The village around the loop, in plan units: each sprite stands on its base. */
-export const SPRITES: readonly PlannedSprite[] = [
-  ...BEHIND_BACK_ROW,
-  ...BY_THE_ROCKS,
-  ...BACK_ROW,
-  ...LEFT_BACK,
-  ...LEFT_MIDDLE,
-  ...LEFT_FRONT,
-  ...MIDDLE_TREES,
-  ...MIDDLE,
-  ...RIGHT_BACK,
-  ...RIGHT_MIDDLE,
-  ...RIGHT_SQUARE,
-  ...RIGHT_FRONT,
-  ...FRONT,
+/** A named stretch of the village, such as the back row along the window. */
+export interface SpriteGroup {
+  name: string
+  label: string
+  sprites: readonly PlannedSprite[]
+}
+
+/** The village around the loop by stretch, back to front, each sprite in plan units standing on its base. */
+export const SPRITE_GROUPS: readonly SpriteGroup[] = [
+  { name: 'behind', label: 'Behind the back row', sprites: BEHIND_BACK_ROW },
+  { name: 'rocks', label: 'By the rocks', sprites: BY_THE_ROCKS },
+  { name: 'back', label: 'Back row', sprites: BACK_ROW },
+  { name: 'left-back', label: 'Left end, back', sprites: LEFT_BACK },
+  { name: 'left-middle', label: 'Left end, middle', sprites: LEFT_MIDDLE },
+  { name: 'left-front', label: 'Left end, front', sprites: LEFT_FRONT },
+  { name: 'middle-trees', label: 'Middle trees', sprites: MIDDLE_TREES },
+  { name: 'middle', label: 'Middle row', sprites: MIDDLE },
+  { name: 'right-back', label: 'Right end, back', sprites: RIGHT_BACK },
+  { name: 'right-middle', label: 'Right end, middle', sprites: RIGHT_MIDDLE },
+  { name: 'right-square', label: 'Right square', sprites: RIGHT_SQUARE },
+  { name: 'right-front', label: 'Right end, front', sprites: RIGHT_FRONT },
+  { name: 'front', label: 'Front', sprites: FRONT },
 ]
+
+/** The village around the loop, in plan units: each sprite stands on its base. */
+export const SPRITES: readonly PlannedSprite[] = SPRITE_GROUPS.flatMap(
+  (group) => group.sprites
+)
 
 /** The snowy rocks at each end of the layout, behind the track; each sits on its middle. */
 export const MOUNTAINS: readonly PlannedMountain[] = [

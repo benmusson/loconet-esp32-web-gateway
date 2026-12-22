@@ -1,7 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import clearOfTrack from '../clearOfTrack'
+import { DRAWN_HOUSES } from '../drawnHouses'
 import { type MapBox, overlaps } from '../mapBox'
-import { SPRITE_SIZE, SPRITES, type SpriteKind } from '../sceneryPlan'
+import {
+  type PlannedSprite,
+  SPRITE_SIZE,
+  SPRITES,
+  type SpriteKind,
+} from '../sceneryPlan'
 import type { TrackGeometry } from '../trackPoint'
 
 export interface PlacedSprite {
@@ -12,14 +18,20 @@ export interface PlacedSprite {
   scale: number
   tint: number
   box: MapBox
+  building: string | null
 }
 
 const RAIL_CLEAR = 8
 
 const placed = new WeakMap<TrackGeometry, PlacedSprite[]>()
 
+const buildingKeys = new Map<PlannedSprite, string>(
+  DRAWN_HOUSES.map(({ key, sprite }) => [sprite, key])
+)
+
 function placeAll(geometry: TrackGeometry): PlacedSprite[] {
-  return SPRITES.flatMap(([kind, planX, planY, scale, tint]) => {
+  return SPRITES.flatMap((sprite) => {
+    const [kind, planX, planY, scale, tint] = sprite
     const halfWidth = (SPRITE_SIZE[kind].width * scale) / 2
     const halfHeight = (SPRITE_SIZE[kind].height * scale) / 2
     const middle = { x: planX, y: planY - halfHeight }
@@ -27,7 +39,8 @@ function placeAll(geometry: TrackGeometry): PlacedSprite[] {
     if (!clearOfTrack(box, geometry, RAIL_CLEAR)) return []
     const key = `${kind}-${planX}-${planY}`
     const base = middle.y + halfHeight
-    return [{ key, kind, x: middle.x, y: base, scale, tint, box }]
+    const building = buildingKeys.get(sprite) ?? null
+    return [{ key, kind, x: middle.x, y: base, scale, tint, box, building }]
   })
 }
 

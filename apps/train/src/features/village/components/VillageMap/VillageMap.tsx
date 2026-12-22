@@ -14,6 +14,7 @@ import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
 import isPowered from '../../../../utils/isPowered'
 import isTimetableRunning from '../../../../utils/isTimetableRunning'
+import useVillageLights from '../../../lights/hooks/useVillageLights'
 import useMapCamera from '../../hooks/useMapCamera'
 import useMapFocus from '../../hooks/useMapFocus'
 import usePageVisible from '../../hooks/usePageVisible'
@@ -22,11 +23,13 @@ import useViewBoxFit from '../../hooks/useViewBoxFit'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
+import litHouses from '../../utils/litHouses'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
 import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
+import MapHouseLights from '../MapHouseLights'
 import MapLabels, { type LabelPart } from '../MapLabels'
 import MapLife from '../MapLife'
 import MapRiver from '../MapRiver'
@@ -76,7 +79,8 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  * track, each station its platform, house and running-in board, gas lamps stand where zones
  * meet, snow falls and the train glides round. Where the whole layout fits only small, as on a
  * phone, it sits high on the screen showing just the station boards, made larger, and the view
- * moves in and rides along with the train while it runs, every name showing. The village is
+ * moves in and rides along with the train while it runs, every name showing. Houses that show a real house's
+ * lights glow while it is lit, and while the village is lit a tap on one switches it. The village is
  * drawn once; the train and what moves in the village run on the compositor over it, and
  * everything holds still while the map is off screen or the page is hidden.
  */
@@ -139,6 +143,8 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
     next: stop === laid.number && train.zone !== laid.number,
   }))
   const stations = zones.filter(({ zone }) => zone.station)
+  const village = useVillageLights()
+  const lit = litHouses(village, layout.sprites)
   const christmasTree = layout.sprites.find(
     ({ kind }) => kind === 'christmasTree'
   )
@@ -193,6 +199,7 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
                   lit: current,
                 }))}
                 lamps={layout.lamps}
+                lights={lit.byBuilding}
               />
               {zones.map(({ number, scenery: { taken } }) => (
                 <rect
@@ -211,48 +218,55 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
           ref={layer}
           className="map-layer"
           style={{ width: geometry.width, height: geometry.height }}
-          aria-hidden
         >
-          <MapLife
-            geometry={geometry}
-            zones={zones.map(({ number, kind, scenery }) => ({
-              number,
-              kind,
-              building: scenery.building,
-              platform: scenery.platform,
-            }))}
-            tree={christmasTree ?? null}
-            nextStop={train.state === 'boarding' ? null : stop}
-            active={active}
-            reduced={reduced}
-          />
-          <MapLabels zones={zones} parts={labels} />
-          {stations.map(({ number, scenery }) => (
-            <MapArrival
-              key={number}
-              x={scenery.arrival.x}
-              y={scenery.arrival.y}
-              active={
-                train.zone === number &&
-                (train.state === 'boarding' || celebrating)
-              }
+          <div className="map-layer-art" aria-hidden>
+            <MapLife
+              geometry={geometry}
+              zones={zones.map(({ number, kind, scenery }) => ({
+                number,
+                kind,
+                building: scenery.building,
+                platform: scenery.platform,
+              }))}
+              tree={christmasTree ?? null}
+              nextStop={train.state === 'boarding' ? null : stop}
+              active={active}
+              reduced={reduced}
             />
-          ))}
-          <MapTrain
-            config={config}
-            geometry={geometry}
-            lightsOn={lightsOn}
-            moving={isMoving(train)}
-            stalled={train.state === 'stalled'}
-            pace={Math.min(
-              1,
-              train.speed / Math.max(1, config.train.speed_limit)
-            )}
-            sound={
-              trainSound(train, config) ?? (celebrating ? 'whistle' : null)
-            }
+            <MapLabels zones={zones} parts={labels} />
+            {stations.map(({ number, scenery }) => (
+              <MapArrival
+                key={number}
+                x={scenery.arrival.x}
+                y={scenery.arrival.y}
+                active={
+                  train.zone === number &&
+                  (train.state === 'boarding' || celebrating)
+                }
+              />
+            ))}
+            <MapTrain
+              config={config}
+              geometry={geometry}
+              lightsOn={lightsOn}
+              moving={isMoving(train)}
+              stalled={train.state === 'stalled'}
+              pace={Math.min(
+                1,
+                train.speed / Math.max(1, config.train.speed_limit)
+              )}
+              sound={
+                trainSound(train, config) ?? (celebrating ? 'whistle' : null)
+              }
+              reduced={reduced}
+              active={active}
+            />
+          </div>
+          <MapHouseLights
+            houses={lit.houses}
+            switchable={village.on}
             reduced={reduced}
-            active={active}
+            onSwitch={village.switchHouse}
           />
         </div>
         <MapTopLayer

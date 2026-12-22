@@ -8,6 +8,8 @@ import DepartureBoard from '../../features/board/components/DepartureBoard'
 import DriveEntry from '../../features/drive/components/DriveEntry'
 import FunctionKeys from '../../features/drive/components/FunctionKeys'
 import MainAction from '../../features/drive/components/MainAction'
+import VillageLightsKey from '../../features/lights/components/VillageLightsKey'
+import useVillageLights from '../../features/lights/hooks/useVillageLights'
 import StatusPanel from '../../features/status/components/StatusPanel'
 import TrainFacts from '../../features/status/components/TrainFacts'
 import VillageMap from '../../features/village/components/VillageMap'
@@ -25,8 +27,8 @@ const GAP = 8
 
 /**
  * The station on a phone: the village fills the screen, the status floats over the sky, and a
- * tray at the bottom holds what everyone needs (the main action, the train's keys and the way in
- * to driving it yourself). Pulled up, it shows the departure board, then the night's trips.
+ * tray at the bottom holds what everyone needs (the main action, the train's keys, the village lights and
+ * the way in to driving it yourself). Pulled up, it shows the departure board, then the night's trips.
  */
 export default function HomePhone({
   train,
@@ -50,6 +52,7 @@ export default function HomePhone({
     [screenRef]
   )
   const buttons = trainButtons(config)
+  const lights = useVillageLights()
   const detents = trayDetents({
     screen: screen.height,
     safeTop: safe.top,
@@ -85,7 +88,11 @@ export default function HomePhone({
           <MainAction train={train} config={config} />
           <FunctionKeys
             train={train}
-            buttons={buttons.slice(0, KEYS_AT_HAND)}
+            buttons={buttons.slice(
+              0,
+              lights.enabled ? KEYS_AT_HAND - 1 : KEYS_AT_HAND
+            )}
+            extra={lights.enabled && <VillageLightsKey lights={lights} />}
           />
           <DriveEntry />
         </div>
@@ -95,7 +102,9 @@ export default function HomePhone({
         <div ref={moreRef} className="home-tray-section">
           <FunctionKeys
             train={train}
-            buttons={buttons.slice(KEYS_AT_HAND)}
+            buttons={buttons.slice(
+              lights.enabled ? KEYS_AT_HAND - 1 : KEYS_AT_HAND
+            )}
             label="More train buttons"
           />
           <TrainFacts train={train} />
