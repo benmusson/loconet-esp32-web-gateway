@@ -25,6 +25,7 @@ export interface LayoutEditorProps {
   onClose: () => void
   onAdded: (id: number) => void
   onZones: (zones: TrainZone[]) => void
+  onHold: (discard: (() => void) | null) => void
 }
 
 const NOTICE_MS = 2500
@@ -45,6 +46,7 @@ export default function LayoutEditor({
   onClose,
   onAdded,
   onZones,
+  onHold,
 }: LayoutEditorProps) {
   const draft = useVillageDraft()
   const geometry = useTrackGeometry(draft.value?.track)
@@ -91,6 +93,7 @@ export default function LayoutEditor({
     active: tab === 'track',
     zones,
     onZones,
+    onHold,
   })
   const shown = tab === 'track' ? trackTab : buildingsTab
 

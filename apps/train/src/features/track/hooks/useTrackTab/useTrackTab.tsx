@@ -8,6 +8,7 @@ import type {
 } from '../../../village/utils/editorTab'
 import trackPoint from '../../../village/utils/trackPoint'
 import type { MapPoint } from '../../../village/utils/villagePlan'
+import BuildPalette from '../../components/BuildPalette'
 import JointSheet from '../../components/JointSheet'
 import LearnSheet, { type LearnStep } from '../../components/LearnSheet'
 import PieceSheet from '../../components/PieceSheet'
@@ -27,6 +28,7 @@ import splitSpan from '../../utils/splitSpan'
 import straightenSpan from '../../utils/straightenSpan'
 import trackHit, { type TrackHit } from '../../utils/trackHit'
 import useLearn from '../useLearn'
+import useTrackBuild from '../useTrackBuild'
 import useTrackEditor from '../useTrackEditor'
 import useTrackGestures from '../useTrackGestures'
 
@@ -34,18 +36,21 @@ import useTrackGestures from '../useTrackGestures'
 export interface TrackTabInput extends EditorTabInput {
   zones: readonly TrainZone[]
   onZones: (zones: TrainZone[]) => void
+  onHold: (discard: (() => void) | null) => void
 }
 
 type Mode = 'edit' | 'draw' | 'learn'
 
 const SMALL = 0
 const PICK_REACH = 30
+const PALETTE_HEIGHT = 200
 const REACH_PX = 22
 
 /**
- * The layout editor's track tab. Draw builds a loop of straight and curved pieces from one drawn with a finger; a tap
- * picks a piece, whose sheet makes it longer, shorter, wider, tighter, turn more or less, or removes it, the loop
- * closing again each time or the piece shaking when it can't. The default loop of flex track is edited by its joints
+ * The layout editor's track tab. Draw builds a loop of straight and curved pieces from one drawn with a finger, and
+ * Build lays a new one piece by piece from a palette until it closes; a tap picks a piece, whose sheet makes it
+ * longer, shorter, wider, tighter, turn more or less, adds a piece after it, or removes it, the loop closing again
+ * each time or the piece shaking when it can't. The default loop of flex track is edited by its joints
  * instead: a tap picks one, which drags to move and whose handles change the bend, and whose sheet adds, straightens
  * or removes. Where zones were learned, their starts drag along the loop. Learn runs the train round twice, then the user taps where it
  * started, checks the way it went and saves the sections as places along the loop. Every change saves as it is made.
@@ -64,6 +69,7 @@ export default function useTrackTab({
   say,
   zones,
   onZones,
+  onHold,
 }: TrackTabInput): EditorTab {
   const editor = useTrackEditor(draft)
   const learning = useLearn()
@@ -76,6 +82,12 @@ export default function useTrackTab({
   const [piece, setPiece] = useState<number | null>(null)
   const [refused, setRefused] = useState(0)
   const pieces = editor.track !== null && isPieceLoop(editor.track)
+  const build = useTrackBuild(say, onHold, (closed) => {
+    editor.replace(closed)
+    setMode('edit')
+    say('Loop closed. Tap a piece to change it.')
+  })
+  const building = active && build.building !== null
   const learn = learning.learn
   const loop = useMemo(
     () => (learn?.state === 'done' ? learnedLoop(learn, zones) : null),
@@ -92,14 +104,19 @@ export default function useTrackTab({
   const picking = mode === 'learn' && (step === 'pick' || step === 'confirm')
   const preview =
     loop && start ? learnedPreview(loop, editor.joints, start) : null
-  const joint = active && mode === 'edit' && !pieces ? selected : null
+  const joint =
+    active && mode === 'edit' && !building && !pieces ? selected : null
   const picked =
-    active && mode === 'edit' && pieces && editor.track ? piece : null
+    active && mode === 'edit' && !building && pieces && editor.track
+      ? piece
+      : null
   const pickedSegment =
     picked === null ? null : (editor.track?.segments[picked] ?? null)
   const sheetOpen =
     active && (mode === 'learn' || joint !== null || pickedSegment !== null)
-  const covered = sheetOpen ? bars.sheet[detent] : bars.bottom
+  const covered = sheetOpen
+    ? bars.sheet[detent]
+    : bars.bottom + (building ? PALETTE_HEIGHT : 0)
 
   const endLearning = () => {
     if (learn?.state === 'warming' || learn?.state === 'measuring') {
@@ -135,6 +152,8 @@ export default function useTrackTab({
       say('That change won’t close the loop.')
     } else if (change === 'remove') {
       setPiece(null)
+    } else if (change.startsWith('add')) {
+      setPiece(picked + 1)
     }
   }
 
@@ -145,7 +164,7 @@ export default function useTrackTab({
     area: { ...size, top: bars.top, bottom: covered },
     camera,
     hitAt: (point, reach) =>
-      mode === 'edit'
+      mode === 'edit' && !building
         ? trackHit(
             {
               joints: editor.joints,
@@ -166,7 +185,7 @@ export default function useTrackTab({
         }
         return
       }
-      if (mode !== 'edit') return
+      if (mode !== 'edit' || building) return
       if (pieces) {
         setRefused(0)
         setPiece(pieceAt(geometry, point, REACH_PX / camera.scale))
@@ -196,7 +215,12 @@ export default function useTrackTab({
   const overlay = active && (
     <TrackLayer
       geometry={geometry}
-      joints={pieces ? pieceEnds : editor.joints}
+      build={
+        building
+          ? { laid: build.laid, ghosts: build.ghosts, refused: build.refused }
+          : null
+      }
+      joints={building ? [] : pieces ? pieceEnds : editor.joints}
       piece={
         picked === null
           ? null
@@ -210,7 +234,17 @@ export default function useTrackTab({
       scale={camera.scale}
     />
   )
-  const tools = (
+  const tools = building ? (
+    <BuildPalette
+      sizes={build.sizes}
+      closing={build.closing}
+      onSizes={build.setSizes}
+      onAdd={build.add}
+      onRemoveLast={build.removeLast}
+      onClose={build.close}
+      onCancel={build.cancel}
+    />
+  ) : (
     <TrackTools
       drawing={mode === 'draw'}
       onCancel={() => {
@@ -222,6 +256,12 @@ export default function useTrackTab({
         setPiece(null)
         setMode('draw')
         say('Draw the loop with one finger.')
+      }}
+      onBuild={() => {
+        setSelected(null)
+        setPiece(null)
+        build.begin()
+        say('Add pieces from the open end.')
       }}
       onLearn={() => {
         setSelected(null)

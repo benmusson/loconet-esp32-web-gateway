@@ -72,7 +72,27 @@
   vector-effect: non-scaling-stroke;
 }
 
-.track-piece[data-refused] {
+.track-built {
+  fill: none;
+  stroke: var(--map-gold);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-ghost {
+  fill: none;
+  stroke: var(--map-text);
+  stroke-width: 4;
+  stroke-opacity: 0.45;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-piece[data-refused],
+.track-build[data-refused] .track-ghost {
   animation: track-piece-shake 0.4s ease-in-out;
 }
 
@@ -92,7 +112,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track-piece[data-refused] {
+  .track-piece[data-refused],
+  .track-build[data-refused] .track-ghost {
     animation: none;
   }
 }

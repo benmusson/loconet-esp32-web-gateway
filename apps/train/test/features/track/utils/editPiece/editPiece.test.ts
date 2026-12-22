@@ -25,6 +25,21 @@ const oval: VillageTrack = {
   zones: [],
 }
 
+const square: VillageTrack = {
+  start: { x: 200, y: 100, heading: 0 },
+  segments: [
+    straightPiece(300),
+    curvePiece(55, -90),
+    straightPiece(100),
+    curvePiece(55, -90),
+    straightPiece(300),
+    curvePiece(55, -90),
+    straightPiece(100),
+    curvePiece(55, -90),
+  ],
+  zones: [],
+}
+
 function gap(track: VillageTrack): number {
   const end = track.segments.reduce<TrackPose>(
     (pose, segment) => segmentPoints(pose, segment).end,
@@ -34,8 +49,24 @@ function gap(track: VillageTrack): number {
 }
 
 const CHANGES: Record<'straight' | 'curve', PieceChange[]> = {
-  straight: ['longer', 'shorter', 'remove'],
-  curve: ['wider', 'tighter', 'more', 'less', 'remove'],
+  straight: [
+    'longer',
+    'shorter',
+    'remove',
+    'addStraight',
+    'addLeft',
+    'addRight',
+  ],
+  curve: [
+    'wider',
+    'tighter',
+    'more',
+    'less',
+    'remove',
+    'addStraight',
+    'addLeft',
+    'addRight',
+  ],
 }
 
 describe('editPiece', () => {
@@ -61,24 +92,25 @@ describe('editPiece', () => {
     expect(gap(edited)).toBeLessThan(0.5)
   })
   it('turns one corner more and the opposite corner less', () => {
-    const square: VillageTrack = {
-      start: { x: 200, y: 100, heading: 0 },
-      segments: [
-        straightPiece(300),
-        curvePiece(55, -90),
-        straightPiece(100),
-        curvePiece(55, -90),
-        straightPiece(300),
-        curvePiece(55, -90),
-        straightPiece(100),
-        curvePiece(55, -90),
-      ],
-      zones: [],
-    }
     const edited = editPiece(square, 1, 'more') as VillageTrack
     expect(edited.segments[1].turn).toBe(-105)
     expect(edited.segments[5].turn).toBe(-75)
     expect(gap(edited)).toBeLessThan(0.5)
+  })
+  it('adds a one-unit straight after a piece and closes round it', () => {
+    const edited = editPiece(oval, 1, 'addStraight') as VillageTrack
+    expect(edited.segments).toHaveLength(5)
+    expect(edited.segments[2]).toMatchObject({ kind: 'straight', length: 10 })
+    expect(gap(edited)).toBeLessThan(0.5)
+  })
+  it('adds a one-step curve of the picked curve’s radius, taking its turn from the opposite corner', () => {
+    const edited = editPiece(square, 1, 'addRight') as VillageTrack
+    expect(edited.segments[2]).toMatchObject({ radius: 55, turn: -15 })
+    expect(edited.segments[6].turn).toBe(-75)
+    expect(gap(edited)).toBeLessThan(0.5)
+  })
+  it('refuses an added curve no curve can balance', () => {
+    expect(editPiece(oval, 0, 'addLeft')).toBeNull()
   })
   it('refuses a change the loop cannot close after', () => {
     expect(editPiece(oval, 1, 'tighter')).toBeNull()

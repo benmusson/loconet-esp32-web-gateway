@@ -4,12 +4,28 @@ import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 import closePieces from '../closePieces'
 import piecesOnGround from '../piecesOnGround'
 import segmentPoints from '../segmentPoints'
-import { STRAIGHT_UNIT, TRACK_RADII, TURN_STEP } from '../trackPieces'
+import {
+  CURVE_RADIUS,
+  curvePiece,
+  STRAIGHT_UNIT,
+  straightPiece,
+  TRACK_RADII,
+  TURN_STEP,
+} from '../trackPieces'
 import type { TrackPose } from '../trackPose'
 
 /** What can be done to one piece of a loop of pieces. */
 export type PieceChange =
-  'longer' | 'shorter' | 'wider' | 'tighter' | 'more' | 'less' | 'remove'
+  | 'longer'
+  | 'shorter'
+  | 'wider'
+  | 'tighter'
+  | 'more'
+  | 'less'
+  | 'remove'
+  | 'addStraight'
+  | 'addLeft'
+  | 'addRight'
 
 const replaced = (
   segments: readonly TrackSegment[],
@@ -99,7 +115,37 @@ function resized(
   return radius === undefined ? null : { ...segment, radius }
 }
 
+function addedCurve(track: VillageTrack, index: number, turn: number) {
+  const selected = track.segments[index]
+  const radius = selected.kind === 'curve' ? selected.radius : CURVE_RADIUS
+  const segments = [
+    ...track.segments.slice(0, index + 1),
+    curvePiece(radius, turn),
+    ...track.segments.slice(index + 1),
+  ]
+  const other = opposite({ ...track, segments }, index + 1)
+  if (other === null) return null
+  const balance = segments[other]
+  const back = balance.turn - turn
+  return replaced(
+    segments,
+    new Map([[other, back === 0 ? null : { ...balance, turn: back }]])
+  )
+}
+
+function added(track: VillageTrack, index: number, change: PieceChange) {
+  if (change === 'addStraight') {
+    return [
+      ...track.segments.slice(0, index + 1),
+      straightPiece(STRAIGHT_UNIT),
+      ...track.segments.slice(index + 1),
+    ]
+  }
+  return addedCurve(track, index, change === 'addLeft' ? TURN_STEP : -TURN_STEP)
+}
+
 function changed(track: VillageTrack, index: number, change: PieceChange) {
+  if (change.startsWith('add')) return added(track, index, change)
   if (change === 'remove') return removed(track, index)
   if (change === 'more' || change === 'less') {
     return track.segments[index].kind === 'curve'
@@ -113,7 +159,9 @@ function changed(track: VillageTrack, index: number, change: PieceChange) {
 /**
  * A loop of pieces with one piece changed, closed again: a straight longer or shorter by one unit, a curve wider or
  * tighter by one radius or turning one step more or less, with the most nearly opposite curve turning the other way
- * to keep one whole turn round, or the piece taken out, its turn given to that opposite curve. The other straights
+ * to keep one whole turn round, or the piece taken out, its turn given to that opposite curve; or a new piece added
+ * after it: a one-unit straight, or a one-step curve of its radius, or the usual one after a straight, taking its
+ * turn from the most nearly opposite curve turning the same way. The other straights
  * then lengthen or shorten to close the loop, and it moves back onto the ground if it must. Null when the change
  * can't be made or the loop can't close after it.
  * @param track The loop of pieces.
@@ -127,7 +175,12 @@ export default function editPiece(
 ): VillageTrack | null {
   const segments = changed(track, index, change)
   if (!segments || segments.length < 2) return null
-  const keep = change === 'longer' || change === 'shorter' ? index : null
+  const keep =
+    change === 'longer' || change === 'shorter'
+      ? index
+      : change === 'addStraight'
+        ? index + 1
+        : null
   const closed = closePieces({ ...track, segments }, keep)
   return closed && piecesOnGround(closed)
 }

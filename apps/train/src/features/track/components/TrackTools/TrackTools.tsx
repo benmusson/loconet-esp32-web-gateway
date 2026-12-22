@@ -4,14 +4,16 @@ import { Button } from '@loconet-web-gateway/ui'
 export interface TrackToolsProps {
   drawing: boolean
   onDraw: () => void
+  onBuild: () => void
   onCancel: () => void
   onLearn: () => void
 }
 
-/** What the track tab offers along the bottom: Draw and Learn, or Cancel while a loop is being drawn. */
+/** What the track tab offers along the bottom: Draw, Build and Learn, or Cancel while a loop is being drawn. */
 export default function TrackTools({
   drawing,
   onDraw,
+  onBuild,
   onCancel,
   onLearn,
 }: TrackToolsProps) {
@@ -26,6 +28,9 @@ export default function TrackTools({
     <>
       <Button variant="secondary" size="lg" icon="pencil" onClick={onDraw}>
         Draw
+      </Button>
+      <Button variant="secondary" size="lg" icon="plus" onClick={onBuild}>
+        Build
       </Button>
       <Button variant="primary" size="lg" icon="route" onClick={onLearn}>
         Learn

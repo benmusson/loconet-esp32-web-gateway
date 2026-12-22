@@ -10,6 +10,9 @@ export const TRACK_RADII: readonly number[] = [35, 55, 80, 100, 120]
 /** The step curves turn in, in degrees: a sixth of a right angle, as sectional track comes. */
 export const TURN_STEP = 15
 
+/** The radius a new curve takes when nothing says otherwise. */
+export const CURVE_RADIUS = 55
+
 /** The step straights come in, in map units; the closing adjustment trims them to whole units. */
 export const STRAIGHT_UNIT = 10
 

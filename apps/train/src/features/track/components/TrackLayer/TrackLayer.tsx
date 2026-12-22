@@ -23,7 +23,15 @@ export interface PickedPiece {
   refused: number
 }
 
+/** A track being built: what is laid so far, faint previews of the pieces that could go next, and refusals. */
+export interface BuildingTrack {
+  laid: readonly MapPoint[]
+  ghosts: readonly { piece: string; points: readonly MapPoint[] }[]
+  refused: number
+}
+
 export interface TrackLayerProps {
+  build: BuildingTrack | null
   geometry: TrackGeometry
   joints: readonly TrackJoint[]
   piece: PickedPiece | null
@@ -87,6 +95,7 @@ function Arrow({
  */
 export default function TrackLayer({
   geometry,
+  build,
   joints,
   piece,
   selected,
@@ -114,6 +123,28 @@ export default function TrackLayer({
           data-refused={piece.refused > 0 || undefined}
           points={points(piece.points)}
         />
+      )}
+      {build && (
+        <g
+          key={build.refused}
+          data-refused={build.refused > 0 || undefined}
+          className="track-build"
+        >
+          <polyline className="track-built" points={points(build.laid)} />
+          {build.ghosts.map((ghost) => (
+            <polyline
+              key={ghost.piece}
+              className="track-ghost"
+              points={points(ghost.points)}
+            />
+          ))}
+          <circle
+            className="track-start"
+            cx={build.laid[0]?.x}
+            cy={build.laid[0]?.y}
+            r={JOINT_PX / scale}
+          />
+        </g>
       )}
       {start && (
         <Arrow mark={start} geometry={geometry} size={ARROW_PX / scale} />

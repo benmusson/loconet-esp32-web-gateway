@@ -12,7 +12,7 @@ import { useSettingsContext } from './settingsContext'
  * Buildings tabs, opened on the tab, building or new building the link asks for.
  */
 export default function LayoutPage() {
-  const { draft, onChange } = useSettingsContext()
+  const { draft, onChange, onHold } = useSettingsContext()
   const goBack = useBack()
   const [params, setParams] = useSearchParams()
   const asked = params.get('building')
@@ -31,6 +31,7 @@ export default function LayoutPage() {
         setParams({ building: String(added) }, { replace: true })
       }
       onZones={(zones) => onChange({ ...draft, zones })}
+      onHold={onHold}
     />
   )
 }
