@@ -2,6 +2,7 @@
 import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
 import closePieces from '../closePieces'
+import mergePieces from '../mergePieces'
 import piecesOnGround from '../piecesOnGround'
 import segmentPoints from '../segmentPoints'
 import {
@@ -162,7 +163,8 @@ function changed(track: VillageTrack, index: number, change: PieceChange) {
  * to keep one whole turn round, or the piece taken out, its turn given to that opposite curve; or a new piece added
  * after it: a one-unit straight, or a one-step curve of its radius, or the usual one after a straight, taking its
  * turn from the most nearly opposite curve turning the same way. The other straights
- * then lengthen or shorten to close the loop, and it moves back onto the ground if it must. Null when the change
+ * then lengthen or shorten to close the loop, neighbouring pieces that can be one piece are joined, and it moves back
+ * onto the ground if it must. Null when the change
  * can't be made or the loop can't close after it.
  * @param track The loop of pieces.
  * @param index The piece.
@@ -182,5 +184,5 @@ export default function editPiece(
         ? index + 1
         : null
   const closed = closePieces({ ...track, segments }, keep)
-  return closed && piecesOnGround(closed)
+  return closed && piecesOnGround(mergePieces(closed))
 }

@@ -11,6 +11,19 @@
   gap: var(--ui-space-1);
 }
 
+.build-palette-size {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.build-palette-label {
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-footnote);
+  font-weight: 600;
+}
+
 .build-palette-row {
   display: flex;
   gap: var(--ui-space-2);

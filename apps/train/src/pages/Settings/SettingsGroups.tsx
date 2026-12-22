@@ -20,7 +20,9 @@ import {
   timetableSummary,
   trainSummary,
 } from '../../features/settings/utils/settingsSummaries'
+import useTrackGeometry from '../../features/track/hooks/useTrackGeometry'
 import useVillageBuildings from '../../features/village/hooks/useVillageBuildings'
+import buildingsOnTrack from '../../features/village/utils/buildingsOnTrack'
 import useLightsSettings from '../../hooks/useLightsSettings'
 import useTrain from '../../hooks/useTrain'
 
@@ -44,14 +46,20 @@ export default function SettingsGroups({
   const navigate = useNavigate()
   const unassigned = useUnassignedSections(config.zones)
   const { buildings } = useVillageBuildings()
+  const geometry = useTrackGeometry()
+  const onTrack = buildings ? buildingsOnTrack(buildings, geometry).length : 0
   const lights = useTrain((state) => state.lights)
   const wled = useLightsSettings().data?.config.wled
   const clock = useGatewayClock().data
   const unreachable = Boolean(wled?.enabled && !lights?.connected)
   return (
     <>
-      {(problems.length > 0 || unassigned.length > 0) && (
-        <ProblemsGroup problems={problems} unassigned={unassigned} />
+      {(problems.length > 0 || unassigned.length > 0 || onTrack > 0) && (
+        <ProblemsGroup
+          problems={problems}
+          unassigned={unassigned}
+          onTrack={onTrack}
+        />
       )}
       <List header="Train">
         <NavigationRow

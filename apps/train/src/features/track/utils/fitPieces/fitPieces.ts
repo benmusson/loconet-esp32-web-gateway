@@ -10,6 +10,7 @@ import {
 import closePieces from '../closePieces'
 import { GROUND_MARGIN } from '../keepOnGround'
 import loopArea from '../loopArea'
+import mergePieces from '../mergePieces'
 import mergeTurns from '../mergeTurns'
 import piecesOnGround, { PIECE_SIDE_MARGIN } from '../piecesOnGround'
 import { lengthsRound } from '../resampleLoop'
@@ -388,5 +389,8 @@ export default function fitPieces(
   if (!runs.some(({ kind }) => kind !== 'straight'))
     return roundedRectangle(stroke)
   const track = closed(assembled(pieces(runs)))
-  return (track && grounded(centred(track, stroke))) ?? roundedRectangle(stroke)
+  return (
+    (track && grounded(mergePieces(centred(track, stroke)))) ??
+    roundedRectangle(stroke)
+  )
 }

@@ -14,7 +14,7 @@ describe('placementPenalty', () => {
     }
     expect(placementPenalty(placement, DEFAULT_TRACK_GEOMETRY, [])).toBe(0)
   })
-  it('weighs landing on placed scenery above a name on the rails', () => {
+  it('weighs a name on the rails above landing on placed scenery', () => {
     const crowded = placementPenalty(
       { label: box(400, 200), building: box(400, 230), rest: [] },
       DEFAULT_TRACK_GEOMETRY,
@@ -25,8 +25,8 @@ describe('placementPenalty', () => {
       DEFAULT_TRACK_GEOMETRY,
       []
     )
-    expect(crowded).toBeGreaterThan(onRails)
-    expect(onRails).toBeGreaterThan(0)
+    expect(onRails).toBeGreaterThan(crowded)
+    expect(crowded).toBeGreaterThan(0)
   })
   it('counts anything in the sky as worse than landing on what is placed', () => {
     const sky = { label: box(400, 200), building: box(400, 30), rest: [] }

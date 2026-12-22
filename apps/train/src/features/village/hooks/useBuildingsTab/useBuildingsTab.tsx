@@ -97,6 +97,7 @@ export default function useBuildingsTab({
   return {
     selected: active ? selected : null,
     carried,
+    dimTrack: false,
     covered,
     overlay: null,
     addAt,

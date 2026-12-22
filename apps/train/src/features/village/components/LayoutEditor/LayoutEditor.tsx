@@ -123,6 +123,7 @@ export default function LayoutEditor({
             camera={camera}
             selected={shown.selected}
             carried={shown.carried}
+            dimTrack={shown.dimTrack}
             overlay={shown.overlay}
           />
         )}

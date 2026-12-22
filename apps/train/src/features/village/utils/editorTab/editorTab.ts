@@ -23,11 +23,13 @@ export interface EditorTabInput {
 
 /**
  * What a tab of the layout editor shows: the building picked and the one being carried, what it draws over the map,
- * what it offers along the bottom and its sheet, and how much of the bottom those cover.
+ * whether the track stands back behind what it draws, what it offers along the bottom and its sheet, and how much of
+ * the bottom those cover.
  */
 export interface EditorTab {
   selected: number | null
   carried: Carried | null
+  dimTrack: boolean
   covered: number
   overlay: ReactNode
   tools: ReactNode

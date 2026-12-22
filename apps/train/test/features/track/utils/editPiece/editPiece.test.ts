@@ -97,16 +97,22 @@ describe('editPiece', () => {
     expect(edited.segments[5].turn).toBe(-75)
     expect(gap(edited)).toBeLessThan(0.5)
   })
-  it('adds a one-unit straight after a piece and closes round it', () => {
+  it('adds a one-unit straight after a piece, joined to the straight after it', () => {
     const edited = editPiece(oval, 1, 'addStraight') as VillageTrack
-    expect(edited.segments).toHaveLength(5)
-    expect(edited.segments[2]).toMatchObject({ kind: 'straight', length: 10 })
+    expect(edited.segments.map(({ kind }) => kind)).toEqual([
+      'straight',
+      'curve',
+      'straight',
+      'curve',
+    ])
+    expect(edited.segments[2].length).toBe(edited.segments[0].length)
     expect(gap(edited)).toBeLessThan(0.5)
   })
-  it('adds a one-step curve of the picked curve’s radius, taking its turn from the opposite corner', () => {
+  it('adds a one-step curve of the picked curve’s radius, joined to it, taking its turn from the opposite corner', () => {
     const edited = editPiece(square, 1, 'addRight') as VillageTrack
-    expect(edited.segments[2]).toMatchObject({ radius: 55, turn: -15 })
-    expect(edited.segments[6].turn).toBe(-75)
+    expect(edited.segments).toHaveLength(8)
+    expect(edited.segments[1]).toMatchObject({ radius: 55, turn: -105 })
+    expect(edited.segments[5].turn).toBe(-75)
     expect(gap(edited)).toBeLessThan(0.5)
   })
   it('refuses an added curve no curve can balance', () => {

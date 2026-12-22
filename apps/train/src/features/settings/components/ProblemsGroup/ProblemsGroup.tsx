@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Icon, List, NavigationRow, StatusRow } from '@loconet-web-gateway/ui'
 
+import villagePath from '../../../village/utils/villagePath'
 import settingsPath from '../../utils/settingsPath'
 import type { SettingsProblem } from '../../utils/settingsProblems'
 
 export interface ProblemsGroupProps {
   problems: SettingsProblem[]
   unassigned: number[]
+  onTrack: number
 }
 
 const alert = (
@@ -17,11 +19,13 @@ const alert = (
 
 /**
  * What needs looking at: what to fix before the latest changes can be saved, each row opening the page to fix it on,
- * and the sections the train passed that no place uses, which open the places.
+ * village buildings left standing on the track, which open the layout, and the sections the train passed that no
+ * place uses, which open the places.
  */
 export default function ProblemsGroup({
   problems,
   unassigned,
+  onTrack,
 }: ProblemsGroupProps) {
   const count =
     problems.length === 1 ? 'one thing' : `${problems.length} things`
@@ -44,6 +48,20 @@ export default function ProblemsGroup({
               <StatusRow key={problem.path} {...row} />
             )
           })}
+        </List>
+      )}
+      {onTrack > 0 && (
+        <List className="settings-problems" header="Village">
+          <NavigationRow
+            leading={alert}
+            label={
+              onTrack === 1
+                ? 'A building is on the track'
+                : `${onTrack} buildings are on the track`
+            }
+            error="Move them off the track."
+            href={villagePath()}
+          />
         </List>
       )}
       {unassigned.length > 0 && (

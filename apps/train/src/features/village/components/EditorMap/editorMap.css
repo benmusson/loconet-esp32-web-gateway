@@ -29,10 +29,19 @@
   vector-effect: non-scaling-stroke;
 }
 
+.editor-outline[data-kind="stranded"] {
+  stroke: var(--ui-danger);
+  stroke-dasharray: 2 2;
+}
+
 .editor-outline[data-kind="carried"] {
   stroke-dasharray: none;
 }
 
 .editor-ghost {
   opacity: 0.35;
+}
+
+.editor-track[data-dim] {
+  opacity: 0.25;
 }

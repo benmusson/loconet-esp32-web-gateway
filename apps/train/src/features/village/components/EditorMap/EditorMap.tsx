@@ -4,6 +4,7 @@ import { type ReactNode, useMemo } from 'react'
 import type { Carried } from '../../hooks/useEditorGestures'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import buildingBox from '../../utils/buildingBox'
+import buildingsOnTrack from '../../utils/buildingsOnTrack'
 import type { EditorCamera } from '../../utils/editorCamera'
 import type { MapBox } from '../../utils/mapBox'
 import type { TrackGeometry } from '../../utils/trackPoint'
@@ -22,6 +23,7 @@ export interface EditorMapProps {
   camera: EditorCamera
   selected: number | null
   carried: Carried | null
+  dimTrack: boolean
   overlay: ReactNode
 }
 
@@ -44,7 +46,8 @@ function Outline({ box, kind }: { box: MapBox; kind: string }) {
 /**
  * The village to lay out, seen from above like the home map: the track, the trees and the zones' own buildings laid
  * out round the village's buildings where they were last put down, the one picked outlined, and what the open tab
- * draws on top. A building being carried stays faint where it was and follows the finger on top of everything, so the
+ * draws on top, the track standing back while a new one is built. Buildings left standing on the track are outlined
+ * in red until they are moved. A building being carried stays faint where it was and follows the finger on top of everything, so the
  * rest of the drawing holds still.
  */
 export default function EditorMap({
@@ -54,6 +57,7 @@ export default function EditorMap({
   camera,
   selected,
   carried,
+  dimTrack,
   overlay,
 }: EditorMapProps) {
   const layout = useVillageLayout(zones, geometry, 1, buildings)
@@ -64,7 +68,9 @@ export default function EditorMap({
       <>
         <MapSky geometry={geometry} />
         <MapGround />
-        <MapTrack geometry={geometry} />
+        <g className="editor-track" data-dim={dimTrack || undefined}>
+          <MapTrack geometry={geometry} />
+        </g>
         <MapVillage
           sprites={layout.sprites}
           houses={buildings.filter(({ id }) => id !== lifted)}
@@ -79,9 +85,13 @@ export default function EditorMap({
         />
       </>
     ),
-    [layout, buildings, lifted, geometry]
+    [layout, buildings, lifted, geometry, dimTrack]
   )
   const picked = buildings.find(({ id }) => id === selected && id !== lifted)
+  const stranded = buildingsOnTrack(
+    buildings.filter(({ id }) => id !== lifted),
+    geometry
+  )
   return (
     <div className="village-map editor-map">
       <div
@@ -99,6 +109,13 @@ export default function EditorMap({
         >
           {drawing}
           {overlay}
+          {stranded.map((building) => (
+            <Outline
+              key={building.id}
+              box={buildingBox(building)}
+              kind="stranded"
+            />
+          ))}
           {picked && <Outline box={buildingBox(picked)} kind="selected" />}
           {ghost && carried && (
             <>

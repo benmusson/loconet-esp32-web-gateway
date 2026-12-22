@@ -30,9 +30,37 @@ const TURNS = [15, 30, 45]
 const chips = (values: readonly number[], unit = '') =>
   values.map((value) => ({ value: String(value), label: `${value}${unit}` }))
 
+function SizeRow({
+  label,
+  value,
+  values,
+  unit,
+  onChange,
+}: {
+  label: string
+  value: number
+  values: readonly number[]
+  unit?: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="build-palette-size">
+      <span className="build-palette-label">{label}</span>
+      <ToggleGroup
+        aria-label={label}
+        value={String(value)}
+        items={chips(values, unit)}
+        size="sm"
+        block
+        onValueChange={onChange}
+      />
+    </div>
+  )
+}
+
 /**
- * The palette for building a track piece by piece: how long the next straight is and how wide and far the next curve
- * turns, Straight, Left and Right to add one at the open end, then Remove last, and Close the loop once the end is
+ * The palette for building a track piece by piece, kept low over the map: labelled rows for how long the next straight
+ * is and how wide and far the next curve turns, Straight, Left and Right to add one at the open end, then Remove last, and Close the loop once the end is
  * back at the start, or Cancel until then.
  */
 export default function BuildPalette({
@@ -49,35 +77,30 @@ export default function BuildPalette({
   return (
     <div className="build-palette">
       <div className="build-palette-sizes">
-        <ToggleGroup
-          aria-label="Straight length"
-          value={String(sizes.length)}
-          items={chips(LENGTHS)}
-          size="sm"
-          block
-          onValueChange={set('length')}
+        <SizeRow
+          label="Straight"
+          value={sizes.length}
+          values={LENGTHS}
+          onChange={set('length')}
         />
-        <ToggleGroup
-          aria-label="Curve radius"
-          value={String(sizes.radius)}
-          items={chips(TRACK_RADII)}
-          size="sm"
-          block
-          onValueChange={set('radius')}
+        <SizeRow
+          label="Curve"
+          value={sizes.radius}
+          values={TRACK_RADII}
+          onChange={set('radius')}
         />
-        <ToggleGroup
-          aria-label="Curve turn"
-          value={String(sizes.turn)}
-          items={chips(TURNS, '°')}
-          size="sm"
-          block
-          onValueChange={set('turn')}
+        <SizeRow
+          label="Turn"
+          value={sizes.turn}
+          values={TURNS}
+          unit="°"
+          onChange={set('turn')}
         />
       </div>
       <div className="build-palette-row">
         <Button
           variant="secondary"
-          size="lg"
+          size="md"
           icon="minus"
           onClick={() => onAdd('straight')}
         >
@@ -85,7 +108,7 @@ export default function BuildPalette({
         </Button>
         <Button
           variant="secondary"
-          size="lg"
+          size="md"
           icon="rotateCcw"
           onClick={() => onAdd('left')}
         >
@@ -93,7 +116,7 @@ export default function BuildPalette({
         </Button>
         <Button
           variant="secondary"
-          size="lg"
+          size="md"
           icon="refresh"
           onClick={() => onAdd('right')}
         >
@@ -103,18 +126,18 @@ export default function BuildPalette({
       <div className="build-palette-row">
         <Button
           variant="secondary"
-          size="lg"
+          size="md"
           icon="trash"
           onClick={onRemoveLast}
         >
           Remove last
         </Button>
         {closing ? (
-          <Button variant="primary" size="lg" icon="check" onClick={onClose}>
+          <Button variant="primary" size="md" icon="check" onClick={onClose}>
             Close the loop
           </Button>
         ) : (
-          <Button variant="secondary" size="lg" icon="x" onClick={onCancel}>
+          <Button variant="secondary" size="md" icon="x" onClick={onCancel}>
             Cancel
           </Button>
         )}

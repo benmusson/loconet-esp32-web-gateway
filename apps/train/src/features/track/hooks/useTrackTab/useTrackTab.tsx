@@ -6,7 +6,6 @@ import type {
   EditorTab,
   EditorTabInput,
 } from '../../../village/utils/editorTab'
-import trackPoint from '../../../village/utils/trackPoint'
 import type { MapPoint } from '../../../village/utils/villagePlan'
 import BuildPalette from '../../components/BuildPalette'
 import JointSheet from '../../components/JointSheet'
@@ -152,8 +151,6 @@ export default function useTrackTab({
       say('That change won’t close the loop.')
     } else if (change === 'remove') {
       setPiece(null)
-    } else if (change.startsWith('add')) {
-      setPiece(picked + 1)
     }
   }
 
@@ -206,12 +203,6 @@ export default function useTrackTab({
   })
 
   const change = (next: typeof editor.joints) => editor.change(next)
-  const pieceEnds = geometry.marks.map((mark) => ({
-    ...trackPoint(mark, geometry),
-    heading: 0,
-    before: 0,
-    after: 0,
-  }))
   const overlay = active && (
     <TrackLayer
       geometry={geometry}
@@ -220,7 +211,7 @@ export default function useTrackTab({
           ? { laid: build.laid, ghosts: build.ghosts, refused: build.refused }
           : null
       }
-      joints={building ? [] : pieces ? pieceEnds : editor.joints}
+      joints={building || pieces ? [] : editor.joints}
       piece={
         picked === null
           ? null
@@ -326,6 +317,7 @@ export default function useTrackTab({
   return {
     selected: null,
     carried: null,
+    dimTrack: building,
     covered,
     overlay,
     tools: sheetOpen ? null : tools,

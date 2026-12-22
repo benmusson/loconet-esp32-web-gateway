@@ -1,10 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { TRACK_FRACTION, type TrainZone } from '@loconet-web-gateway/api'
+import {
+  TRACK_FRACTION,
+  type TrainZone,
+  type VillageTrack,
+} from '@loconet-web-gateway/api'
+import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
+import appendPiece from '../../../../../src/features/track/utils/appendPiece'
+import buildStart from '../../../../../src/features/track/utils/buildStart'
+import closeOpen from '../../../../../src/features/track/utils/closeOpen'
 import jointsTrack from '../../../../../src/features/track/utils/jointsTrack'
 import loopThrough from '../../../../../src/features/track/utils/loopThrough'
 import trackGeometry from '../../../../../src/features/track/utils/trackGeometry'
+import {
+  curvePiece,
+  straightPiece,
+} from '../../../../../src/features/track/utils/trackPieces'
+import clearOfTrack from '../../../../../src/features/village/utils/clearOfTrack'
 import { overlaps } from '../../../../../src/features/village/utils/mapBox'
 import { boxOnGround } from '../../../../../src/features/village/utils/onGround'
 import placeZones from '../../../../../src/features/village/utils/placeZones'
@@ -35,7 +48,26 @@ const geometry = {
 }
 const MOST_FROM_TRACK = 130
 
+function builtOval() {
+  const half = Array.from({ length: 6 }, () => curvePiece(55, 30))
+  const run = Array.from({ length: 4 }, () => straightPiece(40))
+  let track: VillageTrack | null = buildStart()
+  for (const piece of [...run, ...half, ...run, ...half]) {
+    track = track && appendPiece(track, piece)
+  }
+  return trackGeometry(closeOpen(track as VillageTrack) as VillageTrack)
+}
+
 describe('placeZones', () => {
+  it('keeps zone names and buildings off a loop just built', () => {
+    const built = builtOval()
+    const placed = placeZones(trainConfig().zones, built, 1, [])
+    for (const { scenery } of placed.zones) {
+      const [label, building] = scenery.taken
+      expect(clearOfTrack(label, built, 8)).toBe(true)
+      expect(clearOfTrack(building, built, 8)).toBe(true)
+    }
+  })
   it('keeps the scenery of twelve learned zones on the ground and near its zone', () => {
     const placed = placeZones(zones, geometry, 1, [])
     for (const box of placed.taken) {
