@@ -11,24 +11,3 @@
   mix-blend-mode: screen;
   pointer-events: none;
 }
-
-.map-house-switch {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  border-radius: var(--ui-radius-md);
-  background: transparent;
-  pointer-events: auto;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s var(--ui-ease);
-}
-
-.map-house-switch[data-pressed] {
-  background: rgb(255 230 180 / 18%);
-}
-
-.map-house-switch:focus-visible {
-  outline: 2px solid var(--ui-ring);
-  outline-offset: 1px;
-}

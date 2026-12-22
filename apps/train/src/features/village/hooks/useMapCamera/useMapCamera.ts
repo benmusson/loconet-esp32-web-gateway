@@ -3,12 +3,13 @@ import type { TrainConfig } from '@loconet-web-gateway/api'
 import { type RefObject, useEffect } from 'react'
 import type { LabelPart } from '../../components/MapLabels'
 import cameraKeyframes, {
-  type CameraPose,
   FITTED,
   poseTransform,
 } from '../../utils/cameraKeyframes'
+import cameraPose from '../../utils/cameraPose'
 import type { CameraRig } from '../../utils/cameraRig'
 import labelNudge from '../../utils/labelNudge'
+import moveCamera from '../../utils/moveCamera'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import watchTrainPath from '../../utils/watchTrainPath'
 
@@ -25,16 +26,6 @@ export interface MapCameraInput {
 
 const RETURN_MS = 900
 
-function currentPose(element: HTMLElement): CameraPose {
-  const matrix = /matrix\(([^)]+)\)/.exec(getComputedStyle(element).transform)
-  if (!matrix) return FITTED
-  const [zoom, , , , x, y] = matrix[1].split(',').map(Number)
-  return { x, y, zoom }
-}
-
-const fitted = ({ x, y, zoom }: CameraPose) =>
-  Math.abs(x) < 0.5 && Math.abs(y) < 0.5 && Math.abs(zoom - 1) < 0.001
-
 function settleLabels(labels: LabelPart[]): Animation[] {
   return labels.flatMap(({ element }) => {
     if (!element) return []
@@ -47,16 +38,6 @@ function settleLabels(labels: LabelPart[]): Animation[] {
       }),
     ]
   })
-}
-
-function settle(element: HTMLElement): Animation | null {
-  const from = currentPose(element)
-  element.style.transform = poseTransform(FITTED)
-  if (fitted(from)) return null
-  return element.animate(
-    [{ transform: poseTransform(from) }, { transform: poseTransform(FITTED) }],
-    { duration: RETURN_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-  )
 }
 
 /**
@@ -94,7 +75,7 @@ export default function useMapCamera({
         camera.style.transform = poseTransform(FITTED)
         return []
       }
-      const back = settle(camera)
+      const back = moveCamera(camera, FITTED)
       return [...(back ? [back] : []), ...settleLabels(labels.current)]
     }
     if (reduced || !rig || !follow) {
@@ -106,7 +87,7 @@ export default function useMapCamera({
       geometry,
       reduced,
       onPath: (path) => {
-        const from = currentPose(camera)
+        const from = cameraPose(camera)
         release()
         if (!path) {
           running = fit()

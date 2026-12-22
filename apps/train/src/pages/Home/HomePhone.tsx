@@ -12,6 +12,7 @@ import VillageLightsKey from '../../features/lights/components/VillageLightsKey'
 import useVillageLights from '../../features/lights/hooks/useVillageLights'
 import StatusPanel from '../../features/status/components/StatusPanel'
 import TrainFacts from '../../features/status/components/TrainFacts'
+import VillageEntry from '../../features/village/components/VillageEntry'
 import VillageMap from '../../features/village/components/VillageMap'
 import trayDetents from './trayDetents'
 
@@ -28,7 +29,8 @@ const GAP = 8
 /**
  * The station on a phone: the village fills the screen, the status floats over the sky, and a
  * tray at the bottom holds what everyone needs (the main action, the train's keys, the village lights and
- * the way in to driving it yourself). Pulled up, it shows the departure board, then the night's trips.
+ * the way in to driving it yourself). Pulled up, it shows the departure board, then the night's trips and the way in
+ * to arranging the village.
  */
 export default function HomePhone({
   train,
@@ -108,6 +110,7 @@ export default function HomePhone({
             label="More train buttons"
           />
           <TrainFacts train={train} />
+          <VillageEntry />
         </div>
       </Tray>
     </div>

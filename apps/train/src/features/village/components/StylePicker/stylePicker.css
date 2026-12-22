@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.style-picker {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--ui-space-2);
+}
+
+.style-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-height: 44px;
+  padding: var(--ui-space-2) var(--ui-space-1);
+  border: 1.5px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-card);
+  color: var(--ui-foreground);
+  font: inherit;
+  font-size: var(--ui-text-footnote);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.style-choice .style-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ui-radius-sm);
+  background: #1f2c5c;
+}
+
+.style-choice[aria-pressed="true"] {
+  border-color: var(--ui-primary);
+  background: color-mix(in oklab, var(--ui-primary) 12%, var(--ui-card));
+}
+
+.style-choice:focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 1px;
+}
+
+.style-choice-label {
+  text-align: center;
+  line-height: 1.2;
+}

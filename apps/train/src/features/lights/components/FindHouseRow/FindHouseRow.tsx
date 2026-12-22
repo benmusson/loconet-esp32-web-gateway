@@ -7,22 +7,22 @@ import { useEffect, useRef, useState } from 'react'
 import { findHouse } from '../../../../store'
 
 export interface FindHouseRowProps {
-  house: number
+  building: number
   ready: boolean
 }
 
 const BLINK_MS = 3_000
 
 /**
- * A row that blinks the house white for 3 seconds, to see which LEDs it has, while the board is connected and the
- * house is saved.
+ * A row that blinks a building's lights white for 3 seconds, to see which LEDs it has, while the board is connected
+ * and the building's lights are saved.
  */
-export default function FindHouseRow({ house, ready }: FindHouseRowProps) {
+export default function FindHouseRow({ building, ready }: FindHouseRowProps) {
   const [blinking, setBlinking] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
   const find = useMutation({
-    mutationFn: () => findHouse(house),
+    mutationFn: () => findHouse(building),
     onSuccess: () => {
       setBlinking(true)
       clearTimeout(timer.current)

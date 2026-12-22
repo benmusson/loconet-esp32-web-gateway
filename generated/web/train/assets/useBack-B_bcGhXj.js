@@ -1,0 +1,1 @@
+import{It as e}from"./index-CpsbZGJr.js";function t(){let t=e();return e=>{(window.history.state?.idx??0)>0?t(-1):t(e,{replace:!0})}}export{t};

@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.village-editor {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #070d24;
+}
+
+.village-editor-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}

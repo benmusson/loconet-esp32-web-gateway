@@ -1,25 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-web-gateway/api'
+import type { TrainZone, VillageBuilding } from '@loconet-web-gateway/api'
 import { useMemo } from 'react'
 
-import numberedZones from '../../../../utils/numberedZones'
-import buildingFor, { type BuildingKind } from '../../utils/buildingFor'
-import labelSize, { type LabelSize } from '../../utils/labelSize'
+import buildingBox from '../../utils/buildingBox'
+import isHouse from '../../utils/isHouse'
 import lampSpots from '../../utils/lampSpots'
-import type { MapBox } from '../../utils/mapBox'
+import placeZones, { type ZoneLayout } from '../../utils/placeZones'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import villageSprites, { type PlacedSprite } from '../../utils/villageSprites'
-import zoneScenery, { type ZoneScenery } from '../../utils/zoneScenery'
-import zoneSpan, { type ZoneSpan } from '../../utils/zoneSpan'
 
-export interface ZoneLayout {
-  zone: TrainZone
-  number: number
-  kind: BuildingKind
-  span: ZoneSpan
-  label: LabelSize
-  scenery: ZoneScenery
-}
+export type { ZoneLayout } from '../../utils/placeZones'
 
 export interface VillageLayout {
   zones: ZoneLayout[]
@@ -28,45 +18,37 @@ export interface VillageLayout {
 }
 
 /**
- * Where everything on the village map goes for these zones on this track: each zone's stretch,
- * name, building and platform (stations first, so they get the best spots), the gas lamps where zones meet, and the rest of the village around
- * them. Worked out again only when the zones or the track change.
+ * Where everything on the village map goes for these zones and buildings on this track: each zone's stretch, name,
+ * building and platform clear of the village's buildings, the gas lamps where zones meet, and the trees, lamps and
+ * carriages of the plan wherever they keep clear of both. Worked out again only when the zones, buildings or track
+ * change.
  * @param zones The zones, in order.
  * @param geometry The track's shape.
  * @param labelScale How much larger than usual names are drawn.
+ * @param buildings The village's buildings, which stand where they are put.
  */
 export default function useVillageLayout(
   zones: readonly TrainZone[],
   geometry: TrackGeometry,
-  labelScale: number
+  labelScale: number,
+  buildings: readonly VillageBuilding[]
 ): VillageLayout {
   return useMemo(() => {
-    const taken: MapBox[] = []
-    const kept: MapBox[] = []
-    const placeFirst = [...numberedZones(zones)].sort(
-      (a, b) => Number(b.zone.station) - Number(a.zone.station)
+    const placed = placeZones(
+      zones,
+      geometry,
+      labelScale,
+      buildings.map(buildingBox)
     )
-    const placed = placeFirst.map(({ zone, number }) => {
-      const span = zoneSpan(number, zones, geometry)
-      const label = labelSize(zone.name, zone.station, labelScale)
-      const scenery = zoneScenery(
-        { center: span.center, label, station: zone.station },
-        geometry,
-        [...taken, ...kept]
-      )
-      taken.push(...scenery.taken)
-      kept.push(...scenery.keepClear)
-      const kind = buildingFor(zone.name, number, zone.station)
-      return { zone, number, kind, span, label, scenery }
-    })
-    const laid = placed.sort((a, b) => a.number - b.number)
     return {
-      zones: laid,
-      sprites: villageSprites(geometry, taken),
+      zones: placed.zones,
+      sprites: villageSprites(geometry, placed.taken).filter(
+        ({ kind }) => !isHouse(kind)
+      ),
       lamps: lampSpots(
-        laid.map(({ span }) => span.start),
+        placed.zones.map(({ span }) => span.start),
         geometry
       ),
     }
-  }, [zones, geometry, labelScale])
+  }, [zones, geometry, labelScale, buildings])
 }

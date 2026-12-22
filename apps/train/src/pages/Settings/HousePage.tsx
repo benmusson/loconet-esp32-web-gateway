@@ -1,53 +1,62 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { LightsConfig } from '@loconet-web-gateway/api'
+import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
 import { useBack } from '@loconet-web-gateway/ui'
 import { useRef } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 
 import HouseDetail from '../../features/lights/components/HouseDetail'
-import useLightsDraft from '../../features/lights/hooks/useLightsDraft'
-import { houseName } from '../../features/lights/utils/lightsRules'
-import detailNumber from '../../features/settings/utils/detailNumber'
 import settingsPath from '../../features/settings/utils/settingsPath'
-import useDrawnHouses from '../../features/village/hooks/useDrawnHouses'
+import useVillageDraft from '../../features/village/hooks/useVillageDraft'
+import buildingName from '../../features/village/utils/buildingName'
+import villagePath from '../../features/village/utils/villagePath'
+import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import useTrain from '../../hooks/useTrain'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
 
 const LIGHTS = { label: 'Village lights', href: settingsPath('lights') }
 
-/** One house with its own LEDs. Once removed, it stays on screen as it was while the page goes back. */
+/**
+ * One building with its own LEDs. Once its lights are taken away, it stays on screen as it was while the page goes
+ * back.
+ */
 export default function HousePage() {
-  const { config, errors, unsaved, saveError, onChange } = useLightsDraft()
+  const { value, errors, unsaved, saveError, onChange } = useVillageDraft()
   const connected = useTrain((state) => state.lights?.connected ?? false)
-  const drawn = useDrawnHouses()
   const goBack = useBack()
-  const param = useParams().number
-  const last = useRef<{ index: number; config: LightsConfig } | null>(null)
-  const number = config ? detailNumber(param, config.houses.length) : null
-  if (config && number !== null) last.current = { index: number - 1, config }
-  if (!config) return null
+  const navigate = useNavigate()
+  const id = Number(useParams().building)
+  const last = useRef<{ index: number; building: VillageBuilding } | null>(null)
+  const index = value?.buildings.findIndex(
+    (building) => building.id === id && building.lights !== null
+  )
+  if (value && index !== undefined && index >= 0) {
+    last.current = { index, building: value.buildings[index] }
+  }
+  if (!value) return null
   if (last.current === null) {
     return <Navigate to={settingsPath('lights')} replace />
   }
-  const { index, config: shown } = last.current
-  const houses = shown.houses
+  const { index: at, building } = last.current
+  if (!building.lights) return null
   const wrong = Object.keys(errors).length > 0
+  const change = (next: VillageBuilding) =>
+    onChange({ buildings: replaceAt(value.buildings, at, next) })
   return (
-    <DetailScreen title={houseName(houses[index], index)} back={LIGHTS}>
+    <DetailScreen title={buildingName(building)} back={LIGHTS}>
       <ErrorText error={saveError} />
       <HouseDetail
-        houses={houses}
-        index={index}
-        drawn={drawn}
+        building={building}
+        lights={building.lights}
+        index={at}
         errors={errors}
         findable={connected && !unsaved && !wrong}
-        onChange={(house) =>
-          onChange({ ...shown, houses: replaceAt(houses, index, house) })
-        }
+        placeholder={VILLAGE_STYLES[building.style].label}
+        onChange={change}
+        onArrange={() => navigate(villagePath(building.id))}
         onRemove={() => {
-          onChange({ ...shown, houses: houses.filter((_, at) => at !== index) })
+          change({ ...building, lights: null })
           goBack(settingsPath('lights'))
         }}
       />

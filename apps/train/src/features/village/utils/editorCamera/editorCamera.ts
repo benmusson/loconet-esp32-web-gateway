@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+import { HORIZON, PLAN_HEIGHT, PLAN_WIDTH } from '../villagePlan'
+
+/** Where the editor's camera is: the drawing's offset in pixels and its pixels per drawing unit. */
+export interface EditorCamera {
+  x: number
+  y: number
+  scale: number
+}
+
+export interface Size {
+  width: number
+  height: number
+}
+
+/** The closest the editor's camera goes, in pixels per drawing unit. */
+export const MOST_SCALE = 5
+
+const GROUND = PLAN_HEIGHT - HORIZON
+const START_SHARE = 0.85
+
+const leastScale = (size: Size) => size.width / PLAN_WIDTH
+
+const clamp = (value: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, value))
+
+function clampAxis(offset: number, screen: number, world: number): number {
+  return world <= screen
+    ? (screen - world) / 2
+    : clamp(offset, screen - world, 0)
+}
+
+/**
+ * The camera kept in bounds: no further out than the whole width, no closer than MOST_SCALE, and never panned past
+ * the drawing's edges.
+ * @param camera Where it would go.
+ * @param size The editor's size in pixels.
+ */
+export function clampCamera(camera: EditorCamera, size: Size): EditorCamera {
+  const scale = clamp(camera.scale, leastScale(size), MOST_SCALE)
+  return {
+    scale,
+    x: clampAxis(camera.x, size.width, PLAN_WIDTH * scale),
+    y: clampAxis(camera.y, size.height, PLAN_HEIGHT * scale),
+  }
+}
+
+/**
+ * Where the editor opens: close enough that the snow fills most of the height, looking at a spot.
+ * @param size The editor's size in pixels.
+ * @param at The spot to look at, in drawing units.
+ */
+export function startCamera(
+  size: Size,
+  at = { x: PLAN_WIDTH / 2, y: HORIZON + GROUND / 2 }
+): EditorCamera {
+  const scale = (size.height * START_SHARE) / GROUND
+  return clampCamera(
+    {
+      scale,
+      x: size.width / 2 - at.x * scale,
+      y: size.height / 2 - at.y * scale,
+    },
+    size
+  )
+}
+
+/**
+ * The drawing's point under a spot on the screen.
+ * @param camera Where the camera is.
+ * @param point The spot, in pixels from the editor's corner.
+ */
+export function toWorld(
+  camera: EditorCamera,
+  point: { x: number; y: number }
+): { x: number; y: number } {
+  return {
+    x: (point.x - camera.x) / camera.scale,
+    y: (point.y - camera.y) / camera.scale,
+  }
+}
+
+/**
+ * The camera zoomed to a new scale while a drawing point stays under the same spot on the screen, as two fingers
+ * pinch round it.
+ * @param world The drawing point.
+ * @param screen The spot it stays under, in pixels.
+ * @param scale The new scale.
+ */
+export function zoomAround(
+  world: { x: number; y: number },
+  screen: { x: number; y: number },
+  scale: number
+): EditorCamera {
+  return { scale, x: screen.x - world.x * scale, y: screen.y - world.y * scale }
+}

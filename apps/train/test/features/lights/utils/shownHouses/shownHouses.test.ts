@@ -4,21 +4,22 @@ import { describe, expect, it } from 'vitest'
 import shownHouses from '../../../../../src/features/lights/utils/shownHouses'
 
 describe('shownHouses', () => {
-  it('shows what the gateway reports, and on for a house it has not reported', () => {
-    expect(shownHouses(3, [{ on: false }, { on: true }], [])).toEqual([
-      false,
-      true,
-      true,
-    ])
+  it('shows what the gateway reports by building, and on for one it has not reported', () => {
+    const reported = [
+      { building: 7, on: false },
+      { building: 2, on: true },
+    ]
+    expect(shownHouses([2, 7, 9], reported, [])).toEqual([true, false, true])
   })
   it('shows the latest change still on its way', () => {
     const pending = [
-      { house: 1, on: true },
-      { house: 1, on: false },
+      { building: 4, on: true },
+      { building: 4, on: false },
     ]
-    expect(shownHouses(2, [{ on: true }, { on: true }], pending)).toEqual([
-      false,
-      true,
-    ])
+    const reported = [
+      { building: 4, on: true },
+      { building: 5, on: true },
+    ]
+    expect(shownHouses([4, 5], reported, pending)).toEqual([false, true])
   })
 })

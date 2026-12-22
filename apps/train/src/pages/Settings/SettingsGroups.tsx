@@ -11,6 +11,7 @@ import TestLapGroup from '../../features/settings/components/TestLapGroup'
 import TimetableGroup from '../../features/settings/components/TimetableGroup'
 import TrainGroup from '../../features/settings/components/TrainGroup'
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
+import VillageGroup from '../../features/village/components/VillageGroup'
 import type { ConfigErrors } from '../../utils/validateConfig'
 
 export interface SettingsGroupsProps {
@@ -24,8 +25,8 @@ export interface SettingsGroupsProps {
 
 /**
  * The groups on the first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the schedule, the train and its buttons, the village lights, backups, the clock
- * and the way to the Command Station.
+ * the places and the test lap, the schedule, the train and its buttons, the village and its lights, backups, the
+ * clock and the way to the Command Station.
  */
 export default function SettingsGroups({
   config,
@@ -60,6 +61,7 @@ export default function SettingsGroups({
         errors={errors}
         onChange={(train) => onChange({ ...config, train })}
       />
+      <VillageGroup />
       <LightsGroup />
       <BackupGroup saved={saved} onRestored={onRestored} />
       <AdvancedGroup />

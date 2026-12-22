@@ -17,6 +17,7 @@ import VillageLightsKey from '../../features/lights/components/VillageLightsKey'
 import useVillageLights from '../../features/lights/hooks/useVillageLights'
 import StatusPanel from '../../features/status/components/StatusPanel'
 import TrainFacts from '../../features/status/components/TrainFacts'
+import VillageEntry from '../../features/village/components/VillageEntry'
 import VillageMap from '../../features/village/components/VillageMap'
 
 export interface HomeWideProps {
@@ -30,7 +31,8 @@ const GAP = 16
 
 /**
  * The station on a tablet, like a diorama: the village fills the screen, the status and the
- * departure board stand beside it (above it when upright), and the controls sit along the bottom.
+ * departure board stand beside it (above it when upright) with the way in to arranging the village, and the
+ * controls sit along the bottom.
  */
 export default function HomeWide({
   train,
@@ -68,6 +70,7 @@ export default function HomeWide({
             <GlassPanel className="home-facts">
               <TrainFacts train={train} />
             </GlassPanel>
+            <VillageEntry />
           </div>
         </div>
       </div>

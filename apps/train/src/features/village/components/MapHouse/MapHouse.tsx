@@ -1,7 +1,21 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { VillageStyle } from '@loconet-web-gateway/api'
 import type { ReactNode } from 'react'
 
+import { BUILDING_SCALE } from '../../utils/chimneyFor'
+import { BUILDING_DRAWINGS } from '../MapBuilding/buildingDrawings'
+
 export type HouseKind = 'shop' | 'timbered' | 'terrace'
+
+const BUILDING_BASE = 11
+
+function standing(kind: Exclude<VillageStyle, HouseKind>) {
+  return () => (
+    <g transform={`scale(${BUILDING_SCALE}) translate(0 ${-BUILDING_BASE})`}>
+      {BUILDING_DRAWINGS[kind]()}
+    </g>
+  )
+}
 
 const pane = (x: number, y: number, width = 4, height = 5) => (
   <rect
@@ -138,23 +152,31 @@ function Terrace() {
   )
 }
 
-const HOUSES: Record<HouseKind, () => ReactNode> = {
+const HOUSES: Record<VillageStyle, () => ReactNode> = {
   shop: Shop,
   timbered: Timbered,
   terrace: Terrace,
+  cottage: standing('cottage'),
+  townhouse: standing('townhouse'),
+  inn: standing('inn'),
+  church: standing('church'),
+  bakery: standing('bakery'),
+  toyshop: standing('toyshop'),
+  tower: standing('tower'),
 }
 
 /**
  * A house of the village standing on its base: a narrow shop with a lit bow window, a
- * half-timbered house with its upper storey jutting out, or a pair of brick houses under two
- * gables, all with snow on the roof. Its lamps are lit, or follow the real house's lights when one shows on it.
+ * half-timbered house with its upper storey jutting out, a pair of brick houses under two
+ * gables, or one of the buildings that also stand beside the line, such as the church or the inn, all with snow on
+ * the roof. Its lamps are lit, or follow the real house's lights when one shows on it.
  */
 export default function MapHouse({
   kind,
   tint,
   lit,
 }: {
-  kind: HouseKind
+  kind: VillageStyle
   tint: number
   lit?: boolean
 }) {

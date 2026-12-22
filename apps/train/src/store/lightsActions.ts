@@ -18,24 +18,24 @@ export async function switchVillage(on: boolean) {
 }
 
 /**
- * Switch one house's lights on or off.
- * @param house The house, counted from 1.
+ * Switch one building's lights on or off.
+ * @param building The building's id.
  * @param on Whether it is lit.
  */
-export async function switchHouse(house: number, on: boolean) {
-  receive(await gateway.switchHouse(house, { on }))
+export async function switchHouse(building: number, on: boolean) {
+  receive(await gateway.switchHouse(building, { on }))
 }
 
 /**
- * Blink one house white for a few seconds, to see which it is.
- * @param house The house, counted from 1.
+ * Blink one building's lights white for a few seconds, to see which they are.
+ * @param building The building's id.
  */
-export async function findHouse(house: number) {
-  receive(await gateway.findHouse(house))
+export async function findHouse(building: number) {
+  receive(await gateway.findHouse(building))
 }
 
 /**
- * Save the lights board and the houses, and keep what the gateway returns.
+ * Save the lights board, and keep what the gateway returns.
  * @param config The configuration to save.
  */
 export async function saveLightsSettings(config: LightsConfig) {
