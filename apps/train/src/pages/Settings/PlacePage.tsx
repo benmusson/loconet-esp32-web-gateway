@@ -18,11 +18,16 @@ export default function PlacePage() {
   const number = detailNumber(useParams().number, draft.zones.length)
   const last = useRef<{ number: number; zone: TrainZone } | null>(null)
   if (number !== null) last.current = { number, zone: draft.zones[number - 1] }
-  if (last.current === null) return <Navigate to={settingsPath()} replace />
+  if (last.current === null) {
+    return <Navigate to={settingsPath('places')} replace />
+  }
   const { zone } = last.current
   const index = last.current.number - 1
   return (
-    <DetailScreen title={zone.name.trim() || `Place ${index + 1}`}>
+    <DetailScreen
+      title={zone.name.trim() || `Place ${index + 1}`}
+      back={{ label: 'Places and stations', href: settingsPath('places') }}
+    >
       <PlaceDetail
         zone={zone}
         number={index + 1}
@@ -33,7 +38,7 @@ export default function PlacePage() {
         }
         onRemove={() => {
           onChange({ ...draft, zones: draft.zones.slice(0, -1) })
-          goBack(settingsPath())
+          goBack(settingsPath('places'))
         }}
       />
     </DetailScreen>

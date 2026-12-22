@@ -22,12 +22,17 @@ export default function ButtonPage() {
   if (number !== null) {
     last.current = { index: number - 1, button: train.functions[number - 1] }
   }
-  if (last.current === null) return <Navigate to={settingsPath()} replace />
+  if (last.current === null) {
+    return <Navigate to={settingsPath('train')} replace />
+  }
   const { index, button } = last.current
   const changeButtons = (functions: TrainConfig['train']['functions']) =>
     onChange({ ...draft, train: { ...train, functions } })
   return (
-    <DetailScreen title={button.label.trim() || `Button ${index + 1}`}>
+    <DetailScreen
+      title={button.label.trim() || `Button ${index + 1}`}
+      back={{ label: 'Train', href: settingsPath('train') }}
+    >
       <ButtonDetail
         button={button}
         index={index}
@@ -40,7 +45,7 @@ export default function ButtonPage() {
         }
         onRemove={() => {
           changeButtons(train.functions.filter((_, at) => at !== index))
-          goBack(settingsPath())
+          goBack(settingsPath('train'))
         }}
       />
     </DetailScreen>

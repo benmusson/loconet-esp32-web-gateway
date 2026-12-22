@@ -11,7 +11,7 @@ import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
 
-const LIGHTS = { label: 'Village lights', href: settingsPath('lights') }
+const LIGHTS = { label: 'Lights', href: settingsPath('lights') }
 
 /**
  * The buildings without lights, to pick one that gets them: its lights start after the last LED in use, and the map

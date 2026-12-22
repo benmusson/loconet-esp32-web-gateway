@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
+/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
 
 #include "api_types.h"
 
@@ -2066,6 +2066,60 @@ cJSON *api_lights_board_to_json(const ApiLightsBoard *const value) {
     return api_codec_encode(&api_lights_board_codec, value);
 }
 
+const char *const api_lights_moment_names[API_LIGHTS_MOMENT_COUNT] = {
+    [API_LIGHTS_MOMENT_DUSK] = "dusk",
+    [API_LIGHTS_MOMENT_LIGHTS_OUT] = "lights_out",
+    [API_LIGHTS_MOMENT_NIGHT_LIFE] = "night_life",
+    [API_LIGHTS_MOMENT_HOUSE_PARTY] = "house_party",
+};
+
+static const ApiCodecEnum api_lights_moment_enum = {
+    .names = api_lights_moment_names,
+    .count = API_LIGHTS_MOMENT_COUNT,
+};
+
+static const ApiCodecField api_lights_sky_fields[] = {
+    {
+        .name = "moment",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiLightsSky, moment),
+        .has_offset = offsetof(ApiLightsSky, has_moment),
+        .rule.enumeration = &api_lights_moment_enum,
+    },
+    {
+        .name = "sunset",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiLightsSky, sunset),
+        .has_offset = offsetof(ApiLightsSky, has_sunset),
+    },
+    {
+        .name = "dusk",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiLightsSky, dusk),
+        .has_offset = offsetof(ApiLightsSky, has_dusk),
+    },
+    {
+        .name = "cloud_cover",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiLightsSky, cloud_cover),
+        .has_offset = offsetof(ApiLightsSky, has_cloud_cover),
+    },
+};
+
+static const ApiCodecType api_lights_sky_codec = {
+    .fields = api_lights_sky_fields,
+    .field_count = sizeof(api_lights_sky_fields) / sizeof(api_lights_sky_fields[0]),
+    .size = sizeof(ApiLightsSky),
+};
+
+cJSON *api_lights_sky_to_json(const ApiLightsSky *const value) {
+    return api_codec_encode(&api_lights_sky_codec, value);
+}
+
 static const ApiCodecArray api_lights_status_houses_array = {
     .min_items = 0,
     .max_items = 32,
@@ -2098,6 +2152,12 @@ static const ApiCodecField api_lights_status_fields[] = {
         API_CODEC_MEMBER(ApiLightsStatus, board),
         .has_offset = offsetof(ApiLightsStatus, has_board),
         .rule.type = &api_lights_board_codec,
+    },
+    {
+        .name = "sky",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiLightsStatus, sky),
+        .rule.type = &api_lights_sky_codec,
     },
 };
 
@@ -2249,6 +2309,356 @@ bool api_lights_wled_from_json_lenient(const cJSON *const json, ApiLightsWled *c
     return api_codec_decode(&api_lights_wled_codec, json, out, API_CODEC_LENIENT, error);
 }
 
+static const ApiCodecText api_text_0 = {.min_length = 0};
+
+static const ApiCodecRange api_range_m9000_9000 = {.minimum = -9000, .maximum = 9000};
+
+static const ApiCodecRange api_range_m18000_18000 = {.minimum = -18000, .maximum = 18000};
+
+static const ApiCodecField api_lights_location_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsLocation, name),
+        .rule.text = &api_text_0,
+    },
+    {
+        .name = "latitude",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiLightsLocation, latitude),
+        .rule.range = &api_range_m9000_9000,
+    },
+    {
+        .name = "longitude",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiLightsLocation, longitude),
+        .rule.range = &api_range_m18000_18000,
+    },
+};
+
+const ApiLightsLocation api_lights_location_default = {
+    .name = "",
+};
+
+static const ApiCodecType api_lights_location_codec = {
+    .fields = api_lights_location_fields,
+    .field_count = sizeof(api_lights_location_fields) / sizeof(api_lights_location_fields[0]),
+    .size = sizeof(ApiLightsLocation),
+    .defaults = &api_lights_location_default,
+};
+
+cJSON *api_lights_location_to_json(const ApiLightsLocation *const value) {
+    return api_codec_encode(&api_lights_location_codec, value);
+}
+
+bool api_lights_location_from_json(const cJSON *const json, ApiLightsLocation *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_location_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecRange api_range_0_120 = {.minimum = 0, .maximum = 120};
+
+static const ApiCodecRange api_range_1_600 = {.minimum = 1, .maximum = 600};
+
+static const ApiCodecField api_lights_dusk_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsDusk, enabled),
+    },
+    {
+        .name = "before_sunset_min",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsDusk, before_sunset_min),
+        .rule.range = &api_range_0_120,
+    },
+    {
+        .name = "gap_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsDusk, gap_s),
+        .rule.range = &api_range_1_600,
+    },
+    {
+        .name = "weather",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsDusk, weather),
+    },
+};
+
+const ApiLightsDusk api_lights_dusk_default = {
+    .enabled = true,
+    .before_sunset_min = 20,
+    .gap_s = 30,
+    .weather = false,
+};
+
+static const ApiCodecType api_lights_dusk_codec = {
+    .fields = api_lights_dusk_fields,
+    .field_count = sizeof(api_lights_dusk_fields) / sizeof(api_lights_dusk_fields[0]),
+    .size = sizeof(ApiLightsDusk),
+    .defaults = &api_lights_dusk_default,
+};
+
+cJSON *api_lights_dusk_to_json(const ApiLightsDusk *const value) {
+    return api_codec_encode(&api_lights_dusk_codec, value);
+}
+
+bool api_lights_dusk_from_json(const cJSON *const json, ApiLightsDusk *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_dusk_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_dusk_from_json_lenient(const cJSON *const json, ApiLightsDusk *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_dusk_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecField api_lights_out_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsOut, enabled),
+    },
+    {
+        .name = "time",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsOut, time),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "gap_s",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsOut, gap_s),
+        .rule.range = &api_range_1_600,
+    },
+};
+
+const ApiLightsOut api_lights_out_default = {
+    .enabled = true,
+    .time = "23:00",
+    .gap_s = 45,
+};
+
+static const ApiCodecType api_lights_out_codec = {
+    .fields = api_lights_out_fields,
+    .field_count = sizeof(api_lights_out_fields) / sizeof(api_lights_out_fields[0]),
+    .size = sizeof(ApiLightsOut),
+    .defaults = &api_lights_out_default,
+};
+
+cJSON *api_lights_out_to_json(const ApiLightsOut *const value) {
+    return api_codec_encode(&api_lights_out_codec, value);
+}
+
+bool api_lights_out_from_json(const cJSON *const json, ApiLightsOut *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_out_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_out_from_json_lenient(const cJSON *const json, ApiLightsOut *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_out_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecRange api_range_5_240 = {.minimum = 5, .maximum = 240};
+
+static const ApiCodecRange api_range_1_30 = {.minimum = 1, .maximum = 30};
+
+static const ApiCodecField api_lights_night_life_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsNightLife, enabled),
+    },
+    {
+        .name = "until",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsNightLife, until),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "every_min",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsNightLife, every_min),
+        .rule.range = &api_range_5_240,
+    },
+    {
+        .name = "stay_min",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsNightLife, stay_min),
+        .rule.range = &api_range_1_30,
+    },
+};
+
+const ApiLightsNightLife api_lights_night_life_default = {
+    .enabled = true,
+    .until = "06:30",
+    .every_min = 30,
+    .stay_min = 4,
+};
+
+static const ApiCodecType api_lights_night_life_codec = {
+    .fields = api_lights_night_life_fields,
+    .field_count = sizeof(api_lights_night_life_fields) / sizeof(api_lights_night_life_fields[0]),
+    .size = sizeof(ApiLightsNightLife),
+    .defaults = &api_lights_night_life_default,
+};
+
+cJSON *api_lights_night_life_to_json(const ApiLightsNightLife *const value) {
+    return api_codec_encode(&api_lights_night_life_codec, value);
+}
+
+bool api_lights_night_life_from_json(const cJSON *const json, ApiLightsNightLife *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_night_life_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_night_life_from_json_lenient(
+    const cJSON *const json,
+    ApiLightsNightLife *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_lights_night_life_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecRange api_range_10_480 = {.minimum = 10, .maximum = 480};
+
+static const ApiCodecField api_lights_house_party_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouseParty, enabled),
+    },
+    {
+        .name = "every_min",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouseParty, every_min),
+        .rule.range = &api_range_10_480,
+    },
+    {
+        .name = "party_min",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouseParty, party_min),
+        .rule.range = &api_range_1_30,
+    },
+};
+
+const ApiLightsHouseParty api_lights_house_party_default = {
+    .enabled = false,
+    .every_min = 90,
+    .party_min = 3,
+};
+
+static const ApiCodecType api_lights_house_party_codec = {
+    .fields = api_lights_house_party_fields,
+    .field_count = sizeof(api_lights_house_party_fields) / sizeof(api_lights_house_party_fields[0]),
+    .size = sizeof(ApiLightsHouseParty),
+    .defaults = &api_lights_house_party_default,
+};
+
+cJSON *api_lights_house_party_to_json(const ApiLightsHouseParty *const value) {
+    return api_codec_encode(&api_lights_house_party_codec, value);
+}
+
+bool api_lights_house_party_from_json(const cJSON *const json, ApiLightsHouseParty *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_house_party_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_house_party_from_json_lenient(
+    const cJSON *const json,
+    ApiLightsHouseParty *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_lights_house_party_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecField api_lights_moments_fields[] = {
+    {
+        .name = "dusk",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsMoments, dusk),
+        .rule.type = &api_lights_dusk_codec,
+    },
+    {
+        .name = "lights_out",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsMoments, lights_out),
+        .rule.type = &api_lights_out_codec,
+    },
+    {
+        .name = "night_life",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsMoments, night_life),
+        .rule.type = &api_lights_night_life_codec,
+    },
+    {
+        .name = "house_party",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsMoments, house_party),
+        .rule.type = &api_lights_house_party_codec,
+    },
+};
+
+const ApiLightsMoments api_lights_moments_default = {
+    .dusk =
+        {
+            .enabled = true,
+            .before_sunset_min = 20,
+            .gap_s = 30,
+            .weather = false,
+        },
+    .lights_out =
+        {
+            .enabled = true,
+            .time = "23:00",
+            .gap_s = 45,
+        },
+    .night_life =
+        {
+            .enabled = true,
+            .until = "06:30",
+            .every_min = 30,
+            .stay_min = 4,
+        },
+    .house_party = {
+        .enabled = false,
+        .every_min = 90,
+        .party_min = 3,
+    },
+};
+
+static const ApiCodecType api_lights_moments_codec = {
+    .fields = api_lights_moments_fields,
+    .field_count = sizeof(api_lights_moments_fields) / sizeof(api_lights_moments_fields[0]),
+    .size = sizeof(ApiLightsMoments),
+    .defaults = &api_lights_moments_default,
+};
+
+cJSON *api_lights_moments_to_json(const ApiLightsMoments *const value) {
+    return api_codec_encode(&api_lights_moments_codec, value);
+}
+
+bool api_lights_moments_from_json(const cJSON *const json, ApiLightsMoments *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_moments_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_moments_from_json_lenient(const cJSON *const json, ApiLightsMoments *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_moments_codec, json, out, API_CODEC_LENIENT, error);
+}
+
 static const ApiCodecField api_lights_config_fields[] = {
     {
         .name = "wled",
@@ -2257,12 +2667,55 @@ static const ApiCodecField api_lights_config_fields[] = {
         API_CODEC_MEMBER(ApiLightsConfig, wled),
         .rule.type = &api_lights_wled_codec,
     },
+    {
+        .name = "location",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsConfig, location),
+        .has_offset = offsetof(ApiLightsConfig, has_location),
+        .rule.type = &api_lights_location_codec,
+    },
+    {
+        .name = "moments",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsConfig, moments),
+        .rule.type = &api_lights_moments_codec,
+    },
 };
 
 const ApiLightsConfig api_lights_config_default = {
-    .wled = {
-        .enabled = false,
-        .address = "",
+    .wled =
+        {
+            .enabled = false,
+            .address = "",
+        },
+    .moments = {
+        .dusk =
+            {
+                .enabled = true,
+                .before_sunset_min = 20,
+                .gap_s = 30,
+                .weather = false,
+            },
+        .lights_out =
+            {
+                .enabled = true,
+                .time = "23:00",
+                .gap_s = 45,
+            },
+        .night_life =
+            {
+                .enabled = true,
+                .until = "06:30",
+                .every_min = 30,
+                .stay_min = 4,
+            },
+        .house_party = {
+            .enabled = false,
+            .every_min = 90,
+            .party_min = 3,
+        },
     },
 };
 
@@ -2390,6 +2843,50 @@ bool api_lights_look_from_json_lenient(const cJSON *const json, ApiLightsLook *c
     return api_codec_decode(&api_lights_look_codec, json, out, API_CODEC_LENIENT, error);
 }
 
+static const ApiCodecField api_village_schedule_fields[] = {
+    {
+        .name = "on",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiVillageSchedule, on),
+        .has_offset = offsetof(ApiVillageSchedule, has_on),
+        .rule.text = &api_text_5_clock_time,
+    },
+    {
+        .name = "off",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiVillageSchedule, off),
+        .has_offset = offsetof(ApiVillageSchedule, has_off),
+        .rule.text = &api_text_5_clock_time,
+    },
+};
+
+const ApiVillageSchedule api_village_schedule_default = {0};
+
+static const ApiCodecType api_village_schedule_codec = {
+    .fields = api_village_schedule_fields,
+    .field_count = sizeof(api_village_schedule_fields) / sizeof(api_village_schedule_fields[0]),
+    .size = sizeof(ApiVillageSchedule),
+    .defaults = &api_village_schedule_default,
+};
+
+cJSON *api_village_schedule_to_json(const ApiVillageSchedule *const value) {
+    return api_codec_encode(&api_village_schedule_codec, value);
+}
+
+bool api_village_schedule_from_json(const cJSON *const json, ApiVillageSchedule *const out, ApiError *const error) {
+    return api_codec_decode(&api_village_schedule_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_village_schedule_from_json_lenient(
+    const cJSON *const json,
+    ApiVillageSchedule *const out,
+    ApiError *const error
+) {
+    return api_codec_decode(&api_village_schedule_codec, json, out, API_CODEC_LENIENT, error);
+}
+
 static const ApiCodecRange api_range_0_1499 = {.minimum = 0, .maximum = 1499};
 
 static const ApiCodecRange api_range_1_32 = {.minimum = 1, .maximum = 32};
@@ -2414,6 +2911,13 @@ static const ApiCodecField api_village_lights_fields[] = {
         .flags = API_CODEC_DEFAULTED,
         API_CODEC_MEMBER(ApiVillageLights, look),
         .rule.type = &api_lights_look_codec,
+    },
+    {
+        .name = "schedule",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiVillageLights, schedule),
+        .rule.type = &api_village_schedule_codec,
     },
 };
 
@@ -2447,8 +2951,6 @@ static const ApiCodecRange api_range_1_65535 = {.minimum = 1, .maximum = 65535};
 static const ApiCodecRange api_range_0_800 = {.minimum = 0, .maximum = 800};
 
 static const ApiCodecRange api_range_0_340 = {.minimum = 0, .maximum = 340};
-
-static const ApiCodecText api_text_0 = {.min_length = 0};
 
 static const ApiCodecField api_village_building_fields[] = {
     {

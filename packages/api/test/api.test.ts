@@ -30,10 +30,19 @@ describe('api', () => {
     expect(defaults.complete).toBe(true)
     expect(check('TrainConfig', defaults.value)).toBeNull()
   })
-  it('starts the lights disabled', () => {
+  it('starts the lights disabled, with no location and house parties off', () => {
     const defaults = composedDefault(LightsConfig)
     expect(defaults.complete).toBe(true)
-    expect(defaults.value).toEqual({ wled: { enabled: false, address: '' } })
+    expect(defaults.value).toMatchObject({
+      wled: { enabled: false, address: '' },
+      location: null,
+      moments: {
+        dusk: { enabled: true, weather: false },
+        lights_out: { enabled: true, time: '23:00' },
+        night_life: { enabled: true },
+        house_party: { enabled: false },
+      },
+    })
     expect(check('LightsConfig', defaults.value)).toBeNull()
   })
   it('starts the village with no buildings', () => {

@@ -1162,6 +1162,70 @@
         }
       }
     },
+    "/api/lights/party/{building}": {
+      "post": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "Start a house party in one building",
+        "description": "The building plays a colourful effect for the house party’s length, lit even if it was dark, then goes back to how it was. Works with the house party disabled.",
+        "operationId": "startHouseParty",
+        "parameters": [
+          {
+            "name": "building",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "maximum": 65535,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Partying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightsStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not seen on the bus, or no such throttle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not possible in the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lights/effects": {
       "get": {
         "tags": [
@@ -1218,7 +1282,7 @@
         "tags": [
           "lights"
         ],
-        "summary": "The lights board",
+        "summary": "The lights board, the village’s location and the moments",
         "operationId": "getLightsSettings",
         "responses": {
           "200": {
@@ -1237,7 +1301,7 @@
         "tags": [
           "lights"
         ],
-        "summary": "Save the lights board",
+        "summary": "Save the lights board, the village’s location and the moments",
         "description": "Takes effect at once and is kept across restarts. The board’s segments are set up again.",
         "operationId": "setLightsSettings",
         "requestBody": {
@@ -3640,15 +3704,304 @@
           }
         }
       },
-      "LightsConfig": {
-        "description": "The board. The buildings of the village layout that have lights are its houses.",
+      "LightsMoment": {
+        "description": "A time when the gateway changes buildings by itself. Each building goes back to its normal look afterwards.",
+        "anyOf": [
+          {
+            "const": "dusk",
+            "type": "string"
+          },
+          {
+            "const": "lights_out",
+            "type": "string"
+          },
+          {
+            "const": "night_life",
+            "type": "string"
+          },
+          {
+            "const": "house_party",
+            "type": "string"
+          }
+        ]
+      },
+      "LightsDusk": {
+        "description": "Before sunset the buildings light one at a time, in a random order. Needs the village’s location.",
         "type": "object",
         "required": [
-          "wled"
+          "enabled",
+          "before_sunset_min",
+          "gap_s",
+          "weather"
+        ],
+        "properties": {
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "before_sunset_min": {
+            "minimum": 0,
+            "maximum": 120,
+            "default": 20,
+            "description": "How long before sunset the first building lights.",
+            "type": "integer"
+          },
+          "gap_s": {
+            "minimum": 1,
+            "maximum": 600,
+            "default": 30,
+            "description": "Seconds between one building and the next.",
+            "type": "integer"
+          },
+          "weather": {
+            "default": false,
+            "description": "Read the cloud cover from Open-Meteo and start up to 30 minutes earlier under a grey sky. Without internet Dusk keeps to sunset.",
+            "type": "boolean"
+          }
+        }
+      },
+      "LightsOut": {
+        "description": "At a set time the lit buildings go dark one at a time, in a random order.",
+        "type": "object",
+        "required": [
+          "enabled",
+          "time",
+          "gap_s"
+        ],
+        "properties": {
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "time": {
+            "minLength": 5,
+            "maxLength": 5,
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Local time as HH:MM.",
+            "type": "string",
+            "default": "23:00"
+          },
+          "gap_s": {
+            "minimum": 1,
+            "maximum": 600,
+            "default": 45,
+            "description": "Seconds between one building and the next.",
+            "type": "integer"
+          }
+        }
+      },
+      "LightsNightLife": {
+        "description": "Between Lights out and morning, now and then one dark building lights for a few minutes, as if someone got up.",
+        "type": "object",
+        "required": [
+          "enabled",
+          "until",
+          "every_min",
+          "stay_min"
+        ],
+        "properties": {
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "until": {
+            "minLength": 5,
+            "maxLength": 5,
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Morning: no building lights after it.",
+            "type": "string",
+            "default": "06:30"
+          },
+          "every_min": {
+            "minimum": 5,
+            "maximum": 240,
+            "default": 30,
+            "description": "About how often a building lights.",
+            "type": "integer"
+          },
+          "stay_min": {
+            "minimum": 1,
+            "maximum": 30,
+            "default": 4,
+            "description": "How long it stays lit.",
+            "type": "integer"
+          }
+        }
+      },
+      "LightsHouseParty": {
+        "description": "Between Dusk and Lights out, now and then one lit building plays a colourful effect for a few minutes.",
+        "type": "object",
+        "required": [
+          "enabled",
+          "every_min",
+          "party_min"
+        ],
+        "properties": {
+          "enabled": {
+            "default": false,
+            "type": "boolean"
+          },
+          "every_min": {
+            "minimum": 10,
+            "maximum": 480,
+            "default": 90,
+            "description": "About how often a party starts.",
+            "type": "integer"
+          },
+          "party_min": {
+            "minimum": 1,
+            "maximum": 30,
+            "default": 3,
+            "description": "How long it lasts.",
+            "type": "integer"
+          }
+        }
+      },
+      "LightsMoments": {
+        "description": "Switching the village or a building by hand wins until the next moment changes that building.",
+        "type": "object",
+        "required": [
+          "dusk",
+          "lights_out",
+          "night_life",
+          "house_party"
+        ],
+        "properties": {
+          "dusk": {
+            "$ref": "#/components/schemas/LightsDusk"
+          },
+          "lights_out": {
+            "$ref": "#/components/schemas/LightsOut"
+          },
+          "night_life": {
+            "$ref": "#/components/schemas/LightsNightLife"
+          },
+          "house_party": {
+            "$ref": "#/components/schemas/LightsHouseParty"
+          }
+        }
+      },
+      "LightsLocation": {
+        "description": "Where the village is, for its sunset and weather. A town is close enough.",
+        "type": "object",
+        "required": [
+          "name",
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 47,
+            "default": "",
+            "description": "The town, as the app found it, to show.",
+            "type": "string"
+          },
+          "latitude": {
+            "minimum": -9000,
+            "maximum": 9000,
+            "description": "Hundredths of a degree, north positive.",
+            "type": "integer"
+          },
+          "longitude": {
+            "minimum": -18000,
+            "maximum": 18000,
+            "description": "Hundredths of a degree, east positive.",
+            "type": "integer"
+          }
+        }
+      },
+      "LightsSky": {
+        "description": "Today’s moments.",
+        "type": "object",
+        "required": [
+          "moment",
+          "sunset",
+          "dusk",
+          "cloud_cover"
+        ],
+        "properties": {
+          "moment": {
+            "description": "The moment changing buildings now. A running Dusk or Lights out comes first, then a party, then night life.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LightsMoment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sunset": {
+            "description": "Today’s sunset at the village. Null without a location, a set clock or a sunset that day.",
+            "anyOf": [
+              {
+                "minLength": 5,
+                "maxLength": 5,
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Local time as HH:MM.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dusk": {
+            "description": "When Dusk starts today, weather included. Null while Dusk is disabled or the sunset is unknown.",
+            "anyOf": [
+              {
+                "minLength": 5,
+                "maxLength": 5,
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Local time as HH:MM.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cloud_cover": {
+            "description": "The percent cloud cover at dusk Open-Meteo last gave. Null until read, or with weather off.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "maximum": 100,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LightsConfig": {
+        "description": "The board, the village’s location and its moments. The buildings of the village layout that have lights are its houses.",
+        "type": "object",
+        "required": [
+          "wled",
+          "location",
+          "moments"
         ],
         "properties": {
           "wled": {
             "$ref": "#/components/schemas/LightsWled"
+          },
+          "location": {
+            "default": null,
+            "description": "Null until set. Dusk waits for it.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LightsLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moments": {
+            "$ref": "#/components/schemas/LightsMoments"
           }
         }
       },
@@ -3698,7 +4051,8 @@
           "connected",
           "on",
           "houses",
-          "board"
+          "board",
+          "sky"
         ],
         "properties": {
           "connected": {
@@ -3742,6 +4096,9 @@
                 "type": "null"
               }
             ]
+          },
+          "sky": {
+            "$ref": "#/components/schemas/LightsSky"
           }
         }
       },
@@ -3851,13 +4208,56 @@
           }
         ]
       },
+      "VillageSchedule": {
+        "description": "A building’s own times, such as a shop that closes at 21:00. Switching by hand wins until the next of them.",
+        "type": "object",
+        "required": [
+          "on",
+          "off"
+        ],
+        "properties": {
+          "on": {
+            "default": null,
+            "description": "When the building lights each evening, in place of Dusk. Null follows Dusk.",
+            "anyOf": [
+              {
+                "minLength": 5,
+                "maxLength": 5,
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Local time as HH:MM.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "off": {
+            "default": null,
+            "description": "When it goes dark, in place of Lights out. Null follows Lights out.",
+            "anyOf": [
+              {
+                "minLength": 5,
+                "maxLength": 5,
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Local time as HH:MM.",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "VillageLights": {
         "description": "A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED.",
         "type": "object",
         "required": [
           "first_led",
           "led_count",
-          "look"
+          "look",
+          "schedule"
         ],
         "properties": {
           "first_led": {
@@ -3874,6 +4274,9 @@
           },
           "look": {
             "$ref": "#/components/schemas/LightsLook"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/VillageSchedule"
           }
         }
       },

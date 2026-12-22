@@ -69,7 +69,7 @@ export default function TimetableGroup({
       ))}
       <NavigationRow
         label="Speeds and chances"
-        href={settingsPath('timetable')}
+        href={settingsPath('timetable', 'speeds')}
         error={finer ? 'Something here needs fixing.' : undefined}
       />
     </List>

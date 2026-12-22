@@ -16,7 +16,8 @@
 #define LIGHTS_SOLID 0
 #define LIGHTS_FULL 255
 
-static const char lights_message_start[] = "{\"on\":true,\"tt\":10,\"seg\":[";
+#define LIGHTS_START_SIZE 32
+
 static const char lights_message_end[] = "]}";
 
 typedef struct LightsLookText {
@@ -32,6 +33,7 @@ typedef struct LightsText {
     size_t length;
     size_t limit;
     bool items;
+    uint8_t fade;
 } LightsText;
 
 static void lights_expire_finds(Lights *const lights, const int64_t now_ms) {
@@ -58,10 +60,11 @@ static LightsLookText lights_look_text(const Lights *const lights, const uint8_t
         };
     }
     const ApiLightsLook *const look = &lights->config.houses[id].lights.look;
+    const int16_t party = lights->party_effect[id];
     LightsLookText text = {
         .brightness = look->brightness,
         .color_count = look->color_count,
-        .effect = lights_effect_or(&lights->effects, look->effect, LIGHTS_SOLID),
+        .effect = party != LIGHTS_NO_PARTY ? party : lights_effect_or(&lights->effects, look->effect, LIGHTS_SOLID),
         .speed = LIGHTS_SPEED,
     };
     memcpy(text.color, look->color, sizeof(text.color));
@@ -142,9 +145,16 @@ static bool lights_is_clear(const Lights *const lights, const uint8_t id) {
     return (lights->pending[id] & LIGHTS_PENDING_CLEAR) != 0;
 }
 
+static uint8_t lights_first_fade(const Lights *const lights) {
+    for (uint8_t id = 0; id < LIGHTS_HOUSE_LIMIT; id++) {
+        if (lights->pending[id] && !lights_is_clear(lights, id)) return lights->fade[id];
+    }
+    return LIGHTS_TRANSITION;
+}
+
 static void lights_pack(Lights *const lights, LightsText *const text) {
     for (uint8_t id = 0; id < LIGHTS_HOUSE_LIMIT; id++) {
-        if (!lights->pending[id] || lights_is_clear(lights, id)) continue;
+        if (!lights->pending[id] || lights_is_clear(lights, id) || lights->fade[id] != text->fade) continue;
         if (!lights_add_segment(lights, text, id)) return;
     }
     for (int id = LIGHTS_HOUSE_LIMIT - 1; id >= 0; id--) {
@@ -157,10 +167,13 @@ size_t lights_next_message(Lights *const lights, const int64_t now_ms, char *con
     if (!lights->connected || size == 0) return 0;
     lights_expire_finds(lights, now_ms);
     const size_t room = size - 1 < LIGHTS_MESSAGE_LIMIT ? size - 1 : LIGHTS_MESSAGE_LIMIT;
-    const size_t start = strlen(lights_message_start);
-    if (room < start + strlen(lights_message_end)) return 0;
-    memcpy(out, lights_message_start, start);
-    LightsText text = {.out = out, .length = start, .limit = room, .items = false};
+    const uint8_t fade = lights_first_fade(lights);
+    char start_text[LIGHTS_START_SIZE];
+    const int written = snprintf(start_text, sizeof(start_text), "{\"on\":true,\"tt\":%u,\"seg\":[", fade);
+    const size_t start = written < 0 ? 0 : (size_t)written;
+    if (start == 0 || room < start + strlen(lights_message_end)) return 0;
+    memcpy(out, start_text, start);
+    LightsText text = {.out = out, .length = start, .limit = room, .items = false, .fade = fade};
     lights_pack(lights, &text);
     if (!text.items) return 0;
     memcpy(out + text.length, lights_message_end, sizeof(lights_message_end));

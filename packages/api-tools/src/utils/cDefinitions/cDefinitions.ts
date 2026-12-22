@@ -102,12 +102,9 @@ export function unionDefinitions(type: CUnion): string[] {
 function defaultsDefinition(type: CStruct): string[] {
   if (!hasDefaults(type) || !type.defaults) return []
   const lines = structLines(type, type.defaults, '    ', typeName(type.id))
-  return [
-    `const ${typeName(type.id)} ${functionPrefix(type.id)}_default = {`,
-    ...lines,
-    '};',
-    '',
-  ]
+  const name = `const ${typeName(type.id)} ${functionPrefix(type.id)}_default`
+  if (lines.length === 0) return [`${name} = {0};`, '']
+  return [`${name} = {`, ...lines, '};', '']
 }
 
 function codecDefinition(type: CStruct): string[] {

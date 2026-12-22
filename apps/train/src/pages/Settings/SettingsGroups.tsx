@@ -1,70 +1,124 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
+import { ActionRow, List, NavigationRow } from '@loconet-web-gateway/ui'
+import { useNavigate } from 'react-router'
 
-import ScheduleGroup from '../../components/ScheduleGroup'
-import LightsGroup from '../../features/lights/components/LightsGroup'
-import AdvancedGroup from '../../features/settings/components/AdvancedGroup'
-import BackupGroup from '../../features/settings/components/BackupGroup'
-import PlacesGroup from '../../features/settings/components/PlacesGroup'
+import RowIcon from '../../components/RowIcon'
+import lightsState from '../../features/lights/utils/lightsState'
+import BackupRows from '../../features/settings/components/BackupRows'
 import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
-import TestLapGroup from '../../features/settings/components/TestLapGroup'
-import TimetableGroup from '../../features/settings/components/TimetableGroup'
-import TrainGroup from '../../features/settings/components/TrainGroup'
+import useGatewayClock from '../../features/settings/hooks/useGatewayClock'
+import clockReading from '../../features/settings/utils/clockReading'
+import settingsPath from '../../features/settings/utils/settingsPath'
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
-import VillageGroup from '../../features/village/components/VillageGroup'
-import type { ConfigErrors } from '../../utils/validateConfig'
+import {
+  buildingsSummary,
+  lightsSummary,
+  placesSummary,
+  scheduleSummary,
+  timetableSummary,
+  trainSummary,
+} from '../../features/settings/utils/settingsSummaries'
+import useVillageBuildings from '../../features/village/hooks/useVillageBuildings'
+import useLightsSettings from '../../hooks/useLightsSettings'
+import useTrain from '../../hooks/useTrain'
 
 export interface SettingsGroupsProps {
   config: TrainConfig
-  saved: TrainConfig
-  errors: ConfigErrors
   problems: SettingsProblem[]
-  onChange: (config: TrainConfig) => void
-  onRestored: (config: TrainConfig) => void
+  onRestored: () => void
 }
 
 /**
- * The groups on the first page of the settings: what to fix before saving, if anything, then the timetable,
- * the places and the test lap, the schedule, the train and its buttons, the village and its lights, backups, the
- * clock and the way to the Command Station.
+ * The first page of the settings, every setting one step away: what needs fixing, while anything does; the train,
+ * its timetable, schedule and places and the test lap; the village's buildings and lights; and the gateway's clock,
+ * Light Controller, backups and the way to the Command Station. Each row sums up what is behind it.
  */
 export default function SettingsGroups({
   config,
-  saved,
-  errors,
   problems,
-  onChange,
   onRestored,
 }: SettingsGroupsProps) {
+  const navigate = useNavigate()
+  const { buildings } = useVillageBuildings()
+  const lights = useTrain((state) => state.lights)
+  const wled = useLightsSettings().data?.config.wled
+  const clock = useGatewayClock().data
+  const unreachable = Boolean(wled?.enabled && !lights?.connected)
   return (
     <>
       {problems.length > 0 && <ProblemsGroup problems={problems} />}
-      <TimetableGroup
-        timetable={config.timetable}
-        errors={errors}
-        onChange={(timetable) => onChange({ ...config, timetable })}
-      />
-      <PlacesGroup
-        zones={config.zones}
-        errors={errors}
-        onChange={(zones) => onChange({ ...config, zones })}
-      />
-      <TestLapGroup />
-      <ScheduleGroup
-        header="Schedule"
-        schedule={config.schedule}
-        errors={errors}
-        onChange={(schedule) => onChange({ ...config, schedule })}
-      />
-      <TrainGroup
-        train={config.train}
-        errors={errors}
-        onChange={(train) => onChange({ ...config, train })}
-      />
-      <VillageGroup />
-      <LightsGroup />
-      <BackupGroup saved={saved} onRestored={onRestored} />
-      <AdvancedGroup />
+      <List header="Train">
+        <NavigationRow
+          leading={<RowIcon name="train" />}
+          label="Train"
+          detail={trainSummary(config)}
+          href={settingsPath('train')}
+        />
+        <NavigationRow
+          leading={<RowIcon name="sliders" />}
+          label="Timetable"
+          detail={timetableSummary(config)}
+          href={settingsPath('timetable')}
+        />
+        <NavigationRow
+          leading={<RowIcon name="calendar" />}
+          label="Schedule"
+          detail={scheduleSummary(config.schedule, new Date())}
+          href={settingsPath('schedule')}
+        />
+        <NavigationRow
+          leading={<RowIcon name="flag" />}
+          label="Places and stations"
+          detail={placesSummary(config)}
+          href={settingsPath('places')}
+        />
+        <ActionRow
+          leading={<RowIcon name="play" />}
+          label="Test lap"
+          onClick={() => navigate(settingsPath('lap'))}
+        />
+      </List>
+      <List header="Village">
+        <NavigationRow
+          leading={<RowIcon name="treePine" />}
+          label="Buildings"
+          detail={buildings ? buildingsSummary(buildings) : undefined}
+          href={settingsPath('village')}
+        />
+        <NavigationRow
+          leading={<RowIcon name="house" />}
+          label="Lights"
+          detail={
+            buildings
+              ? lightsSummary(buildings, lights?.sky ?? null)
+              : undefined
+          }
+          error={unreachable ? 'Light Controller not connected' : undefined}
+          href={settingsPath(unreachable ? 'controller' : 'lights')}
+        />
+      </List>
+      <List header="Gateway">
+        <NavigationRow
+          leading={<RowIcon name="clock" />}
+          label="Clock"
+          detail={clock ? clockReading(clock).time : undefined}
+          href={settingsPath('clock')}
+        />
+        <NavigationRow
+          leading={<RowIcon name="lightbulb" />}
+          label="Light Controller"
+          detail={lightsState(wled?.enabled ?? false, lights)}
+          href={settingsPath('controller')}
+        />
+        <BackupRows onRestored={onRestored} />
+        <NavigationRow
+          leading={<RowIcon name="gauge" />}
+          label="Command Station"
+          href="/station/"
+          external
+        />
+      </List>
     </>
   )
 }

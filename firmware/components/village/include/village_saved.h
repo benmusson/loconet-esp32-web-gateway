@@ -9,7 +9,7 @@
 #include "cJSON.h"
 #include "village.h"
 
-#define VILLAGE_SAVED_VERSION 1
+#define VILLAGE_SAVED_VERSION 2
 
 /**
  * @brief Read a layout saved by this or an older version. A missing value takes the default the API schema gives it.

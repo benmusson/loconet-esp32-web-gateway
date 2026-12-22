@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type Static, Type } from '@sinclair/typebox'
 
+import withDefault from '../utils/withDefault'
+import { ClockTime } from './common'
 import { LIGHTS_HOUSE_LIMIT, LIGHTS_LED_LIMIT, LightsLook } from './lights'
 
 export const VILLAGE_BUILDING_LIMIT = 64
@@ -24,6 +26,26 @@ export const VillageStyle = Type.Union(
 )
 export type VillageStyle = Static<typeof VillageStyle>
 
+const ScheduleTime = (description: string) =>
+  Type.Union([ClockTime, Type.Null()], { default: null, description })
+
+export const VillageSchedule = Type.Object(
+  {
+    on: ScheduleTime(
+      'When the building lights each evening, in place of Dusk. Null follows Dusk.'
+    ),
+    off: ScheduleTime(
+      'When it goes dark, in place of Lights out. Null follows Lights out.'
+    ),
+  },
+  {
+    $id: 'VillageSchedule',
+    description:
+      'A building’s own times, such as a shop that closes at 21:00. Switching by hand wins until the next of them.',
+  }
+)
+export type VillageSchedule = Static<typeof VillageSchedule>
+
 export const VillageLights = Type.Object(
   {
     first_led: Type.Integer({
@@ -34,6 +56,7 @@ export const VillageLights = Type.Object(
     }),
     led_count: Type.Integer({ minimum: 1, maximum: 32, default: 7 }),
     look: LightsLook,
+    schedule: withDefault(VillageSchedule, { on: null, off: null }),
   },
   {
     $id: 'VillageLights',

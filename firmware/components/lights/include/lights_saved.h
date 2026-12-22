@@ -9,7 +9,7 @@
 #include "cJSON.h"
 #include "lights.h"
 
-#define LIGHTS_SAVED_VERSION 1
+#define LIGHTS_SAVED_VERSION 2
 
 /**
  * @brief Read the board's saved settings written by this or an older version. A missing value takes the default the API

@@ -26,7 +26,7 @@ static LightsConfig village(const uint8_t count) {
 
 static void connect(const uint8_t count) {
     const LightsConfig config = village(count);
-    lights_init(&lights, &config);
+    lights_init(&lights, &config, 1);
     lights_effects_parse(wled_effects_0_14, &lights.effects);
     lights_connected(&lights, &board);
 }
@@ -152,7 +152,7 @@ static void find_flashes_a_house_and_puts_it_back(void) {
     drain();
     lights_switch_house(&lights, 2, false);
     drain();
-    TEST_ASSERT(lights_find(&lights, 2, 1000) == LIGHTS_FIND_STARTED);
+    TEST_ASSERT(lights_find(&lights, 2, 1000) == LIGHTS_HOUSE_STARTED);
     next(1000);
     TEST_ASSERT(
         strcmp(
@@ -172,14 +172,14 @@ static void find_flashes_a_house_and_puts_it_back(void) {
         )
         == 0
     );
-    TEST_ASSERT(lights_find(&lights, 3, 0) == LIGHTS_FIND_NO_HOUSE);
+    TEST_ASSERT(lights_find(&lights, 3, 0) == LIGHTS_HOUSE_MISSING);
 }
 
 static void nothing_is_sent_while_disconnected(void) {
     connect(2);
     lights_disconnected(&lights);
     lights_switch_house(&lights, 1, false);
-    TEST_ASSERT(next(0) == 0 && lights_find(&lights, 1, 0) == LIGHTS_FIND_NOT_CONNECTED);
+    TEST_ASSERT(next(0) == 0 && lights_find(&lights, 1, 0) == LIGHTS_HOUSE_NOT_CONNECTED);
     ApiLightsStatus status;
     lights_status(&lights, &status);
     TEST_ASSERT(!status.connected && !status.has_board && !status.houses[0].on);
@@ -201,7 +201,7 @@ static void a_look_can_be_rgb_with_an_unknown_effect(void) {
     LightsConfig config = village(1);
     config.houses[0].lights.look =
         (ApiLightsLook){.color = {10, 20, 30}, .color_count = 3, .brightness = 9, .effect = "Odd"};
-    lights_init(&lights, &config);
+    lights_init(&lights, &config, 1);
     lights_connected(&lights, &(ApiLightsBoard){.led_count = 7, .segment_limit = 1});
     next(0);
     TEST_ASSERT(strstr(message, "\"bri\":9,\"col\":[[10,20,30]],\"fx\":0,") != NULL);

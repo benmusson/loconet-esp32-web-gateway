@@ -1,23 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { TrainConfig } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
 import { Button } from '@loconet-web-gateway/ui'
 import { useMutation } from '@tanstack/react-query'
 
 import SheetPrompt from '../../../../components/SheetPrompt'
-import { saveSettings } from '../../../../store'
+import { restoreBackup } from '../../../../store'
 import type { BackupResult } from '../../../backup/utils/readBackup'
 
 export interface RestoreSheetProps {
   open: boolean
   backup: BackupResult | null
   onClose: () => void
-  onRestored: (config: TrainConfig) => void
+  onRestored: () => void
 }
 
 /**
- * Shows what is in a backup and asks before it replaces the settings in use.
+ * Shows what is in a backup and asks before it replaces the settings in use: the train's, and the village and its
+ * lights when the backup has them.
  */
 export default function RestoreSheet({
   open,
@@ -26,10 +26,11 @@ export default function RestoreSheet({
   onRestored,
 }: RestoreSheetProps) {
   const restore = useMutation({
-    mutationFn: saveSettings,
-    onSuccess: (_, restored) => onRestored(restored),
+    mutationFn: restoreBackup,
+    onSuccess: onRestored,
   })
   const config = backup?.config ?? null
+  const buildings = backup?.village?.buildings.length ?? null
   const stations = config?.zones.filter((zone) => zone.station).length ?? 0
 
   return (
@@ -44,7 +45,14 @@ export default function RestoreSheet({
             size="lg"
             block
             disabled={restore.isPending || !config}
-            onClick={() => config && restore.mutate(config)}
+            onClick={() =>
+              backup?.config &&
+              restore.mutate({
+                config: backup.config,
+                village: backup.village,
+                lights: backup.lights,
+              })
+            }
           >
             Restore these settings
           </Button>
@@ -62,7 +70,11 @@ export default function RestoreSheet({
             {config.zones.length} places (
             {config.zones.map((zone) => zone.name).join(', ')}), {stations}{' '}
             {stations === 1 ? 'station' : 'stations'}, train{' '}
-            {config.train.address}.
+            {config.train.address}
+            {buildings === null
+              ? ''
+              : `, ${buildings} buildings in the village`}
+            {backup?.lights ? ' and its lights' : ''}.
           </p>
           <p>Restoring replaces the settings in use now.</p>
         </>

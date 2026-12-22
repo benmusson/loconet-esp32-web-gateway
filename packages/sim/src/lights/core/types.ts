@@ -2,9 +2,13 @@
 
 import type {
   LightsBoard,
+  LightsLocation,
+  LightsMoments,
   LightsWled,
   VillageLights,
 } from '@loconet-web-gateway/api'
+
+import type { MomentsClock, MomentsState } from './momentsStep.ts'
 
 /** A segment's start, stop, grouping, spacing and offset. */
 export const BOUNDS = 1
@@ -21,7 +25,7 @@ export const MESSAGE_LIMIT = 1428
 export const MESSAGE_INTERVAL_MS = 100
 /** How long a house flashes when it is found. */
 export const FIND_MS = 3000
-/** The board's fade for every change, in tenths of a second. */
+/** The board's fade for a change by hand, in tenths of a second. */
 export const TRANSITION = 10
 /** The segments to clear when the board hasn't said how many it has. */
 export const DEFAULT_SEGMENT_LIMIT = 32
@@ -32,9 +36,14 @@ export interface LightsHouse {
   lights: VillageLights
 }
 
-/** The board and the lit buildings in order of their first LED, like the firmware's LightsConfig: house i is segment i. */
+/**
+ * The board, the village's location and moments, and the lit buildings in order of their first LED, like the
+ * firmware's LightsConfig: house i is segment i.
+ */
 export interface LightsSetup {
   wled: LightsWled
+  location: LightsLocation | null
+  moments: LightsMoments
   houses: LightsHouse[]
 }
 
@@ -50,5 +59,9 @@ export interface Lights {
   board: LightsBoard | null
   effects: string[]
   pending: number[]
+  fade: number[]
   findUntil: (number | null)[]
+  partyEffect: (number | null)[]
+  moments: MomentsState
+  clock: MomentsClock
 }

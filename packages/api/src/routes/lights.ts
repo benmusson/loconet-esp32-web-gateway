@@ -63,6 +63,21 @@ export const lightsRoutes = defineRoutes('lights', [
     },
   },
   {
+    method: 'post',
+    path: '/api/lights/party/{building}',
+    operationId: 'startHouseParty',
+    summary: 'Start a house party in one building',
+    description:
+      'The building plays a colourful effect for the house party’s length, lit even if it was dark, then goes back to how it was. Works with the house party disabled.',
+    params: { building: BuildingId },
+    responses: {
+      202: json('Partying', LightsStatus),
+      400: badRequest,
+      404: notFound,
+      409: conflict,
+    },
+  },
+  {
     method: 'get',
     path: '/api/lights/effects',
     operationId: 'listLightsEffects',
@@ -88,14 +103,14 @@ export const lightsRoutes = defineRoutes('lights', [
     method: 'get',
     path: '/api/lights/settings',
     operationId: 'getLightsSettings',
-    summary: 'The lights board',
+    summary: 'The lights board, the village’s location and the moments',
     responses: { 200: json('Settings', LightsSettings) },
   },
   {
     method: 'put',
     path: '/api/lights/settings',
     operationId: 'setLightsSettings',
-    summary: 'Save the lights board',
+    summary: 'Save the lights board, the village’s location and the moments',
     description:
       'Takes effect at once and is kept across restarts. The board’s segments are set up again.',
     body: LightsConfig,

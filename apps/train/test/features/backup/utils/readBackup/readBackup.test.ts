@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { LightsConfig } from '@loconet-web-gateway/api'
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
+import { Value } from '@sinclair/typebox/value'
 import { describe, expect, it } from 'vitest'
 
 import backupFile, {
@@ -10,9 +12,16 @@ import readBackup from '../../../../../src/features/backup/utils/readBackup'
 describe('readBackup', () => {
   it('reads back a backup', () => {
     const config = trainConfig()
-    const { text } = backupFile(config, new Date('2026-01-05T12:00:00Z'))
+    const lights = Value.Create(LightsConfig)
+    const village = { buildings: [] }
+    const { text } = backupFile(
+      { config, village, lights },
+      new Date('2026-01-05T12:00:00Z')
+    )
     expect(readBackup(text)).toEqual({
       config,
+      village,
+      lights,
       saved: '2026-01-05',
       error: null,
     })
@@ -27,6 +36,8 @@ describe('readBackup', () => {
     })
     expect(readBackup(text)).toEqual({
       config,
+      village: null,
+      lights: null,
       saved: '2025-12-30',
       error: null,
     })
@@ -47,6 +58,8 @@ describe('readBackup', () => {
     })
     expect(readBackup(text)).toEqual({
       config,
+      village: null,
+      lights: null,
       saved: '2026-12-01',
       error: null,
     })
@@ -75,6 +88,8 @@ describe('readBackup', () => {
     })
     expect(readBackup(text)).toEqual({
       config,
+      village: null,
+      lights: null,
       saved: '2025-12-30',
       error: null,
     })
@@ -118,7 +133,10 @@ describe('readBackup', () => {
   it('rejects backups with settings that do not validate', () => {
     const config = trainConfig()
     config.train.speed_limit = 30
-    const { text } = backupFile(config, new Date())
+    const { text } = backupFile(
+      { config, village: null, lights: null },
+      new Date()
+    )
     expect(readBackup(text).error).toBe(
       'This backup has settings the train cannot use.'
     )

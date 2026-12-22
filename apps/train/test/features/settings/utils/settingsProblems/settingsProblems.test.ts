@@ -36,7 +36,7 @@ describe('settingsProblems', () => {
     ])
     expect(problems[1].link).toBe('/settings/buttons/1')
   })
-  it('sends speeds and chances, and the time zone, to their pages and keeps the rest on the first', () => {
+  it('sends each problem to the page that fixes it', () => {
     const problems = settingsProblems(
       {
         'timetable.express_speed': 'Keep it at or below the top speed.',
@@ -47,10 +47,10 @@ describe('settingsProblems', () => {
       config
     )
     expect(problems.map(({ title, link }) => ({ title, link }))).toEqual([
-      { title: 'Express speed', link: '/settings/timetable' },
-      { title: 'Longest wait', link: null },
+      { title: 'Express speed', link: '/settings/timetable/speeds' },
+      { title: 'Longest wait', link: '/settings/timetable' },
       { title: 'Time zone', link: '/settings/clock' },
-      { title: 'Places', link: null },
+      { title: 'Places', link: '/settings/places' },
     ])
   })
   it('names the day of a stop time to fix', () => {
@@ -61,7 +61,7 @@ describe('settingsProblems', () => {
         path: 'schedule.days.4.stop',
         title: 'Friday: stop',
         message: 'Pick a time.',
-        link: null,
+        link: '/settings/schedule',
       },
     ])
   })

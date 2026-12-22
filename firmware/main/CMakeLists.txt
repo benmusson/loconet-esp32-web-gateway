@@ -15,6 +15,8 @@ idf_component_register(
         "lights_store.c"
         "lights_fetch.c"
         "lights_socket.c"
+        "lights_clock.c"
+        "lights_weather.c"
         "lights_discover.c"
         "gateway_lights.c"
         "gateway_lights_link.c"

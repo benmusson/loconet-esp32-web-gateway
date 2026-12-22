@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type Static, Type } from '@sinclair/typebox'
 
+import { LightsLocation, LightsMoments, LightsSky } from './moments'
+
 export const LIGHTS_HOUSE_LIMIT = 32
 export const LIGHTS_LED_LIMIT = 1500
 
@@ -47,11 +49,18 @@ export const LightsLook = Type.Object(
 export type LightsLook = Static<typeof LightsLook>
 
 export const LightsConfig = Type.Object(
-  { wled: LightsWled },
+  {
+    wled: LightsWled,
+    location: Type.Union([LightsLocation, Type.Null()], {
+      default: null,
+      description: 'Null until set. Dusk waits for it.',
+    }),
+    moments: LightsMoments,
+  },
   {
     $id: 'LightsConfig',
     description:
-      'The board. The buildings of the village layout that have lights are its houses.',
+      'The board, the village’s location and its moments. The buildings of the village layout that have lights are its houses.',
   }
 )
 export type LightsConfig = Static<typeof LightsConfig>
@@ -105,6 +114,7 @@ export const LightsStatus = Type.Object(
     board: Type.Union([LightsBoard, Type.Null()], {
       description: 'Null until the gateway has connected to the board.',
     }),
+    sky: LightsSky,
   },
   { $id: 'LightsStatus' }
 )

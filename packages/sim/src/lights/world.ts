@@ -22,10 +22,13 @@ import {
   type LightsSetup,
   lightsConfigProblem,
   lightsStatus,
+  type MomentsClock,
   nextMessage,
+  partyHouse,
   switchHouse,
   switchVillage,
   tickLights,
+  tickMoments,
 } from './core/index.ts'
 import { createLightsStore } from './settings.ts'
 
@@ -38,6 +41,7 @@ export interface LightsWorldOptions {
   now: () => number
   address: string
   village: VillageConfig
+  sky: (setup: LightsSetup) => MomentsClock
   report: (status: LightsStatus) => void
   log?: (line: string) => void
 }
@@ -58,6 +62,7 @@ export interface LightsWorld {
   switchVillage: (on: boolean) => LightsStatus
   switchHouse: (building: number, on: boolean) => HouseAnswer
   findHouse: (building: number) => HouseAnswer
+  partyHouse: (building: number) => HouseAnswer
 }
 
 /**
@@ -67,7 +72,7 @@ export interface LightsWorld {
  * @param options What they run on.
  */
 export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
-  const { flags, now, report, log = console.warn } = options
+  const { flags, now, sky, report, log = console.warn } = options
   const store = createLightsStore(flags, options.address)
   const lights = createLights(
     composeLights(store.config, options.village).setup
@@ -127,6 +132,7 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
     if (!enabled && socket) drop()
     if (enabled && !socket && !connecting && at >= retryAt) connect()
     tickLights(lights, at)
+    if (tickMoments(lights, sky(lights.config))) publish()
     if (socket?.readyState !== WebSocket.OPEN || !lights.connected) return
     const message = nextMessage(lights)
     if (message) socket.send(message)
@@ -135,6 +141,8 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
   const withBoard = (config: LightsConfig): LightsSetup => ({
     ...lights.config,
     wled: config.wled,
+    location: config.location,
+    moments: config.moments,
   })
 
   function configure(config: LightsConfig): LightsSettings {
@@ -193,6 +201,13 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
       if (houseIndex(lights, building) < 0) return 'no_house'
       if (!lights.connected) return 'not_connected'
       return house(building, (index) => findHouse(lights, index, now()))
+    },
+    partyHouse: (building) => {
+      if (houseIndex(lights, building) < 0) return 'no_house'
+      if (!lights.connected) return 'not_connected'
+      return house(building, (index) =>
+        partyHouse(lights, index, sky(lights.config).nowMs)
+      )
     },
   }
 }

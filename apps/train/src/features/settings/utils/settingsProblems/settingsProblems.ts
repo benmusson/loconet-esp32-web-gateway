@@ -58,19 +58,21 @@ function dayProblem(path: string, message: string): SettingsProblem | null {
     path,
     title: `${day}: ${DAY_FIELDS[field] ?? field}`,
     message,
-    link: null,
+    link: settingsPath('schedule'),
   }
 }
 
-const ON_ROOT = /^timetable\.dwell_/
+const PAGES: [RegExp, string][] = [
+  [/^schedule\.time_zone$/, settingsPath('clock')],
+  [/^schedule\./, settingsPath('schedule')],
+  [/^timetable\.dwell_/, settingsPath('timetable')],
+  [/^timetable\./, settingsPath('timetable', 'speeds')],
+  [/^train\./, settingsPath('train')],
+  [/^zones/, settingsPath('places')],
+]
 
-function pageFor(path: string): string | null {
-  if (path === 'schedule.time_zone') return settingsPath('clock')
-  if (path.startsWith('timetable.') && !ON_ROOT.test(path)) {
-    return settingsPath('timetable')
-  }
-  return null
-}
+const pageFor = (path: string): string | null =>
+  PAGES.find(([pattern]) => pattern.test(path))?.[1] ?? null
 
 function itemProblem(
   path: string,
@@ -101,8 +103,7 @@ function itemProblem(
 }
 
 /**
- * The problems that stop the settings saving, in words, each with the page to fix it on, or null
- * when it is on the first page of the settings.
+ * The problems that stop the settings saving, in words, each with the page to fix it on.
  * @param errors The errors from `validateConfig`.
  * @param config The settings being edited.
  */

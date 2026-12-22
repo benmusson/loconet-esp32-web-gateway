@@ -42,7 +42,13 @@ const char *lights_config_compose(
     const ApiVillageConfig *const village,
     LightsConfig *const out
 ) {
-    *out = (LightsConfig){.wled = settings->wled, .houses_count = 0};
+    *out = (LightsConfig){
+        .wled = settings->wled,
+        .has_location = settings->has_location,
+        .location = settings->location,
+        .moments = settings->moments,
+        .houses_count = 0,
+    };
     for (size_t i = 0; i < village->buildings_count; i++) {
         const ApiVillageBuilding *const building = &village->buildings[i];
         if (!building->has_lights) continue;

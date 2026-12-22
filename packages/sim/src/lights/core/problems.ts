@@ -43,7 +43,12 @@ export function composeLights(
       ? `More than ${HOUSE_LIMIT} buildings have lights`
       : null
   return {
-    setup: { wled: settings.wled, houses: problem ? [] : houses },
+    setup: {
+      wled: settings.wled,
+      location: settings.location,
+      moments: settings.moments,
+      houses: problem ? [] : houses,
+    },
     problem,
   }
 }

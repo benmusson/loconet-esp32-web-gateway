@@ -8,6 +8,7 @@
 #include "lights_discover.h"
 
 #define API_LIGHTS_NO_HOUSE "No building with lights has that id"
+#define API_LIGHTS_NOT_CONNECTED "The lights board isn't connected"
 
 typedef struct ApiLightsEffectWalk {
     const LightsEffects *effects;
@@ -34,16 +35,36 @@ esp_err_t api_switch_building(httpd_req_t *const req, const uint16_t building, c
     return api_switch_building_ok(req, &status);
 }
 
-esp_err_t api_find_building(httpd_req_t *const req, const uint16_t building) {
-    ApiLightsStatus status;
-    switch (gateway_lights_find(building, &status)) {
-    case LIGHTS_FIND_NO_HOUSE:
-        return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
-    case LIGHTS_FIND_NOT_CONNECTED:
-        return api_reply_conflict(req, "The lights board isn't connected");
-    default:
-        return api_find_building_accepted(req, &status);
+typedef LightsHouseResult (*ApiLightsHouseAction)(uint16_t building, ApiLightsStatus *out);
+typedef esp_err_t (*ApiLightsHouseReply)(httpd_req_t *req, const ApiLightsStatus *body);
+
+static esp_err_t api_lights_house(
+    httpd_req_t *const req,
+    const uint16_t building,
+    const ApiLightsHouseAction action,
+    const ApiLightsHouseReply reply
+) {
+    ApiLightsStatus *const status = malloc(sizeof(ApiLightsStatus));
+    if (!status) return api_reply_no_memory(req);
+    const LightsHouseResult result = action(building, status);
+    esp_err_t sent;
+    if (result == LIGHTS_HOUSE_MISSING) {
+        sent = api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
+    } else if (result == LIGHTS_HOUSE_NOT_CONNECTED) {
+        sent = api_reply_conflict(req, API_LIGHTS_NOT_CONNECTED);
+    } else {
+        sent = reply(req, status);
     }
+    free(status);
+    return sent;
+}
+
+esp_err_t api_find_building(httpd_req_t *const req, const uint16_t building) {
+    return api_lights_house(req, building, gateway_lights_find, api_find_building_accepted);
+}
+
+esp_err_t api_start_house_party(httpd_req_t *const req, const uint16_t building) {
+    return api_lights_house(req, building, gateway_lights_party, api_start_house_party_accepted);
 }
 
 static bool api_lights_next_effect(void *const context, ApiLightsEffect *const out) {

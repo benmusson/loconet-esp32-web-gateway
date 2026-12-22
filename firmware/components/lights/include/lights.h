@@ -8,28 +8,15 @@
 #include <stdint.h>
 
 #include "api_types.h"
+#include "lights_config.h"
 #include "lights_effects.h"
+#include "lights_moments.h"
 
 #define LIGHTS_MESSAGE_LIMIT 1428
 #define LIGHTS_TICK_MS 100
 #define LIGHTS_FIND_MS 3000
 #define LIGHTS_TRANSITION 10
-
-/** @brief The most houses the schema allows, and the most segment ids the gateway looks after. */
-#define LIGHTS_HOUSE_LIMIT ((uint8_t)(sizeof(((ApiLightsStatus *)0)->houses) / sizeof(ApiLightsStatusHousesItem)))
-
-/** @brief A building of the village with lights, by its id. */
-typedef struct LightsHouse {
-    uint16_t building;
-    ApiVillageLights lights;
-} LightsHouse;
-
-/** @brief The board and the houses, in order of their first LED. House i is WLED segment i. */
-typedef struct LightsConfig {
-    ApiLightsWled wled;
-    LightsHouse houses[LIGHTS_HOUSE_LIMIT];
-    size_t houses_count;
-} LightsConfig;
+#define LIGHTS_NO_PARTY (-1)
 
 typedef enum LightsPending {
     LIGHTS_PENDING_BOUNDS = 1 << 0,
@@ -38,23 +25,31 @@ typedef enum LightsPending {
     LIGHTS_PENDING_CLEAR = 1 << 3,
 } LightsPending;
 
-typedef enum LightsFindResult {
-    LIGHTS_FIND_STARTED = 0,
-    LIGHTS_FIND_NO_HOUSE,
-    LIGHTS_FIND_NOT_CONNECTED,
-} LightsFindResult;
+/** @brief The answer to finding a house or starting a party in it. */
+typedef enum LightsHouseResult {
+    LIGHTS_HOUSE_STARTED = 0,
+    LIGHTS_HOUSE_MISSING,
+    LIGHTS_HOUSE_NOT_CONNECTED,
+} LightsHouseResult;
 
-/** @brief The village lights: the houses, their switches, the board as last read, and what still has to be sent. */
+/**
+ * @brief The village lights: the houses, their switches, the board as last read, the moments, and what still has to
+ *        be sent with which fade.
+ */
 typedef struct Lights {
     LightsConfig config;
     bool village_on;
     bool house_on[LIGHTS_HOUSE_LIMIT];
     bool finding[LIGHTS_HOUSE_LIMIT];
     int64_t find_until_ms[LIGHTS_HOUSE_LIMIT];
+    int16_t party_effect[LIGHTS_HOUSE_LIMIT];
     uint8_t pending[LIGHTS_HOUSE_LIMIT];
+    uint8_t fade[LIGHTS_HOUSE_LIMIT];
     bool connected;
     ApiLightsBoard board;
     LightsEffects effects;
+    LightsMoments moments;
+    LightsMomentsClock clock;
 } Lights;
 
 void lights_default_config(LightsConfig *out);
@@ -68,8 +63,8 @@ const char *lights_config_compose(const ApiLightsConfig *settings, const ApiVill
 /** @brief What is wrong with the board's settings on their own, in words, or NULL. */
 const char *lights_wled_problem(const ApiLightsWled *wled);
 
-/** @brief Every house and the village on, not connected. */
-void lights_init(Lights *lights, const LightsConfig *config);
+/** @brief Every house and the village on, not connected, with @p seed for the moments' random choices. */
+void lights_init(Lights *lights, const LightsConfig *config, uint32_t seed);
 
 /**
  * @brief What is wrong with a composed configuration, in words, or NULL.
@@ -91,7 +86,13 @@ void lights_switch(Lights *lights, bool on);
 bool lights_switch_house(Lights *lights, uint16_t building, bool on);
 
 /** @brief Flash the lights of building @p building white for LIGHTS_FIND_MS, then show them as they were. */
-LightsFindResult lights_find(Lights *lights, uint16_t building, int64_t now_ms);
+LightsHouseResult lights_find(Lights *lights, uint16_t building, int64_t now_ms);
+
+/** @brief Start a party in building @p building now, lit even if it was dark, for the house party's length. */
+LightsHouseResult lights_party(Lights *lights, uint16_t building, int64_t now_ms);
+
+/** @brief Run the moments for @p clock. True when a house changed or the status's sky did. */
+bool lights_tick_moments(Lights *lights, const LightsMomentsClock *clock);
 
 /**
  * @brief The next message for the board's WebSocket, with as much of what is pending as fits in LIGHTS_MESSAGE_LIMIT

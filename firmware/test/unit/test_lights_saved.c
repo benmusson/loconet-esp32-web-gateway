@@ -9,27 +9,35 @@
 static ApiError error;
 
 static void saved_settings_come_back_the_same(void) {
-    const ApiLightsConfig config = {.wled = {.enabled = true, .address = "wled-village.local:8080"}};
+    ApiLightsConfig config = api_lights_config_default;
+    config.wled = (ApiLightsWled){.enabled = true, .address = "wled-village.local:8080"};
+    config.has_location = true;
+    config.location = (ApiLightsLocation){.name = "Rochester", .latitude = 4316, .longitude = -7761};
+    config.moments.house_party.enabled = true;
     char *const text = lights_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":1") != NULL);
+    TEST_ASSERT(strstr(text, "\"version\":2") != NULL);
     ApiLightsConfig read;
     TEST_ASSERT(lights_saved_parse(text, &read, &error));
     free(text);
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "wled-village.local:8080") == 0);
+    TEST_ASSERT(read.has_location && read.location.latitude == 4316 && read.location.longitude == -7761);
+    TEST_ASSERT(read.moments.house_party.enabled && strcmp(read.location.name, "Rochester") == 0);
 }
 
 static void missing_values_take_the_defaults(void) {
     ApiLightsConfig read;
     TEST_ASSERT(lights_saved_parse("{\"version\":1}", &read, &error));
     TEST_ASSERT(!read.wled.enabled && read.wled.address[0] == '\0');
+    TEST_ASSERT(!read.has_location && read.moments.dusk.enabled && read.moments.dusk.gap_s == 30);
+    TEST_ASSERT(strcmp(read.moments.lights_out.time, "23:00") == 0 && !read.moments.house_party.enabled);
     TEST_ASSERT(lights_saved_parse("{\"wled\":{\"enabled\":true,\"address\":\"10.0.0.5\"}}", &read, &error));
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "10.0.0.5") == 0);
 }
 
 static void unknown_or_broken_settings_are_refused(void) {
     ApiLightsConfig read;
-    TEST_ASSERT(!lights_saved_parse("{\"version\":2}", &read, &error));
-    TEST_ASSERT(strstr(error.message, "version 2") != NULL);
+    TEST_ASSERT(!lights_saved_parse("{\"version\":3}", &read, &error));
+    TEST_ASSERT(strstr(error.message, "version 3") != NULL);
     TEST_ASSERT(!lights_saved_parse("[1]", &read, &error) && !lights_saved_parse("{", &read, &error));
     TEST_ASSERT(!lights_saved_parse("{\"wled\":{\"enabled\":true,\"address\":\"\"}}", &read, &error));
 }

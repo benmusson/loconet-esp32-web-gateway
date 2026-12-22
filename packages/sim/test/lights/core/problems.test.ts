@@ -6,7 +6,7 @@ import {
   composeLights,
   lightsConfigProblem,
 } from '../../../src/lights/core/index.ts'
-import { BOARD, config, house } from '../houses.ts'
+import { BOARD, config, house, settings } from '../houses.ts'
 
 describe('lightsConfigProblem', () => {
   it('accepts houses side by side', () => {
@@ -16,7 +16,7 @@ describe('lightsConfigProblem', () => {
   })
 
   it('needs an address while enabled', () => {
-    const empty = { wled: { enabled: true, address: '' }, houses: [] }
+    const empty = { ...config([]), wled: { enabled: true, address: '' } }
     expect(lightsConfigProblem(empty, null)).toBe('Enter the board’s address')
     expect(
       lightsConfigProblem(
@@ -59,7 +59,7 @@ describe('composeLights', () => {
 
   it('makes the lit buildings houses in order of their first LED', () => {
     const { setup, problem } = composeLights(
-      { wled },
+      { ...settings(), wled },
       { buildings: [lit(4, 30), { ...lit(5, 0), lights: null }, lit(6, 2)] }
     )
     expect(problem).toBeNull()
@@ -70,7 +70,7 @@ describe('composeLights', () => {
     const buildings = Array.from({ length: 33 }, (_, index) =>
       lit(index + 1, index * 7)
     )
-    expect(composeLights({ wled }, { buildings }).problem).toBe(
+    expect(composeLights({ ...settings(), wled }, { buildings }).problem).toBe(
       'More than 32 buildings have lights'
     )
   })

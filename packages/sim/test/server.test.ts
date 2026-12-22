@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { AddressInfo } from 'node:net'
-import { api } from '@loconet-web-gateway/api'
+import { api, LightsConfig } from '@loconet-web-gateway/api'
 import type { ApiRoute } from '@loconet-web-gateway/api-tools'
+import { Value } from '@sinclair/typebox/value'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Handlers } from '../src/api/handlers.ts'
@@ -59,11 +60,15 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   switchLights: { body: { on: true } },
   switchBuilding: { path: '/api/lights/buildings/3', body: { on: true } },
   findBuilding: { path: '/api/lights/find/3', status: 409 },
+  startHouseParty: { path: '/api/lights/party/3', status: 409 },
   listLightsEffects: {},
   discoverLights: {},
   getLightsSettings: {},
   setLightsSettings: {
-    body: { wled: { enabled: true, address: 'localhost:5301' } },
+    body: {
+      ...Value.Create(LightsConfig),
+      wled: { enabled: true, address: 'localhost:5301' },
+    },
   },
   getVillage: {},
   setVillage: { body: exampleVillage() },
@@ -260,7 +265,9 @@ describe('the simulated gateway', () => {
       ).toBeNull()
       return answer
     }
-    const config = { wled: { enabled: true, address } }
+    const quiet = Value.Create(LightsConfig)
+    quiet.moments.night_life.enabled = false
+    const config = { ...quiet, wled: { enabled: true, address } }
     const example = exampleVillage().buildings
     const village = {
       buildings: [
