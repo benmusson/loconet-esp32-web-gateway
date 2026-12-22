@@ -327,30 +327,51 @@ static cJSON *clock_json(void) {
 
 static const ApiLightsBoard fixture_board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
 
-static LightsConfig lights_village(void) {
-    LightsConfig config;
-    lights_default_config(&config);
-    config.wled = (ApiLightsWled){.enabled = true, .address = "wled-village.local"};
-    config.houses_count = 2;
-    config.houses[0] = api_lights_house_default;
-    strcpy(config.houses[0].name, "Bakery");
-    config.houses[0].has_building = true;
-    strcpy(config.houses[0].building, "back-2");
-    config.houses[1] = api_lights_house_default;
-    strcpy(config.houses[1].name, "Inn");
-    config.houses[1].first_led = 7;
-    config.houses[1].look =
+static const ApiLightsConfig fixture_wled = {.wled = {.enabled = true, .address = "wled-village.local"}};
+
+static ApiVillageSettings fixture_village;
+
+static ApiVillageBuilding village_building(const uint16_t id, const ApiVillageStyle style, const uint16_t x) {
+    ApiVillageBuilding building = api_village_building_default;
+    building.id = id;
+    building.style = style;
+    building.x = x;
+    building.y = 79;
+    return building;
+}
+
+static void build_village(void) {
+    fixture_village = (ApiVillageSettings){.saved = true, .config = {.buildings_count = 3}};
+    ApiVillageBuilding *const buildings = fixture_village.config.buildings;
+    buildings[0] = village_building(1, API_VILLAGE_STYLE_BAKERY, 129);
+    strcpy(buildings[0].name, "Bakery");
+    buildings[0].has_lights = true;
+    buildings[0].lights = api_village_lights_default;
+    buildings[1] = village_building(2, API_VILLAGE_STYLE_INN, 198);
+    strcpy(buildings[1].name, "Inn");
+    buildings[1].mirror = true;
+    buildings[1].has_lights = true;
+    buildings[1].lights = api_village_lights_default;
+    buildings[1].lights.first_led = 7;
+    buildings[1].lights.look =
         (ApiLightsLook){.color = {255, 0, 0}, .color_count = 3, .brightness = 80, .effect = "Solid"};
-    return config;
+    buildings[2] = village_building(5, API_VILLAGE_STYLE_TIMBERED, 263);
+}
+
+static cJSON *village_settings(void) {
+    cJSON *const array = cJSON_CreateArray();
+    const ApiVillageSettings fresh = {.saved = false, .config = api_village_config_default};
+    cJSON_AddItemToArray(array, api_village_settings_to_json(&fresh));
+    cJSON_AddItemToArray(array, api_village_settings_to_json(&fixture_village));
+    return array;
 }
 
 static cJSON *lights_settings(void) {
     cJSON *const array = cJSON_CreateArray();
-    ApiLightsSettings settings = {.saved = false};
-    lights_default_config(&settings.config);
-    cJSON_AddItemToArray(array, api_lights_settings_to_json(&settings));
-    settings = (ApiLightsSettings){.saved = true, .config = lights_village()};
-    cJSON_AddItemToArray(array, api_lights_settings_to_json(&settings));
+    const ApiLightsSettings fresh = {.saved = false, .config = api_lights_config_default};
+    cJSON_AddItemToArray(array, api_lights_settings_to_json(&fresh));
+    const ApiLightsSettings saved = {.saved = true, .config = fixture_wled};
+    cJSON_AddItemToArray(array, api_lights_settings_to_json(&saved));
     return array;
 }
 
@@ -363,13 +384,14 @@ static cJSON *lights_status_json(void) {
 }
 
 static cJSON *lights_statuses(void) {
-    const LightsConfig config = lights_village();
+    static LightsConfig config;
+    lights_config_compose(&fixture_wled, &fixture_village.config, &config);
     lights_init(&fixture_lights, &config);
     cJSON *const array = cJSON_CreateArray();
     cJSON_AddItemToArray(array, lights_status_json());
     lights_effects_parse(wled_effects_0_14, &fixture_lights.effects);
     lights_connected(&fixture_lights, &fixture_board);
-    lights_switch_house(&fixture_lights, 1, false);
+    lights_switch_house(&fixture_lights, 2, false);
     cJSON_AddItemToArray(array, lights_status_json());
     return array;
 }
@@ -404,6 +426,8 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "GatewayClock", one(clock_json()));
     cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
+    build_village();
+    cJSON_AddItemToObject(fixtures, "VillageSettings", village_settings());
     cJSON_AddItemToObject(fixtures, "LightsSettings", lights_settings());
     cJSON_AddItemToObject(fixtures, "LightsStatus", lights_statuses());
     cJSON_AddItemToObject(fixtures, "LightsEffect", lights_effects());

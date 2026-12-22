@@ -44,5 +44,9 @@ address and undefined behaviour sanitizers, as CI does.
 
 ## Flash layout
 
-16 MB, from `partitions.csv`: `nvs` (16 KB), `otadata`, `phy_init`, two 4 MB OTA app slots and a 64 KB
-`coredump` partition. The rest is unused.
+16 MB, from `partitions.csv`: `nvs` (16 KB), `otadata`, `phy_init`, two 4 MB OTA app slots, a 64 KB
+`coredump` partition and a 64 KB `village` NVS partition. The rest is unused.
+
+The village layout is one JSON blob of up to about 15 KB, too large for the 16 KB `nvs` beside the Wi-Fi and train
+settings, so it has its own partition. A board updated over the air keeps its old partition table until a serial
+flash; until then the layout goes in `nvs`, which holds a small village only.

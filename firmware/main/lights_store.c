@@ -27,11 +27,11 @@ static char *lights_store_read(void) {
     return text;
 }
 
-bool lights_store_load(LightsConfig *const out) {
-    lights_default_config(out);
+bool lights_store_load(ApiLightsConfig *const out) {
+    *out = api_lights_config_default;
     char *const text = lights_store_read();
     if (!text) return false;
-    LightsConfig *const saved = malloc(sizeof(LightsConfig));
+    ApiLightsConfig *const saved = malloc(sizeof(ApiLightsConfig));
     ApiError error = {.message = "out of memory"};
     const bool parsed = saved && lights_saved_parse(text, saved, &error);
     free(text);
@@ -41,7 +41,7 @@ bool lights_store_load(LightsConfig *const out) {
     return parsed;
 }
 
-esp_err_t lights_store_save(const LightsConfig *const config) {
+esp_err_t lights_store_save(const ApiLightsConfig *const config) {
     char *const text = lights_saved_print(config);
     if (!text) return ESP_ERR_NO_MEM;
     nvs_handle_t handle;

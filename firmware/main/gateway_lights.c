@@ -45,11 +45,11 @@ void gateway_lights_status(ApiLightsStatus *const out) {
 void gateway_lights_settings(ApiLightsSettings *const out) {
     const Lights *const lights = gateway_lights_lock();
     out->saved = gateway_lights.saved;
-    out->config = lights->config;
+    out->config = (ApiLightsConfig){.wled = lights->config.wled};
     gateway_lights_unlock();
 }
 
-const char *gateway_lights_problem(const LightsConfig *const config) {
+static const char *gateway_lights_check(const LightsConfig *const config) {
     const Lights *const lights = gateway_lights_lock();
     const ApiLightsBoard board = lights->board;
     const bool connected = lights->connected;
@@ -57,14 +57,61 @@ const char *gateway_lights_problem(const LightsConfig *const config) {
     return lights_config_problem(config, connected ? &board : NULL);
 }
 
-esp_err_t gateway_lights_configure(const LightsConfig *const config) {
-    const esp_err_t saved = lights_store_save(config);
-    if (saved != ESP_OK) return saved;
+static void gateway_lights_current_houses(LightsConfig *const out, const ApiLightsWled *const wled) {
+    *out = gateway_lights_lock()->config;
+    gateway_lights_unlock();
+    out->wled = *wled;
+}
+
+static const char *gateway_lights_current_board(LightsConfig *const out, const ApiVillageConfig *const village) {
+    const ApiLightsConfig settings = {.wled = gateway_lights_lock()->config.wled};
+    gateway_lights_unlock();
+    return lights_config_compose(&settings, village, out);
+}
+
+const char *gateway_lights_problem(const ApiLightsConfig *const settings) {
+    LightsConfig *const config = malloc(sizeof(LightsConfig));
+    if (!config) return "Out of memory";
+    gateway_lights_current_houses(config, &settings->wled);
+    const char *const problem = gateway_lights_check(config);
+    free(config);
+    return problem;
+}
+
+const char *gateway_lights_village_problem(const ApiVillageConfig *const village) {
+    LightsConfig *const config = malloc(sizeof(LightsConfig));
+    if (!config) return "Out of memory";
+    const char *problem = gateway_lights_current_board(config, village);
+    if (!problem) problem = gateway_lights_check(config);
+    free(config);
+    return problem;
+}
+
+static void gateway_lights_use(const LightsConfig *const config) {
     lights_configure(gateway_lights_lock(), config);
-    gateway_lights.saved = true;
     gateway_lights_unlock();
     gateway_lights_publish();
-    return ESP_OK;
+}
+
+esp_err_t gateway_lights_configure(const ApiLightsConfig *const settings) {
+    LightsConfig *const config = malloc(sizeof(LightsConfig));
+    if (!config) return ESP_ERR_NO_MEM;
+    const esp_err_t saved = lights_store_save(settings);
+    if (saved == ESP_OK) {
+        gateway_lights_current_houses(config, &settings->wled);
+        gateway_lights.saved = true;
+        gateway_lights_use(config);
+    }
+    free(config);
+    return saved;
+}
+
+void gateway_lights_use_village(const ApiVillageConfig *const village) {
+    LightsConfig *const config = malloc(sizeof(LightsConfig));
+    if (!config) return;
+    if (gateway_lights_current_board(config, village)) config->houses_count = 0;
+    gateway_lights_use(config);
+    free(config);
 }
 
 void gateway_lights_switch(const bool on, ApiLightsStatus *const out) {
@@ -75,18 +122,18 @@ void gateway_lights_switch(const bool on, ApiLightsStatus *const out) {
     gateway_lights_publish();
 }
 
-bool gateway_lights_switch_house(const uint8_t index, const bool on, ApiLightsStatus *const out) {
+bool gateway_lights_switch_house(const uint16_t building, const bool on, ApiLightsStatus *const out) {
     Lights *const lights = gateway_lights_lock();
-    const bool switched = lights_switch_house(lights, index, on);
+    const bool switched = lights_switch_house(lights, building, on);
     lights_status(lights, out);
     gateway_lights_unlock();
     if (switched) gateway_lights_publish();
     return switched;
 }
 
-LightsFindResult gateway_lights_find(const uint8_t index, ApiLightsStatus *const out) {
+LightsFindResult gateway_lights_find(const uint16_t building, ApiLightsStatus *const out) {
     Lights *const lights = gateway_lights_lock();
-    const LightsFindResult result = lights_find(lights, index, device_uptime_ms());
+    const LightsFindResult result = lights_find(lights, building, device_uptime_ms());
     lights_status(lights, out);
     gateway_lights_unlock();
     return result;
@@ -100,15 +147,17 @@ LightsEffects *gateway_lights_effects(void) {
     return copy;
 }
 
-esp_err_t gateway_lights_start(void) {
+esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
     gateway_lights.lock = xSemaphoreCreateMutex();
+    ApiLightsConfig *const settings = malloc(sizeof(ApiLightsConfig));
     LightsConfig *const config = malloc(sizeof(LightsConfig));
-    if (!gateway_lights.lock || !config) {
-        free(config);
-        return ESP_ERR_NO_MEM;
+    const bool ready = gateway_lights.lock && settings && config;
+    if (ready) {
+        gateway_lights.saved = lights_store_load(settings);
+        if (lights_config_compose(settings, village, config)) config->houses_count = 0;
+        lights_init(&gateway_lights.lights, config);
     }
-    gateway_lights.saved = lights_store_load(config);
-    lights_init(&gateway_lights.lights, config);
+    free(settings);
     free(config);
-    return gateway_lights_link_start();
+    return ready ? gateway_lights_link_start() : ESP_ERR_NO_MEM;
 }

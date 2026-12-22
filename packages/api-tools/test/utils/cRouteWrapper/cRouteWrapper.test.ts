@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import toCModel from '../../../src/toCModel'
 import cRouteWrappers, {
+  HEAP_BODY_LIMIT,
   isWrapped,
   wrapperName,
 } from '../../../src/utils/cRouteWrapper'
@@ -23,5 +24,13 @@ describe('cRouteWrapper', () => {
     const lines = cRouteWrappers([getItem])
     expect(lines.join('\n')).toContain('api_route_reject(')
     expect(lines.join('\n')).not.toContain('api_route_reject_body(')
+  })
+  it('decodes a long body on the heap and frees it after the handler', () => {
+    const text = cRouteWrappers([
+      { ...createItem, bodyLimit: HEAP_BODY_LIMIT + 1 },
+    ]).join('\n')
+    expect(text).toContain('*const body = malloc(sizeof(')
+    expect(text).toContain('free(body);\n    return result;')
+    expect(cRouteWrappers([createItem]).join('\n')).not.toContain('malloc')
   })
 })

@@ -6,7 +6,7 @@
 #include "api_routes.h"
 #include "gateway_lights.h"
 
-#define API_LIGHTS_NO_HOUSE "No such house"
+#define API_LIGHTS_NO_HOUSE "No building with lights has that id"
 
 typedef struct ApiLightsEffectWalk {
     const LightsEffects *effects;
@@ -25,17 +25,17 @@ esp_err_t api_switch_lights(httpd_req_t *const req, const ApiLightsSwitch *const
     return api_switch_lights_ok(req, &status);
 }
 
-esp_err_t api_switch_house(httpd_req_t *const req, const uint8_t house, const ApiLightsSwitch *const body) {
+esp_err_t api_switch_house(httpd_req_t *const req, const uint16_t building, const ApiLightsSwitch *const body) {
     ApiLightsStatus status;
-    if (!gateway_lights_switch_house((uint8_t)(house - 1), body->on, &status)) {
+    if (!gateway_lights_switch_house(building, body->on, &status)) {
         return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
     }
     return api_switch_house_ok(req, &status);
 }
 
-esp_err_t api_find_house(httpd_req_t *const req, const uint8_t house) {
+esp_err_t api_find_house(httpd_req_t *const req, const uint16_t building) {
     ApiLightsStatus status;
-    switch (gateway_lights_find((uint8_t)(house - 1), &status)) {
+    switch (gateway_lights_find(building, &status)) {
     case LIGHTS_FIND_NO_HOUSE:
         return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
     case LIGHTS_FIND_NOT_CONNECTED:

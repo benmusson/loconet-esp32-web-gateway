@@ -3,7 +3,13 @@ import { composedDefault, toC, toOpenApi } from '@loconet-web-gateway/api-tools'
 import schemaChecker from '@loconet-web-gateway/api-tools/schemaChecker'
 import { describe, expect, it } from 'vitest'
 
-import { api, LightsConfig, LightsHouse, TrainConfig } from '../src'
+import {
+  api,
+  LightsConfig,
+  TrainConfig,
+  VillageConfig,
+  VillageLights,
+} from '../src'
 
 const check = schemaChecker(api)
 
@@ -24,19 +30,20 @@ describe('api', () => {
     expect(defaults.complete).toBe(true)
     expect(check('TrainConfig', defaults.value)).toBeNull()
   })
-  it('starts the lights disabled with no houses', () => {
+  it('starts the lights disabled', () => {
     const defaults = composedDefault(LightsConfig)
     expect(defaults.complete).toBe(true)
-    expect(defaults.value).toEqual({
-      wled: { enabled: false, address: '' },
-      houses: [],
-    })
+    expect(defaults.value).toEqual({ wled: { enabled: false, address: '' } })
     expect(check('LightsConfig', defaults.value)).toBeNull()
   })
-  it('gives a house seven LEDs and a warm candle look by default', () => {
-    expect(composedDefault(LightsHouse).value).toMatchObject({
+  it('starts the village with no buildings', () => {
+    const defaults = composedDefault(VillageConfig)
+    expect(defaults.complete).toBe(true)
+    expect(defaults.value).toEqual({ buildings: [] })
+  })
+  it('gives a building’s lights seven LEDs and a warm candle look by default', () => {
+    expect(composedDefault(VillageLights).value).toMatchObject({
       led_count: 7,
-      building: null,
       look: { color: [255, 146, 39, 0], effect: 'Candle Multi' },
     })
   })

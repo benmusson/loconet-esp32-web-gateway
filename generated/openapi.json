@@ -32,6 +32,10 @@
       "description": "The village’s house lights on a WLED board: each house is a segment the gateway switches and flashes."
     },
     {
+      "name": "village",
+      "description": "Where the village’s buildings stand on the app’s map, and which have lights."
+    },
+    {
       "name": "events",
       "description": "Live state and bus traffic over a WebSocket."
     },
@@ -1030,21 +1034,22 @@
         }
       }
     },
-    "/api/lights/houses/{house}": {
+    "/api/lights/houses/{building}": {
       "put": {
         "tags": [
           "lights"
         ],
-        "summary": "Switch one house on or off",
+        "summary": "Switch one building’s lights on or off",
+        "description": "The building is one with lights in the village layout, by its id.",
         "operationId": "switchHouse",
         "parameters": [
           {
-            "name": "house",
+            "name": "building",
             "in": "path",
             "required": true,
             "schema": {
               "minimum": 1,
-              "maximum": 32,
+              "maximum": 65535,
               "type": "integer"
             }
           }
@@ -1093,7 +1098,7 @@
         }
       }
     },
-    "/api/lights/find/{house}": {
+    "/api/lights/find/{building}": {
       "post": {
         "tags": [
           "lights"
@@ -1103,12 +1108,12 @@
         "operationId": "findHouse",
         "parameters": [
           {
-            "name": "house",
+            "name": "building",
             "in": "path",
             "required": true,
             "schema": {
               "minimum": 1,
-              "maximum": 32,
+              "maximum": 65535,
               "type": "integer"
             }
           }
@@ -1187,7 +1192,7 @@
         "tags": [
           "lights"
         ],
-        "summary": "The lights board and the houses",
+        "summary": "The lights board",
         "operationId": "getLightsSettings",
         "responses": {
           "200": {
@@ -1206,8 +1211,8 @@
         "tags": [
           "lights"
         ],
-        "summary": "Save the lights board and the houses",
-        "description": "Takes effect at once and is kept across restarts. The board’s segments are set up again; houses keep their switches by position.",
+        "summary": "Save the lights board",
+        "description": "Takes effect at once and is kept across restarts. The board’s segments are set up again.",
         "operationId": "setLightsSettings",
         "requestBody": {
           "required": true,
@@ -1226,6 +1231,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LightsSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or a value is out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/village": {
+      "get": {
+        "tags": [
+          "village"
+        ],
+        "summary": "The village layout: where each building stands and which have lights",
+        "operationId": "getVillage",
+        "responses": {
+          "200": {
+            "description": "Village",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "village"
+        ],
+        "summary": "Save the village layout",
+        "description": "Takes effect at once and is kept across restarts. Buildings keep their light switches by id; the board’s segments are set up again. Checked against the lights board while it is connected.",
+        "operationId": "setVillage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VillageConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageSettings"
                 }
               }
             }
@@ -3548,71 +3614,15 @@
           }
         }
       },
-      "LightsHouse": {
-        "description": "A house with its own LEDs, which become one WLED segment. No two houses share an LED.",
-        "type": "object",
-        "required": [
-          "name",
-          "first_led",
-          "led_count",
-          "building",
-          "look"
-        ],
-        "properties": {
-          "name": {
-            "minLength": 1,
-            "maxLength": 23,
-            "type": "string"
-          },
-          "first_led": {
-            "minimum": 0,
-            "maximum": 1499,
-            "description": "The house’s first LED, counted from 0 across every output of the board.",
-            "type": "integer"
-          },
-          "led_count": {
-            "minimum": 1,
-            "maximum": 32,
-            "default": 7,
-            "type": "integer"
-          },
-          "building": {
-            "default": null,
-            "description": "The key of the building on the app’s village map that shows this house, or null.",
-            "anyOf": [
-              {
-                "minLength": 1,
-                "maxLength": 23,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "look": {
-            "$ref": "#/components/schemas/LightsLook"
-          }
-        }
-      },
       "LightsConfig": {
+        "description": "The board. The buildings of the village layout that have lights are its houses.",
         "type": "object",
         "required": [
-          "wled",
-          "houses"
+          "wled"
         ],
         "properties": {
           "wled": {
             "$ref": "#/components/schemas/LightsWled"
-          },
-          "houses": {
-            "maxItems": 32,
-            "default": [],
-            "description": "In segment order: the first house is segment 0. At most as many as the board allows segments.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LightsHouse"
-            }
           }
         }
       },
@@ -3675,14 +3685,21 @@
           },
           "houses": {
             "maxItems": 32,
-            "description": "One entry per configured house, in order.",
+            "description": "One entry per building with lights, in segment order: by first LED.",
             "type": "array",
             "items": {
               "type": "object",
               "required": [
+                "building",
                 "on"
               ],
               "properties": {
+                "building": {
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "description": "The id of the building in the village layout.",
+                  "type": "integer"
+                },
                 "on": {
                   "type": "boolean"
                 }
@@ -3728,6 +3745,167 @@
         "properties": {
           "on": {
             "type": "boolean"
+          }
+        }
+      },
+      "VillageStyle": {
+        "description": "How the app draws a building.",
+        "anyOf": [
+          {
+            "const": "shop",
+            "type": "string"
+          },
+          {
+            "const": "timbered",
+            "type": "string"
+          },
+          {
+            "const": "terrace",
+            "type": "string"
+          },
+          {
+            "const": "cottage",
+            "type": "string"
+          },
+          {
+            "const": "townhouse",
+            "type": "string"
+          },
+          {
+            "const": "inn",
+            "type": "string"
+          },
+          {
+            "const": "church",
+            "type": "string"
+          },
+          {
+            "const": "bakery",
+            "type": "string"
+          },
+          {
+            "const": "toyshop",
+            "type": "string"
+          },
+          {
+            "const": "tower",
+            "type": "string"
+          }
+        ]
+      },
+      "VillageLights": {
+        "description": "A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED.",
+        "type": "object",
+        "required": [
+          "first_led",
+          "led_count",
+          "look"
+        ],
+        "properties": {
+          "first_led": {
+            "minimum": 0,
+            "maximum": 1499,
+            "description": "The building’s first LED, counted from 0 across every output of the board.",
+            "type": "integer"
+          },
+          "led_count": {
+            "minimum": 1,
+            "maximum": 32,
+            "default": 7,
+            "type": "integer"
+          },
+          "look": {
+            "$ref": "#/components/schemas/LightsLook"
+          }
+        }
+      },
+      "VillageBuilding": {
+        "type": "object",
+        "required": [
+          "id",
+          "style",
+          "x",
+          "y",
+          "name",
+          "mirror",
+          "lights"
+        ],
+        "properties": {
+          "id": {
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "Stays the same while the building exists, wherever it moves in the list.",
+            "type": "integer"
+          },
+          "style": {
+            "$ref": "#/components/schemas/VillageStyle"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "description": "Where the building stands across the village, in the app’s map units from the left end.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "description": "Where the building’s front stands, in map units from the back, along the window.",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 23,
+            "default": "",
+            "type": "string"
+          },
+          "mirror": {
+            "default": false,
+            "description": "Drawn flipped left to right.",
+            "type": "boolean"
+          },
+          "lights": {
+            "default": null,
+            "description": "The building’s LEDs, or null when it has none.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VillageLights"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "VillageConfig": {
+        "type": "object",
+        "required": [
+          "buildings"
+        ],
+        "properties": {
+          "buildings": {
+            "maxItems": 64,
+            "default": [],
+            "description": "No two with the same id, and at most 32 with lights. The lit buildings become the board’s segments in the order of their first LED.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VillageBuilding"
+            }
+          }
+        }
+      },
+      "VillageSettings": {
+        "type": "object",
+        "required": [
+          "saved",
+          "config"
+        ],
+        "properties": {
+          "saved": {
+            "description": "False until a layout has been saved. Until then the app draws its own village.",
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/VillageConfig"
           }
         }
       },

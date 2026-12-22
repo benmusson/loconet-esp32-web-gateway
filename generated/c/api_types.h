@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 5c2f8b6b751b0305dc50a3ea0e5fcd03bc95c7b341320f65d43c1aa94fb17c49 */
+/* Input sha256: 36b69042fbc046cbac639b14681927da8c6d30b8fb32471e683a4277e91bb993 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -746,6 +746,8 @@ typedef struct ApiTrainSettings {
 cJSON *api_train_settings_to_json(const ApiTrainSettings *value);
 
 typedef struct ApiLightsStatusHousesItem {
+    /** @brief The id of the building in the village layout. */
+    uint16_t building;
     bool on;
 } ApiLightsStatusHousesItem;
 
@@ -766,7 +768,7 @@ typedef struct ApiLightsStatus {
     bool connected;
     /** @brief The village switch. A house is lit while it and the village are both on. */
     bool on;
-    /** @brief One entry per configured house, in order. */
+    /** @brief One entry per building with lights, in segment order: by first LED. */
     ApiLightsStatusHousesItem houses[32];
     size_t houses_count;
     bool has_board;
@@ -821,6 +823,47 @@ bool api_lights_wled_from_json(const cJSON *json, ApiLightsWled *out, ApiError *
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
 bool api_lights_wled_from_json_lenient(const cJSON *json, ApiLightsWled *out, ApiError *error);
 
+/** @brief The board. The buildings of the village layout that have lights are its houses. */
+typedef struct ApiLightsConfig {
+    ApiLightsWled wled;
+} ApiLightsConfig;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsConfig api_lights_config_default;
+
+cJSON *api_lights_config_to_json(const ApiLightsConfig *value);
+
+bool api_lights_config_from_json(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_config_from_json_lenient(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+
+typedef struct ApiLightsSettings {
+    /** @brief False until a configuration has been saved: the defaults are in use. */
+    bool saved;
+    ApiLightsConfig config;
+} ApiLightsSettings;
+
+cJSON *api_lights_settings_to_json(const ApiLightsSettings *value);
+
+/** @brief How the app draws a building. */
+typedef enum ApiVillageStyle {
+    API_VILLAGE_STYLE_SHOP = 0,
+    API_VILLAGE_STYLE_TIMBERED,
+    API_VILLAGE_STYLE_TERRACE,
+    API_VILLAGE_STYLE_COTTAGE,
+    API_VILLAGE_STYLE_TOWNHOUSE,
+    API_VILLAGE_STYLE_INN,
+    API_VILLAGE_STYLE_CHURCH,
+    API_VILLAGE_STYLE_BAKERY,
+    API_VILLAGE_STYLE_TOYSHOP,
+    API_VILLAGE_STYLE_TOWER,
+} ApiVillageStyle;
+
+#define API_VILLAGE_STYLE_COUNT 10
+
+extern const char *const api_village_style_names[API_VILLAGE_STYLE_COUNT];
+
 typedef struct ApiLightsLook {
     /** @brief Red, green, blue and, on RGBW LEDs, white. The default is a warm candle colour, about 2200 K. */
     uint8_t color[4];
@@ -843,49 +886,70 @@ bool api_lights_look_from_json(const cJSON *json, ApiLightsLook *out, ApiError *
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
 bool api_lights_look_from_json_lenient(const cJSON *json, ApiLightsLook *out, ApiError *error);
 
-/** @brief A house with its own LEDs, which become one WLED segment. No two houses share an LED. */
-typedef struct ApiLightsHouse {
-    char name[24];
-    /** @brief The house’s first LED, counted from 0 across every output of the board. */
+/** @brief A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED. */
+typedef struct ApiVillageLights {
+    /** @brief The building’s first LED, counted from 0 across every output of the board. */
     uint16_t first_led;
     uint8_t led_count;
-    bool has_building;
-    /** @brief The key of the building on the app’s village map that shows this house, or null. */
-    char building[24];
     ApiLightsLook look;
-} ApiLightsHouse;
+} ApiVillageLights;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiLightsHouse api_lights_house_default;
+extern const ApiVillageLights api_village_lights_default;
 
-cJSON *api_lights_house_to_json(const ApiLightsHouse *value);
+cJSON *api_village_lights_to_json(const ApiVillageLights *value);
 
-bool api_lights_house_from_json(const cJSON *json, ApiLightsHouse *out, ApiError *error);
+bool api_village_lights_from_json(const cJSON *json, ApiVillageLights *out, ApiError *error);
 
-typedef struct ApiLightsConfig {
-    ApiLightsWled wled;
-    /** @brief In segment order: the first house is segment 0. At most as many as the board allows segments. */
-    ApiLightsHouse houses[32];
-    size_t houses_count;
-} ApiLightsConfig;
+typedef struct ApiVillageBuilding {
+    /** @brief Stays the same while the building exists, wherever it moves in the list. */
+    uint16_t id;
+    ApiVillageStyle style;
+    /** @brief Where the building stands across the village, in the app’s map units from the left end. */
+    uint16_t x;
+    /** @brief Where the building’s front stands, in map units from the back, along the window. */
+    uint16_t y;
+    char name[24];
+    /** @brief Drawn flipped left to right. */
+    bool mirror;
+    bool has_lights;
+    /** @brief The building’s LEDs, or null when it has none. */
+    ApiVillageLights lights;
+} ApiVillageBuilding;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiLightsConfig api_lights_config_default;
+extern const ApiVillageBuilding api_village_building_default;
 
-cJSON *api_lights_config_to_json(const ApiLightsConfig *value);
+cJSON *api_village_building_to_json(const ApiVillageBuilding *value);
 
-bool api_lights_config_from_json(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+bool api_village_building_from_json(const cJSON *json, ApiVillageBuilding *out, ApiError *error);
+
+typedef struct ApiVillageConfig {
+    /**
+     * @brief No two with the same id, and at most 32 with lights. The lit buildings become the board’s segments in the
+     * order of their first LED.
+     */
+    ApiVillageBuilding buildings[64];
+    size_t buildings_count;
+} ApiVillageConfig;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiVillageConfig api_village_config_default;
+
+cJSON *api_village_config_to_json(const ApiVillageConfig *value);
+
+bool api_village_config_from_json(const cJSON *json, ApiVillageConfig *out, ApiError *error);
 
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_config_from_json_lenient(const cJSON *json, ApiLightsConfig *out, ApiError *error);
+bool api_village_config_from_json_lenient(const cJSON *json, ApiVillageConfig *out, ApiError *error);
 
-typedef struct ApiLightsSettings {
-    /** @brief False until a configuration has been saved: the defaults are in use. */
+typedef struct ApiVillageSettings {
+    /** @brief False until a layout has been saved. Until then the app draws its own village. */
     bool saved;
-    ApiLightsConfig config;
-} ApiLightsSettings;
+    ApiVillageConfig config;
+} ApiVillageSettings;
 
-cJSON *api_lights_settings_to_json(const ApiLightsSettings *value);
+cJSON *api_village_settings_to_json(const ApiVillageSettings *value);
 
 typedef struct ApiPacket {
     /** @brief Milliseconds since the gateway started. */

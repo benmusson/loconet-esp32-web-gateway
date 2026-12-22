@@ -8,6 +8,7 @@ import { statusRoutes } from './routes/status'
 import { systemRoutes } from './routes/system'
 import { throttleRoutes } from './routes/throttles'
 import { trainRoutes } from './routes/train'
+import { villageRoutes } from './routes/village'
 import {
   ApiError,
   ClockSet,
@@ -19,7 +20,6 @@ import {
   LightsConfig,
   LightsEffect,
   LightsEvent,
-  LightsHouse,
   LightsLook,
   LightsSettings,
   LightsStatus,
@@ -61,6 +61,11 @@ import {
   TrainZone,
   TrainZoneStats,
   TransmitEvent,
+  VillageBuilding,
+  VillageConfig,
+  VillageLights,
+  VillageSettings,
+  VillageStyle,
   Weekday,
 } from './schemas'
 
@@ -94,6 +99,11 @@ export const api = defineApi({
       name: 'lights',
       description:
         'The village’s house lights on a WLED board: each house is a segment the gateway switches and flashes.',
+    },
+    {
+      name: 'village',
+      description:
+        'Where the village’s buildings stand on the app’s map, and which have lights.',
     },
     {
       name: 'events',
@@ -147,13 +157,17 @@ export const api = defineApi({
     ThrottleEvent,
     LightsWled,
     LightsLook,
-    LightsHouse,
     LightsConfig,
     LightsSettings,
     LightsBoard,
     LightsStatus,
     LightsEffect,
     LightsSwitch,
+    VillageStyle,
+    VillageLights,
+    VillageBuilding,
+    VillageConfig,
+    VillageSettings,
     TrainEvent,
     LightsEvent,
     StatusEvent,
@@ -166,6 +180,7 @@ export const api = defineApi({
     ...throttleRoutes,
     ...trainRoutes,
     ...lightsRoutes,
+    ...villageRoutes,
     ...eventRoutes,
     ...systemRoutes,
   ],

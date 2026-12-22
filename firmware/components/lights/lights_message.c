@@ -57,7 +57,7 @@ static LightsLookText lights_look_text(const Lights *const lights, const uint8_t
             .speed = LIGHTS_FLASH_SPEED,
         };
     }
-    const ApiLightsLook *const look = &lights->config.houses[id].look;
+    const ApiLightsLook *const look = &lights->config.houses[id].lights.look;
     LightsLookText text = {
         .brightness = look->brightness,
         .color_count = look->color_count,
@@ -105,7 +105,7 @@ static size_t lights_item(const Lights *const lights, const uint8_t id, char *co
     if (pending & LIGHTS_PENDING_CLEAR) return lights_append(item, 0, "{\"id\":%u,\"stop\":0}", id);
     size_t length = lights_append(item, 0, "{\"id\":%u", id);
     if (pending & LIGHTS_PENDING_BOUNDS) {
-        const LightsHouse *const house = &lights->config.houses[id];
+        const ApiVillageLights *const house = &lights->config.houses[id].lights;
         const unsigned stop = (unsigned)house->first_led + house->led_count;
         length = lights_append(item, length, ",\"start\":%u,\"stop\":%u", house->first_led, stop);
         length = lights_append(item, length, ",\"grp\":1,\"spc\":0,\"of\":0");
