@@ -123,35 +123,6 @@
   color: var(--ui-danger);
 }
 
-.ui-row-input {
-  flex: 1;
-  min-width: 0;
-  height: var(--ui-control-sm);
-  margin: calc(-1 * var(--ui-space-2)) 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: max(16px, var(--ui-text-body));
-  appearance: none;
-}
-
-.ui-row-input::placeholder {
-  color: var(--ui-muted-foreground);
-}
-
-.ui-row-input[data-align="end"] {
-  color: var(--ui-muted-foreground);
-  text-align: right;
-  text-align-last: right;
-}
-
-.ui-row-input[aria-invalid="true"] {
-  color: var(--ui-danger);
-}
-
 .ui-row .ui-select {
   flex: 0 1 auto;
   max-width: 60%;
@@ -175,10 +146,6 @@ label.ui-row-main:has(input[type="file"]):active {
 :is([aria-disabled], [data-disabled], button:disabled).ui-row-main
   .ui-row-body {
   opacity: 0.45;
-}
-
-.ui-row-input:focus-visible {
-  outline: none;
 }
 
 .ui-row[data-before] {

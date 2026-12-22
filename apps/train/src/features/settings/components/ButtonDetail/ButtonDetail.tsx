@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainFunction } from '@loconet-web-gateway/api'
-import { ActionRow, FieldRow, List, SwitchRow } from '@loconet-web-gateway/ui'
+import {
+  ActionRow,
+  List,
+  SwitchRow,
+  TextFieldRow,
+} from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
 import { BUTTON_LABEL_LENGTH, RANGES } from '../../../../utils/configLimits'
@@ -31,21 +36,14 @@ export default function ButtonDetail({
   return (
     <>
       <List footer="The timetable turns the lights on when it starts and off when it finishes. A hold button works only while it is pressed, like a whistle.">
-        <FieldRow label="Label" error={error('label')}>
-          <input
-            className="ui-row-input"
-            data-align="end"
-            value={button.label}
-            maxLength={BUTTON_LABEL_LENGTH}
-            placeholder={`Button ${button.number}`}
-            autoComplete="off"
-            enterKeyHint="done"
-            aria-invalid={error('label') ? true : undefined}
-            onChange={(event) =>
-              onChange({ ...button, label: event.target.value })
-            }
-          />
-        </FieldRow>
+        <TextFieldRow
+          label="Label"
+          error={error('label')}
+          value={button.label}
+          maxLength={BUTTON_LABEL_LENGTH}
+          placeholder={`Button ${button.number}`}
+          onChange={(label) => onChange({ ...button, label })}
+        />
         <StepperRow
           label="Button on the train"
           value={button.number}

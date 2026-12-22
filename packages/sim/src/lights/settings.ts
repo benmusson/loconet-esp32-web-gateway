@@ -12,8 +12,8 @@ export interface LightsStore {
 }
 
 /**
- * The lights settings the simulator starts with: the schema's defaults with `--fresh`, the stand-in board
- * otherwise.
+ * The lights settings the simulator starts with: the schema's defaults with `--fresh`, otherwise the stand-in board
+ * as a preset nobody has saved yet, as a gateway that found its board by itself would have.
  * @param flags The simulator's flags.
  * @param address The stand-in board's address.
  */
@@ -23,4 +23,4 @@ export const createLightsStore = (
 ): LightsStore =>
   flags('fresh')
     ? { saved: false, config: Value.Create(LightsConfig) }
-    : { saved: true, config: { wled: { enabled: true, address } } }
+    : { saved: false, config: { wled: { enabled: true, address } } }

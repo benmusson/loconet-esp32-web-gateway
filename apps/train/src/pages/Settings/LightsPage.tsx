@@ -30,6 +30,7 @@ export default function LightsPage() {
       {wled && (
         <LightsBoardGroup
           wled={wled}
+          chosen={loading.data?.saved ?? false}
           status={status}
           saving={board.saving}
           onChange={(next) => board.onChange({ wled: next })}

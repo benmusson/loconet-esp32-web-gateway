@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsStatus, LightsWled } from '@loconet-web-gateway/api'
-import { FieldRow, List, StatusRow, SwitchRow } from '@loconet-web-gateway/ui'
+import {
+  List,
+  StatusRow,
+  SwitchRow,
+  TextFieldRow,
+} from '@loconet-web-gateway/ui'
 
 import PendingActions from '../../../../components/PendingActions'
 import usePendingChanges from '../../../../hooks/usePendingChanges'
@@ -10,6 +15,7 @@ import ControllerChoices from '../ControllerChoices'
 
 export interface LightsBoardGroupProps {
   wled: LightsWled
+  chosen: boolean
   status: LightsStatus | null
   saving: boolean
   onChange: (wled: LightsWled) => void
@@ -21,52 +27,52 @@ const ADDRESS_LENGTH = 63
 /**
  * The WLED Light Controller that drives the buildings' LEDs: whether the gateway uses it, its address on the network
  * (kept here until Save, and pickable from the controllers found on the network), and whether the gateway is
- * connected to it, with its version and LED count once it is.
+ * connected to it, with its version and LED count once it is. An address nobody has chosen yet shows as a default
+ * that typing replaces.
  */
 export default function LightsBoardGroup({
   wled,
+  chosen,
   status,
   saving,
   onChange,
   onSaveAddress,
 }: LightsBoardGroupProps) {
-  const typed = usePendingChanges(wled.address, (a, b) => a.trim() === b.trim())
-  const address = typed.value
-  const error = lightsErrors({ wled: { ...wled, address } }, null)[
+  const typed = usePendingChanges(wled.address, (a, b) =>
+    chosen ? a.trim() === b.trim() : false
+  )
+  const address = typed.pending || chosen ? typed.value : ''
+  const error = lightsErrors({ wled: { ...wled, address: typed.value } }, null)[
     'wled.address'
   ]
   const board = status?.connected ? status.board : null
   const save = () => {
-    onSaveAddress(address.trim())
+    onSaveAddress(typed.value.trim())
     typed.discard()
   }
   return (
     <List
       header="Light Controller"
-      footer="The buildings’ LEDs run on a WLED Light Controller on the same Wi-Fi. Find it, or enter its name, such as wled-village.local, or its IP address, then Save."
+      footer="The buildings’ LEDs run on a WLED Light Controller on the same Wi-Fi. Find it, or type its name or IP address, with :port when it isn’t 80, then Save."
     >
       <SwitchRow
         label="Enable"
         checked={wled.enabled}
         onCheckedChange={(enabled) => onChange({ ...wled, enabled })}
       />
-      <FieldRow label="Address" error={error}>
-        <input
-          className="ui-row-input"
-          data-align="end"
-          value={address}
-          maxLength={ADDRESS_LENGTH}
-          placeholder="wled-village.local"
-          autoCapitalize="none"
-          autoCorrect="off"
-          autoComplete="off"
-          spellCheck={false}
-          inputMode="url"
-          enterKeyHint="done"
-          aria-invalid={error ? true : undefined}
-          onChange={(event) => typed.change(event.target.value)}
-        />
-      </FieldRow>
+      <TextFieldRow
+        label="Address"
+        kind="address"
+        error={error}
+        value={address}
+        maxLength={ADDRESS_LENGTH}
+        placeholder={
+          chosen || typed.pending
+            ? 'wled-village.local or 192.168.1.50'
+            : wled.address || 'wled-village.local or 192.168.1.50'
+        }
+        onChange={typed.change}
+      />
       {typed.pending && (
         <StatusRow>
           <PendingActions
@@ -78,7 +84,10 @@ export default function LightsBoardGroup({
           />
         </StatusRow>
       )}
-      <ControllerChoices address={address} onPick={typed.change} />
+      <ControllerChoices
+        address={typed.pending || chosen ? address : wled.address}
+        onPick={typed.change}
+      />
       <StatusRow
         label="Status"
         detail={

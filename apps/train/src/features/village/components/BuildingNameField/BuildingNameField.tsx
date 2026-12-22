@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { VillageBuilding } from '@loconet-web-gateway/api'
-import { FieldRow, List } from '@loconet-web-gateway/ui'
+import { List, TextFieldRow } from '@loconet-web-gateway/ui'
 import { useEffect, useRef } from 'react'
 
 import { VILLAGE_STYLES } from '../../utils/villageStyles'
@@ -19,28 +19,21 @@ export default function BuildingNameField({
   focus = false,
   onChange,
 }: BuildingNameFieldProps) {
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     if (focus) input.current?.focus({ preventScroll: true })
   }, [focus])
   return (
     <List>
-      <FieldRow label="Name" error={error}>
-        <input
-          className="ui-row-input"
-          data-align="end"
-          value={building.name}
-          maxLength={VillageBuilding.properties.name.maxLength}
-          placeholder={VILLAGE_STYLES[building.style].label}
-          autoComplete="off"
-          enterKeyHint="done"
-          ref={input}
-          aria-invalid={error ? true : undefined}
-          onChange={(event) =>
-            onChange({ ...building, name: event.target.value })
-          }
-        />
-      </FieldRow>
+      <TextFieldRow
+        label="Name"
+        error={error}
+        value={building.name}
+        maxLength={VillageBuilding.properties.name.maxLength}
+        placeholder={VILLAGE_STYLES[building.style].label}
+        inputRef={input}
+        onChange={(name) => onChange({ ...building, name })}
+      />
     </List>
   )
 }
