@@ -6,8 +6,8 @@ import type { ReactNode } from 'react'
 import SaveStatus from '../../../../components/SaveStatus'
 import './editorBars.css'
 
-/** The layout editor's two tabs, sharing one map. */
-export type LayoutTab = 'track' | 'buildings'
+/** The layout editor's tabs, sharing one map. */
+export type LayoutTab = 'track' | 'buildings' | 'scenery'
 
 export interface EditorBarsProps {
   tab: LayoutTab
@@ -21,13 +21,14 @@ export interface EditorBarsProps {
 const TABS: { value: LayoutTab; label: string }[] = [
   { value: 'track', label: 'Track' },
   { value: 'buildings', label: 'Buildings' },
+  { value: 'scenery', label: 'Scenery' },
 ]
 
 const NOTICE_GAP = 20
 
 /**
  * The bars over the village's map: back to the village, the title and how the latest change saved along the top with
- * the Track and Buildings tabs below them, what the open tab offers along the bottom while it offers something, and a
+ * the Track, Buildings and Scenery tabs below them, what the open tab offers along the bottom while it offers something, and a
  * short line for what just happened just above whatever covers the bottom.
  */
 export default function EditorBars({

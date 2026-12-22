@@ -4,13 +4,14 @@ import { Value } from '@sinclair/typebox/value'
 
 /**
  * A village layout read from a file, brought up to date: one saved before the track was part of it gets the default
- * loop. Null when it is not a layout the gateway takes.
+ * loop, and one saved before scenery leaves the app to lay out its own. Null when it is not a layout the gateway
+ * takes.
  * @param value The parsed layout.
  */
 export default function upgradeVillage(value: unknown): VillageConfig | null {
   const layout =
-    typeof value === 'object' && value !== null && !('track' in value)
-      ? { ...value, track: DEFAULT_TRACK }
+    typeof value === 'object' && value !== null
+      ? { track: DEFAULT_TRACK, scenery: [], scenery_saved: false, ...value }
       : value
   return Value.Check(VillageConfig, layout) ? layout : null
 }

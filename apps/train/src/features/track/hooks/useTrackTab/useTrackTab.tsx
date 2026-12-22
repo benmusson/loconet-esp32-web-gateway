@@ -317,6 +317,7 @@ export default function useTrackTab({
   return {
     selected: null,
     carried: null,
+    hiddenScenery: null,
     dimTrack: building,
     covered,
     overlay,

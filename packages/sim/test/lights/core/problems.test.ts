@@ -64,6 +64,8 @@ describe('composeLights', () => {
       {
         buildings: [lit(4, 30), { ...lit(5, 0), lights: null }, lit(6, 2)],
         track: DEFAULT_TRACK,
+        scenery: [],
+        scenery_saved: true,
       }
     )
     expect(problem).toBeNull()
@@ -77,7 +79,7 @@ describe('composeLights', () => {
     expect(
       composeLights(
         { ...settings(), wled },
-        { buildings, track: DEFAULT_TRACK }
+        { buildings, track: DEFAULT_TRACK, scenery: [], scenery_saved: true }
       ).problem
     ).toBe('More than 32 buildings have lights')
   })

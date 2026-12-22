@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from 'react'
 import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import useTrackTab from '../../../track/hooks/useTrackTab'
 import useBuildingsTab from '../../hooks/useBuildingsTab'
+import useSceneryTab from '../../hooks/useSceneryTab'
 import useVillageDraft from '../../hooks/useVillageDraft'
 import {
   clampCamera,
@@ -33,7 +34,7 @@ const LOOK_ABOVE = 20
 const MIDDLE = 1
 
 /**
- * The village's one map editor: the map on the whole screen with a Track and a Buildings tab over it, both working on
+ * The village's one map editor: the map on the whole screen with Track, Buildings and Scenery tabs over it, both working on
  * the same map and camera, each with its own sheet below. Opened on the track, the whole loop shows; opened on a
  * building, the map centres on it with its sheet half open; opened for a new one, it adds one in view with its name
  * ready. Every change saves as it is made.
@@ -95,7 +96,9 @@ export default function LayoutEditor({
     onZones,
     onHold,
   })
-  const shown = tab === 'track' ? trackTab : buildingsTab
+  const sceneryTab = useSceneryTab({ ...shared, active: tab === 'scenery' })
+  const shown =
+    tab === 'track' ? trackTab : tab === 'scenery' ? sceneryTab : buildingsTab
 
   const buildings = draft.value?.buildings ?? null
   if (camera === null && size.width > 0 && buildings) {
@@ -119,6 +122,8 @@ export default function LayoutEditor({
           <EditorMap
             zones={zones}
             buildings={buildings ?? []}
+            scenery={draft.value?.scenery ?? []}
+            hiddenScenery={shown.hiddenScenery}
             geometry={geometry}
             camera={camera}
             selected={shown.selected}

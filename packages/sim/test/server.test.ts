@@ -160,6 +160,8 @@ describe('the simulated gateway', () => {
     const twice = await call('put', '/api/village', {
       buildings: [first, { ...second, id: first.id }],
       track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     })
     expect(twice).toMatchObject({
       status: 400,
@@ -171,6 +173,8 @@ describe('the simulated gateway', () => {
         { ...second, lights: { ...third.lights, first_led: 3 } },
       ],
       track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     })
     expect(sharing).toMatchObject({
       status: 400,
@@ -280,6 +284,8 @@ describe('the simulated gateway', () => {
         example[0],
       ],
       track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     }
     await checked('setVillage', 'put', '/api/village', village)
     await checked('setLightsSettings', 'put', '/api/lights/settings', config)

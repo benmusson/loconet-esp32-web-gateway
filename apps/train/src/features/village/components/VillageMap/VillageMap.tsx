@@ -4,6 +4,7 @@ import type {
   TrainConfig,
   TrainStatus,
   VillageBuilding,
+  VillageScenery,
 } from '@loconet-web-gateway/api'
 import { lightsFunction, zoneName } from '@loconet-web-gateway/common'
 import {
@@ -28,6 +29,7 @@ import useStartMoment from '../../hooks/useStartMoment'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
 import useVillageBuildings from '../../hooks/useVillageBuildings'
 import useVillageLayout from '../../hooks/useVillageLayout'
+import useVillageScenery from '../../hooks/useVillageScenery'
 import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
 import litHouses from '../../utils/litHouses'
@@ -57,6 +59,7 @@ export interface VillageMapProps {
 }
 
 const NO_BUILDINGS: VillageBuilding[] = []
+const NO_SCENERY: VillageScenery[] = []
 const SMALL_SCREEN = '(max-width: 699px)'
 const HIGH_ON_SMALL_SCREEN = 0.3
 const LEGIBLE_SIGN_PX = 12
@@ -98,11 +101,13 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const small = useMediaQuery(SMALL_SCREEN)
   const { buildings } = useVillageBuildings()
   const geometry = useTrackGeometry()
+  const scenery = useVillageScenery() ?? NO_SCENERY
   const layout = useVillageLayout(
     config.zones,
     geometry,
     1,
-    buildings ?? NO_BUILDINGS
+    buildings ?? NO_BUILDINGS,
+    scenery
   )
   const drawing = useRef<SVGSVGElement>(null)
   const camera = useRef<HTMLDivElement>(null)

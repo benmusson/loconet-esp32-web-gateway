@@ -29,7 +29,8 @@ to 32 segments, with `/json/info`, `/json/eff`, `/json/state` and the `/ws` WebS
 WebSocket message longer than 1428 bytes. Open http://localhost:5301 to watch the LEDs; segments of seven LEDs are
 drawn as houses, a centre LED in a ring of six.
 
-The simulated gateway starts with a saved village layout: the app's own village round the eight zones, six of its
+The simulated gateway starts with a saved village layout, its scenery not yet saved so the app lays out its own, and
+keeps whatever layout, track and scenery the app saves. The layout is the app's own village round the eight zones, six of its
 buildings with seven LEDs each, and connects to the stand-in board. With `--fresh` no layout is saved, so the app draws
 its own, and the lights start disabled, as on a new gateway.
 

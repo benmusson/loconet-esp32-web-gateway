@@ -7,7 +7,7 @@ import type {
 
 export const BACKUP_KIND = 'christmas-train-settings'
 
-const VERSION = 6
+const VERSION = 7
 
 /** What a backup keeps: the train settings, and the village with its track and its lights when the gateway has them. */
 export interface BackupContents {

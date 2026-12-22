@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackSegment } from '@loconet-web-gateway/api'
-import { ActionRow, Button, type IconName, List } from '@loconet-web-gateway/ui'
+import { ActionRow, List } from '@loconet-web-gateway/ui'
 
 import MapSheet from '../../../village/components/MapSheet'
+import SheetButtons, {
+  type SheetButton,
+} from '../../../village/components/SheetButtons'
 import type { PieceChange } from '../../utils/editPiece'
 import './pieceSheet.css'
 
@@ -16,59 +19,35 @@ export interface PieceSheetProps {
   onDone: () => void
 }
 
-type Choice = [PieceChange, string, IconName]
+type Choice = SheetButton<PieceChange>
 
 const STRAIGHT: Choice[][] = [
   [
-    ['longer', 'Longer', 'plus'],
-    ['shorter', 'Shorter', 'minus'],
+    { value: 'longer', label: 'Longer', icon: 'plus' },
+    { value: 'shorter', label: 'Shorter', icon: 'minus' },
   ],
 ]
 
 const CURVE: Choice[][] = [
   [
-    ['wider', 'Wider', 'plus'],
-    ['tighter', 'Tighter', 'minus'],
+    { value: 'wider', label: 'Wider', icon: 'plus' },
+    { value: 'tighter', label: 'Tighter', icon: 'minus' },
   ],
   [
-    ['more', 'Turn more', 'rotateCcw'],
-    ['less', 'Turn less', 'refresh'],
+    { value: 'more', label: 'Turn more', icon: 'rotateCcw' },
+    { value: 'less', label: 'Turn less', icon: 'refresh' },
   ],
 ]
 
 const ADD: Choice[] = [
-  ['addStraight', 'Straight', 'minus'],
-  ['addLeft', 'Left', 'rotateCcw'],
-  ['addRight', 'Right', 'refresh'],
+  { value: 'addStraight', label: 'Straight', icon: 'minus' },
+  { value: 'addLeft', label: 'Left', icon: 'rotateCcw' },
+  { value: 'addRight', label: 'Right', icon: 'refresh' },
 ]
 
 function title(segment: TrackSegment): string {
   if (segment.kind === 'straight') return 'Straight'
   return segment.turn > 0 ? 'Curve to the left' : 'Curve to the right'
-}
-
-function Row({
-  choices,
-  onChange,
-}: {
-  choices: Choice[]
-  onChange: (change: PieceChange) => void
-}) {
-  return (
-    <div className="piece-sheet-row">
-      {choices.map(([change, label, icon]) => (
-        <Button
-          key={change}
-          variant="secondary"
-          size="lg"
-          icon={icon}
-          onClick={() => onChange(change)}
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
-  )
 }
 
 /**
@@ -96,11 +75,15 @@ export default function PieceSheet({
       onDone={onDone}
     >
       <div className="piece-sheet-rows">
-        {rows.map((choices) => (
-          <Row key={choices[0][0]} choices={choices} onChange={onChange} />
+        {rows.map((buttons) => (
+          <SheetButtons
+            key={buttons[0].value}
+            buttons={buttons}
+            onPress={onChange}
+          />
         ))}
         <h3 className="piece-sheet-heading">Add after</h3>
-        <Row choices={ADD} onChange={onChange} />
+        <SheetButtons buttons={ADD} onPress={onChange} />
       </div>
       <List footer="The straights stretch to keep the loop closed.">
         <ActionRow

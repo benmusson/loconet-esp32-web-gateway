@@ -5,6 +5,7 @@ import { useState } from 'react'
 import useTrain from '../../../../hooks/useTrain'
 import newLights from '../../../lights/utils/newLights'
 import BuildingSheet from '../../components/BuildingSheet'
+import buildingBox from '../../utils/buildingBox'
 import { type EditorCamera, toWorld } from '../../utils/editorCamera'
 import type { EditorTab, EditorTabInput } from '../../utils/editorTab'
 import placeable from '../../utils/placeable'
@@ -72,7 +73,12 @@ export default function useBuildingsTab({
     enabled: active,
     area: { ...size, top: bars.top, bottom: covered },
     camera,
-    buildings,
+    items: buildings.map((building) => ({
+      id: building.id,
+      x: building.x,
+      y: building.y,
+      box: buildingBox(building),
+    })),
     onCamera,
     onTap: (id) => {
       setSelected(id)
@@ -97,6 +103,7 @@ export default function useBuildingsTab({
   return {
     selected: active ? selected : null,
     carried,
+    hiddenScenery: null,
     dimTrack: false,
     covered,
     overlay: null,

@@ -5,16 +5,6 @@
   gap: var(--ui-space-2);
 }
 
-.piece-sheet-row {
-  display: flex;
-  gap: var(--ui-space-2);
-}
-
-.piece-sheet-row > * {
-  flex: 1;
-  min-width: 0;
-}
-
 .piece-sheet-heading {
   margin: var(--ui-space-1) 0 0;
   color: var(--ui-muted-foreground);

@@ -29,6 +29,7 @@ export interface EditorTabInput {
 export interface EditorTab {
   selected: number | null
   carried: Carried | null
+  hiddenScenery: number | null
   dimTrack: boolean
   covered: number
   overlay: ReactNode

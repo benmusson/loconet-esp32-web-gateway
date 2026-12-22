@@ -1,14 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Icon, List, NavigationRow, StatusRow } from '@loconet-web-gateway/ui'
 
-import villagePath from '../../../village/utils/villagePath'
+import villagePath, {
+  sceneryEditorPath,
+} from '../../../village/utils/villagePath'
+import onTrackWords from '../../utils/onTrackWords'
 import settingsPath from '../../utils/settingsPath'
 import type { SettingsProblem } from '../../utils/settingsProblems'
 
 export interface ProblemsGroupProps {
   problems: SettingsProblem[]
   unassigned: number[]
-  onTrack: number
+  onTrack: { buildings: number; scenery: number }
 }
 
 const alert = (
@@ -19,7 +22,7 @@ const alert = (
 
 /**
  * What needs looking at: what to fix before the latest changes can be saved, each row opening the page to fix it on,
- * village buildings left standing on the track, which open the layout, and the sections the train passed that no
+ * village buildings and scenery left standing on the track, which open the layout, and the sections the train passed that no
  * place uses, which open the places.
  */
 export default function ProblemsGroup({
@@ -50,17 +53,13 @@ export default function ProblemsGroup({
           })}
         </List>
       )}
-      {onTrack > 0 && (
+      {onTrack.buildings + onTrack.scenery > 0 && (
         <List className="settings-problems" header="Village">
           <NavigationRow
             leading={alert}
-            label={
-              onTrack === 1
-                ? 'A building is on the track'
-                : `${onTrack} buildings are on the track`
-            }
+            label={onTrackWords(onTrack.buildings, onTrack.scenery)}
             error="Move them off the track."
-            href={villagePath()}
+            href={onTrack.buildings > 0 ? villagePath() : sceneryEditorPath()}
           />
         </List>
       )}

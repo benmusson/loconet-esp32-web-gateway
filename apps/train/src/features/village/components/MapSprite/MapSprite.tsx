@@ -15,6 +15,7 @@ export interface MapSpriteProps {
   y: number
   scale: number
   tint: number
+  mirror?: boolean
 }
 
 const drawings: Record<SpriteKind, (tint: number) => ReactNode> = {
@@ -33,12 +34,19 @@ const drawings: Record<SpriteKind, (tint: number) => ReactNode> = {
 }
 
 /**
- * One piece of the village's scenery standing upright at its place on the map.
+ * One piece of the village's scenery standing upright at its place on the map, flipped left to right when mirrored.
  */
-export default function MapSprite({ kind, x, y, scale, tint }: MapSpriteProps) {
+export default function MapSprite({
+  kind,
+  x,
+  y,
+  scale,
+  tint,
+  mirror = false,
+}: MapSpriteProps) {
   return (
     <g
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale})`}
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${mirror ? -scale : scale} ${scale})`}
       aria-hidden
     >
       {drawings[kind](tint)}

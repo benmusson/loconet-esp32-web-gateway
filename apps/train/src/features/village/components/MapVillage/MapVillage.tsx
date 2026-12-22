@@ -42,10 +42,19 @@ export default function MapVillage({
   lights,
 }: MapVillageProps) {
   const standing: { key: string; base: number; node: ReactNode }[] = [
-    ...sprites.map(({ key, kind, x, y, scale, tint }) => ({
+    ...sprites.map(({ key, kind, x, y, scale, tint, mirror }) => ({
       key,
       base: y,
-      node: <MapSprite kind={kind} x={x} y={y} scale={scale} tint={tint} />,
+      node: (
+        <MapSprite
+          kind={kind}
+          x={x}
+          y={y}
+          scale={scale}
+          tint={tint}
+          mirror={mirror}
+        />
+      ),
     })),
     ...houses.map((house) => ({
       key: `house-${house.id}`,

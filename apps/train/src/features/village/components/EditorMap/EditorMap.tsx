@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone, VillageBuilding } from '@loconet-web-gateway/api'
+import type {
+  TrainZone,
+  VillageBuilding,
+  VillageScenery,
+} from '@loconet-web-gateway/api'
 import { type ReactNode, useMemo } from 'react'
 import type { Carried } from '../../hooks/useEditorGestures'
 import useVillageLayout from '../../hooks/useVillageLayout'
@@ -7,6 +11,7 @@ import buildingBox from '../../utils/buildingBox'
 import buildingsOnTrack from '../../utils/buildingsOnTrack'
 import type { EditorCamera } from '../../utils/editorCamera'
 import type { MapBox } from '../../utils/mapBox'
+import scenerySprites from '../../utils/scenerySprites'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
@@ -19,6 +24,8 @@ import './editorMap.css'
 export interface EditorMapProps {
   zones: readonly TrainZone[]
   buildings: readonly VillageBuilding[]
+  scenery: readonly VillageScenery[]
+  hiddenScenery: number | null
   geometry: TrackGeometry
   camera: EditorCamera
   selected: number | null
@@ -53,6 +60,8 @@ function Outline({ box, kind }: { box: MapBox; kind: string }) {
 export default function EditorMap({
   zones,
   buildings,
+  scenery,
+  hiddenScenery,
   geometry,
   camera,
   selected,
@@ -60,7 +69,15 @@ export default function EditorMap({
   dimTrack,
   overlay,
 }: EditorMapProps) {
-  const layout = useVillageLayout(zones, geometry, 1, buildings)
+  const layout = useVillageLayout(zones, geometry, 1, buildings, scenery)
+  const sprites = useMemo(
+    () =>
+      scenerySprites(
+        scenery.filter((_, index) => index !== hiddenScenery),
+        []
+      ),
+    [scenery, hiddenScenery]
+  )
   const lifted = carried?.id ?? null
   const ghost = buildings.find(({ id }) => id === lifted) ?? null
   const drawing = useMemo(
@@ -72,7 +89,7 @@ export default function EditorMap({
           <MapTrack geometry={geometry} />
         </g>
         <MapVillage
-          sprites={layout.sprites}
+          sprites={sprites}
           houses={buildings.filter(({ id }) => id !== lifted)}
           buildings={layout.zones.map(({ number, kind, scenery }) => ({
             number,
@@ -85,7 +102,7 @@ export default function EditorMap({
         />
       </>
     ),
-    [layout, buildings, lifted, geometry, dimTrack]
+    [layout, sprites, buildings, lifted, geometry, dimTrack]
   )
   const picked = buildings.find(({ id }) => id === selected && id !== lifted)
   const stranded = buildingsOnTrack(

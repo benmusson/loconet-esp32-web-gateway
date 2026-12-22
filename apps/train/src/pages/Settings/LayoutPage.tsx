@@ -8,8 +8,8 @@ import LayoutEditor from '../../features/village/components/LayoutEditor'
 import { useSettingsContext } from './settingsContext'
 
 /**
- * The village's layout editor, pushed in from the village's page: the map on the whole screen with its Track and
- * Buildings tabs, opened on the tab, building or new building the link asks for.
+ * The village's layout editor, pushed in from the village's page: the map on the whole screen with its Track,
+ * Buildings and Scenery tabs, opened on the tab, building or new building the link asks for.
  */
 export default function LayoutPage() {
   const { draft, onChange, onHold } = useSettingsContext()
@@ -17,7 +17,9 @@ export default function LayoutPage() {
   const [params, setParams] = useSearchParams()
   const asked = params.get('building')
   const id = Number(asked)
-  const tab: LayoutTab = params.get('tab') === 'track' ? 'track' : 'buildings'
+  const askedTab = params.get('tab')
+  const tab: LayoutTab =
+    askedTab === 'track' || askedTab === 'scenery' ? askedTab : 'buildings'
   return (
     <LayoutEditor
       zones={draft.zones}

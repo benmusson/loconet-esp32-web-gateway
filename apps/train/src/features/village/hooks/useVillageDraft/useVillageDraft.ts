@@ -8,21 +8,26 @@ import useVillageSettings from '../../../../hooks/useVillageSettings'
 import { saveVillage } from '../../../../store'
 import villageErrors, { villageToSave } from '../../utils/villageErrors'
 import useVillageBuildings from '../useVillageBuildings'
+import useVillageScenery from '../useVillageScenery'
 
 /** The village layout and its track being edited from the settings, saved as they change. */
 export type VillageDraft = AutoSave<VillageConfig>
 
 /**
  * The village layout to edit its buildings and track in, saved a moment after each change that needs no fixing. Until
- * a layout is saved, it starts from the map's own buildings on the default loop.
+ * a layout is saved, it starts from the map's own buildings and scenery on the default loop.
  */
 export default function useVillageDraft(): VillageDraft {
   const board = useTrain((state) => state.lights?.board ?? null)
   const { buildings } = useVillageBuildings()
   const track = useVillageSettings().data?.config.track ?? DEFAULT_TRACK
+  const scenery = useVillageScenery()
   const saved = useMemo(
-    () => (buildings ? { buildings, track } : null),
-    [buildings, track]
+    () =>
+      buildings && scenery
+        ? { buildings, track, scenery, scenery_saved: true }
+        : null,
+    [buildings, track, scenery]
   )
   return useAutoSave({
     key: 'village',

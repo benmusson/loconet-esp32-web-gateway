@@ -1,9 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { useGesture } from '@use-gesture/react'
 import { type RefObject, useEffect, useRef, useState } from 'react'
-
-import buildingAt from '../../utils/buildingAt'
 import edgePush, { type ClearArea } from '../../utils/edgePush'
 import {
   clampCamera,
@@ -13,9 +10,10 @@ import {
   toWorld,
 } from '../../utils/editorCamera'
 import gestureTap from '../../utils/gestureTap'
+import itemAt, { type MapItem } from '../../utils/itemAt'
 import { PLAN_HEIGHT, PLAN_WIDTH } from '../../utils/villagePlan'
 
-/** A building on its way somewhere under a finger. */
+/** A building or piece of scenery on its way somewhere under a finger. */
 export interface Carried {
   id: number
   x: number
@@ -27,9 +25,9 @@ export interface EditorGesturesInput {
   enabled: boolean
   area: ClearArea
   camera: EditorCamera
-  buildings: readonly VillageBuilding[]
+  items: readonly MapItem[]
   onCamera: (camera: EditorCamera) => void
-  onTap: (id: number | null) => void
+  onTap: (id: number | null, spot: { x: number; y: number }) => void
   onCarry: (id: number) => void
   onDrop: (carried: Carried) => void
 }
@@ -49,11 +47,11 @@ const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value))
 
 /**
- * The editor's touch handling. One finger on a building carries it wherever the finger goes, over the track too, and
+ * The editor's touch handling. One finger on an item, such as a building, carries it wherever the finger goes, over the track too, and
  * pans the map when it nears an edge; one finger on open snow pans; two fingers pinch to zoom round the spot between
  * them; and a tap picks the building under it, or nothing. Where a carried building may stand is judged only when it
  * is let go. A pinch that starts while a building is carried puts it back. Nothing happens while it is not enabled.
- * @param input The element that takes the touches, the part of it a finger can see, the camera, the buildings, and
+ * @param input The element that takes the touches, the part of it a finger can see, the camera, the items a finger can carry, and
  * what to call as the camera moves, on a tap, when a building is picked up and when it is let go.
  * @returns The building being carried, if any.
  */
@@ -62,7 +60,7 @@ export default function useEditorGestures({
   enabled,
   area,
   camera,
-  buildings,
+  items,
   onCamera,
   onTap,
   onCarry,
@@ -82,7 +80,7 @@ export default function useEditorGestures({
   }
   const touched = (point: { x: number; y: number }) => {
     const now = view.current
-    return buildingAt(buildings, toWorld(now, point), REACH_PX / now.scale)
+    return itemAt(items, toWorld(now, point), REACH_PX / now.scale)
   }
   const spot = ({ id, offset, point }: Carry): Carried => {
     const world = toWorld(view.current, point)
@@ -146,7 +144,9 @@ export default function useEditorGestures({
         const point = local(xy)
         if (tap) {
           letGo()
-          if (gestureTap({ tap, down })) onTap(touched(point)?.id ?? null)
+          if (gestureTap({ tap, down })) {
+            onTap(touched(point)?.id ?? null, toWorld(view.current, point))
+          }
           return { kind: 'done' }
         }
         const drag: Drag =

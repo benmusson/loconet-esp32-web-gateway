@@ -19,7 +19,12 @@ describe('seedVillage', () => {
       lights: null,
     })
     expect(
-      Value.Check(VillageConfig, { buildings: seed, track: DEFAULT_TRACK })
+      Value.Check(VillageConfig, {
+        buildings: seed,
+        track: DEFAULT_TRACK,
+        scenery: [],
+        scenery_saved: true,
+      })
     ).toBe(true)
   })
   it('keeps every house clear of the track', () => {

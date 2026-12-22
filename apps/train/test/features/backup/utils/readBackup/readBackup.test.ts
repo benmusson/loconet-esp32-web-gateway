@@ -13,7 +13,12 @@ describe('readBackup', () => {
   it('reads back a backup', () => {
     const config = trainConfig()
     const lights = Value.Create(LightsConfig)
-    const village = { buildings: [], track: DEFAULT_TRACK }
+    const village = {
+      buildings: [],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
+    }
     const { text } = backupFile(
       { config, village, lights },
       new Date('2026-01-05T12:00:00Z')
@@ -39,7 +44,12 @@ describe('readBackup', () => {
     })
     expect(readBackup(text)).toEqual({
       config,
-      village: { buildings: [], track: DEFAULT_TRACK },
+      village: {
+        buildings: [],
+        track: DEFAULT_TRACK,
+        scenery: [],
+        scenery_saved: false,
+      },
       lights,
       saved: '2026-12-21',
       error: null,

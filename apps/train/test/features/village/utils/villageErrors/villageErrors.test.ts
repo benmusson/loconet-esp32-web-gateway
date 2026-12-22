@@ -14,6 +14,8 @@ describe('villageErrors', () => {
     const config = {
       buildings: [lit, building(2, { name: 'x'.repeat(30) })],
       track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     }
     expect(villageErrors(config, null)).toEqual({
       'buildings.0.lights.led_count': 'Enter a whole number from 1 to 32.',
@@ -24,6 +26,8 @@ describe('villageErrors', () => {
     const config = {
       buildings: [building(1, { name: ' Bakery ' })],
       track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     }
     expect(villageErrors(config, null)).toEqual({})
     expect(villageToSave(config).buildings[0].name).toBe('Bakery')
