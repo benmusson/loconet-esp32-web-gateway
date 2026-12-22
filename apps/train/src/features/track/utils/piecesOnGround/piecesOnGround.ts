@@ -9,8 +9,14 @@ import {
 import { GROUND_MARGIN } from '../keepOnGround'
 import trackPath from '../trackPath'
 
-const LOW = { x: GROUND_MARGIN, y: HORIZON + GROUND_MARGIN }
-const HIGH = { x: PLAN_WIDTH - GROUND_MARGIN, y: PLAN_HEIGHT - GROUND_MARGIN }
+/** How far a loop of pieces keeps from the sides of the plan, so the train and its signs stay in view. */
+export const PIECE_SIDE_MARGIN = 40
+
+const LOW = { x: PIECE_SIDE_MARGIN, y: HORIZON + GROUND_MARGIN }
+const HIGH = {
+  x: PLAN_WIDTH - PIECE_SIDE_MARGIN,
+  y: PLAN_HEIGHT - GROUND_MARGIN,
+}
 
 function shift(low: number, high: number, least: number, most: number) {
   if (high - low > most - least) return null
@@ -20,8 +26,8 @@ function shift(low: number, high: number, least: number, most: number) {
 }
 
 /**
- * A loop of pieces moved as little as it takes to stand on the ground of the plan, clear of the sky and the edges by
- * the same margin as any track. Null when it is too big to fit.
+ * A loop of pieces moved as little as it takes to stand on the ground of the plan: clear of the sky and the bottom by
+ * the same margin as any track, and further in from the sides. Null when it is too big to fit.
  * @param track The loop.
  */
 export default function piecesOnGround(

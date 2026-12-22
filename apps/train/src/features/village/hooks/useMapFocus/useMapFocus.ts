@@ -11,7 +11,7 @@ const MARGIN = 6
  * group, with a little room around it. The whole drawing until it is measured.
  * @param group The SVG group holding the track, the buildings and their names.
  * @param geometry The drawing's size.
- * @param key Changes when what the group draws changes, such as the zones.
+ * @param key Changes when what the group draws changes, such as the zones or the track.
  */
 export default function useMapFocus(
   group: RefObject<SVGGElement | null>,

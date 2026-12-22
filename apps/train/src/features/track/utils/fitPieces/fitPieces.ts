@@ -1,10 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  HORIZON,
+  type MapPoint,
+  PLAN_HEIGHT,
+  PLAN_WIDTH,
+} from '../../../village/utils/villagePlan'
 import closePieces from '../closePieces'
+import { GROUND_MARGIN } from '../keepOnGround'
 import loopArea from '../loopArea'
-import piecesOnGround from '../piecesOnGround'
+import mergeTurns from '../mergeTurns'
+import piecesOnGround, { PIECE_SIDE_MARGIN } from '../piecesOnGround'
 import { lengthsRound } from '../resampleLoop'
 import strokeRuns, { type StrokeRun } from '../strokeRuns'
 import trackPath from '../trackPath'
@@ -16,13 +23,20 @@ import {
   TRACK_RADII,
   TURN_STEP,
 } from '../trackPieces'
-import { headingBetween } from '../trackPose'
+import { headingBetween, headingVector } from '../trackPose'
 
 const SHORTEST_LOOP = 300
 const SMALLEST_AREA = 4_000
 const SHRINK = 0.85
-const SHRINKS = 6
+const SHRINKS = 10
+const GROUND = {
+  width: PLAN_WIDTH - 2 * PIECE_SIDE_MARGIN,
+  height: PLAN_HEIGHT - HORIZON - 2 * GROUND_MARGIN,
+}
 const RADIANS = Math.PI / 180
+const RIGHT_ANGLE = 90
+const HALF_TURN = 180
+const AXIS_SNAP = 12
 const WIDEST = TRACK_RADII[TRACK_RADII.length - 1]
 const SPLIT_ABOVE = 1.25 * WIDEST
 
@@ -34,13 +48,18 @@ interface Piece {
 
 const snap = (value: number, unit: number) => Math.round(value / unit) * unit
 
-function runPieces(run: StrokeRun, turn: number, heading: number): Piece[] {
+function runPieces(
+  run: StrokeRun,
+  turn: number,
+  heading: number,
+  radius?: number
+): Piece[] {
   if (turn === 0) {
     const length = Math.max(STRAIGHT_UNIT, snap(run.length, STRAIGHT_UNIT))
     return [{ ...run, heading, segment: straightPiece(length) }]
   }
   const angle = Math.abs(turn * RADIANS)
-  const wanted = run.length / angle
+  const wanted = radius ?? run.length / angle
   const half = Math.trunc(turn / TURN_STEP / 2) * TURN_STEP
   if (wanted <= SPLIT_ABOVE || half === 0) {
     return [
@@ -66,14 +85,40 @@ function boundaries(runs: readonly StrokeRun[]): number[] {
   const along = (index: number) => {
     const run = runs[index]
     const end = runs[(index + 1) % count].start
-    return snap(headingBetween(run.start, end), TURN_STEP)
+    return snapHeading(headingBetween(run.start, end))
   }
   return runs.map((run, index) => {
     if (run.kind === 'straight') return along(index)
     const before = (index - 1 + count) % count
     if (runs[before].kind === 'straight') return along(before)
-    return snap(run.heading, TURN_STEP)
+    return snapHeading(run.heading)
   })
+}
+
+function snapHeading(heading: number): number {
+  const axis = snap(heading, RIGHT_ANGLE)
+  return Math.abs(axis - heading) <= AXIS_SNAP ? axis : snap(heading, TURN_STEP)
+}
+
+function endLoopRadius(
+  runs: readonly StrokeRun[],
+  headings: readonly number[],
+  index: number,
+  turn: number
+): number | undefined {
+  const count = runs.length
+  const before = (index - 1 + count) % count
+  const after = (index + 1) % count
+  const ends =
+    runs[before].kind === 'straight' && runs[after].kind === 'straight'
+  if (!ends || Math.abs(turn) !== HALF_TURN) return undefined
+  const along = headingVector(headings[before])
+  const from = runs[before].start
+  const to = runs[after].start
+  const spacing = Math.abs(
+    along.x * (to.y - from.y) - along.y * (to.x - from.x)
+  )
+  return spacing / 2
 }
 
 function nearestTurn(from: number, to: number, wanted: number): number {
@@ -91,7 +136,8 @@ function pieces(runs: readonly StrokeRun[]): Piece[] {
     const next = headings[(index + 1) % runs.length]
     const turn =
       run.kind === 'straight' ? 0 : -nearestTurn(heading, next, -run.turn)
-    for (const piece of runPieces(run, turn, heading)) {
+    const radius = endLoopRadius(runs, headings, index, turn)
+    for (const piece of runPieces(run, turn, heading, radius)) {
       const last = found.at(-1)
       if (
         last?.segment.kind === 'straight' &&
@@ -158,33 +204,118 @@ function tighter(segment: TrackSegment, steps: number): TrackSegment {
   return { ...segment, radius }
 }
 
-function variants(track: VillageTrack): VillageTrack[] {
-  const swap = (index: number, segment: TrackSegment) => ({
+function swapped(
+  track: VillageTrack,
+  index: number,
+  segment: TrackSegment
+): VillageTrack {
+  return {
     ...track,
     segments: track.segments.map((each, at) => (at === index ? segment : each)),
-  })
+  }
+}
+
+function inserted(
+  track: VillageTrack,
+  index: number,
+  segments: TrackSegment[]
+): VillageTrack {
+  return {
+    ...track,
+    segments: [
+      ...track.segments.slice(0, index),
+      ...segments,
+      ...track.segments.slice(index + 1),
+    ],
+  }
+}
+
+function reverseStraights(track: VillageTrack): VillageTrack[] {
+  const count = track.segments.length
   return track.segments.flatMap((segment, index) => {
-    if (segment.kind !== 'curve') return []
-    const radii = [-1, 1].map((step) => swap(index, tighter(segment, step)))
+    const next = track.segments[(index + 1) % count]
+    const reverse =
+      segment.kind === 'curve' &&
+      next.kind === 'curve' &&
+      Math.sign(segment.turn) !== Math.sign(next.turn)
+    return reverse
+      ? [inserted(track, index, [segment, straightPiece(STRAIGHT_UNIT)])]
+      : []
+  })
+}
+
+function radiusChanges(track: VillageTrack): VillageTrack[] {
+  return track.segments.flatMap((segment, index) =>
+    segment.kind === 'curve'
+      ? [-1, 1].map((step) => swapped(track, index, tighter(segment, step)))
+      : []
+  )
+}
+
+function splits(track: VillageTrack): VillageTrack[] {
+  return track.segments.flatMap((segment, index) => {
     const half = Math.trunc(segment.turn / TURN_STEP / 2) * TURN_STEP
-    if (half === 0) return radii
-    const split = {
-      ...track,
-      segments: [
-        ...track.segments.slice(0, index),
+    if (segment.kind !== 'curve' || half === 0) return []
+    return [
+      inserted(track, index, [
         { ...segment, turn: half },
         straightPiece(STRAIGHT_UNIT),
         { ...segment, turn: segment.turn - half },
-        ...track.segments.slice(index + 1),
-      ],
-    }
-    return [...radii, split]
+      ]),
+    ]
   })
 }
 
 function closed(track: VillageTrack): VillageTrack | null {
+  const tries = [reverseStraights, radiusChanges, splits]
+  for (const each of [[track], ...tries.map((make) => make(track))]) {
+    const found = each.map((variant) => closePieces(variant)).find(Boolean)
+    if (found) return found
+  }
+  return null
+}
+
+function overflow(track: VillageTrack): number {
+  const { points } = trackPath(track)
+  const span = (values: number[]) => Math.max(...values) - Math.min(...values)
   return (
-    closePieces(track) ?? variants(track).map(closePieces).find(Boolean) ?? null
+    Math.max(0, span(points.map(({ x }) => x)) - GROUND.width) +
+    Math.max(0, span(points.map(({ y }) => y)) - GROUND.height)
+  )
+}
+
+function smaller(track: VillageTrack): VillageTrack | null {
+  const shorter = {
+    ...track,
+    segments: track.segments.map((segment) =>
+      segment.kind === 'straight'
+        ? {
+            ...segment,
+            length: Math.max(STRAIGHT_UNIT, snap(segment.length * SHRINK, 1)),
+          }
+        : segment
+    ),
+  }
+  const tighters = track.segments.flatMap((segment, index) =>
+    segment.kind === 'curve' &&
+    Math.abs(segment.turn) !== HALF_TURN &&
+    segment.radius > TRACK_RADII[0]
+      ? [swapped(track, index, tighter(segment, -1))]
+      : []
+  )
+  const closedOnes = [...tighters, shorter]
+    .map(
+      (each) =>
+        closePieces(each) ??
+        reverseStraights(each)
+          .map((variant) => closePieces(variant))
+          .find(Boolean) ??
+        null
+    )
+    .filter((each): each is VillageTrack => each !== null)
+  if (closedOnes.length === 0) return null
+  return closedOnes.reduce((best, each) =>
+    overflow(each) < overflow(best) ? each : best
   )
 }
 
@@ -193,17 +324,7 @@ function grounded(track: VillageTrack): VillageTrack | null {
   for (let shrink = 0; current && shrink < SHRINKS; shrink++) {
     const onGround = piecesOnGround(current)
     if (onGround) return onGround
-    current = closed({
-      ...current,
-      segments: current.segments.map((segment) =>
-        segment.kind === 'straight'
-          ? {
-              ...segment,
-              length: Math.max(STRAIGHT_UNIT, snap(segment.length * SHRINK, 1)),
-            }
-          : tighter(segment, -1)
-      ),
-    })
+    current = smaller(current)
   }
   return null
 }
@@ -245,8 +366,10 @@ function roundedRectangle(stroke: readonly MapPoint[]): VillageTrack | null {
 
 /**
  * Track pieces that build the loop a finger drew, as model railway track would: the drawing is split into straight
- * runs and turning runs, S-bends included; each turning run becomes a curve of one of a few radii turning a whole
- * number of steps, two of the widest with a straight between where the drawing turns wider still, the turns adding
+ * runs and turning runs, S-bends included, and turns the same way with only a short or slanting straight between
+ * them become one. Runs nearly level or upright run exactly so, others in whole steps. Each turning run becomes a
+ * curve of one of a few radii turning a whole number of steps, a half turn between two straights a half circle as
+ * wide as they are apart, two of the widest with a straight between where the drawing turns wider still, the turns adding
  * up to exactly one way round; each straight run a straight; and the straights are
  * lengthened or shortened between them so the loop closes. Where that can't close, a curve tries the next radius or
  * gains a short straight in its middle; failing that, the loop is a rounded rectangle over the drawing. It is centred
@@ -261,7 +384,7 @@ export default function fitPieces(
   const total = lengthsRound(stroke)[stroke.length]
   if (total < SHORTEST_LOOP || Math.abs(loopArea(stroke)) < SMALLEST_AREA)
     return null
-  const runs = strokeRuns(stroke)
+  const runs = mergeTurns(strokeRuns(stroke))
   if (!runs.some(({ kind }) => kind !== 'straight'))
     return roundedRectangle(stroke)
   const track = closed(assembled(pieces(runs)))

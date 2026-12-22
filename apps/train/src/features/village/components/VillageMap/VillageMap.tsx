@@ -33,6 +33,7 @@ import isMoving from '../../utils/isMoving'
 import litHouses from '../../utils/litHouses'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
 import { MOST_SIGN_BOOST } from '../../utils/signRoom'
+import trackFocus, { unionRect } from '../../utils/trackFocus'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
@@ -120,10 +121,14 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const visible = usePageVisible()
   const active = inView && visible
   const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
-  const focus = useMapFocus(
+  const measured = useMapFocus(
     focusGroup,
     geometry,
-    `${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
+    `${geometry.length}|${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
+  )
+  const focus = useMemo(
+    () => unionRect(measured, trackFocus(geometry, layout.zones)),
+    [measured, geometry, layout.zones]
   )
   const view =
     box.width > 0 && box.height > 0

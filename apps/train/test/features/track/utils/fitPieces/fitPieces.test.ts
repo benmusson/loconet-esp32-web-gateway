@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import fitPieces from '../../../../../src/features/track/utils/fitPieces'
 import { GROUND_MARGIN } from '../../../../../src/features/track/utils/keepOnGround'
+import { PIECE_SIDE_MARGIN } from '../../../../../src/features/track/utils/piecesOnGround'
 import segmentPoints from '../../../../../src/features/track/utils/segmentPoints'
 import trackPath from '../../../../../src/features/track/utils/trackPath'
 import {
@@ -49,10 +50,19 @@ function expectBuildable(track: VillageTrack | null): VillageTrack {
   for (const point of trackPath(built).points) {
     expect(point.y).toBeGreaterThanOrEqual(HORIZON + GROUND_MARGIN - 0.01)
     expect(point.y).toBeLessThanOrEqual(PLAN_HEIGHT - GROUND_MARGIN + 0.01)
-    expect(point.x).toBeGreaterThanOrEqual(GROUND_MARGIN - 0.01)
-    expect(point.x).toBeLessThanOrEqual(PLAN_WIDTH - GROUND_MARGIN + 0.01)
+    expect(point.x).toBeGreaterThanOrEqual(PIECE_SIDE_MARGIN - 0.01)
+    expect(point.x).toBeLessThanOrEqual(PLAN_WIDTH - PIECE_SIDE_MARGIN + 0.01)
   }
   return built
+}
+
+function headingsOf(track: VillageTrack): number[] {
+  let pose: TrackPose = track.start
+  return track.segments.map((segment) => {
+    const heading = ((Math.round(pose.heading) % 360) + 360) % 360
+    pose = segmentPoints(pose, segment).end
+    return heading
+  })
 }
 
 const curves = (track: VillageTrack) =>
@@ -99,6 +109,19 @@ describe('fitPieces', () => {
   it('builds the peanut from straights and curves that close, with S-bends into the waist', () => {
     const track = expectBuildable(fitPieces(peanut))
     expect(flips(track)).toBeGreaterThanOrEqual(2)
+    const headings = headingsOf(track)
+    const count = track.segments.length
+    const endLoop = track.segments.findIndex(
+      (segment, index) =>
+        segment.kind === 'curve' &&
+        Math.abs(segment.turn) === 180 &&
+        track.segments[(index + count - 1) % count].kind === 'straight' &&
+        track.segments[(index + 1) % count].kind === 'straight'
+    )
+    expect(endLoop).toBeGreaterThanOrEqual(0)
+    const runs = [(endLoop + count - 1) % count, (endLoop + 1) % count]
+    for (const run of runs) expect(headings[run] % 180).toBe(0)
+    expect(track.segments[endLoop]).toMatchObject({ kind: 'curve' })
     expect(
       track.segments.filter(({ kind }) => kind === 'straight').length
     ).toBeGreaterThanOrEqual(4)

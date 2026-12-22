@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackSegment } from '@loconet-web-gateway/api'
 
-/** The curve radii a drawn loop uses, tightest first, in map units: the tightest a little over a carriage long. */
-export const TRACK_RADII: readonly number[] = [35, 55, 80]
+/**
+ * The curve radii a drawn loop uses, tightest first, in map units: the tightest a little over a carriage long, the
+ * widest for an end loop across a wide layout.
+ */
+export const TRACK_RADII: readonly number[] = [35, 55, 80, 100, 120]
 
 /** The step curves turn in, in degrees: a sixth of a right angle, as sectional track comes. */
 export const TURN_STEP = 15

@@ -24,7 +24,12 @@ export function growPoint(origin: string): { x: number; y: number } {
   return { x, y }
 }
 
-function grown({ box, grow }: Board, scale: number): MapBox {
+/**
+ * A board's box once grown to a scale from the point it grows from.
+ * @param board The board.
+ * @param scale How much larger than usual it is drawn.
+ */
+export function grownBoard({ box, grow }: Board, scale: number): MapBox {
   const fixed = {
     x: box.x - box.halfWidth + grow.x * box.halfWidth * 2,
     y: box.y - box.halfHeight + grow.y * box.halfHeight * 2,
@@ -38,7 +43,7 @@ function grown({ box, grow }: Board, scale: number): MapBox {
 }
 
 const clash = (a: Board, b: Board, scale: number) =>
-  overlaps(grown(a, scale), grown(b, scale))
+  overlaps(grownBoard(a, scale), grownBoard(b, scale))
 
 function pairRoom(a: Board, b: Board): number {
   if (!clash(a, b, MOST_SIGN_BOOST)) return MOST_SIGN_BOOST
