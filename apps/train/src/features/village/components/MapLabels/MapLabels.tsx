@@ -30,41 +30,44 @@ export default function MapLabels({ zones, parts }: MapLabelsProps) {
   })
   return (
     <>
-      {zones.map(({ zone, number, label, scenery, current, next }, index) => {
-        const width = label.width + SIDES * label.scale
-        const height =
-          (zone.station ? SIGN_HEIGHT : PLAQUE_HEIGHT) * label.scale
-        const Sign = zone.station ? MapStationSign : MapPlaque
-        const box: MapBox = {
-          ...scenery.plaque,
-          halfWidth: width / 2,
-          halfHeight: height / 2,
-        }
-        return (
-          <div
-            key={number}
-            ref={(element) => {
-              parts.current[index] = { element, box }
-            }}
-            className="map-label"
-            data-kind={zone.station ? 'station' : 'plaque'}
-            style={{ left: scenery.plaque.x, top: scenery.plaque.y }}
-          >
+      {zones.map(
+        ({ zone, number, label, scenery, room, current, next }, index) => {
+          const width = label.width + SIDES * label.scale
+          const height =
+            (zone.station ? SIGN_HEIGHT : PLAQUE_HEIGHT) * label.scale
+          const Sign = zone.station ? MapStationSign : MapPlaque
+          const box: MapBox = {
+            ...scenery.plaque,
+            halfWidth: width / 2,
+            halfHeight: height / 2,
+          }
+          return (
             <div
-              className="map-label-lift"
-              style={{
-                left: -width / 2,
-                top: -height / 2,
-                width,
-                height,
-                transformOrigin: scenery.grow,
+              key={number}
+              ref={(element) => {
+                parts.current[index] = { element, box }
               }}
+              className="map-label"
+              data-kind={zone.station ? 'station' : 'plaque'}
+              style={{ left: scenery.plaque.x, top: scenery.plaque.y }}
             >
-              <Sign {...label} current={current} next={next} />
+              <div
+                className="map-label-lift"
+                style={{
+                  left: -width / 2,
+                  top: -height / 2,
+                  width,
+                  height,
+                  transformOrigin: scenery.grow,
+                  ['--map-sign-room' as string]: room,
+                }}
+              >
+                <Sign {...label} current={current} next={next} />
+              </div>
             </div>
-          </div>
-        )
-      })}
+          )
+        }
+      )}
     </>
   )
 }

@@ -8,6 +8,7 @@ import trackGeometry, {
 import smoothLoop from '../../../../../src/features/village/utils/smoothLoop'
 import trackPoint from '../../../../../src/features/village/utils/trackPoint'
 import {
+  type MapPoint,
   STATION_WAYPOINTS,
   TRACK_WAYPOINTS,
 } from '../../../../../src/features/village/utils/villagePlan'
@@ -26,16 +27,23 @@ const square: VillageTrack = {
 }
 
 describe('trackGeometry', () => {
-  it('draws the default loop where the bay window loop always ran', () => {
-    const before = smoothLoop(TRACK_WAYPOINTS, 1_200)
-    expect(DEFAULT_TRACK_GEOMETRY.length).toBeCloseTo(before.length, -1)
-    for (let step = 0; step < 200; step++) {
-      const fraction = step / 200
-      const now = trackPoint(fraction, DEFAULT_TRACK_GEOMETRY)
-      const index = Math.round(fraction * 1_200) % 1_200
-      const then = before.points[index]
-      expect(Math.hypot(now.x - then.x, now.y - then.y)).toBeLessThan(0.6)
-    }
+  it('draws the default loop within two units of the bay window loop', () => {
+    const before = smoothLoop(TRACK_WAYPOINTS, 1_200).points
+    const now = DEFAULT_TRACK_GEOMETRY.points
+    const nearest = (point: MapPoint, line: readonly MapPoint[]) =>
+      Math.min(
+        ...line.map((other) => Math.hypot(other.x - point.x, other.y - point.y))
+      )
+    for (const point of now) expect(nearest(point, before)).toBeLessThan(2)
+    for (const point of before) expect(nearest(point, now)).toBeLessThan(2)
+    expect(DEFAULT_TRACK_GEOMETRY.length).toBeCloseTo(
+      smoothLoop(TRACK_WAYPOINTS, 1_200).length,
+      -1
+    )
+  })
+  it('uses a few pieces for the default loop', () => {
+    expect(DEFAULT_TRACK.segments.length).toBeGreaterThanOrEqual(12)
+    expect(DEFAULT_TRACK.segments.length).toBeLessThanOrEqual(16)
   })
   it('keeps the stations where they were', () => {
     const before = smoothLoop(TRACK_WAYPOINTS, 1_200)

@@ -6,6 +6,7 @@ import {
   type VillageTrack,
 } from '@loconet-web-gateway/api'
 
+import keepOnGround from '../keepOnGround'
 import type { TrackJoint } from '../trackJoints'
 
 const clamp = (value: number, high: number) =>
@@ -13,7 +14,8 @@ const clamp = (value: number, high: number) =>
 
 const heading = (degrees: number) => ((Math.round(degrees) % 360) + 360) % 360
 
-const reach = (length: number) => clamp(length, VILLAGE_WIDTH)
+const reach = (length: number) =>
+  Math.min(VILLAGE_WIDTH, Math.max(0, Math.floor(length + 1e-6)))
 
 function place(joint: TrackJoint) {
   return {
@@ -24,8 +26,8 @@ function place(joint: TrackJoint) {
 }
 
 /**
- * The loop through joints as flex pieces from each joint to the next and from the last back to the first, rounded to
- * whole map units and degrees and kept on the map.
+ * The loop through joints as flex pieces from each joint to the next and from the last back to the first, kept on the
+ * ground of the plan and rounded to whole map units and degrees.
  * @param joints The joints in order, at least two.
  * @param zones Where the zones lie along the loop.
  */
@@ -33,8 +35,9 @@ export default function jointsTrack(
   joints: readonly TrackJoint[],
   zones: VillageTrack['zones'] = []
 ): VillageTrack {
-  const segments = joints.map((joint, index): TrackSegment => {
-    const next = joints[(index + 1) % joints.length]
+  const grounded = keepOnGround(joints)
+  const segments = grounded.map((joint, index): TrackSegment => {
+    const next = grounded[(index + 1) % grounded.length]
     return {
       kind: 'flex',
       length: 0,
@@ -45,5 +48,5 @@ export default function jointsTrack(
       end_handle: reach(next.before),
     }
   })
-  return { start: place(joints[0]), segments, zones }
+  return { start: place(grounded[0]), segments, zones }
 }

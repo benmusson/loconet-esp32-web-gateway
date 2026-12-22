@@ -32,6 +32,7 @@ import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
 import litHouses from '../../utils/litHouses'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
+import { MOST_SIGN_BOOST } from '../../utils/signRoom'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
@@ -59,7 +60,6 @@ const SMALL_SCREEN = '(max-width: 699px)'
 const HIGH_ON_SMALL_SCREEN = 0.3
 const LEGIBLE_SIGN_PX = 12
 const SIGN_LETTERS_PX = 13
-const MOST_SIGN_BOOST = 2.4
 
 function signBoost(rig: CameraRig | null): number {
   if (!rig) return 1

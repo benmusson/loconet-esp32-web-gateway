@@ -10,6 +10,7 @@ import {
   pinchCamera,
   toWorld,
 } from '../../../village/utils/editorCamera'
+import gestureTap from '../../../village/utils/gestureTap'
 import type { MapPoint } from '../../../village/utils/villagePlan'
 
 /** What a finger on the track tab can do: draw a new loop, tap the loop to pick a spot, or edit what is there. */
@@ -88,12 +89,15 @@ export default function useTrackGestures<Hit>({
         initial,
         movement: [dx, dy],
         tap,
+        down,
         pinching,
         memo,
       }) => {
         if (tap) {
           const spot = world(local(xy))
-          onTap(spot, mode === 'draw' ? null : hitAt(spot, reach()))
+          if (gestureTap({ tap, down })) {
+            onTap(spot, mode === 'draw' ? null : hitAt(spot, reach()))
+          }
           return { kind: 'done' }
         }
         const drag: Drag<Hit> =

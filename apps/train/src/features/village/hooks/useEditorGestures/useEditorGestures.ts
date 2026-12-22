@@ -12,6 +12,7 @@ import {
   pinchCamera,
   toWorld,
 } from '../../utils/editorCamera'
+import gestureTap from '../../utils/gestureTap'
 import { PLAN_HEIGHT, PLAN_WIDTH } from '../../utils/villagePlan'
 
 /** A building on its way somewhere under a finger. */
@@ -138,13 +139,14 @@ export default function useEditorGestures({
         initial,
         movement: [dx, dy],
         tap,
+        down,
         pinching,
         memo,
       }) => {
         const point = local(xy)
         if (tap) {
           letGo()
-          if (last) onTap(touched(point)?.id ?? null)
+          if (gestureTap({ tap, down })) onTap(touched(point)?.id ?? null)
           return { kind: 'done' }
         }
         const drag: Drag =

@@ -28,8 +28,9 @@ export interface TrackLayerProps {
   scale: number
 }
 
-const JOINT_PX = 7
-const HANDLE_PX = 5
+const JOINT_PX = 4
+const PICKED_PX = 8
+const HANDLE_PX = 6
 const TICK_PX = 9
 const ARROW_PX = 16
 
@@ -73,7 +74,8 @@ function Arrow({
 
 /**
  * What the track tab draws over the map: the line being drawn, the loop to tap while picking where the train started
- * with the way it went, where each zone begins, and the joints with the picked one's handles.
+ * with the way it went, where each zone begins, and the joints as small dots with the picked one larger and its
+ * handles. A finger takes hold of them from further away than they are drawn.
  */
 export default function TrackLayer({
   geometry,
@@ -109,7 +111,7 @@ export default function TrackLayer({
             data-selected={index === selected || undefined}
             cx={joint.x}
             cy={joint.y}
-            r={JOINT_PX / scale}
+            r={(index === selected ? PICKED_PX : JOINT_PX) / scale}
           />
         ))}
       {picked && !stroke && !picking && (

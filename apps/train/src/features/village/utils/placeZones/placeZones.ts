@@ -5,6 +5,7 @@ import numberedZones from '../../../../utils/numberedZones'
 import buildingFor, { type BuildingKind } from '../buildingFor'
 import labelSize, { type LabelSize } from '../labelSize'
 import type { MapBox } from '../mapBox'
+import signRoom, { growPoint, MOST_SIGN_BOOST } from '../signRoom'
 import type { TrackGeometry } from '../trackPoint'
 import zoneScenery, { type ZoneScenery } from '../zoneScenery'
 import zoneSpan, { type ZoneSpan } from '../zoneSpan'
@@ -16,6 +17,7 @@ export interface ZoneLayout {
   span: ZoneSpan
   label: LabelSize
   scenery: ZoneScenery
+  room: number
 }
 
 export interface PlacedZones {
@@ -25,7 +27,7 @@ export interface PlacedZones {
 
 /**
  * Where each zone's stretch, name, building and platform go, stations first so they get the best spots, clear of
- * what already stands.
+ * what already stands, and how large each station board may grow before it lands on another.
  * @param zones The zones, in order.
  * @param geometry The track's shape.
  * @param labelScale How much larger than usual names are drawn.
@@ -54,7 +56,22 @@ export default function placeZones(
     taken.push(...scenery.taken)
     kept.push(...scenery.keepClear)
     const kind = buildingFor(zone.name, number, zone.station)
-    return { zone, number, kind, span, label, scenery }
+    return { zone, number, kind, span, label, scenery, room: MOST_SIGN_BOOST }
   })
-  return { zones: placed.sort((a, b) => a.number - b.number), taken }
+  const stations = placed.filter(({ zone }) => zone.station)
+  const rooms = signRoom(
+    stations.map(({ label, scenery }) => ({
+      box: {
+        ...scenery.plaque,
+        halfWidth: label.width / 2,
+        halfHeight: label.height / 2,
+      },
+      grow: growPoint(scenery.grow),
+    }))
+  )
+  const roomed = placed.map((layout) => {
+    const at = stations.indexOf(layout)
+    return at < 0 ? layout : { ...layout, room: rooms[at] }
+  })
+  return { zones: roomed.sort((a, b) => a.number - b.number), taken }
 }

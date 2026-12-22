@@ -17,7 +17,7 @@ interface Shape {
 }
 
 const SAMPLES = 1_200
-const SECOND_STATION_JOINT = 5
+const SECOND_STATION_JOINT = 2
 
 const degrees = (radians: number) => (radians * 180) / Math.PI
 

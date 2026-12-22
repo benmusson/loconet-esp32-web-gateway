@@ -28,8 +28,15 @@ describe('placementPenalty', () => {
     expect(crowded).toBeGreaterThan(onRails)
     expect(onRails).toBeGreaterThan(0)
   })
-  it('counts a building in the sky', () => {
-    const placement = { label: box(400, 200), building: box(400, 30), rest: [] }
-    expect(placementPenalty(placement, DEFAULT_TRACK_GEOMETRY, [])).toBe(1)
+  it('counts anything in the sky as worse than landing on what is placed', () => {
+    const sky = { label: box(400, 200), building: box(400, 30), rest: [] }
+    const crowded = { label: box(400, 200), building: box(400, 250), rest: [] }
+    const penalty = (placement: typeof sky, taken: ReturnType<typeof box>[]) =>
+      placementPenalty(placement, DEFAULT_TRACK_GEOMETRY, taken)
+    expect(penalty(sky, [])).toBe(33)
+    expect(
+      penalty({ ...sky, building: box(400, 250), label: box(400, 30) }, [])
+    ).toBe(32)
+    expect(penalty(crowded, [box(400, 250)])).toBeLessThan(penalty(sky, []))
   })
 })
