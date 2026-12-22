@@ -4,3 +4,4 @@ dependencies:
     git: https://github.com/benmusson/loconet-esp32.git
     version: v0.1.0
   espressif/esp_websocket_client: "^1.4.0"
+  espressif/mdns: "^1.8.0"

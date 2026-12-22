@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 36b69042fbc046cbac639b14681927da8c6d30b8fb32471e683a4277e91bb993 */
+/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
 
 #include "api_types.h"
 
@@ -2161,6 +2161,48 @@ cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *const value) {
     ApiLightsEffect item;
     while (value->next && value->next(value->context, &item)) {
         cJSON_AddItemToArray(array, api_lights_effect_to_json(&item));
+    }
+    return array;
+}
+
+static const ApiCodecField api_lights_controller_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsController, name),
+    },
+    {
+        .name = "hostname",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsController, hostname),
+    },
+    {
+        .name = "ip",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsController, ip),
+    },
+    {
+        .name = "port",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiLightsController, port),
+    },
+};
+
+static const ApiCodecType api_lights_controller_codec = {
+    .fields = api_lights_controller_fields,
+    .field_count = sizeof(api_lights_controller_fields) / sizeof(api_lights_controller_fields[0]),
+    .size = sizeof(ApiLightsController),
+};
+
+cJSON *api_lights_controller_to_json(const ApiLightsController *const value) {
+    return api_codec_encode(&api_lights_controller_codec, value);
+}
+
+cJSON *api_lights_controller_list_to_json(const ApiLightsControllerList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiLightsController item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_lights_controller_to_json(&item));
     }
     return array;
 }

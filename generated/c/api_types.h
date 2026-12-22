@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 36b69042fbc046cbac639b14681927da8c6d30b8fb32471e683a4277e91bb993 */
+/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -801,6 +801,27 @@ typedef struct ApiLightsEffectList {
 } ApiLightsEffectList;
 
 cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *value);
+
+/** @brief A WLED controller found on the network. */
+typedef struct ApiLightsController {
+    /** @brief The name the controller gives itself on the network. */
+    char name[64];
+    /** @brief Its mDNS host name, such as wled-village.local. */
+    char hostname[64];
+    /** @brief Its IPv4 address. */
+    char ip[16];
+    uint16_t port;
+} ApiLightsController;
+
+cJSON *api_lights_controller_to_json(const ApiLightsController *value);
+
+/** @brief ApiLightsController items, encoded one at a time: @c next fills in each and returns false after the last. */
+typedef struct ApiLightsControllerList {
+    void *context;
+    bool (*next)(void *context, ApiLightsController *out);
+} ApiLightsControllerList;
+
+cJSON *api_lights_controller_list_to_json(const ApiLightsControllerList *value);
 
 /** @brief The WLED board that drives the LEDs. */
 typedef struct ApiLightsWled {

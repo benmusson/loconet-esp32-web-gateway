@@ -1034,14 +1034,14 @@
         }
       }
     },
-    "/api/lights/houses/{building}": {
+    "/api/lights/buildings/{building}": {
       "put": {
         "tags": [
           "lights"
         ],
         "summary": "Switch one building’s lights on or off",
         "description": "The building is one with lights in the village layout, by its id.",
-        "operationId": "switchHouse",
+        "operationId": "switchBuilding",
         "parameters": [
           {
             "name": "building",
@@ -1103,9 +1103,9 @@
         "tags": [
           "lights"
         ],
-        "summary": "Flash one house for 3 s",
-        "description": "The house blinks white, whether or not it is on, then goes back to how it was.",
-        "operationId": "findHouse",
+        "summary": "Flash one building’s lights for 3 s",
+        "description": "The building’s lights blink white, whether or not they are on, then go back to how they were.",
+        "operationId": "findBuilding",
         "parameters": [
           {
             "name": "building",
@@ -1179,6 +1179,32 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/LightsEffect"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lights/discover": {
+      "get": {
+        "tags": [
+          "lights"
+        ],
+        "summary": "The WLED controllers on the network",
+        "description": "Asks the network for WLED controllers over mDNS (_wled._tcp) and waits up to 2 s for answers. At most 8.",
+        "operationId": "discoverLights",
+        "responses": {
+          "200": {
+            "description": "Controllers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LightsController"
                   }
                 }
               }
@@ -3745,6 +3771,38 @@
         "properties": {
           "on": {
             "type": "boolean"
+          }
+        }
+      },
+      "LightsController": {
+        "description": "A WLED controller found on the network.",
+        "type": "object",
+        "required": [
+          "name",
+          "hostname",
+          "ip",
+          "port"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 63,
+            "description": "The name the controller gives itself on the network.",
+            "type": "string"
+          },
+          "hostname": {
+            "maxLength": 63,
+            "description": "Its mDNS host name, such as wled-village.local.",
+            "type": "string"
+          },
+          "ip": {
+            "maxLength": 15,
+            "description": "Its IPv4 address.",
+            "type": "string"
+          },
+          "port": {
+            "minimum": 1,
+            "maximum": 65535,
+            "type": "integer"
           }
         }
       },

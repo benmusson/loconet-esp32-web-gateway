@@ -5,6 +5,7 @@
 #include "api_reply.h"
 #include "api_routes.h"
 #include "gateway_lights.h"
+#include "lights_discover.h"
 
 #define API_LIGHTS_NO_HOUSE "No building with lights has that id"
 
@@ -25,15 +26,15 @@ esp_err_t api_switch_lights(httpd_req_t *const req, const ApiLightsSwitch *const
     return api_switch_lights_ok(req, &status);
 }
 
-esp_err_t api_switch_house(httpd_req_t *const req, const uint16_t building, const ApiLightsSwitch *const body) {
+esp_err_t api_switch_building(httpd_req_t *const req, const uint16_t building, const ApiLightsSwitch *const body) {
     ApiLightsStatus status;
     if (!gateway_lights_switch_house(building, body->on, &status)) {
         return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
     }
-    return api_switch_house_ok(req, &status);
+    return api_switch_building_ok(req, &status);
 }
 
-esp_err_t api_find_house(httpd_req_t *const req, const uint16_t building) {
+esp_err_t api_find_building(httpd_req_t *const req, const uint16_t building) {
     ApiLightsStatus status;
     switch (gateway_lights_find(building, &status)) {
     case LIGHTS_FIND_NO_HOUSE:
@@ -41,7 +42,7 @@ esp_err_t api_find_house(httpd_req_t *const req, const uint16_t building) {
     case LIGHTS_FIND_NOT_CONNECTED:
         return api_reply_conflict(req, "The lights board isn't connected");
     default:
-        return api_find_house_accepted(req, &status);
+        return api_find_building_accepted(req, &status);
     }
 }
 
@@ -57,6 +58,29 @@ esp_err_t api_list_lights_effects(httpd_req_t *const req) {
     const ApiLightsEffectList list = {.context = &walk, .next = api_lights_next_effect};
     const esp_err_t result = api_list_lights_effects_ok(req, &list);
     free(effects);
+    return result;
+}
+
+typedef struct ApiLightsFound {
+    ApiLightsController controllers[LIGHTS_DISCOVER_LIMIT];
+    size_t count;
+    size_t next;
+} ApiLightsFound;
+
+static bool api_lights_next_controller(void *const context, ApiLightsController *const out) {
+    ApiLightsFound *const found = context;
+    if (found->next >= found->count) return false;
+    *out = found->controllers[found->next++];
+    return true;
+}
+
+esp_err_t api_discover_lights(httpd_req_t *const req) {
+    ApiLightsFound *const found = calloc(1, sizeof(ApiLightsFound));
+    if (!found) return api_reply_no_memory(req);
+    found->count = lights_discover(found->controllers, LIGHTS_DISCOVER_LIMIT);
+    const ApiLightsControllerList list = {.context = found, .next = api_lights_next_controller};
+    const esp_err_t result = api_discover_lights_ok(req, &list);
+    free(found);
     return result;
 }
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 36b69042fbc046cbac639b14681927da8c6d30b8fb32471e683a4277e91bb993 */
+/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
 
 /** Where each operation is sent, by operationId. */
 export const operations = {
@@ -100,17 +100,21 @@ export const operations = {
     method: 'PUT',
     path: '/api/lights',
   },
-  switchHouse: {
+  switchBuilding: {
     method: 'PUT',
-    path: '/api/lights/houses/{building}',
+    path: '/api/lights/buildings/{building}',
   },
-  findHouse: {
+  findBuilding: {
     method: 'POST',
     path: '/api/lights/find/{building}',
   },
   listLightsEffects: {
     method: 'GET',
     path: '/api/lights/effects',
+  },
+  discoverLights: {
+    method: 'GET',
+    path: '/api/lights/discover',
   },
   getLightsSettings: {
     method: 'GET',

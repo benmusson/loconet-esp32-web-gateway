@@ -124,3 +124,23 @@ export const LightsSwitch = Type.Object(
   { $id: 'LightsSwitch' }
 )
 export type LightsSwitch = Static<typeof LightsSwitch>
+
+export const LightsController = Type.Object(
+  {
+    name: Type.String({
+      maxLength: 63,
+      description: 'The name the controller gives itself on the network.',
+    }),
+    hostname: Type.String({
+      maxLength: 63,
+      description: 'Its mDNS host name, such as wled-village.local.',
+    }),
+    ip: Type.String({ maxLength: 15, description: 'Its IPv4 address.' }),
+    port: Type.Integer({ minimum: 1, maximum: 65535 }),
+  },
+  {
+    $id: 'LightsController',
+    description: 'A WLED controller found on the network.',
+  }
+)
+export type LightsController = Static<typeof LightsController>

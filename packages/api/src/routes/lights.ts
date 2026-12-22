@@ -4,6 +4,7 @@ import { Type } from '@sinclair/typebox'
 
 import {
   LightsConfig,
+  LightsController,
   LightsEffect,
   LightsSettings,
   LightsStatus,
@@ -33,8 +34,8 @@ export const lightsRoutes = defineRoutes('lights', [
   },
   {
     method: 'put',
-    path: '/api/lights/houses/{building}',
-    operationId: 'switchHouse',
+    path: '/api/lights/buildings/{building}',
+    operationId: 'switchBuilding',
     summary: 'Switch one building’s lights on or off',
     description:
       'The building is one with lights in the village layout, by its id.',
@@ -49,10 +50,10 @@ export const lightsRoutes = defineRoutes('lights', [
   {
     method: 'post',
     path: '/api/lights/find/{building}',
-    operationId: 'findHouse',
-    summary: 'Flash one house for 3 s',
+    operationId: 'findBuilding',
+    summary: 'Flash one building’s lights for 3 s',
     description:
-      'The house blinks white, whether or not it is on, then goes back to how it was.',
+      'The building’s lights blink white, whether or not they are on, then go back to how they were.',
     params: { building: BuildingId },
     responses: {
       202: json('Flashing', LightsStatus),
@@ -70,6 +71,17 @@ export const lightsRoutes = defineRoutes('lights', [
       'Read from the board when the gateway connects. Empty until it has connected once.',
     responses: {
       200: json('Effects', Type.Array(LightsEffect)),
+    },
+  },
+  {
+    method: 'get',
+    path: '/api/lights/discover',
+    operationId: 'discoverLights',
+    summary: 'The WLED controllers on the network',
+    description:
+      'Asks the network for WLED controllers over mDNS (_wled._tcp) and waits up to 2 s for answers. At most 8.',
+    responses: {
+      200: json('Controllers', Type.Array(LightsController, { maxItems: 8 })),
     },
   },
   {
