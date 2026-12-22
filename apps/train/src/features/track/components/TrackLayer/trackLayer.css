@@ -62,3 +62,37 @@
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+
+.track-piece {
+  fill: none;
+  stroke: var(--map-gold);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-piece[data-refused] {
+  animation: track-piece-shake 0.4s ease-in-out;
+}
+
+@keyframes track-piece-shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-piece[data-refused] {
+    animation: none;
+  }
+}

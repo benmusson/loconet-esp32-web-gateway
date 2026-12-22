@@ -17,9 +17,16 @@ export interface TrackStartMark {
   reverse: boolean
 }
 
+/** The piece picked on a loop of pieces, and how many times a change to it has been refused. */
+export interface PickedPiece {
+  points: readonly MapPoint[]
+  refused: number
+}
+
 export interface TrackLayerProps {
   geometry: TrackGeometry
   joints: readonly TrackJoint[]
+  piece: PickedPiece | null
   selected: number | null
   zones: readonly TrackZone[]
   stroke: readonly MapPoint[] | null
@@ -74,12 +81,14 @@ function Arrow({
 
 /**
  * What the track tab draws over the map: the line being drawn, the loop to tap while picking where the train started
- * with the way it went, where each zone begins, and the joints as small dots with the picked one larger and its
- * handles. A finger takes hold of them from further away than they are drawn.
+ * with the way it went, where each zone begins, the piece picked on a loop of pieces, shaking when a change to it is
+ * refused, and the joints as small dots with the picked one larger and its handles. A finger takes hold of them from
+ * further away than they are drawn.
  */
 export default function TrackLayer({
   geometry,
   joints,
+  piece,
   selected,
   zones,
   stroke,
@@ -98,6 +107,14 @@ export default function TrackLayer({
           size={TICK_PX / scale}
         />
       ))}
+      {piece && !stroke && !picking && (
+        <polyline
+          key={piece.refused}
+          className="track-piece"
+          data-refused={piece.refused > 0 || undefined}
+          points={points(piece.points)}
+        />
+      )}
       {start && (
         <Arrow mark={start} geometry={geometry} size={ARROW_PX / scale} />
       )}
@@ -114,30 +131,29 @@ export default function TrackLayer({
             r={(index === selected ? PICKED_PX : JOINT_PX) / scale}
           />
         ))}
-      {picked && !stroke && !picking && (
-        <>
-          {(['before', 'after'] as const).map((side) => {
-            const handle = handlePoint(picked, side)
-            return (
-              <g key={side}>
-                <line
-                  className="track-handle-line"
-                  x1={picked.x}
-                  y1={picked.y}
-                  x2={handle.x}
-                  y2={handle.y}
-                />
-                <circle
-                  className="track-handle"
-                  cx={handle.x}
-                  cy={handle.y}
-                  r={HANDLE_PX / scale}
-                />
-              </g>
-            )
-          })}
-        </>
-      )}
+      {picked &&
+        !stroke &&
+        !picking &&
+        (['before', 'after'] as const).map((side) => {
+          const handle = handlePoint(picked, side)
+          return (
+            <g key={side}>
+              <line
+                className="track-handle-line"
+                x1={picked.x}
+                y1={picked.y}
+                x2={handle.x}
+                y2={handle.y}
+              />
+              <circle
+                className="track-handle"
+                cx={handle.x}
+                cy={handle.y}
+                r={HANDLE_PX / scale}
+              />
+            </g>
+          )
+        })}
     </g>
   )
 }

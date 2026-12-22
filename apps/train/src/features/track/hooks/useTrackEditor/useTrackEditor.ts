@@ -5,11 +5,14 @@ import { useMemo, useState } from 'react'
 import type { VillageDraft } from '../../../village/hooks/useVillageDraft'
 import type { TrackGeometry } from '../../../village/utils/trackPoint'
 import type { MapPoint } from '../../../village/utils/villagePlan'
+import editPiece, { type PieceChange } from '../../utils/editPiece'
+import isPieceLoop from '../../utils/isPieceLoop'
 import jointsTrack from '../../utils/jointsTrack'
 import moveHandle from '../../utils/moveHandle'
 import moveJoint from '../../utils/moveJoint'
 import nearestFraction from '../../utils/nearestFraction'
 import nudgeStart from '../../utils/nudgeStart'
+import reversePieces from '../../utils/reversePieces'
 import type { TrackHit } from '../../utils/trackHit'
 import trackJoints, { type TrackJoint } from '../../utils/trackJoints'
 
@@ -24,14 +27,21 @@ export interface TrackEditor {
     geometry: TrackGeometry
   ) => void
   change: (joints: readonly TrackJoint[]) => void
-  learn: (joints: readonly TrackJoint[], zones: TrackZone[]) => void
+  replace: (track: VillageTrack) => void
+  changePiece: (index: number, change: PieceChange) => boolean
+  learn: (
+    joints: readonly TrackJoint[],
+    zones: TrackZone[],
+    reverse: boolean
+  ) => void
 }
 
 const NO_JOINTS: TrackJoint[] = []
 
 /**
- * The loop to edit on the map, saved with the village as it changes. A joint, handle or zone start being dragged
- * moves on the map as the finger goes and saves when it is let go.
+ * The loop to edit on the map, saved with the village as it changes. A loop of flex track is edited by its joints; a
+ * loop of pieces piece by piece, closing again after each change. A joint, handle or zone start being dragged moves
+ * on the map as the finger goes and saves when it is let go.
  * @param draft The village layout being edited.
  */
 export default function useTrackEditor(draft: VillageDraft): TrackEditor {
@@ -39,7 +49,7 @@ export default function useTrackEditor(draft: VillageDraft): TrackEditor {
   const saved = draft.value?.track ?? null
   const track = moving ?? saved
   const joints = useMemo(
-    () => (track ? trackJoints(track) : NO_JOINTS),
+    () => (track && !isPieceLoop(track) ? trackJoints(track) : NO_JOINTS),
     [track]
   )
   const save = (next: VillageTrack) => {
@@ -75,6 +85,16 @@ export default function useTrackEditor(draft: VillageDraft): TrackEditor {
     change: (next) => {
       if (track) save(jointsTrack(next, track.zones))
     },
-    learn: (next, zones) => save(jointsTrack(next, zones)),
+    replace: (next) => save({ ...next, zones: track?.zones ?? [] }),
+    changePiece: (index, change) => {
+      const next = track && editPiece(track, index, change)
+      if (next) save(next)
+      return Boolean(next)
+    },
+    learn: (next, zones, reverse) => {
+      if (!track) return
+      if (!isPieceLoop(track)) return save(jointsTrack(next, zones))
+      save({ ...(reverse ? reversePieces(track) : track), zones })
+    },
   }
 }

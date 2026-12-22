@@ -1,21 +1,27 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { Button } from '@loconet-web-gateway/ui'
 import { useMemo, useState } from 'react'
 
 import type {
   EditorTab,
   EditorTabInput,
 } from '../../../village/utils/editorTab'
+import trackPoint from '../../../village/utils/trackPoint'
 import type { MapPoint } from '../../../village/utils/villagePlan'
 import JointSheet from '../../components/JointSheet'
 import LearnSheet, { type LearnStep } from '../../components/LearnSheet'
+import PieceSheet from '../../components/PieceSheet'
 import TrackLayer from '../../components/TrackLayer'
-import alignLoop from '../../utils/alignLoop'
-import fitStroke from '../../utils/fitStroke'
+import TrackTools from '../../components/TrackTools'
+import type { PieceChange } from '../../utils/editPiece'
+import fitPieces from '../../utils/fitPieces'
+import isPieceLoop from '../../utils/isPieceLoop'
 import learnedLoop from '../../utils/learnedLoop'
 import learnedPreview, { type LearnedStart } from '../../utils/learnedPreview'
+import loopArea from '../../utils/loopArea'
 import nearestFraction from '../../utils/nearestFraction'
+import pieceAt from '../../utils/pieceAt'
+import piecePoints from '../../utils/piecePoints'
 import removeJoint, { FEWEST_JOINTS } from '../../utils/removeJoint'
 import splitSpan from '../../utils/splitSpan'
 import straightenSpan from '../../utils/straightenSpan'
@@ -34,11 +40,14 @@ type Mode = 'edit' | 'draw' | 'learn'
 
 const SMALL = 0
 const PICK_REACH = 30
+const REACH_PX = 22
 
 /**
- * The layout editor's track tab. Draw takes a loop drawn with one finger and fits a smooth one to it; a tap picks a
- * joint, which drags to move and whose handles change the bend, and whose sheet adds, straightens or removes; where
- * zones were learned, their starts drag along the loop. Learn runs the train round twice, then the user taps where it
+ * The layout editor's track tab. Draw builds a loop of straight and curved pieces from one drawn with a finger; a tap
+ * picks a piece, whose sheet makes it longer, shorter, wider, tighter, turn more or less, or removes it, the loop
+ * closing again each time or the piece shaking when it can't. The default loop of flex track is edited by its joints
+ * instead: a tap picks one, which drags to move and whose handles change the bend, and whose sheet adds, straightens
+ * or removes. Where zones were learned, their starts drag along the loop. Learn runs the train round twice, then the user taps where it
  * started, checks the way it went and saves the sections as places along the loop. Every change saves as it is made.
  * @param input The editor's map, camera and village, the zones and how to change them.
  */
@@ -64,6 +73,9 @@ export default function useTrackTab({
   const [detent, setDetent] = useState(SMALL)
   const [start, setStart] = useState<LearnedStart | null>(null)
   const [saved, setSaved] = useState(false)
+  const [piece, setPiece] = useState<number | null>(null)
+  const [refused, setRefused] = useState(0)
+  const pieces = editor.track !== null && isPieceLoop(editor.track)
   const learn = learning.learn
   const loop = useMemo(
     () => (learn?.state === 'done' ? learnedLoop(learn, zones) : null),
@@ -80,8 +92,13 @@ export default function useTrackTab({
   const picking = mode === 'learn' && (step === 'pick' || step === 'confirm')
   const preview =
     loop && start ? learnedPreview(loop, editor.joints, start) : null
-  const joint = active && mode === 'edit' ? selected : null
-  const sheetOpen = active && (mode === 'learn' || joint !== null)
+  const joint = active && mode === 'edit' && !pieces ? selected : null
+  const picked =
+    active && mode === 'edit' && pieces && editor.track ? piece : null
+  const pickedSegment =
+    picked === null ? null : (editor.track?.segments[picked] ?? null)
+  const sheetOpen =
+    active && (mode === 'learn' || joint !== null || pickedSegment !== null)
   const covered = sheetOpen ? bars.sheet[detent] : bars.bottom
 
   const endLearning = () => {
@@ -99,14 +116,26 @@ export default function useTrackTab({
   }
   const finishStroke = (points: MapPoint[]) => {
     setStroke(null)
-    const fitted = fitStroke(points)
+    const sameWay =
+      Math.sign(loopArea(points)) === Math.sign(loopArea(geometry.points))
+    const fitted = fitPieces(sameWay ? points : [...points].reverse())
     if (!fitted) {
       say('Draw a bigger loop, all the way round.')
       return
     }
-    editor.change(alignLoop(fitted, geometry))
+    editor.replace(fitted)
+    setPiece(null)
     setMode('edit')
-    say('Drag a joint to fine-tune the loop.')
+    say('Tap a piece to change it.')
+  }
+  const changePiece = (change: PieceChange) => {
+    if (picked === null) return
+    if (!editor.changePiece(picked, change)) {
+      setRefused((count) => count + 1)
+      say('That change won’t close the loop.')
+    } else if (change === 'remove') {
+      setPiece(null)
+    }
   }
 
   useTrackGestures<TrackHit>({
@@ -120,7 +149,7 @@ export default function useTrackTab({
         ? trackHit(
             {
               joints: editor.joints,
-              selected,
+              selected: pieces ? null : selected,
               zones: editor.track?.zones ?? [],
               geometry,
             },
@@ -138,6 +167,12 @@ export default function useTrackTab({
         return
       }
       if (mode !== 'edit') return
+      if (pieces) {
+        setRefused(0)
+        setPiece(pieceAt(geometry, point, REACH_PX / camera.scale))
+        if (piece === null) setDetent(SMALL)
+        return
+      }
       setSelected(hit?.kind === 'joint' ? hit.index : null)
       if (hit?.kind === 'joint' && selected === null) setDetent(SMALL)
     },
@@ -152,10 +187,21 @@ export default function useTrackTab({
   })
 
   const change = (next: typeof editor.joints) => editor.change(next)
+  const pieceEnds = geometry.marks.map((mark) => ({
+    ...trackPoint(mark, geometry),
+    heading: 0,
+    before: 0,
+    after: 0,
+  }))
   const overlay = active && (
     <TrackLayer
       geometry={geometry}
-      joints={editor.joints}
+      joints={pieces ? pieceEnds : editor.joints}
+      piece={
+        picked === null
+          ? null
+          : { points: piecePoints(geometry, picked), refused }
+      }
       selected={joint}
       zones={preview?.shown ?? editor.track?.zones ?? []}
       stroke={stroke}
@@ -164,47 +210,27 @@ export default function useTrackTab({
       scale={camera.scale}
     />
   )
-  const tools =
-    mode === 'draw' ? (
-      <Button
-        variant="secondary"
-        size="lg"
-        icon="x"
-        onClick={() => {
-          setStroke(null)
-          setMode('edit')
-        }}
-      >
-        Cancel
-      </Button>
-    ) : (
-      <>
-        <Button
-          variant="secondary"
-          size="lg"
-          icon="pencil"
-          onClick={() => {
-            setSelected(null)
-            setMode('draw')
-            say('Draw the loop with one finger.')
-          }}
-        >
-          Draw
-        </Button>
-        <Button
-          variant="primary"
-          size="lg"
-          icon="route"
-          onClick={() => {
-            setSelected(null)
-            setDetent(SMALL)
-            setMode('learn')
-          }}
-        >
-          Learn
-        </Button>
-      </>
-    )
+  const tools = (
+    <TrackTools
+      drawing={mode === 'draw'}
+      onCancel={() => {
+        setStroke(null)
+        setMode('edit')
+      }}
+      onDraw={() => {
+        setSelected(null)
+        setPiece(null)
+        setMode('draw')
+        say('Draw the loop with one finger.')
+      }}
+      onLearn={() => {
+        setSelected(null)
+        setPiece(null)
+        setDetent(SMALL)
+        setMode('learn')
+      }}
+    />
+  )
   const learnSheet = (
     <LearnSheet
       learning={{ ...learning, start: startLearning }}
@@ -219,11 +245,22 @@ export default function useTrackTab({
       }
       onSave={() => {
         if (!loop || !preview) return
-        editor.learn(preview.joints, preview.zones)
+        editor.learn(preview.joints, preview.zones, start?.reverse ?? false)
         onZones(loop.zones)
         setSaved(true)
       }}
       onDone={endLearning}
+    />
+  )
+  const pieceSheet = picked !== null && pickedSegment && (
+    <PieceSheet
+      segment={pickedSegment}
+      detents={bars.sheet}
+      detent={detent}
+      container={container}
+      onDetentChange={setDetent}
+      onChange={changePiece}
+      onDone={() => setPiece(null)}
     />
   )
   const jointSheet = joint !== null && (
@@ -252,6 +289,6 @@ export default function useTrackTab({
     covered,
     overlay,
     tools: sheetOpen ? null : tools,
-    sheet: active && (mode === 'learn' ? learnSheet : jointSheet),
+    sheet: active && (mode === 'learn' ? learnSheet : pieceSheet || jointSheet),
   }
 }

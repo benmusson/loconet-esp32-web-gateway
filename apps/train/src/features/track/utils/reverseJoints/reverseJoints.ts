@@ -9,6 +9,7 @@ import type { TrackJoint } from '../trackJoints'
 export default function reverseJoints(
   joints: readonly TrackJoint[]
 ): TrackJoint[] {
+  if (joints.length === 0) return []
   const [first, ...rest] = joints
   return [first, ...rest.reverse()].map((joint) => ({
     ...joint,
