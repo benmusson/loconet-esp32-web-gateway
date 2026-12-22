@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
-import { useState } from 'react'
+import { ActionRow, List } from '@loconet-web-gateway/ui'
+import { useRef, useState } from 'react'
 
 import RowIcon from '../../../../components/RowIcon'
 import downloadBackup from '../../../backup/utils/downloadBackup'
@@ -21,6 +21,7 @@ export default function BackupGroup({ saved, onRestored }: BackupGroupProps) {
   const [backup, setBackup] = useState<BackupResult | null>(null)
   const [restored, setRestored] = useState(false)
   const [asking, setAsking] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
 
   const pick = async (file: File | undefined) => {
     if (!file) return
@@ -36,29 +37,31 @@ export default function BackupGroup({ saved, onRestored }: BackupGroupProps) {
         header="Backup"
         footer="A backup keeps the saved places, stations, timetable and schedule for next year."
       >
-        <Row
+        <ActionRow
           leading={<RowIcon name="download" />}
           label="Download a backup"
           onClick={() => downloadBackup(saved)}
         />
-        <Row
+        <ActionRow
           leading={<RowIcon name="upload" />}
           label="Restore from a backup"
           detail={restored ? 'Settings restored.' : undefined}
           error={backup?.error ?? undefined}
-          field
-        >
-          <input
-            className="visually-hidden"
-            type="file"
-            accept=".json,application/json"
-            onChange={(event) => {
-              pick(event.target.files?.[0])
-              event.target.value = ''
-            }}
-          />
-        </Row>
+          onClick={() => file.current?.click()}
+        />
       </List>
+      <input
+        ref={file}
+        className="visually-hidden"
+        type="file"
+        accept=".json,application/json"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(event) => {
+          pick(event.target.files?.[0])
+          event.target.value = ''
+        }}
+      />
       <RestoreSheet
         open={asking}
         backup={backup}

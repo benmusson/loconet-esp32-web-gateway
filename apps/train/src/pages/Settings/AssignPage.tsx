@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 
 import newLights from '../../features/lights/utils/newLights'
@@ -26,7 +26,7 @@ export default function AssignPage() {
       <List footer="Pick the building whose LEDs are next on the Light Controller.">
         {buildings.map((building, index) =>
           building.lights ? null : (
-            <Row
+            <NavigationRow
               key={building.id}
               label={buildingName(building)}
               detail={
@@ -34,7 +34,6 @@ export default function AssignPage() {
                   ? VILLAGE_STYLES[building.style].label
                   : undefined
               }
-              accessory="chevron"
               onClick={() => {
                 const lights = newLights(buildings)
                 onSave({

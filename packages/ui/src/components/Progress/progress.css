@@ -15,7 +15,7 @@
 
 .ui-progress::-webkit-progress-value {
   background: var(--ui-primary);
-  transition: width 0.2s var(--ui-ease);
+  transition: width var(--ui-duration-quick) var(--ui-ease);
 }
 
 .ui-progress::-moz-progress-bar {

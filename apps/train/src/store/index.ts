@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-export * from './leaveGuard'
 export * from './lightsActions'
 export * from './live'
 export * from './queryClient'

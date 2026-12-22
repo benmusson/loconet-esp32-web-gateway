@@ -1,7 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { GatewayClock, TimeSettings } from '@loconet-web-gateway/api'
 import { ErrorText, gateway, timeQuery } from '@loconet-web-gateway/common'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import {
+  ActionRow,
+  FieldRow,
+  List,
+  StatusRow,
+  SwitchRow,
+} from '@loconet-web-gateway/ui'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
@@ -44,11 +50,10 @@ export default function ClockDetail() {
     <>
       <ErrorText error={action.error} />
       <List header="Gateway clock">
-        <Row label="Time" value={reading.time} />
-        <Row label="Set from" value={reading.source} />
-        <Row
+        <StatusRow label="Time" value={reading.time} />
+        <StatusRow label="Set from" value={reading.source} />
+        <ActionRow
           label="Set to this phone’s time"
-          tone="accent"
           disabled={action.isPending}
           onClick={() => apply(() => gateway.setTime({ unix_ms: Date.now() }))}
         />
@@ -64,9 +69,8 @@ export default function ClockDetail() {
           onCheckedChange={(network) => save({ ...settings, network })}
         />
         {settings.network && (
-          <Row
+          <FieldRow
             label="Server"
-            field
             error={server === null ? undefined : serverError}
           >
             <input
@@ -87,7 +91,7 @@ export default function ClockDetail() {
                 if (event.key === 'Enter') event.currentTarget.blur()
               }}
             />
-          </Row>
+          </FieldRow>
         )}
       </List>
     </>

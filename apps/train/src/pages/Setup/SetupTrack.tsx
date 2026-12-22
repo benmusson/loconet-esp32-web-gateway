@@ -1,6 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, List, Row, ToggleGroup } from '@loconet-web-gateway/ui'
+import {
+  ActionRow,
+  Button,
+  FieldRow,
+  List,
+  StatusRow,
+  ToggleGroup,
+} from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import RowIcon from '../../components/RowIcon'
@@ -45,7 +52,7 @@ export default function SetupTrack({
       </p>
       <TrackPicture />
       <List>
-        <Row
+        <StatusRow
           leading={<RowIcon name="power" />}
           label="Track power"
           value={
@@ -64,7 +71,7 @@ export default function SetupTrack({
               Turn it on
             </Button>
           )}
-        </Row>
+        </StatusRow>
         <TrainSpotted config={config} />
       </List>
       <ErrorText error={command.error} />
@@ -75,9 +82,8 @@ export default function SetupTrack({
             : undefined
         }
       >
-        <Row
+        <ActionRow
           label="Advanced"
-          accessory="expand"
           expanded={advanced}
           onClick={() => setAdvanced(!advanced)}
         />
@@ -92,7 +98,11 @@ export default function SetupTrack({
                 onChange({ ...config, train: { ...config.train, address } })
               }
             />
-            <Row label="Speeds" error={errors['timetable.regular_speed']}>
+            <FieldRow
+              group
+              label="Speeds"
+              error={errors['timetable.regular_speed']}
+            >
               <ToggleGroup
                 aria-label="Speeds"
                 value={speedLevel(
@@ -110,7 +120,7 @@ export default function SetupTrack({
                   })
                 }
               />
-            </Row>
+            </FieldRow>
           </>
         )}
       </List>

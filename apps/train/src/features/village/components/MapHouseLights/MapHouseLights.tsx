@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { seconds } from '@loconet-web-gateway/ui'
 import { m } from 'motion/react'
 
 import type { MapBox } from '../../utils/mapBox'
@@ -22,7 +23,6 @@ export interface MapHouseLightsProps {
 
 const GLOW_WIDTH = 2.6
 const GLOW_HEIGHT = 1.5
-const FADE_S = 0.9
 
 /**
  * The warm glow round each building whose real lights are on, fading up and away as they switch, and while the
@@ -51,7 +51,10 @@ export default function MapHouseLights({
           }}
           initial={false}
           animate={{ opacity: lit ? 1 : 0, scale: lit ? 1 : 0.6 }}
-          transition={{ duration: reduced ? 0 : FADE_S, ease: 'easeOut' }}
+          transition={{
+            duration: reduced ? 0 : seconds('glow'),
+            ease: 'easeOut',
+          }}
         />
         {switchable && <MapHouseSwitch house={house} onSwitch={onSwitch} />}
       </div>

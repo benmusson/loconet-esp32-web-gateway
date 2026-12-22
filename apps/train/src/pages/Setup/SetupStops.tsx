@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
+import { ActionRow, FieldRow, List } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import PlaceBadge from '../../components/PlaceBadge'
@@ -41,7 +41,7 @@ export default function SetupStops({
         {places.map(({ zone, number }) => {
           const path = `zones.${number - 1}`
           return (
-            <Row
+            <FieldRow
               key={number}
               leading={<PlaceBadge number={number} station={zone.station} />}
               error={errors[`${path}.name`] ?? errors[`${path}.sensor`]}
@@ -66,7 +66,7 @@ export default function SetupStops({
                   update(number - 1, { ...zone, station })
                 }
               />
-            </Row>
+            </FieldRow>
           )
         })}
       </List>
@@ -77,10 +77,9 @@ export default function SetupStops({
             : undefined
         }
       >
-        <Row
+        <ActionRow
           label="Advanced"
           detail="Track spot numbers"
-          accessory="expand"
           expanded={advanced}
           onClick={() => setAdvanced(!advanced)}
         />

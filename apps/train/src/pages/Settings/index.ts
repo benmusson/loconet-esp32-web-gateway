@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+export { default as ArrangePage } from './ArrangePage'
 export { default as AssignPage } from './AssignPage'
 export { default as BuildingPage } from './BuildingPage'
 export { default as BuildingsPage } from './BuildingsPage'

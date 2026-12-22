@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
-import { Row } from '@loconet-web-gateway/ui'
+import { StatusRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../components/RowIcon'
 import useTrain from '../../hooks/useTrain'
@@ -20,7 +20,7 @@ export default function TrainSpotted({ config }: { config: TrainConfig }) {
       : config.zones.find((candidate) => candidate.sensor === reported)
   const seen = reported !== null || place != null
   return (
-    <Row
+    <StatusRow
       leading={<RowIcon name="train" />}
       label="The train"
       detail={

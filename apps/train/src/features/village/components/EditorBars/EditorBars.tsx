@@ -3,61 +3,57 @@ import { Button } from '@loconet-web-gateway/ui'
 import { AnimatePresence, m } from 'motion/react'
 import type { ReactNode } from 'react'
 
+import PendingActions from '../../../../components/PendingActions'
+
 import './editorBars.css'
 
 export interface EditorBarsProps {
-  dirty: boolean
-  saved: boolean
+  pending: boolean
   saving: boolean
-  savedAt: number | null
   wrong: boolean
   canUndo: boolean
   notice: string | null
   tools: boolean
   error: ReactNode
-  onClose: () => void
+  onBack: () => void
   onSave: () => void
   onUndo: () => void
   onAdd: () => void
 }
 
 /**
- * The editor's bars over the village: Close, the title and Save along the top, Undo and "Add a building" along the
- * bottom while no building's sheet is open, and a short line between them for what just happened.
+ * The bars over the village being arranged: back to the village, the title and the changes waiting for Save along
+ * the top, Undo and "Add a building" along the bottom while no building's card is open, and a short line between
+ * them for what just happened.
  */
 export default function EditorBars({
-  dirty,
-  saved,
+  pending,
   saving,
-  savedAt,
   wrong,
   canUndo,
   notice,
   tools,
   error,
-  onClose,
+  onBack,
   onSave,
   onUndo,
   onAdd,
 }: EditorBarsProps) {
-  const justSaved = savedAt !== null && !dirty
-  const label = saving ? 'Saving…' : justSaved && saved ? 'Saved' : 'Save'
   return (
     <>
       <header className="village-editor-top">
-        <Button variant="ghost" size="sm" icon="x" onClick={onClose}>
-          Close
+        <Button variant="ghost" size="sm" icon="chevronLeft" onClick={onBack}>
+          Village
         </Button>
         <h1 className="village-editor-title">Arrange</h1>
-        <Button
-          variant="primary"
-          size="sm"
-          icon={label === 'Saved' ? 'check' : undefined}
-          disabled={saving || wrong || (saved && !dirty)}
-          onClick={onSave}
-        >
-          {label}
-        </Button>
+        <span className="village-editor-save">
+          <PendingActions
+            pending={pending}
+            saving={saving}
+            disabled={wrong}
+            onSave={onSave}
+          />
+        </span>
       </header>
       <div className="village-editor-messages">
         {error}

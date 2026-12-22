@@ -8,10 +8,12 @@ describe('pageChange', () => {
     expect(pageChange('/', '/settings', false)).toEqual({
       back: false,
       reduced: false,
+      instant: false,
     })
     expect(pageChange('/settings', '/settings/places/2', true)).toEqual({
       back: false,
       reduced: true,
+      instant: false,
     })
   })
   it('goes back to a shallower page', () => {
@@ -19,5 +21,12 @@ describe('pageChange', () => {
       true
     )
     expect(pageChange('/settings', '/', false).back).toBe(true)
+  })
+  it('is instant when the system already animated it', () => {
+    expect(pageChange('/settings/clock', '/settings', false, true)).toEqual({
+      back: true,
+      reduced: false,
+      instant: true,
+    })
   })
 })

@@ -1,25 +1,30 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageBuilding } from '@loconet-web-gateway/api'
-import { Button, List, Row, Tray } from '@loconet-web-gateway/ui'
+import { Button, List, NavigationRow, Tray } from '@loconet-web-gateway/ui'
 
+import Groups from '../../../../components/Groups'
+import settingsPath from '../../../settings/utils/settingsPath'
 import buildingName from '../../utils/buildingName'
-import BuildingFields, { type BuildingFieldsProps } from '../BuildingFields'
+import BuildingDisplayField from '../BuildingDisplayField'
+import BuildingRemoveField from '../BuildingRemoveField'
+import BuildingStyleField from '../BuildingStyleField'
 import './buildingSheet.css'
 
-export interface BuildingSheetProps
-  extends Omit<BuildingFieldsProps, 'building' | 'findNote'> {
+export interface BuildingSheetProps {
   building: VillageBuilding
   detents: number[]
   detent: number
   container: HTMLElement | null
   onDetentChange: (detent: number) => void
+  onChange: (building: VillageBuilding) => void
   onRemove: () => void
   onDone: () => void
 }
 
 /**
- * One building of the village in a sheet beside the editor's map, which stays in reach: small with just the
- * building's name and Done, or pulled up with the same fields as its settings page and a row that removes it.
+ * The building picked on the map, in a card beside it that keeps the map in reach: small with its name and Done, or
+ * pulled up with what placing it needs (its style, flipped or not, removing it) and Details, which opens the same
+ * page the settings show for it.
  */
 export default function BuildingSheet({
   building,
@@ -27,9 +32,9 @@ export default function BuildingSheet({
   detent,
   container,
   onDetentChange,
+  onChange,
   onRemove,
   onDone,
-  ...fields
 }: BuildingSheetProps) {
   return (
     <Tray
@@ -46,16 +51,17 @@ export default function BuildingSheet({
           Done
         </Button>
       </div>
-      <div className="building-sheet-rows">
-        <BuildingFields
-          building={building}
-          findNote="Save first to blink this building. It also needs the Light Controller connected."
-          {...fields}
-        />
-        <List>
-          <Row label="Remove this building" tone="danger" onClick={onRemove} />
+      <Groups className="building-sheet-groups">
+        <BuildingStyleField building={building} onChange={onChange} />
+        <BuildingDisplayField building={building} onChange={onChange} />
+        <List footer="Its name and lights.">
+          <NavigationRow
+            label="Details"
+            href={settingsPath('village', building.id)}
+          />
         </List>
-      </div>
+        <BuildingRemoveField onRemove={onRemove} />
+      </Groups>
     </Tray>
   )
 }

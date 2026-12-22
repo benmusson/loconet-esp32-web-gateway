@@ -102,7 +102,7 @@
   border-radius: var(--ui-radius-full);
   background: linear-gradient(to top, var(--holly), var(--gaslight));
   box-shadow: 0 0 12px color-mix(in oklab, var(--gaslight) 60%, transparent);
-  transition: height 0.18s var(--ui-ease-out);
+  transition: height var(--ui-duration-quick) var(--ui-ease-out);
 }
 
 .throttle-handle {
@@ -124,7 +124,7 @@
     inset 0 1px 0 rgb(255 248 220 / 0.7),
     inset 0 -2px 0 rgb(70 44 10 / 0.5);
   cursor: grab;
-  transition: bottom 0.18s var(--ui-ease-out);
+  transition: bottom var(--ui-duration-quick) var(--ui-ease-out);
 }
 
 .throttle-handle::after {

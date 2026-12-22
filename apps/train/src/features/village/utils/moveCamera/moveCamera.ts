@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { DURATION, easing } from '@loconet-web-gateway/ui'
+
 import { type CameraPose, poseTransform } from '../cameraKeyframes'
 import cameraPose from '../cameraPose'
-
-const MOVE_MS = 900
 
 const samePose = (a: CameraPose, b: CameraPose) =>
   Math.abs(a.x - b.x) < 0.5 &&
@@ -27,6 +27,6 @@ export default function moveCamera(
   if (reduced || samePose(from, to)) return null
   return element.animate(
     [{ transform: poseTransform(from) }, { transform: poseTransform(to) }],
-    { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+    { duration: DURATION.camera, easing: easing('page') }
   )
 }

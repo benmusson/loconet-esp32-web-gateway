@@ -17,7 +17,7 @@ export interface RoutePageProps {
 }
 
 const VARIANTS = {
-  slide: pageVariants('slide'),
+  push: pageVariants('push'),
   sheet: pageVariants('sheet'),
 }
 

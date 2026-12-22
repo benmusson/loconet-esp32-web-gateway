@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row, SelectField } from '@loconet-web-gateway/ui'
+import { FieldRow, List, SelectField } from '@loconet-web-gateway/ui'
 
 import timeZoneChoices from '../../../../utils/timeZoneChoices'
 
@@ -22,14 +22,14 @@ export default function TimeZoneGroup({
       header="Time zone"
       footer="The clock and the schedule’s start and stop times are in this time zone. It is saved with the other settings."
     >
-      <Row label="Time zone" field error={error}>
+      <FieldRow label="Time zone" error={error}>
         <SelectField
           label="Time zone"
           value={timeZone}
           options={timeZoneChoices(timeZone)}
           onChange={onChange}
         />
-      </Row>
+      </FieldRow>
     </List>
   )
 }

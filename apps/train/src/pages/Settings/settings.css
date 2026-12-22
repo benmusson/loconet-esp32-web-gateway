@@ -20,10 +20,3 @@
 .settings-lap-actions > :first-child {
   flex: 1;
 }
-
-.lights-address-actions {
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-  gap: var(--ui-space-2);
-}

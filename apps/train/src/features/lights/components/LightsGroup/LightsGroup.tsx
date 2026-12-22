@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../../../components/RowIcon'
 import useLightsSettings from '../../../../hooks/useLightsSettings'
@@ -16,12 +16,11 @@ export default function LightsGroup() {
   const status = useTrain((state) => state.lights)
   return (
     <List footer="The Light Controller and which buildings have lights.">
-      <Row
+      <NavigationRow
         leading={<RowIcon name="house" />}
         label="Village lights"
         value={lightsState(enabled, status)}
         href={settingsPath('lights')}
-        accessory="chevron"
       />
     </List>
   )

@@ -4,11 +4,11 @@ import { Navigate, type RouteObject } from 'react-router'
 
 import { queryClient } from '../../../store'
 import App from '../components/App'
+import type { PageHandle } from '../utils/pageEnter'
 
 const settingsPages = () => import('../../../pages/Settings')
 const setupPage = () => import('../../../pages/Setup')
 const drivePage = () => import('../../../pages/Drive')
-const villagePage = () => import('../../../pages/Village')
 
 type SettingsPages = Awaited<ReturnType<typeof settingsPages>>
 
@@ -16,17 +16,20 @@ function settingsPage(name: keyof SettingsPages) {
   return async () => ({ Component: (await settingsPages())[name] })
 }
 
+const SHEET: PageHandle = { enter: 'sheet' }
+const PUSH: PageHandle = { enter: 'push' }
+
 async function settingsLoaded() {
   await queryClient.ensureQueryData(trainSettingsQuery).catch(() => null)
   return null
 }
 
 /**
- * The app's routes: home at the root, the settings with a page for the speeds and chances, the
- * clock, the test lap, each place and each button, the village lights, the village and each building, the
- * first-time setup, driving the
- * train by hand, and arranging the village. The settings, the setup and driving load on first use, and wait for the train settings
- * before they open.
+ * The app's routes: home at the root, the settings with a page for the speeds and chances, the clock, the test lap,
+ * each place and each button, the village lights, the village, arranging it and each building, the first-time setup,
+ * and driving the train by hand. Each top-level page declares how it enters (the settings and the setup rise as
+ * sheets, driving pushes in); every page inside the settings pushes. The settings, the setup and driving load on
+ * first use, and wait for the train settings before they open.
  */
 export const routes: RouteObject[] = [
   {
@@ -39,6 +42,7 @@ export const routes: RouteObject[] = [
       {
         id: 'settings',
         path: 'settings',
+        handle: SHEET,
         loader: settingsLoaded,
         lazy: settingsPage('SettingsLayout'),
         children: [
@@ -76,6 +80,11 @@ export const routes: RouteObject[] = [
             lazy: settingsPage('BuildingsPage'),
           },
           {
+            id: 'arrange',
+            path: 'village/arrange',
+            lazy: settingsPage('ArrangePage'),
+          },
+          {
             id: 'building',
             path: 'village/:building',
             lazy: settingsPage('BuildingPage'),
@@ -86,18 +95,14 @@ export const routes: RouteObject[] = [
       {
         id: 'drive',
         path: 'drive',
+        handle: PUSH,
         loader: settingsLoaded,
         lazy: async () => ({ Component: (await drivePage()).default }),
       },
       {
-        id: 'village',
-        path: 'village',
-        loader: settingsLoaded,
-        lazy: async () => ({ Component: (await villagePage()).default }),
-      },
-      {
         id: 'setup',
         path: 'setup',
+        handle: SHEET,
         loader: settingsLoaded,
         lazy: async () => ({ Component: (await setupPage()).default }),
       },
@@ -106,10 +111,9 @@ export const routes: RouteObject[] = [
   },
 ]
 
-/** Load the settings, setup, driving and village pages ahead of time, so they open without waiting. */
+/** Load the settings, setup and driving pages ahead of time, so they open without waiting. */
 export function preloadPages(): void {
   settingsPages()
   setupPage()
   drivePage()
-  villagePage()
 }

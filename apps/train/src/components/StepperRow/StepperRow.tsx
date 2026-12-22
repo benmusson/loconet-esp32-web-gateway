@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Row, Stepper } from '@loconet-web-gateway/ui'
+import { FieldRow, Stepper } from '@loconet-web-gateway/ui'
 import type { ReactNode } from 'react'
 
 import type { Range } from '../../utils/configLimits'
@@ -30,7 +30,7 @@ export default function StepperRow({
   onValueChange,
 }: StepperRowProps) {
   return (
-    <Row label={label} detail={detail} error={error}>
+    <FieldRow group label={label} detail={detail} error={error}>
       <Stepper
         label={label}
         value={value}
@@ -41,6 +41,6 @@ export default function StepperRow({
         invalid={Boolean(error)}
         onValueChange={onValueChange}
       />
-    </Row>
+    </FieldRow>
   )
 }

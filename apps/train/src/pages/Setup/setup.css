@@ -34,8 +34,6 @@
 }
 
 .setup-body {
-  display: grid;
-  gap: var(--ui-space-6);
   width: 100%;
   max-width: calc(var(--ui-readable-width) + 2 * var(--ui-space-4));
   margin: 0 auto;
@@ -134,7 +132,7 @@
   height: 28px;
   border: 2px dashed var(--ui-switch-off);
   border-radius: var(--ui-radius-full);
-  animation: setup-waiting 2.4s linear infinite;
+  animation: setup-waiting var(--ui-duration-shimmer) linear infinite;
 }
 
 @keyframes setup-waiting {

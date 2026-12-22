@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainSchedule } from '@loconet-web-gateway/api'
 import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import { ActionRow, List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import replaceAt from '../../utils/replaceAt'
 import sameTimesEveryDay from '../../utils/sameTimesEveryDay'
@@ -68,9 +68,8 @@ export default function ScheduleGroup({
             />
           ))}
           {!isSameEveryDay(schedule) && (
-            <Row
+            <ActionRow
               label="Same times every day"
-              tone="accent"
               onClick={() => onChange(sameTimesEveryDay(schedule))}
             />
           )}

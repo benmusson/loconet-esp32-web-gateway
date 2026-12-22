@@ -1,13 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageBuilding } from '@loconet-web-gateway/api'
-import { ErrorText } from '@loconet-web-gateway/common'
-import { List, Row, useBack } from '@loconet-web-gateway/ui'
+import { List, NavigationRow, useBack } from '@loconet-web-gateway/ui'
 import { useRef } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 
 import newLights from '../../features/lights/utils/newLights'
 import settingsPath from '../../features/settings/utils/settingsPath'
-import BuildingFields from '../../features/village/components/BuildingFields'
+import BuildingDisplayField from '../../features/village/components/BuildingDisplayField'
+import BuildingLightsField from '../../features/village/components/BuildingLightsField'
+import BuildingNameField from '../../features/village/components/BuildingNameField'
+import BuildingRemoveField from '../../features/village/components/BuildingRemoveField'
+import BuildingStyleField from '../../features/village/components/BuildingStyleField'
 import useVillageDraft from '../../features/village/hooks/useVillageDraft'
 import buildingName from '../../features/village/utils/buildingName'
 import villagePath from '../../features/village/utils/villagePath'
@@ -22,11 +25,9 @@ const VILLAGE = { label: 'Village', href: settingsPath('village') }
  * show it on the map and remove it. Once removed, it stays on screen as it was while the page goes back.
  */
 export default function BuildingPage() {
-  const { value, errors, unsaved, saveError, onChange, onSave } =
-    useVillageDraft()
+  const { value, errors, unsaved, onChange, onSave } = useVillageDraft()
   const connected = useTrain((state) => state.lights?.connected ?? false)
   const goBack = useBack()
-  const navigate = useNavigate()
   const id = Number(useParams().building)
   const last = useRef<{ index: number; building: VillageBuilding } | null>(null)
   const index = value?.buildings.findIndex((building) => building.id === id)
@@ -38,20 +39,27 @@ export default function BuildingPage() {
     return <Navigate to={settingsPath('village')} replace />
   }
   const { index: at, building } = last.current
-  const wrong = Object.keys(errors).length > 0
+  const error = (field: string) => errors[`buildings.${at}.${field}`]
   const change = (next: VillageBuilding) =>
     onChange({ buildings: replaceAt(value.buildings, at, next) })
   return (
     <DetailScreen title={buildingName(building)} back={VILLAGE}>
-      <ErrorText error={saveError} />
-      <BuildingFields
+      <BuildingNameField
         building={building}
-        index={at}
-        errors={errors}
-        findable={connected && !unsaved && !wrong}
-        findNote="It blinks once its LEDs are saved and the Light Controller is connected."
+        error={error('name')}
         onChange={change}
-        onLights={(on) =>
+      />
+      <BuildingStyleField building={building} onChange={change} />
+      <BuildingDisplayField building={building} onChange={change} />
+      <BuildingLightsField
+        building={building}
+        errors={{
+          firstLed: error('lights.first_led'),
+          ledCount: error('lights.led_count'),
+        }}
+        findable={connected && !unsaved && Object.keys(errors).length === 0}
+        onChange={change}
+        onEnable={(on) =>
           change({
             ...building,
             lights: on ? newLights(value.buildings) : null,
@@ -59,26 +67,19 @@ export default function BuildingPage() {
         }
       />
       <List>
-        <Row
+        <NavigationRow
           label="Show on the map"
-          accessory="chevron"
-          onClick={() => navigate(villagePath(building.id))}
+          href={villagePath(building.id)}
         />
       </List>
-      <List>
-        <Row
-          label="Remove this building"
-          tone="danger"
-          onClick={() => {
-            onSave({
-              buildings: value.buildings.filter(
-                ({ id: other }) => other !== id
-              ),
-            })
-            goBack(settingsPath('village'))
-          }}
-        />
-      </List>
+      <BuildingRemoveField
+        onRemove={() => {
+          onSave({
+            buildings: value.buildings.filter(({ id: other }) => other !== id),
+          })
+          goBack(settingsPath('village'))
+        }}
+      />
     </DetailScreen>
   )
 }

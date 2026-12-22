@@ -6,14 +6,14 @@ import SheetPrompt from '../../../../components/SheetPrompt'
 export interface LeaveSheetProps {
   open: boolean
   busy: boolean
-  onSave: () => void
+  onSave?: () => void
   onDiscard: () => void
   onStay: () => void
 }
 
 /**
- * Asks what to do with unsaved settings before leaving them: save them, throw them away, or go
- * back to editing. A tap outside or a swipe down keeps editing.
+ * Asks what to do with unsaved changes before leaving them: save them (when they can be saved), throw them away,
+ * or go back to editing. A tap outside or a swipe down keeps editing.
  */
 export default function LeaveSheet({
   open,
@@ -25,19 +25,21 @@ export default function LeaveSheet({
   return (
     <SheetPrompt
       open={open}
-      title="Save your changes?"
+      title={onSave ? 'Save your changes?' : 'Leave without your changes?'}
       onClose={onStay}
       actions={
         <>
-          <Button
-            variant="primary"
-            size="lg"
-            block
-            disabled={busy}
-            onClick={onSave}
-          >
-            Save changes
-          </Button>
+          {onSave && (
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              disabled={busy}
+              onClick={onSave}
+            >
+              Save changes
+            </Button>
+          )}
           <Button
             className="sheet-prompt-danger"
             variant="secondary"
@@ -60,7 +62,9 @@ export default function LeaveSheet({
         </>
       }
     >
-      Some settings have changed but are not saved yet.
+      {onSave
+        ? 'Some changes are not saved yet.'
+        : 'Some changes need fixing before they can be saved.'}
     </SheetPrompt>
   )
 }

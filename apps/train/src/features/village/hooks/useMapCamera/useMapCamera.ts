@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainConfig } from '@loconet-web-gateway/api'
+import { DURATION, easing } from '@loconet-web-gateway/ui'
 import { type RefObject, useEffect } from 'react'
 import type { LabelPart } from '../../components/MapLabels'
 import cameraKeyframes, {
@@ -24,8 +25,6 @@ export interface MapCameraInput {
   active: boolean
 }
 
-const RETURN_MS = 900
-
 function settleLabels(labels: LabelPart[]): Animation[] {
   return labels.flatMap(({ element }) => {
     if (!element) return []
@@ -33,8 +32,8 @@ function settleLabels(labels: LabelPart[]): Animation[] {
     if (from === 'none') return []
     return [
       element.animate([{ transform: from }, { transform: 'none' }], {
-        duration: RETURN_MS,
-        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+        duration: DURATION.camera,
+        easing: easing('page'),
       }),
     ]
   })

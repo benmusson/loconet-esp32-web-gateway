@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import { ActionRow, FieldRow, List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES, ZONE_NAME_LENGTH } from '../../../../utils/configLimits'
@@ -31,7 +31,7 @@ export default function PlaceDetail({
   return (
     <>
       <List footer="The train runs between the stations, and slows down in the place before one by itself.">
-        <Row label="Name" field error={error('name')}>
+        <FieldRow label="Name" error={error('name')}>
           <input
             className="ui-row-input"
             data-align="end"
@@ -45,7 +45,7 @@ export default function PlaceDetail({
               onChange({ ...zone, name: event.target.value })
             }
           />
-        </Row>
+        </FieldRow>
         <SwitchRow
           label="Station"
           checked={zone.station}
@@ -107,7 +107,11 @@ export default function PlaceDetail({
       </List>
       {removable && (
         <List>
-          <Row label="Remove this place" tone="danger" onClick={onRemove} />
+          <ActionRow
+            label="Remove this place"
+            tone="danger"
+            onClick={onRemove}
+          />
         </List>
       )}
     </>

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageBuilding } from '@loconet-web-gateway/api'
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import AddRow from '../../../../components/AddRow'
 import settingsPath from '../../../settings/utils/settingsPath'
@@ -40,12 +40,11 @@ export default function HousesGroup({
     >
       {buildings.map((building, index) =>
         building.lights ? (
-          <Row
+          <NavigationRow
             key={building.id}
             label={buildingName(building)}
             value={ledSpan(building.lights)}
             href={settingsPath('village', building.id)}
-            accessory="chevron"
             error={
               Object.keys(errors).some((path) =>
                 path.startsWith(`buildings.${index}.`)

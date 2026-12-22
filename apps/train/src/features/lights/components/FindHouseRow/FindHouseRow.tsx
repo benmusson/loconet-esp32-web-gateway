@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { Row } from '@loconet-web-gateway/ui'
+import { ActionRow } from '@loconet-web-gateway/ui'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
@@ -31,9 +31,8 @@ export default function FindHouseRow({ building, ready }: FindHouseRowProps) {
   })
   return (
     <>
-      <Row
+      <ActionRow
         label={blinking ? 'Blinking…' : 'Find this house'}
-        tone="accent"
         disabled={!ready || find.isPending || blinking}
         onClick={() => find.mutate()}
       />

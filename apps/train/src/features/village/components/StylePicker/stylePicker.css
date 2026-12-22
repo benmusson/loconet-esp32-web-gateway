@@ -50,3 +50,7 @@
   text-align: center;
   line-height: 1.2;
 }
+
+.style-row .style-picker {
+  flex: 1 1 100%;
+}

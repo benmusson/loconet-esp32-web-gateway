@@ -180,3 +180,20 @@ label.ui-row-main:has(input[type="file"]):active {
 .ui-row-input:focus-visible {
   outline: none;
 }
+
+.ui-row[data-before] {
+  display: flex;
+  align-items: center;
+}
+
+.ui-row-before {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding-left: var(--ui-space-4);
+}
+
+.ui-row[data-before] > .ui-row-main {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { REDUCED_MOTION_QUERY } from '@loconet-web-gateway/ui'
+import { DURATION, easing, REDUCED_MOTION_QUERY } from '@loconet-web-gateway/ui'
 
 const FLIP: Keyframe[] = [{ transform: 'scaleY(0.6)' }, { transform: 'none' }]
 
@@ -10,5 +10,5 @@ const FLIP: Keyframe[] = [{ transform: 'scaleY(0.6)' }, { transform: 'none' }]
  */
 export default function flipIn(tile: HTMLElement | null): void {
   if (!tile || matchMedia(REDUCED_MOTION_QUERY).matches) return
-  tile.animate(FLIP, { duration: 350, easing: 'ease-out' })
+  tile.animate(FLIP, { duration: DURATION.page, easing: easing('out') })
 }

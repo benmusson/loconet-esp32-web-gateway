@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../../../components/RowIcon'
 import useGatewayClock from '../../hooks/useGatewayClock'
@@ -17,19 +17,17 @@ export default function AdvancedGroup() {
       header="Advanced"
       footer="The Command Station runs every train, switch and signal on the layout, beyond the Christmas train."
     >
-      <Row
+      <NavigationRow
         leading={<RowIcon name="clock" />}
         label="Clock"
         value={clock ? clockReading(clock).time : undefined}
         href={settingsPath('clock')}
-        accessory="chevron"
       />
-      <Row
+      <NavigationRow
         leading={<RowIcon name="gauge" />}
         label="Command Station"
         href="/station/"
-        reloadDocument
-        accessory="chevron"
+        external
       />
     </List>
   )

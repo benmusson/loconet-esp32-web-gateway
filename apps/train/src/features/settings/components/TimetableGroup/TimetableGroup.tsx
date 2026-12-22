@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainTimetable } from '@loconet-web-gateway/api'
-import { List, Row, SwitchRow } from '@loconet-web-gateway/ui'
+import { List, NavigationRow, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES } from '../../../../utils/configLimits'
@@ -67,10 +67,9 @@ export default function TimetableGroup({
           }
         />
       ))}
-      <Row
+      <NavigationRow
         label="Speeds and chances"
         href={settingsPath('timetable')}
-        accessory="chevron"
         error={finer ? 'Something here needs fixing.' : undefined}
       />
     </List>

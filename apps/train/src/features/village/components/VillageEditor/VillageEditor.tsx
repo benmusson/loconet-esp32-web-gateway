@@ -3,11 +3,8 @@ import type { TrainZone } from '@loconet-web-gateway/api'
 import { ErrorText } from '@loconet-web-gateway/common'
 import { useElementSize, useSafeArea } from '@loconet-web-gateway/ui'
 import { useCallback, useRef, useState } from 'react'
-import { useBlocker } from 'react-router'
 
-import useTrain from '../../../../hooks/useTrain'
-import newLights from '../../../lights/utils/newLights'
-import LeaveSheet from '../../../shell/components/LeaveSheet'
+import useLeaveGuard from '../../../shell/hooks/useLeaveGuard'
 import useEditorGestures from '../../hooks/useEditorGestures'
 import useVillageEditor from '../../hooks/useVillageEditor'
 import {
@@ -37,8 +34,8 @@ const LARGE = 1
 /**
  * The village to arrange on the whole screen. One finger carries a building or pans, two fingers zoom, a tap opens a
  * building's sheet, a new building lands in view, and a building let go on the track goes back where it was. Opened on
- * one building, the map centres on it with its sheet small. Undo takes back the last change; Save sends the village to
- * the gateway. Leaving with changes unsaved asks first.
+ * one building, the map centres on it with its card small. Undo takes back the last change; Save sends the village to
+ * the gateway, and leaving with changes waiting asks first.
  */
 export default function VillageEditor({
   zones,
@@ -48,7 +45,6 @@ export default function VillageEditor({
   const editor = useVillageEditor()
   const safe = useSafeArea()
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
-  const lights = useTrain((state) => state.lights)
   const target = useRef<HTMLDivElement | null>(null)
   const [measure, size] = useElementSize<HTMLDivElement>()
   const frame = useCallback(
@@ -63,15 +59,15 @@ export default function VillageEditor({
   const [sheet, setSheet] = useState(open !== null)
   const [detent, setDetent] = useState(SMALL)
   const [notice, setNotice] = useState<string | null>(null)
-  const [savedAt, setSavedAt] = useState<number | null>(null)
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   )
   const buildings = editor.buildings ?? []
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      editor.dirty && currentLocation.pathname !== nextLocation.pathname
-  )
+  const leave = useLeaveGuard({
+    pending: editor.dirty,
+    saving: editor.saving,
+    onSave: editor.save,
+  })
   const index = buildings.findIndex(({ id }) => id === selected)
   const current = sheet && index >= 0 ? buildings[index] : null
   const bars = villageEditorBars(safe, size.height)
@@ -117,19 +113,12 @@ export default function VillageEditor({
     },
   })
 
-  const savedLights = editor.saved && !editor.dirty
-  const findable =
-    savedLights && (lights?.connected ?? false) && current?.lights !== null
-
   const add = () => {
     if (!camera) return
     const middle = toWorld(camera, { x: size.width / 2, y: size.height / 2 })
     const id = editor.add('cottage', middle)
     setSelected(id)
     say('Drag it into place. Tap it to change it.')
-  }
-  const save = async () => {
-    if (await editor.save()) setSavedAt(Date.now())
   }
 
   return (
@@ -146,17 +135,15 @@ export default function VillageEditor({
         )}
       </div>
       <EditorBars
-        dirty={editor.dirty}
-        saved={editor.saved}
+        pending={editor.dirty}
         saving={editor.saving}
-        savedAt={savedAt}
         wrong={Object.keys(editor.errors).length > 0}
         canUndo={editor.canUndo}
         notice={notice}
         tools={current === null}
         error={<ErrorText error={editor.saveError} />}
-        onClose={onClose}
-        onSave={save}
+        onBack={onClose}
+        onSave={editor.save}
         onUndo={editor.undo}
         onAdd={add}
       />
@@ -167,17 +154,7 @@ export default function VillageEditor({
           detent={detent}
           container={root}
           onDetentChange={setDetent}
-          index={index}
-          errors={editor.errors}
-          findable={findable}
           onChange={editor.update}
-          onLights={(on) => {
-            if (!current) return
-            editor.update({
-              ...current,
-              lights: on ? newLights(buildings) : null,
-            })
-          }}
           onRemove={() => {
             if (!current) return
             editor.remove(current.id)
@@ -187,16 +164,7 @@ export default function VillageEditor({
           onDone={() => setSheet(false)}
         />
       )}
-      <LeaveSheet
-        open={blocker.state === 'blocked'}
-        busy={editor.saving}
-        onSave={async () => {
-          if (await editor.save()) blocker.proceed?.()
-          else blocker.reset?.()
-        }}
-        onDiscard={() => blocker.proceed?.()}
-        onStay={() => blocker.reset?.()}
-      />
+      {leave}
     </div>
   )
 }

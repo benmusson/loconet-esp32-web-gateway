@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { ErrorText } from '@loconet-web-gateway/common'
-import { List, Row } from '@loconet-web-gateway/ui'
+import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import RowIcon from '../../components/RowIcon'
 import settingsPath from '../../features/settings/utils/settingsPath'
@@ -21,17 +21,16 @@ export default function BuildingsPage() {
     <DetailScreen title="Village">
       <ErrorText error={saveError} />
       <List footer="Move the buildings on the map to where they stand in your village.">
-        <Row
+        <NavigationRow
           leading={<RowIcon name="treePine" />}
           label="Arrange"
           href={villagePath()}
-          accessory="chevron"
         />
       </List>
       {value && (
         <List header="Buildings">
           {value.buildings.map((building) => (
-            <Row
+            <NavigationRow
               key={building.id}
               label={buildingName(building)}
               value={
@@ -40,7 +39,6 @@ export default function BuildingsPage() {
                   : undefined
               }
               href={settingsPath('village', building.id)}
-              accessory="chevron"
             />
           ))}
         </List>
