@@ -69,12 +69,12 @@ static cJSON *api_codec_encode_value(const ApiCodecField *const field, const voi
     }
 }
 
-static bool api_codec_has(const ApiCodecField *const field, const void *const value, const size_t index) {
+bool api_codec_has_value(const ApiCodecField *const field, const void *const value, const size_t index) {
     return ((const bool *)((const uint8_t *)value + field->has_offset))[index];
 }
 
-static cJSON *api_codec_encode_item(const ApiCodecField *const field, const void *const value, const size_t index) {
-    if ((field->flags & API_CODEC_NULLABLE) && !api_codec_has(field, value, index)) return cJSON_CreateNull();
+cJSON *api_codec_encode_item(const ApiCodecField *const field, const void *const value, const size_t index) {
+    if ((field->flags & API_CODEC_NULLABLE) && !api_codec_has_value(field, value, index)) return cJSON_CreateNull();
     return api_codec_encode_value(field, (const uint8_t *)value + field->offset + index * field->size);
 }
 
@@ -93,7 +93,8 @@ static void api_codec_encode_field(const ApiCodecField *const field, const void 
         cJSON_AddItemToObject(object, field->name, api_codec_encode_array(field, value));
         return;
     }
-    const bool absent = (field->flags & (API_CODEC_OPTIONAL | API_CODEC_NULLABLE)) && !api_codec_has(field, value, 0);
+    const bool absent =
+        (field->flags & (API_CODEC_OPTIONAL | API_CODEC_NULLABLE)) && !api_codec_has_value(field, value, 0);
     if (absent && (field->flags & API_CODEC_OPTIONAL)) return;
     cJSON *const item = absent ? cJSON_CreateNull() : api_codec_encode_item(field, value, 0);
     cJSON_AddItemToObject(object, field->name, item);

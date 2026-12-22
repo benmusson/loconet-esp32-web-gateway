@@ -5,10 +5,15 @@
 
 #include "cJSON.h"
 
-/** @brief Turn each object in the layout's lists into an array of its values in a fixed order, to save room. */
-void village_pack(cJSON *json);
+/**
+ * @brief One item of a layout's list as the array of its values in a fixed order, to save room: a building, piece of
+ *        scenery, piece of track or zone. An item of any other list, or one that isn't an object, stays as it is.
+ * @param list The list's name, such as "buildings".
+ * @param item The item, which this takes.
+ */
+cJSON *village_pack_item(const char *list, cJSON *item);
 
-/** @brief Turn the arrays village_pack() made back into objects. A null value is left out, so it takes its default. */
-void village_unpack(cJSON *json);
+/** @brief The object village_pack_item() made an array of. A null value is left out, so it takes its default. */
+cJSON *village_unpack_item(const char *list, cJSON *item);
 
 #endif

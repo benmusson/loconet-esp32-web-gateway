@@ -110,7 +110,7 @@ function defaultsDefinition(type: CStruct): string[] {
 function codecDefinition(type: CStruct): string[] {
   const prefix = functionPrefix(type.id)
   return [
-    `static const ApiCodecType ${prefix}_codec = {`,
+    `const ApiCodecType ${prefix}_codec = {`,
     `    .fields = ${prefix}_fields,`,
     `    .field_count = sizeof(${prefix}_fields) / sizeof(${prefix}_fields[0]),`,
     `    .size = sizeof(${typeName(type.id)}),`,

@@ -33,3 +33,17 @@
   stroke: var(--ui-danger);
   stroke-dasharray: 2 2;
 }
+
+.editor-beyond {
+  fill: rgb(4 8 24 / 55%);
+  pointer-events: none;
+}
+
+.editor-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}

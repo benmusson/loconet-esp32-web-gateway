@@ -71,12 +71,21 @@ function routeDeclarations(route: CRoute): string[] {
 }
 
 function replyBody(reply: CReply): string[] {
-  if (reply.body) {
+  if (reply.body && reply.body.kind !== 'struct') {
     const encode = `${functionPrefix(reply.body.id)}_to_json(body)`
     return cList(
       '    ',
       'return web_server_send_json',
       ['req', cString(reply.statusLine), encode],
+      ';'
+    )
+  }
+  if (reply.body) {
+    const codec = `&${functionPrefix(reply.body.id)}_codec`
+    return cList(
+      '    ',
+      'return web_server_send_codec',
+      ['req', cString(reply.statusLine), codec, 'body'],
       ';'
     )
   }

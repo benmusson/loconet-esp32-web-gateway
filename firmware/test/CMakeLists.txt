@@ -48,6 +48,7 @@ add_executable(gateway_tests
     unit/test_dcc.c
     unit/test_throttle.c
     unit/test_api_codec.c
+    unit/test_api_codec_stream.c
     unit/test_api_map.c
     unit/test_api_map_train.c
     unit/test_train_saved.c
@@ -65,6 +66,7 @@ add_executable(gateway_tests
     unit/test_village_saved.c
     unit/village_worst.c
     unit/village_board_v5.c
+    unit/json_heap.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
 target_link_libraries(gateway_tests PRIVATE loconet_state train lights village gateway_api)

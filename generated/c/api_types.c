@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 68e2371f4c8926d2ec0e264ebc0b147f1ce2f4a593856b108e9360d44afa837f */
+/* Input sha256: b4d6433e2639638af9f2c894894ae2b7e0d675dfbcc36ab147b382c83ab0adba */
 
 #include "api_types.h"
 
@@ -22,7 +22,7 @@ static const ApiCodecField api_status_firmware_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_firmware_codec = {
+const ApiCodecType api_status_firmware_codec = {
     .fields = api_status_firmware_fields,
     .field_count = sizeof(api_status_firmware_fields) / sizeof(api_status_firmware_fields[0]),
     .size = sizeof(ApiStatusFirmware),
@@ -109,7 +109,7 @@ static const ApiCodecField api_status_system_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_system_codec = {
+const ApiCodecType api_status_system_codec = {
     .fields = api_status_system_fields,
     .field_count = sizeof(api_status_system_fields) / sizeof(api_status_system_fields[0]),
     .size = sizeof(ApiStatusSystem),
@@ -147,7 +147,7 @@ static const ApiCodecField api_status_network_station_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_network_station_codec = {
+const ApiCodecType api_status_network_station_codec = {
     .fields = api_status_network_station_fields,
     .field_count = sizeof(api_status_network_station_fields) / sizeof(api_status_network_station_fields[0]),
     .size = sizeof(ApiStatusNetworkStation),
@@ -175,7 +175,7 @@ static const ApiCodecField api_status_network_access_point_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_network_access_point_codec = {
+const ApiCodecType api_status_network_access_point_codec = {
     .fields = api_status_network_access_point_fields,
     .field_count = sizeof(api_status_network_access_point_fields) / sizeof(api_status_network_access_point_fields[0]),
     .size = sizeof(ApiStatusNetworkAccessPoint),
@@ -205,7 +205,7 @@ static const ApiCodecField api_status_network_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_network_codec = {
+const ApiCodecType api_status_network_codec = {
     .fields = api_status_network_fields,
     .field_count = sizeof(api_status_network_fields) / sizeof(api_status_network_fields[0]),
     .size = sizeof(ApiStatusNetwork),
@@ -260,7 +260,7 @@ static const ApiCodecField api_status_loconet_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_loconet_codec = {
+const ApiCodecType api_status_loconet_codec = {
     .fields = api_status_loconet_fields,
     .field_count = sizeof(api_status_loconet_fields) / sizeof(api_status_loconet_fields[0]),
     .size = sizeof(ApiStatusLoconet),
@@ -302,7 +302,7 @@ static const ApiCodecField api_status_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_codec = {
+const ApiCodecType api_status_codec = {
     .fields = api_status_fields,
     .field_count = sizeof(api_status_fields) / sizeof(api_status_fields[0]),
     .size = sizeof(ApiStatus),
@@ -340,7 +340,7 @@ static const ApiCodecField api_power_fields[] = {
     },
 };
 
-static const ApiCodecType api_power_codec = {
+const ApiCodecType api_power_codec = {
     .fields = api_power_fields,
     .field_count = sizeof(api_power_fields) / sizeof(api_power_fields[0]),
     .size = sizeof(ApiPower),
@@ -370,7 +370,7 @@ static const ApiCodecField api_set_power_body_fields[] = {
     },
 };
 
-static const ApiCodecType api_set_power_body_codec = {
+const ApiCodecType api_set_power_body_codec = {
     .fields = api_set_power_body_fields,
     .field_count = sizeof(api_set_power_body_fields) / sizeof(api_set_power_body_fields[0]),
     .size = sizeof(ApiSetPowerBody),
@@ -442,7 +442,7 @@ static const ApiCodecField api_slot_status_fields[] = {
     },
 };
 
-static const ApiCodecType api_slot_status_codec = {
+const ApiCodecType api_slot_status_codec = {
     .fields = api_slot_status_fields,
     .field_count = sizeof(api_slot_status_fields) / sizeof(api_slot_status_fields[0]),
     .size = sizeof(ApiSlotStatus),
@@ -485,7 +485,7 @@ static const ApiCodecField api_slot_track_fields[] = {
     },
 };
 
-static const ApiCodecType api_slot_track_codec = {
+const ApiCodecType api_slot_track_codec = {
     .fields = api_slot_track_fields,
     .field_count = sizeof(api_slot_track_fields) / sizeof(api_slot_track_fields[0]),
     .size = sizeof(ApiSlotTrack),
@@ -554,7 +554,7 @@ static const ApiCodecField api_slot_fields[] = {
     },
 };
 
-static const ApiCodecType api_slot_codec = {
+const ApiCodecType api_slot_codec = {
     .fields = api_slot_fields,
     .field_count = sizeof(api_slot_fields) / sizeof(api_slot_fields[0]),
     .size = sizeof(ApiSlot),
@@ -585,7 +585,7 @@ static const ApiCodecField api_scan_slots_response_fields[] = {
     },
 };
 
-static const ApiCodecType api_scan_slots_response_codec = {
+const ApiCodecType api_scan_slots_response_codec = {
     .fields = api_scan_slots_response_fields,
     .field_count = sizeof(api_scan_slots_response_fields) / sizeof(api_scan_slots_response_fields[0]),
     .size = sizeof(ApiScanSlotsResponse),
@@ -624,7 +624,7 @@ static const ApiCodecField api_switch_fields[] = {
     },
 };
 
-static const ApiCodecType api_switch_codec = {
+const ApiCodecType api_switch_codec = {
     .fields = api_switch_fields,
     .field_count = sizeof(api_switch_fields) / sizeof(api_switch_fields[0]),
     .size = sizeof(ApiSwitch),
@@ -656,7 +656,7 @@ static const ApiCodecField api_set_switch_body_fields[] = {
     },
 };
 
-static const ApiCodecType api_set_switch_body_codec = {
+const ApiCodecType api_set_switch_body_codec = {
     .fields = api_set_switch_body_fields,
     .field_count = sizeof(api_set_switch_body_fields) / sizeof(api_set_switch_body_fields[0]),
     .size = sizeof(ApiSetSwitchBody),
@@ -680,7 +680,7 @@ static const ApiCodecField api_set_switch_response_fields[] = {
     },
 };
 
-static const ApiCodecType api_set_switch_response_codec = {
+const ApiCodecType api_set_switch_response_codec = {
     .fields = api_set_switch_response_fields,
     .field_count = sizeof(api_set_switch_response_fields) / sizeof(api_set_switch_response_fields[0]),
     .size = sizeof(ApiSetSwitchResponse),
@@ -735,7 +735,7 @@ static const ApiCodecField api_sensor_fields[] = {
     },
 };
 
-static const ApiCodecType api_sensor_codec = {
+const ApiCodecType api_sensor_codec = {
     .fields = api_sensor_fields,
     .field_count = sizeof(api_sensor_fields) / sizeof(api_sensor_fields[0]),
     .size = sizeof(ApiSensor),
@@ -847,7 +847,7 @@ static const ApiCodecField api_throttle_fields[] = {
     },
 };
 
-static const ApiCodecType api_throttle_codec = {
+const ApiCodecType api_throttle_codec = {
     .fields = api_throttle_fields,
     .field_count = sizeof(api_throttle_fields) / sizeof(api_throttle_fields[0]),
     .size = sizeof(ApiThrottle),
@@ -893,7 +893,7 @@ const ApiAcquireThrottleBody api_acquire_throttle_body_default = {
     .steal = false,
 };
 
-static const ApiCodecType api_acquire_throttle_body_codec = {
+const ApiCodecType api_acquire_throttle_body_codec = {
     .fields = api_acquire_throttle_body_fields,
     .field_count = sizeof(api_acquire_throttle_body_fields) / sizeof(api_acquire_throttle_body_fields[0]),
     .size = sizeof(ApiAcquireThrottleBody),
@@ -945,7 +945,7 @@ static const ApiCodecField api_drive_throttle_body_fields[] = {
     },
 };
 
-static const ApiCodecType api_drive_throttle_body_codec = {
+const ApiCodecType api_drive_throttle_body_codec = {
     .fields = api_drive_throttle_body_fields,
     .field_count = sizeof(api_drive_throttle_body_fields) / sizeof(api_drive_throttle_body_fields[0]),
     .size = sizeof(ApiDriveThrottleBody),
@@ -1041,7 +1041,7 @@ static const ApiCodecField api_train_trip_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_trip_codec = {
+const ApiCodecType api_train_trip_codec = {
     .fields = api_train_trip_fields,
     .field_count = sizeof(api_train_trip_fields) / sizeof(api_train_trip_fields[0]),
     .size = sizeof(ApiTrainTrip),
@@ -1089,7 +1089,7 @@ static const ApiCodecField api_train_zone_stats_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_zone_stats_codec = {
+const ApiCodecType api_train_zone_stats_codec = {
     .fields = api_train_zone_stats_fields,
     .field_count = sizeof(api_train_zone_stats_fields) / sizeof(api_train_zone_stats_fields[0]),
     .size = sizeof(ApiTrainZoneStats),
@@ -1128,7 +1128,7 @@ static const ApiCodecField api_train_start_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_start_codec = {
+const ApiCodecType api_train_start_codec = {
     .fields = api_train_start_fields,
     .field_count = sizeof(api_train_start_fields) / sizeof(api_train_start_fields[0]),
     .size = sizeof(ApiTrainStart),
@@ -1166,7 +1166,7 @@ static const ApiCodecField api_train_status_schedule_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_status_schedule_codec = {
+const ApiCodecType api_train_status_schedule_codec = {
     .fields = api_train_status_schedule_fields,
     .field_count = sizeof(api_train_status_schedule_fields) / sizeof(api_train_status_schedule_fields[0]),
     .size = sizeof(ApiTrainStatusSchedule),
@@ -1306,7 +1306,7 @@ static const ApiCodecField api_train_status_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_status_codec = {
+const ApiCodecType api_train_status_codec = {
     .fields = api_train_status_fields,
     .field_count = sizeof(api_train_status_fields) / sizeof(api_train_status_fields[0]),
     .size = sizeof(ApiTrainStatus),
@@ -1343,7 +1343,7 @@ static const ApiCodecField api_train_drive_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_drive_codec = {
+const ApiCodecType api_train_drive_codec = {
     .fields = api_train_drive_fields,
     .field_count = sizeof(api_train_drive_fields) / sizeof(api_train_drive_fields[0]),
     .size = sizeof(ApiTrainDrive),
@@ -1401,7 +1401,7 @@ static const ApiCodecField api_train_learn_section_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_learn_section_codec = {
+const ApiCodecType api_train_learn_section_codec = {
     .fields = api_train_learn_section_fields,
     .field_count = sizeof(api_train_learn_section_fields) / sizeof(api_train_learn_section_fields[0]),
     .size = sizeof(ApiTrainLearnSection),
@@ -1454,7 +1454,7 @@ static const ApiCodecField api_train_learn_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_learn_codec = {
+const ApiCodecType api_train_learn_codec = {
     .fields = api_train_learn_fields,
     .field_count = sizeof(api_train_learn_fields) / sizeof(api_train_learn_fields[0]),
     .size = sizeof(ApiTrainLearn),
@@ -1498,7 +1498,7 @@ const ApiTrainFunction api_train_function_default = {
     .lights = false,
 };
 
-static const ApiCodecType api_train_function_codec = {
+const ApiCodecType api_train_function_codec = {
     .fields = api_train_function_fields,
     .field_count = sizeof(api_train_function_fields) / sizeof(api_train_function_fields[0]),
     .size = sizeof(ApiTrainFunction),
@@ -1560,7 +1560,7 @@ const ApiTrainLoco api_train_loco_default = {
     .functions_count = 1,
 };
 
-static const ApiCodecType api_train_loco_codec = {
+const ApiCodecType api_train_loco_codec = {
     .fields = api_train_loco_fields,
     .field_count = sizeof(api_train_loco_fields) / sizeof(api_train_loco_fields[0]),
     .size = sizeof(ApiTrainLoco),
@@ -1634,7 +1634,7 @@ const ApiTrainZone api_train_zone_default = {
     .timeout_s = 30,
 };
 
-static const ApiCodecType api_train_zone_codec = {
+const ApiCodecType api_train_zone_codec = {
     .fields = api_train_zone_fields,
     .field_count = sizeof(api_train_zone_fields) / sizeof(api_train_zone_fields[0]),
     .size = sizeof(ApiTrainZone),
@@ -1735,7 +1735,7 @@ const ApiTrainTimetable api_train_timetable_default = {
     .pace_percent = 50,
 };
 
-static const ApiCodecType api_train_timetable_codec = {
+const ApiCodecType api_train_timetable_codec = {
     .fields = api_train_timetable_fields,
     .field_count = sizeof(api_train_timetable_fields) / sizeof(api_train_timetable_fields[0]),
     .size = sizeof(ApiTrainTimetable),
@@ -1789,7 +1789,7 @@ const ApiTrainDay api_train_day_default = {
     .stop = "21:00",
 };
 
-static const ApiCodecType api_train_day_codec = {
+const ApiCodecType api_train_day_codec = {
     .fields = api_train_day_fields,
     .field_count = sizeof(api_train_day_fields) / sizeof(api_train_day_fields[0]),
     .size = sizeof(ApiTrainDay),
@@ -1880,7 +1880,7 @@ const ApiTrainSchedule api_train_schedule_default = {
     .time_zone = "UTC0",
 };
 
-static const ApiCodecType api_train_schedule_codec = {
+const ApiCodecType api_train_schedule_codec = {
     .fields = api_train_schedule_fields,
     .field_count = sizeof(api_train_schedule_fields) / sizeof(api_train_schedule_fields[0]),
     .size = sizeof(ApiTrainSchedule),
@@ -2030,7 +2030,7 @@ const ApiTrainConfig api_train_config_default = {
     },
 };
 
-static const ApiCodecType api_train_config_codec = {
+const ApiCodecType api_train_config_codec = {
     .fields = api_train_config_fields,
     .field_count = sizeof(api_train_config_fields) / sizeof(api_train_config_fields[0]),
     .size = sizeof(ApiTrainConfig),
@@ -2064,7 +2064,7 @@ static const ApiCodecField api_train_settings_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_settings_codec = {
+const ApiCodecType api_train_settings_codec = {
     .fields = api_train_settings_fields,
     .field_count = sizeof(api_train_settings_fields) / sizeof(api_train_settings_fields[0]),
     .size = sizeof(ApiTrainSettings),
@@ -2087,7 +2087,7 @@ static const ApiCodecField api_lights_status_houses_item_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_status_houses_item_codec = {
+const ApiCodecType api_lights_status_houses_item_codec = {
     .fields = api_lights_status_houses_item_fields,
     .field_count = sizeof(api_lights_status_houses_item_fields) / sizeof(api_lights_status_houses_item_fields[0]),
     .size = sizeof(ApiLightsStatusHousesItem),
@@ -2115,7 +2115,7 @@ static const ApiCodecField api_lights_board_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_board_codec = {
+const ApiCodecType api_lights_board_codec = {
     .fields = api_lights_board_fields,
     .field_count = sizeof(api_lights_board_fields) / sizeof(api_lights_board_fields[0]),
     .size = sizeof(ApiLightsBoard),
@@ -2169,7 +2169,7 @@ static const ApiCodecField api_lights_sky_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_sky_codec = {
+const ApiCodecType api_lights_sky_codec = {
     .fields = api_lights_sky_fields,
     .field_count = sizeof(api_lights_sky_fields) / sizeof(api_lights_sky_fields[0]),
     .size = sizeof(ApiLightsSky),
@@ -2220,7 +2220,7 @@ static const ApiCodecField api_lights_status_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_status_codec = {
+const ApiCodecType api_lights_status_codec = {
     .fields = api_lights_status_fields,
     .field_count = sizeof(api_lights_status_fields) / sizeof(api_lights_status_fields[0]),
     .size = sizeof(ApiLightsStatus),
@@ -2238,7 +2238,7 @@ static const ApiCodecField api_lights_switch_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_switch_codec = {
+const ApiCodecType api_lights_switch_codec = {
     .fields = api_lights_switch_fields,
     .field_count = sizeof(api_lights_switch_fields) / sizeof(api_lights_switch_fields[0]),
     .size = sizeof(ApiLightsSwitch),
@@ -2265,7 +2265,7 @@ static const ApiCodecField api_lights_effect_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_effect_codec = {
+const ApiCodecType api_lights_effect_codec = {
     .fields = api_lights_effect_fields,
     .field_count = sizeof(api_lights_effect_fields) / sizeof(api_lights_effect_fields[0]),
     .size = sizeof(ApiLightsEffect),
@@ -2307,7 +2307,7 @@ static const ApiCodecField api_lights_controller_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_controller_codec = {
+const ApiCodecType api_lights_controller_codec = {
     .fields = api_lights_controller_fields,
     .field_count = sizeof(api_lights_controller_fields) / sizeof(api_lights_controller_fields[0]),
     .size = sizeof(ApiLightsController),
@@ -2349,7 +2349,7 @@ const ApiLightsWled api_lights_wled_default = {
     .address = "",
 };
 
-static const ApiCodecType api_lights_wled_codec = {
+const ApiCodecType api_lights_wled_codec = {
     .fields = api_lights_wled_fields,
     .field_count = sizeof(api_lights_wled_fields) / sizeof(api_lights_wled_fields[0]),
     .size = sizeof(ApiLightsWled),
@@ -2400,7 +2400,7 @@ const ApiLightsLocation api_lights_location_default = {
     .name = "",
 };
 
-static const ApiCodecType api_lights_location_codec = {
+const ApiCodecType api_lights_location_codec = {
     .fields = api_lights_location_fields,
     .field_count = sizeof(api_lights_location_fields) / sizeof(api_lights_location_fields[0]),
     .size = sizeof(ApiLightsLocation),
@@ -2455,7 +2455,7 @@ const ApiLightsDusk api_lights_dusk_default = {
     .weather = false,
 };
 
-static const ApiCodecType api_lights_dusk_codec = {
+const ApiCodecType api_lights_dusk_codec = {
     .fields = api_lights_dusk_fields,
     .field_count = sizeof(api_lights_dusk_fields) / sizeof(api_lights_dusk_fields[0]),
     .size = sizeof(ApiLightsDusk),
@@ -2503,7 +2503,7 @@ const ApiLightsOut api_lights_out_default = {
     .gap_s = 45,
 };
 
-static const ApiCodecType api_lights_out_codec = {
+const ApiCodecType api_lights_out_codec = {
     .fields = api_lights_out_fields,
     .field_count = sizeof(api_lights_out_fields) / sizeof(api_lights_out_fields[0]),
     .size = sizeof(ApiLightsOut),
@@ -2563,7 +2563,7 @@ const ApiLightsNightLife api_lights_night_life_default = {
     .stay_min = 4,
 };
 
-static const ApiCodecType api_lights_night_life_codec = {
+const ApiCodecType api_lights_night_life_codec = {
     .fields = api_lights_night_life_fields,
     .field_count = sizeof(api_lights_night_life_fields) / sizeof(api_lights_night_life_fields[0]),
     .size = sizeof(ApiLightsNightLife),
@@ -2617,7 +2617,7 @@ const ApiLightsHouseParty api_lights_house_party_default = {
     .party_min = 3,
 };
 
-static const ApiCodecType api_lights_house_party_codec = {
+const ApiCodecType api_lights_house_party_codec = {
     .fields = api_lights_house_party_fields,
     .field_count = sizeof(api_lights_house_party_fields) / sizeof(api_lights_house_party_fields[0]),
     .size = sizeof(ApiLightsHouseParty),
@@ -2699,7 +2699,7 @@ const ApiLightsMoments api_lights_moments_default = {
     },
 };
 
-static const ApiCodecType api_lights_moments_codec = {
+const ApiCodecType api_lights_moments_codec = {
     .fields = api_lights_moments_fields,
     .field_count = sizeof(api_lights_moments_fields) / sizeof(api_lights_moments_fields[0]),
     .size = sizeof(ApiLightsMoments),
@@ -2778,7 +2778,7 @@ const ApiLightsConfig api_lights_config_default = {
     },
 };
 
-static const ApiCodecType api_lights_config_codec = {
+const ApiCodecType api_lights_config_codec = {
     .fields = api_lights_config_fields,
     .field_count = sizeof(api_lights_config_fields) / sizeof(api_lights_config_fields[0]),
     .size = sizeof(ApiLightsConfig),
@@ -2812,7 +2812,7 @@ static const ApiCodecField api_lights_settings_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_settings_codec = {
+const ApiCodecType api_lights_settings_codec = {
     .fields = api_lights_settings_fields,
     .field_count = sizeof(api_lights_settings_fields) / sizeof(api_lights_settings_fields[0]),
     .size = sizeof(ApiLightsSettings),
@@ -2883,7 +2883,7 @@ const ApiLightsLook api_lights_look_default = {
     .effect = "Candle Multi",
 };
 
-static const ApiCodecType api_lights_look_codec = {
+const ApiCodecType api_lights_look_codec = {
     .fields = api_lights_look_fields,
     .field_count = sizeof(api_lights_look_fields) / sizeof(api_lights_look_fields[0]),
     .size = sizeof(ApiLightsLook),
@@ -2923,7 +2923,7 @@ static const ApiCodecField api_village_schedule_fields[] = {
 
 const ApiVillageSchedule api_village_schedule_default = {0};
 
-static const ApiCodecType api_village_schedule_codec = {
+const ApiCodecType api_village_schedule_codec = {
     .fields = api_village_schedule_fields,
     .field_count = sizeof(api_village_schedule_fields) / sizeof(api_village_schedule_fields[0]),
     .size = sizeof(ApiVillageSchedule),
@@ -2990,7 +2990,7 @@ const ApiVillageLights api_village_lights_default = {
     },
 };
 
-static const ApiCodecType api_village_lights_codec = {
+const ApiCodecType api_village_lights_codec = {
     .fields = api_village_lights_fields,
     .field_count = sizeof(api_village_lights_fields) / sizeof(api_village_lights_fields[0]),
     .size = sizeof(ApiVillageLights),
@@ -3064,7 +3064,7 @@ const ApiVillageBuilding api_village_building_default = {
     .mirror = false,
 };
 
-static const ApiCodecType api_village_building_codec = {
+const ApiCodecType api_village_building_codec = {
     .fields = api_village_building_fields,
     .field_count = sizeof(api_village_building_fields) / sizeof(api_village_building_fields[0]),
     .size = sizeof(ApiVillageBuilding),
@@ -3196,7 +3196,7 @@ const ApiTrackPiece api_track_piece_default = {
     .end_handle = 0,
 };
 
-static const ApiCodecType api_track_piece_codec = {
+const ApiCodecType api_track_piece_codec = {
     .fields = api_track_piece_fields,
     .field_count = sizeof(api_track_piece_fields) / sizeof(api_track_piece_fields[0]),
     .size = sizeof(ApiTrackPiece),
@@ -3226,7 +3226,7 @@ static const ApiCodecField api_track_zone_fields[] = {
     },
 };
 
-static const ApiCodecType api_track_zone_codec = {
+const ApiCodecType api_track_zone_codec = {
     .fields = api_track_zone_fields,
     .field_count = sizeof(api_track_zone_fields) / sizeof(api_track_zone_fields[0]),
     .size = sizeof(ApiTrackZone),
@@ -3477,7 +3477,7 @@ const ApiVillageTrack api_village_track_default = {
     .zones_count = 0,
 };
 
-static const ApiCodecType api_village_track_codec = {
+const ApiCodecType api_village_track_codec = {
     .fields = api_village_track_fields,
     .field_count = sizeof(api_village_track_fields) / sizeof(api_village_track_fields[0]),
     .size = sizeof(ApiVillageTrack),
@@ -3560,7 +3560,7 @@ const ApiVillageScenery api_village_scenery_default = {
     .mirror = false,
 };
 
-static const ApiCodecType api_village_scenery_codec = {
+const ApiCodecType api_village_scenery_codec = {
     .fields = api_village_scenery_fields,
     .field_count = sizeof(api_village_scenery_fields) / sizeof(api_village_scenery_fields[0]),
     .size = sizeof(ApiVillageScenery),
@@ -3831,7 +3831,7 @@ const ApiVillageConfig api_village_config_default = {
     .scenery_saved = false,
 };
 
-static const ApiCodecType api_village_config_codec = {
+const ApiCodecType api_village_config_codec = {
     .fields = api_village_config_fields,
     .field_count = sizeof(api_village_config_fields) / sizeof(api_village_config_fields[0]),
     .size = sizeof(ApiVillageConfig),
@@ -3865,7 +3865,7 @@ static const ApiCodecField api_village_settings_fields[] = {
     },
 };
 
-static const ApiCodecType api_village_settings_codec = {
+const ApiCodecType api_village_settings_codec = {
     .fields = api_village_settings_fields,
     .field_count = sizeof(api_village_settings_fields) / sizeof(api_village_settings_fields[0]),
     .size = sizeof(ApiVillageSettings),
@@ -3903,7 +3903,7 @@ static const ApiCodecField api_packet_fields[] = {
     },
 };
 
-static const ApiCodecType api_packet_codec = {
+const ApiCodecType api_packet_codec = {
     .fields = api_packet_fields,
     .field_count = sizeof(api_packet_fields) / sizeof(api_packet_fields[0]),
     .size = sizeof(ApiPacket),
@@ -3993,7 +3993,7 @@ static const ApiCodecField api_snapshot_fields[] = {
     },
 };
 
-static const ApiCodecType api_snapshot_codec = {
+const ApiCodecType api_snapshot_codec = {
     .fields = api_snapshot_fields,
     .field_count = sizeof(api_snapshot_fields) / sizeof(api_snapshot_fields[0]),
     .size = sizeof(ApiSnapshot),
@@ -4017,7 +4017,7 @@ static const ApiCodecField api_packet_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_packet_event_codec = {
+const ApiCodecType api_packet_event_codec = {
     .fields = api_packet_event_fields,
     .field_count = sizeof(api_packet_event_fields) / sizeof(api_packet_event_fields[0]),
     .size = sizeof(ApiPacketEvent),
@@ -4065,7 +4065,7 @@ static const ApiCodecField api_transmit_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_transmit_event_codec = {
+const ApiCodecType api_transmit_event_codec = {
     .fields = api_transmit_event_fields,
     .field_count = sizeof(api_transmit_event_fields) / sizeof(api_transmit_event_fields[0]),
     .size = sizeof(ApiTransmitEvent),
@@ -4089,7 +4089,7 @@ static const ApiCodecField api_power_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_power_event_codec = {
+const ApiCodecType api_power_event_codec = {
     .fields = api_power_event_fields,
     .field_count = sizeof(api_power_event_fields) / sizeof(api_power_event_fields[0]),
     .size = sizeof(ApiPowerEvent),
@@ -4113,7 +4113,7 @@ static const ApiCodecField api_slot_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_slot_event_codec = {
+const ApiCodecType api_slot_event_codec = {
     .fields = api_slot_event_fields,
     .field_count = sizeof(api_slot_event_fields) / sizeof(api_slot_event_fields[0]),
     .size = sizeof(ApiSlotEvent),
@@ -4137,7 +4137,7 @@ static const ApiCodecField api_switch_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_switch_event_codec = {
+const ApiCodecType api_switch_event_codec = {
     .fields = api_switch_event_fields,
     .field_count = sizeof(api_switch_event_fields) / sizeof(api_switch_event_fields[0]),
     .size = sizeof(ApiSwitchEvent),
@@ -4161,7 +4161,7 @@ static const ApiCodecField api_sensor_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_sensor_event_codec = {
+const ApiCodecType api_sensor_event_codec = {
     .fields = api_sensor_event_fields,
     .field_count = sizeof(api_sensor_event_fields) / sizeof(api_sensor_event_fields[0]),
     .size = sizeof(ApiSensorEvent),
@@ -4185,7 +4185,7 @@ static const ApiCodecField api_throttle_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_throttle_event_codec = {
+const ApiCodecType api_throttle_event_codec = {
     .fields = api_throttle_event_fields,
     .field_count = sizeof(api_throttle_event_fields) / sizeof(api_throttle_event_fields[0]),
     .size = sizeof(ApiThrottleEvent),
@@ -4209,7 +4209,7 @@ static const ApiCodecField api_train_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_train_event_codec = {
+const ApiCodecType api_train_event_codec = {
     .fields = api_train_event_fields,
     .field_count = sizeof(api_train_event_fields) / sizeof(api_train_event_fields[0]),
     .size = sizeof(ApiTrainEvent),
@@ -4233,7 +4233,7 @@ static const ApiCodecField api_lights_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_lights_event_codec = {
+const ApiCodecType api_lights_event_codec = {
     .fields = api_lights_event_fields,
     .field_count = sizeof(api_lights_event_fields) / sizeof(api_lights_event_fields[0]),
     .size = sizeof(ApiLightsEvent),
@@ -4257,7 +4257,7 @@ static const ApiCodecField api_status_event_fields[] = {
     },
 };
 
-static const ApiCodecType api_status_event_codec = {
+const ApiCodecType api_status_event_codec = {
     .fields = api_status_event_fields,
     .field_count = sizeof(api_status_event_fields) / sizeof(api_status_event_fields[0]),
     .size = sizeof(ApiStatusEvent),
@@ -4309,7 +4309,7 @@ static const ApiCodecField api_network_settings_fields[] = {
     },
 };
 
-static const ApiCodecType api_network_settings_codec = {
+const ApiCodecType api_network_settings_codec = {
     .fields = api_network_settings_fields,
     .field_count = sizeof(api_network_settings_fields) / sizeof(api_network_settings_fields[0]),
     .size = sizeof(ApiNetworkSettings),
@@ -4346,7 +4346,7 @@ static const ApiCodecField api_set_network_body_fields[] = {
     },
 };
 
-static const ApiCodecType api_set_network_body_codec = {
+const ApiCodecType api_set_network_body_codec = {
     .fields = api_set_network_body_fields,
     .field_count = sizeof(api_set_network_body_fields) / sizeof(api_set_network_body_fields[0]),
     .size = sizeof(ApiSetNetworkBody),
@@ -4379,7 +4379,7 @@ const ApiTimeSettings api_time_settings_default = {
     .server = "pool.ntp.org",
 };
 
-static const ApiCodecType api_time_settings_codec = {
+const ApiCodecType api_time_settings_codec = {
     .fields = api_time_settings_fields,
     .field_count = sizeof(api_time_settings_fields) / sizeof(api_time_settings_fields[0]),
     .size = sizeof(ApiTimeSettings),
@@ -4421,7 +4421,7 @@ static const ApiCodecField api_gateway_clock_fields[] = {
     },
 };
 
-static const ApiCodecType api_gateway_clock_codec = {
+const ApiCodecType api_gateway_clock_codec = {
     .fields = api_gateway_clock_fields,
     .field_count = sizeof(api_gateway_clock_fields) / sizeof(api_gateway_clock_fields[0]),
     .size = sizeof(ApiGatewayClock),
@@ -4442,7 +4442,7 @@ static const ApiCodecField api_clock_set_fields[] = {
     },
 };
 
-static const ApiCodecType api_clock_set_codec = {
+const ApiCodecType api_clock_set_codec = {
     .fields = api_clock_set_fields,
     .field_count = sizeof(api_clock_set_fields) / sizeof(api_clock_set_fields[0]),
     .size = sizeof(ApiClockSet),
@@ -4469,7 +4469,7 @@ static const ApiCodecField api_install_firmware_response_fields[] = {
     },
 };
 
-static const ApiCodecType api_install_firmware_response_codec = {
+const ApiCodecType api_install_firmware_response_codec = {
     .fields = api_install_firmware_response_fields,
     .field_count = sizeof(api_install_firmware_response_fields) / sizeof(api_install_firmware_response_fields[0]),
     .size = sizeof(ApiInstallFirmwareResponse),

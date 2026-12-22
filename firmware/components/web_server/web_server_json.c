@@ -33,28 +33,3 @@ esp_err_t web_server_send_no_content(httpd_req_t *const req) {
     httpd_resp_set_status(req, "204 No Content");
     return httpd_resp_send(req, NULL, 0);
 }
-
-static bool web_server_receive_all(httpd_req_t *const req, char *const buffer, const size_t size) {
-    size_t received = 0;
-    while (received < size) {
-        const int result = httpd_req_recv(req, buffer + received, size - received);
-        if (result == HTTPD_SOCK_ERR_TIMEOUT) continue;
-        if (result <= 0) return false;
-        received += (size_t)result;
-    }
-    return true;
-}
-
-cJSON *web_server_read_json(httpd_req_t *const req, const size_t max_size) {
-    const size_t size = req->content_len;
-    if (size == 0 || size > max_size) return NULL;
-    char *const buffer = malloc(size + 1);
-    if (!buffer) return NULL;
-    cJSON *body = NULL;
-    if (web_server_receive_all(req, buffer, size)) {
-        buffer[size] = '\0';
-        body = cJSON_Parse(buffer);
-    }
-    free(buffer);
-    return body;
-}

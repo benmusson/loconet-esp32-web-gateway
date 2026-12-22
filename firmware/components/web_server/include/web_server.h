@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "api_codec.h"
 #include "cJSON.h"
 #include "esp_err.h"
 #include "esp_http_server.h"
@@ -57,17 +58,25 @@ esp_err_t web_server_register_assets(httpd_handle_t server, const WebServerAsset
 /** @brief Send @p body as JSON with @p status, such as "200 OK". Takes ownership of @p body. */
 esp_err_t web_server_send_json(httpd_req_t *req, const char *status, cJSON *body);
 
+/**
+ * @brief Send @p value, a struct described by @p type, as JSON with @p status, a chunk at a time as it is encoded,
+ *        never holding the whole reply.
+ */
+esp_err_t web_server_send_codec(httpd_req_t *req, const char *status, const ApiCodecType *type, const void *value);
+
+/**
+ * @brief Decode the request's JSON body into @p out, a struct described by @p type, a chunk at a time as it arrives,
+ *        never holding the whole body. Reads the whole body even when it is refused.
+ * @param max_size The most bytes the body may have.
+ * @param error Receives why the body is refused.
+ */
+bool web_server_read_codec(httpd_req_t *req, size_t max_size, const ApiCodecType *type, void *out, ApiError *error);
+
 /** @brief Send `{"error": {"code", "message"}}` with @p status. */
 esp_err_t web_server_send_error(httpd_req_t *req, const char *status, const char *code, const char *message);
 
 /** @brief Send an empty 204 reply. */
 esp_err_t web_server_send_no_content(httpd_req_t *req);
-
-/**
- * @brief Read and parse a JSON request body of at most @p max_size bytes.
- * @return The body, or NULL when it is missing, too long or not JSON. The caller frees it.
- */
-cJSON *web_server_read_json(httpd_req_t *req, size_t max_size);
 
 /** @brief The number of open WebSocket sessions. */
 size_t web_server_websocket_count(httpd_handle_t server);

@@ -127,6 +127,13 @@ function functionDeclarations(type: CStruct | CList | CUnion): string[] {
           '',
         ]
       : []),
+    ...(type.kind === 'struct'
+      ? [
+          `/** @brief How ${name} is encoded and decoded, field by field, for streaming. */`,
+          `extern const ApiCodecType ${prefix}_codec;`,
+          '',
+        ]
+      : []),
     ...(type.encode
       ? [`cJSON *${prefix}_to_json(const ${name} *value);`, '']
       : []),

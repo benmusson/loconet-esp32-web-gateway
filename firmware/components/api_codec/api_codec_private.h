@@ -33,6 +33,39 @@ bool api_codec_decode_object(ApiCodecDecoder *decoder, const ApiCodecType *type,
 /** @brief Decode one value of the field's kind into @p member. */
 bool api_codec_decode_value(ApiCodecDecoder *decoder, const ApiCodecField *field, const cJSON *json, void *member);
 
+/** @brief The `has_` flag of a field's value, or of one item of a nullable array. */
+bool *api_codec_has(const ApiCodecField *field, void *out, size_t index);
+
+/** @brief Whether a field's value, or one item of a nullable array, is there to encode. */
+bool api_codec_has_value(const ApiCodecField *field, const void *value, size_t index);
+
+/** @brief Fill @p out with the type's defaults when lenient and they exist, else zeros. */
+void api_codec_start(const ApiCodecType *type, void *out, ApiCodecMode mode);
+
+/** @brief Fill an array item or a nullable value before it is decoded, as api_codec_start() does for a whole type. */
+void api_codec_start_item(const ApiCodecField *field, void *item, ApiCodecMode mode);
+
+/** @brief Reject an array with fewer than its least or more than its most items. */
+bool api_codec_check_count(ApiCodecDecoder *decoder, const ApiCodecArray *array, size_t count);
+
+/** @brief Decode item @p index of an array field from @p json. */
+bool api_codec_decode_item(
+    ApiCodecDecoder *decoder,
+    const ApiCodecField *field,
+    const cJSON *json,
+    void *out,
+    size_t index
+);
+
+/** @brief Decode a field that is there, an array or a single value. */
+bool api_codec_decode_present(ApiCodecDecoder *decoder, const ApiCodecField *field, const cJSON *json, void *out);
+
+/** @brief Settle a field that is missing: absent when optional, its default when lenient, else rejected. */
+bool api_codec_decode_missing(ApiCodecDecoder *decoder, const ApiCodecField *field, void *out);
+
+/** @brief The JSON of a field's value, or of one item of an array field. */
+cJSON *api_codec_encode_item(const ApiCodecField *field, const void *value, size_t index);
+
 /** @brief The smallest and largest values a member of @p size bytes holds. */
 ApiCodecRange api_codec_integer_limits(ApiCodecKind kind, size_t size);
 

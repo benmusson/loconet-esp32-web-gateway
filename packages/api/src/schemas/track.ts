@@ -2,7 +2,7 @@
 import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
-import { DEFAULT_TRACK } from './defaultTrack'
+import { DEFAULT_PIECES, DEFAULT_TRACK } from './defaultTrack'
 
 export { DEFAULT_TRACK } from './defaultTrack'
 
@@ -88,7 +88,7 @@ export const VillageTrack = Type.Object(
   {
     pieces: Type.Array(TrackPiece, {
       maxItems: TRACK_PIECE_LIMIT,
-      default: DEFAULT_TRACK.pieces,
+      default: DEFAULT_PIECES,
       description:
         'The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest joined run with a flex piece. A track saved without pieces takes the default loop.',
     }),

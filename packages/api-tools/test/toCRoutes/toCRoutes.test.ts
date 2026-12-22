@@ -28,12 +28,12 @@ describe('toCRoutes', () => {
       'return web_server_send_json(req, "201 Created", api_item_list_to_json(body));'
     )
   })
-  it('parses parameters and bodies before the handler runs', () => {
+  it('parses parameters and streams bodies before the handler runs', () => {
     expect(source).toContain(
       'if (!api_codec_path_integer(req->uri, "id", 1, 1000, &id, &error)) return api_route_reject(req, &error);'
     )
     expect(source).toContain(
-      'const bool parsed = api_item_from_json(json, &body, &error);'
+      'web_server_read_codec(req, API_CREATE_ITEM_BODY_LIMIT, &api_item_codec, &body, &error)'
     )
     expect(source).toContain('return api_create_item(req, &body);')
     expect(source).toMatch(/#define API_CREATE_ITEM_BODY_LIMIT \d+/)

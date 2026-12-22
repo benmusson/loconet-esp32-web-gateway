@@ -2,8 +2,9 @@ idf_component_register(
     SRCS
         "web_server.c"
         "web_server_json.c"
+        "web_server_codec.c"
         "web_server_websocket.c"
         "web_server_assets.c"
     INCLUDE_DIRS "include"
-    REQUIRES esp_http_server json
+    REQUIRES esp_http_server json api_codec
 )

@@ -34,9 +34,12 @@ void events_publish(const ApiEvent *const event) {
 static void events_publish_status(void *const argument) {
     (void)argument;
     if (events_clients() == 0) return;
-    ApiEvent event = {.type = API_EVENT_STATUS};
-    status_read(&event.as.status.status, events_clients());
-    events_publish(&event);
+    ApiEvent *const event = calloc(1, sizeof(ApiEvent));
+    if (!event) return;
+    event->type = API_EVENT_STATUS;
+    status_read(&event->as.status.status, events_clients());
+    events_publish(event);
+    free(event);
 }
 
 esp_err_t events_start(const httpd_handle_t server) {

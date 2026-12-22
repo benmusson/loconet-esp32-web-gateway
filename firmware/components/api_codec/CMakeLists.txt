@@ -7,6 +7,9 @@ idf_component_register(
         "api_codec_error.c"
         "api_codec_patterns.c"
         "api_codec_uri.c"
+        "api_codec_reader.c"
+        "api_codec_read.c"
+        "api_codec_write.c"
     INCLUDE_DIRS "include"
     REQUIRES json
 )

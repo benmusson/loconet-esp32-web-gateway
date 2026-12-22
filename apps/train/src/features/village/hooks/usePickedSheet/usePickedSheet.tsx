@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { VillageScenery } from '@loconet-web-gateway/api'
+import type { VillageConfig, VillageScenery } from '@loconet-web-gateway/api'
 import type { ReactNode } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
@@ -18,6 +18,7 @@ import type { VillageEditor } from '../useVillageEditor'
 /** What the sheet of the thing picked needs: the editors, the sheet's place, and what to call. */
 export interface PickedSheetInput {
   picked: LayoutPick | null
+  shown: VillageConfig | null
   named: number | null
   buildings: VillageEditor
   scenery: SceneryEditor
@@ -46,11 +47,13 @@ const resized = (piece: VillageScenery, step: number): VillageScenery => ({
 
 /**
  * The sheet of whatever is picked on the layout: a building's name, style and lights; a piece of scenery's size,
- * mirror, copy and removal; or a piece of track's turns, numbers and removal. Null when nothing is picked.
+ * mirror, copy and removal; or a piece of track's turns, numbers and removal, its values following what is shown as it
+ * is dragged. Null when nothing is picked.
  * @param input The editors, what is picked, the sheet's place and what to call.
  */
 export default function usePickedSheet({
   picked,
+  shown,
   named,
   buildings,
   scenery,
@@ -63,10 +66,11 @@ export default function usePickedSheet({
 }: PickedSheetInput): ReactNode {
   const connected = useTrain((state) => state.lights?.connected ?? false)
   const done = () => onPick(null)
+  if (!shown) return null
 
   if (picked?.kind === 'building') {
-    const index = buildings.buildings.findIndex(({ id }) => id === picked.id)
-    const current = buildings.buildings[index]
+    const index = shown.buildings.findIndex(({ id }) => id === picked.id)
+    const current = shown.buildings[index]
     if (!current) return null
     return (
       <BuildingSheet
@@ -97,7 +101,7 @@ export default function usePickedSheet({
   }
 
   if (picked?.kind === 'scenery') {
-    const current = scenery.scenery[picked.index]
+    const current = shown.scenery[picked.index]
     if (!current) return null
     const change = (what: SceneryChange) => {
       if (what === 'remove') {
@@ -125,7 +129,7 @@ export default function usePickedSheet({
   }
 
   if (picked?.kind === 'piece') {
-    const current = track.pieces[picked.index]
+    const current = shown.track.pieces[picked.index]
     if (!current) return null
     const change = (what: PieceChange) => {
       if (what === 'remove') {

@@ -4,11 +4,11 @@
 
 #include "api_codec_private.h"
 
-static bool *api_codec_has(const ApiCodecField *const field, void *const out, const size_t index) {
+bool *api_codec_has(const ApiCodecField *const field, void *const out, const size_t index) {
     return (bool *)((uint8_t *)out + field->has_offset) + index;
 }
 
-static void api_codec_start_item(const ApiCodecField *const field, void *const item, const ApiCodecMode mode) {
+void api_codec_start_item(const ApiCodecField *const field, void *const item, const ApiCodecMode mode) {
     const bool from_defaults = mode == API_CODEC_LENIENT && field->kind == API_CODEC_OBJECT;
     if (from_defaults && field->rule.type->defaults) {
         memcpy(item, field->rule.type->defaults, field->size);
@@ -17,7 +17,7 @@ static void api_codec_start_item(const ApiCodecField *const field, void *const i
     }
 }
 
-static bool api_codec_decode_item(
+bool api_codec_decode_item(
     ApiCodecDecoder *const decoder,
     const ApiCodecField *const field,
     const cJSON *const json,
@@ -34,6 +34,17 @@ static bool api_codec_decode_item(
     return decoded;
 }
 
+bool api_codec_check_count(ApiCodecDecoder *const decoder, const ApiCodecArray *const array, const size_t count) {
+    if (count < array->min_items) {
+        if (array->min_items == 1) return api_codec_reject(decoder, "must not be empty");
+        return api_codec_reject(decoder, "must have at least %u items", (unsigned)array->min_items);
+    }
+    if (count > array->max_items) {
+        return api_codec_reject(decoder, "must have at most %u items", (unsigned)array->max_items);
+    }
+    return true;
+}
+
 static bool api_codec_decode_array(
     ApiCodecDecoder *const decoder,
     const ApiCodecField *const field,
@@ -43,13 +54,7 @@ static bool api_codec_decode_array(
     const ApiCodecArray *const array = field->array;
     if (!cJSON_IsArray(json)) return api_codec_reject(decoder, "must be an array");
     const size_t count = (size_t)cJSON_GetArraySize(json);
-    if (count < array->min_items) {
-        if (array->min_items == 1) return api_codec_reject(decoder, "must not be empty");
-        return api_codec_reject(decoder, "must have at least %u items", (unsigned)array->min_items);
-    }
-    if (count > array->max_items) {
-        return api_codec_reject(decoder, "must have at most %u items", (unsigned)array->max_items);
-    }
+    if (!api_codec_check_count(decoder, array, count)) return false;
     size_t index = 0;
     const cJSON *item;
     cJSON_ArrayForEach(item, json) {
@@ -59,7 +64,7 @@ static bool api_codec_decode_array(
     return true;
 }
 
-static bool api_codec_decode_present(
+bool api_codec_decode_present(
     ApiCodecDecoder *const decoder,
     const ApiCodecField *const field,
     const cJSON *const json,
@@ -74,11 +79,7 @@ static bool api_codec_decode_present(
     return api_codec_decode_value(decoder, field, json, value);
 }
 
-static bool api_codec_decode_missing(
-    ApiCodecDecoder *const decoder,
-    const ApiCodecField *const field,
-    void *const out
-) {
+bool api_codec_decode_missing(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const out) {
     if (field->flags & API_CODEC_OPTIONAL) {
         *api_codec_has(field, out, 0) = false;
         return true;
@@ -114,6 +115,14 @@ bool api_codec_decode_object(
     return true;
 }
 
+void api_codec_start(const ApiCodecType *const type, void *const out, const ApiCodecMode mode) {
+    if (mode == API_CODEC_LENIENT && type->defaults) {
+        memcpy(out, type->defaults, type->size);
+    } else {
+        memset(out, 0, type->size);
+    }
+}
+
 bool api_codec_decode(
     const ApiCodecType *const type,
     const cJSON *const json,
@@ -122,10 +131,6 @@ bool api_codec_decode(
     ApiError *const error
 ) {
     ApiCodecDecoder decoder = {.mode = mode, .error = error, .path = "", .length = 0};
-    if (mode == API_CODEC_LENIENT && type->defaults) {
-        memcpy(out, type->defaults, type->size);
-    } else {
-        memset(out, 0, type->size);
-    }
+    api_codec_start(type, out, mode);
     return api_codec_decode_object(&decoder, type, json, out);
 }

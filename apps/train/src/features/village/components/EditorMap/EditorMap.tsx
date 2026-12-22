@@ -13,6 +13,7 @@ import sceneryBox from '../../utils/sceneryBox'
 import sceneryOnTrack from '../../utils/sceneryOnTrack'
 import scenerySprites from '../../utils/scenerySprites'
 import type { TrackGeometry } from '../../utils/trackPoint'
+import { PLAN_HEIGHT, PLAN_WIDTH } from '../../utils/villagePlan'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
 import MapVillage from '../MapVillage'
@@ -29,6 +30,8 @@ export interface EditorMapProps {
 }
 
 const NO_LIGHTS = new Map<number, boolean>()
+const FAR = 100_000
+const BEYOND = `M${-FAR} ${-FAR}H${FAR}V${FAR}H${-FAR}Z M0 0H${PLAN_WIDTH}V${PLAN_HEIGHT}H0Z`
 
 function Outline({ box, kind }: { box: MapBox; kind: string }) {
   return (
@@ -60,7 +63,8 @@ function pickedBox(layout: VillageConfig, picked: LayoutPick | null) {
  * The village to lay out, seen from above like the home map: every piece of track where it lies, the trees and the
  * zones' own buildings laid out round the village's buildings and scenery where they were put down, and what the
  * editor draws on top. Buildings and scenery left standing on the track are outlined in red until they are moved,
- * and the building or piece of scenery picked is outlined.
+ * and the building or piece of scenery picked is outlined. Beyond the edge of the plan, where nothing can be kept, the
+ * map is shaded.
  */
 export default function EditorMap({
   zones,
@@ -112,6 +116,12 @@ export default function EditorMap({
           aria-hidden
         >
           {drawing}
+          <path className="editor-beyond" d={BEYOND} fillRule="evenodd" />
+          <rect
+            className="editor-edge"
+            width={geometry.width}
+            height={geometry.height}
+          />
           {overlay}
           {buildingsOnTrack(buildings, geometry).map((building) => (
             <Outline

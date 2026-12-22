@@ -9,6 +9,7 @@ import loopArea from '../../../track/utils/loopArea'
 import type { AddItem } from '../../utils/addChoices'
 import dragLayout from '../../utils/dragLayout'
 import { type EditorCamera, toWorld } from '../../utils/editorCamera'
+import groundSpot from '../../utils/groundSpot'
 import type { LayoutHit, LayoutPick } from '../../utils/layoutHit'
 import placeable from '../../utils/placeable'
 import { sceneryPlaceable } from '../../utils/sceneryOnTrack'
@@ -129,7 +130,9 @@ export default function useLayoutDrag({
         point.y <= rect.bottom
       const at =
         rect &&
-        toWorld(camera, { x: point.x - rect.left, y: point.y - rect.top })
+        groundSpot(
+          toWorld(camera, { x: point.x - rect.left, y: point.y - rect.top })
+        )
       if (last) {
         setPreview(null)
         if (inside && at) add(item, at)

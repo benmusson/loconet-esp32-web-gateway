@@ -180,6 +180,7 @@ export default function LayoutEditor({
 
   const pickedSheet = usePickedSheet({
     picked,
+    shown,
     named,
     buildings,
     scenery,

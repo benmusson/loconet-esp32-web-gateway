@@ -13,25 +13,6 @@ const rejectHelper = [
   '',
 ]
 
-const rejectBodyHelper = [
-  'static esp_err_t api_route_reject_body(httpd_req_t *const req, const size_t limit) {',
-  '    ApiError error;',
-  ...cList(
-    '    ',
-    'snprintf',
-    [
-      'error.message',
-      'sizeof(error.message)',
-      '"body: must be a JSON object of at most %u bytes"',
-      '(unsigned)limit',
-    ],
-    ';'
-  ),
-  '    return api_route_reject(req, &error);',
-  '}',
-  '',
-]
-
 /**
  * Whether a route has path parameters or a body to parse, so the server calls a wrapper before its handler.
  * @param route The route.
@@ -75,32 +56,21 @@ export const HEAP_BODY_LIMIT = 4096
 export const isHeapBody = (route: CRoute) =>
   route.body !== undefined && route.bodyLimit > HEAP_BODY_LIMIT
 
-const readLines = (route: CRoute) => [
-  `    cJSON *const json = web_server_read_json(req, ${limitName(route)});`,
-  `    if (!json) return api_route_reject_body(req, ${limitName(route)});`,
-]
+const read = (route: CRoute, prefix: string, out: string) =>
+  `web_server_read_codec(req, ${limitName(route)}, &${prefix}_codec, ${out}, &error)`
 
 function stackBodyLines(route: CRoute, type: string, prefix: string) {
   return [
-    ...readLines(route),
     `    ${type} body;`,
-    `    const bool parsed = ${prefix}_from_json(json, &body, &error);`,
-    '    cJSON_Delete(json);',
-    `    if (!parsed) ${reject}`,
+    ...cIf('    ', `!${read(route, prefix, '&body')}`, reject),
   ]
 }
 
 function heapBodyLines(route: CRoute, type: string, prefix: string) {
   return [
-    ...readLines(route),
     `    ${type} *const body = malloc(sizeof(${type}));`,
-    '    if (!body) {',
-    '        cJSON_Delete(json);',
-    '        return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");',
-    '    }',
-    `    const bool parsed = ${prefix}_from_json(json, body, &error);`,
-    '    cJSON_Delete(json);',
-    '    if (!parsed) {',
+    '    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");',
+    `    if (!${read(route, prefix, 'body')}) {`,
     '        free(body);',
     `        ${reject}`,
     '    }',
@@ -160,7 +130,6 @@ export default function cRouteWrappers(routes: CRoute[]): string[] {
     ),
     ...(withBody.length > 0 ? [''] : []),
     ...(wrapped.length > 0 ? rejectHelper : []),
-    ...(withBody.length > 0 ? rejectBodyHelper : []),
     ...wrapped.flatMap(wrapper),
   ]
 }

@@ -3,6 +3,7 @@
 #include "village_pack.h"
 
 #include <stddef.h>
+#include <string.h>
 
 typedef struct VillagePackShape VillagePackShape;
 
@@ -42,19 +43,6 @@ static const VillagePackField village_pack_building_fields[] = {
     {"lights", &village_pack_lights},
 };
 static const VillagePackShape village_pack_building = VILLAGE_PACK_SHAPE(village_pack_building_fields);
-
-static const VillagePackField village_pack_segment_fields[] = {
-    {"kind", NULL},
-    {"length", NULL},
-    {"radius", NULL},
-    {"turn", NULL},
-    {"x", NULL},
-    {"y", NULL},
-    {"heading", NULL},
-    {"start_handle", NULL},
-    {"end_handle", NULL},
-};
-static const VillagePackShape village_pack_segment = VILLAGE_PACK_SHAPE(village_pack_segment_fields);
 
 static const VillagePackField village_pack_piece_fields[] = {
     {"kind", NULL},
@@ -117,39 +105,31 @@ static cJSON *village_unpack_array(cJSON *const array, const VillagePackShape *c
     return object;
 }
 
-typedef cJSON *(*VillagePackStep)(cJSON *item, const VillagePackShape *shape);
+typedef struct VillagePackList {
+    const char *name;
+    const VillagePackShape *shape;
+} VillagePackList;
 
-static void village_pack_list(
-    cJSON *const parent,
-    const char *const name,
-    const VillagePackShape *const shape,
-    const VillagePackStep step
-) {
-    cJSON *const list = cJSON_DetachItemFromObjectCaseSensitive(parent, name);
-    if (!cJSON_IsArray(list)) {
-        if (list) cJSON_AddItemToObject(parent, name, list);
-        return;
+static const VillagePackList village_pack_lists[] = {
+    {"buildings", &village_pack_building},
+    {"scenery", &village_pack_scenery},
+    {"pieces", &village_pack_piece},
+    {"zones", &village_pack_zone},
+};
+
+static const VillagePackShape *village_pack_shape(const char *const list) {
+    for (size_t i = 0; i < sizeof(village_pack_lists) / sizeof(village_pack_lists[0]); i++) {
+        if (strcmp(village_pack_lists[i].name, list) == 0) return village_pack_lists[i].shape;
     }
-    cJSON *const changed = cJSON_CreateArray();
-    while (cJSON_GetArraySize(list) > 0) cJSON_AddItemToArray(changed, step(cJSON_DetachItemFromArray(list, 0), shape));
-    cJSON_Delete(list);
-    cJSON_AddItemToObject(parent, name, changed);
+    return NULL;
 }
 
-static void village_pack_lists(cJSON *const json, const VillagePackStep step) {
-    village_pack_list(json, "buildings", &village_pack_building, step);
-    village_pack_list(json, "scenery", &village_pack_scenery, step);
-    cJSON *const track = cJSON_GetObjectItemCaseSensitive(json, "track");
-    if (!cJSON_IsObject(track)) return;
-    village_pack_list(track, "segments", &village_pack_segment, step);
-    village_pack_list(track, "pieces", &village_pack_piece, step);
-    village_pack_list(track, "zones", &village_pack_zone, step);
+cJSON *village_pack_item(const char *const list, cJSON *const item) {
+    const VillagePackShape *const shape = village_pack_shape(list);
+    return shape ? village_pack_object(item, shape) : item;
 }
 
-void village_pack(cJSON *const json) {
-    village_pack_lists(json, village_pack_object);
-}
-
-void village_unpack(cJSON *const json) {
-    village_pack_lists(json, village_unpack_array);
+cJSON *village_unpack_item(const char *const list, cJSON *const item) {
+    const VillagePackShape *const shape = village_pack_shape(list);
+    return shape ? village_unpack_array(item, shape) : item;
 }

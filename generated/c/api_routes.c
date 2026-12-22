@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 68e2371f4c8926d2ec0e264ebc0b147f1ce2f4a593856b108e9360d44afa837f */
+/* Input sha256: b4d6433e2639638af9f2c894894ae2b7e0d675dfbcc36ab147b382c83ab0adba */
 
 #include "api_routes.h"
 
@@ -27,20 +27,12 @@ static esp_err_t api_route_reject(httpd_req_t *const req, const ApiError *const 
     return web_server_send_error(req, "400 Bad Request", "bad_request", error->message);
 }
 
-static esp_err_t api_route_reject_body(httpd_req_t *const req, const size_t limit) {
-    ApiError error;
-    snprintf(error.message, sizeof(error.message), "body: must be a JSON object of at most %u bytes", (unsigned)limit);
-    return api_route_reject(req, &error);
-}
-
 static esp_err_t api_route_set_power(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_POWER_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_POWER_BODY_LIMIT);
     ApiSetPowerBody body;
-    const bool parsed = api_set_power_body_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_POWER_BODY_LIMIT, &api_set_power_body_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_power(req, &body);
 }
 
@@ -62,23 +54,19 @@ static esp_err_t api_route_set_switch(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
     if (!api_codec_path_integer(req->uri, "address", 1, 2048, &address, &error)) return api_route_reject(req, &error);
-    cJSON *const json = web_server_read_json(req, API_SET_SWITCH_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_SWITCH_BODY_LIMIT);
     ApiSetSwitchBody body;
-    const bool parsed = api_set_switch_body_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_SWITCH_BODY_LIMIT, &api_set_switch_body_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_switch(req, (uint16_t)address, &body);
 }
 
 static esp_err_t api_route_acquire_throttle(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_ACQUIRE_THROTTLE_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_ACQUIRE_THROTTLE_BODY_LIMIT);
     ApiAcquireThrottleBody body;
-    const bool parsed = api_acquire_throttle_body_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_ACQUIRE_THROTTLE_BODY_LIMIT, &api_acquire_throttle_body_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_acquire_throttle(req, &body);
 }
 
@@ -93,12 +81,10 @@ static esp_err_t api_route_drive_throttle(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
     if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) return api_route_reject(req, &error);
-    cJSON *const json = web_server_read_json(req, API_DRIVE_THROTTLE_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_DRIVE_THROTTLE_BODY_LIMIT);
     ApiDriveThrottleBody body;
-    const bool parsed = api_drive_throttle_body_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_DRIVE_THROTTLE_BODY_LIMIT, &api_drive_throttle_body_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_drive_throttle(req, (uint16_t)address, &body);
 }
 
@@ -111,27 +97,18 @@ static esp_err_t api_route_release_throttle(httpd_req_t *const req) {
 
 static esp_err_t api_route_drive_train(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_DRIVE_TRAIN_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_DRIVE_TRAIN_BODY_LIMIT);
     ApiTrainDrive body;
-    const bool parsed = api_train_drive_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_DRIVE_TRAIN_BODY_LIMIT, &api_train_drive_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_drive_train(req, &body);
 }
 
 static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT);
     ApiTrainConfig *const body = malloc(sizeof(ApiTrainConfig));
-    if (!body) {
-        cJSON_Delete(json);
-        return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
-    }
-    const bool parsed = api_train_config_from_json(json, body, &error);
-    cJSON_Delete(json);
-    if (!parsed) {
+    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
+    if (!web_server_read_codec(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT, &api_train_config_codec, body, &error)) {
         free(body);
         return api_route_reject(req, &error);
     }
@@ -142,12 +119,10 @@ static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
 
 static esp_err_t api_route_switch_lights(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SWITCH_LIGHTS_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SWITCH_LIGHTS_BODY_LIMIT);
     ApiLightsSwitch body;
-    const bool parsed = api_lights_switch_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SWITCH_LIGHTS_BODY_LIMIT, &api_lights_switch_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_switch_lights(req, &body);
 }
 
@@ -157,12 +132,10 @@ static esp_err_t api_route_switch_building(httpd_req_t *const req) {
     if (!api_codec_path_integer(req->uri, "building", 1, 65535, &building, &error)) {
         return api_route_reject(req, &error);
     }
-    cJSON *const json = web_server_read_json(req, API_SWITCH_BUILDING_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SWITCH_BUILDING_BODY_LIMIT);
     ApiLightsSwitch body;
-    const bool parsed = api_lights_switch_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SWITCH_BUILDING_BODY_LIMIT, &api_lights_switch_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_switch_building(req, (uint16_t)building, &body);
 }
 
@@ -186,27 +159,18 @@ static esp_err_t api_route_start_house_party(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT);
     ApiLightsConfig body;
-    const bool parsed = api_lights_config_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT, &api_lights_config_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_lights_settings(req, &body);
 }
 
 static esp_err_t api_route_set_village(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_VILLAGE_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_VILLAGE_BODY_LIMIT);
     ApiVillageConfig *const body = malloc(sizeof(ApiVillageConfig));
-    if (!body) {
-        cJSON_Delete(json);
-        return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
-    }
-    const bool parsed = api_village_config_from_json(json, body, &error);
-    cJSON_Delete(json);
-    if (!parsed) {
+    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
+    if (!web_server_read_codec(req, API_SET_VILLAGE_BODY_LIMIT, &api_village_config_codec, body, &error)) {
         free(body);
         return api_route_reject(req, &error);
     }
@@ -217,47 +181,41 @@ static esp_err_t api_route_set_village(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_network(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_NETWORK_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_NETWORK_BODY_LIMIT);
     ApiSetNetworkBody body;
-    const bool parsed = api_set_network_body_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_NETWORK_BODY_LIMIT, &api_set_network_body_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_network(req, &body);
 }
 
 static esp_err_t api_route_set_time(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_TIME_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_TIME_BODY_LIMIT);
     ApiClockSet body;
-    const bool parsed = api_clock_set_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_TIME_BODY_LIMIT, &api_clock_set_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_time(req, &body);
 }
 
 static esp_err_t api_route_set_time_settings(httpd_req_t *const req) {
     ApiError error;
-    cJSON *const json = web_server_read_json(req, API_SET_TIME_SETTINGS_BODY_LIMIT);
-    if (!json) return api_route_reject_body(req, API_SET_TIME_SETTINGS_BODY_LIMIT);
     ApiTimeSettings body;
-    const bool parsed = api_time_settings_from_json(json, &body, &error);
-    cJSON_Delete(json);
-    if (!parsed) return api_route_reject(req, &error);
+    if (!web_server_read_codec(req, API_SET_TIME_SETTINGS_BODY_LIMIT, &api_time_settings_codec, &body, &error)) {
+        return api_route_reject(req, &error);
+    }
     return api_set_time_settings(req, &body);
 }
 
 esp_err_t api_get_status_ok(httpd_req_t *const req, const ApiStatus *const body) {
-    return web_server_send_json(req, "200 OK", api_status_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_status_codec, body);
 }
 
 esp_err_t api_get_power_ok(httpd_req_t *const req, const ApiPower *const body) {
-    return web_server_send_json(req, "200 OK", api_power_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_power_codec, body);
 }
 
 esp_err_t api_set_power_accepted(httpd_req_t *const req, const ApiPower *const body) {
-    return web_server_send_json(req, "202 Accepted", api_power_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_power_codec, body);
 }
 
 esp_err_t api_list_slots_ok(httpd_req_t *const req, const ApiSlotList *const body) {
@@ -265,11 +223,11 @@ esp_err_t api_list_slots_ok(httpd_req_t *const req, const ApiSlotList *const bod
 }
 
 esp_err_t api_scan_slots_accepted(httpd_req_t *const req, const ApiScanSlotsResponse *const body) {
-    return web_server_send_json(req, "202 Accepted", api_scan_slots_response_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_scan_slots_response_codec, body);
 }
 
 esp_err_t api_get_slot_ok(httpd_req_t *const req, const ApiSlot *const body) {
-    return web_server_send_json(req, "200 OK", api_slot_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_slot_codec, body);
 }
 
 esp_err_t api_list_switches_ok(httpd_req_t *const req, const ApiSwitchList *const body) {
@@ -277,11 +235,11 @@ esp_err_t api_list_switches_ok(httpd_req_t *const req, const ApiSwitchList *cons
 }
 
 esp_err_t api_get_switch_ok(httpd_req_t *const req, const ApiSwitch *const body) {
-    return web_server_send_json(req, "200 OK", api_switch_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_switch_codec, body);
 }
 
 esp_err_t api_set_switch_accepted(httpd_req_t *const req, const ApiSetSwitchResponse *const body) {
-    return web_server_send_json(req, "202 Accepted", api_set_switch_response_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_set_switch_response_codec, body);
 }
 
 esp_err_t api_list_sensors_ok(httpd_req_t *const req, const ApiSensorList *const body) {
@@ -293,19 +251,19 @@ esp_err_t api_list_throttles_ok(httpd_req_t *const req, const ApiThrottleList *c
 }
 
 esp_err_t api_acquire_throttle_ok(httpd_req_t *const req, const ApiThrottle *const body) {
-    return web_server_send_json(req, "200 OK", api_throttle_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_throttle_codec, body);
 }
 
 esp_err_t api_acquire_throttle_accepted(httpd_req_t *const req, const ApiThrottle *const body) {
-    return web_server_send_json(req, "202 Accepted", api_throttle_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_throttle_codec, body);
 }
 
 esp_err_t api_get_throttle_ok(httpd_req_t *const req, const ApiThrottle *const body) {
-    return web_server_send_json(req, "200 OK", api_throttle_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_throttle_codec, body);
 }
 
 esp_err_t api_drive_throttle_accepted(httpd_req_t *const req, const ApiThrottle *const body) {
-    return web_server_send_json(req, "202 Accepted", api_throttle_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_throttle_codec, body);
 }
 
 esp_err_t api_release_throttle_no_content(httpd_req_t *const req) {
@@ -313,59 +271,59 @@ esp_err_t api_release_throttle_no_content(httpd_req_t *const req) {
 }
 
 esp_err_t api_get_train_ok(httpd_req_t *const req, const ApiTrainStatus *const body) {
-    return web_server_send_json(req, "200 OK", api_train_status_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_train_status_codec, body);
 }
 
 esp_err_t api_drive_train_accepted(httpd_req_t *const req, const ApiTrainStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_train_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_train_status_codec, body);
 }
 
 esp_err_t api_start_train_accepted(httpd_req_t *const req, const ApiTrainStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_train_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_train_status_codec, body);
 }
 
 esp_err_t api_finish_train_accepted(httpd_req_t *const req, const ApiTrainStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_train_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_train_status_codec, body);
 }
 
 esp_err_t api_stop_train_accepted(httpd_req_t *const req, const ApiTrainStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_train_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_train_status_codec, body);
 }
 
 esp_err_t api_get_train_learn_ok(httpd_req_t *const req, const ApiTrainLearn *const body) {
-    return web_server_send_json(req, "200 OK", api_train_learn_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_train_learn_codec, body);
 }
 
 esp_err_t api_learn_train_accepted(httpd_req_t *const req, const ApiTrainLearn *const body) {
-    return web_server_send_json(req, "202 Accepted", api_train_learn_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_train_learn_codec, body);
 }
 
 esp_err_t api_get_train_settings_ok(httpd_req_t *const req, const ApiTrainSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_train_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_train_settings_codec, body);
 }
 
 esp_err_t api_set_train_settings_ok(httpd_req_t *const req, const ApiTrainSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_train_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_train_settings_codec, body);
 }
 
 esp_err_t api_get_lights_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_lights_status_codec, body);
 }
 
 esp_err_t api_switch_lights_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_lights_status_codec, body);
 }
 
 esp_err_t api_switch_building_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_lights_status_codec, body);
 }
 
 esp_err_t api_find_building_accepted(httpd_req_t *const req, const ApiLightsStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_lights_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_lights_status_codec, body);
 }
 
 esp_err_t api_start_house_party_accepted(httpd_req_t *const req, const ApiLightsStatus *const body) {
-    return web_server_send_json(req, "202 Accepted", api_lights_status_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_lights_status_codec, body);
 }
 
 esp_err_t api_list_lights_effects_ok(httpd_req_t *const req, const ApiLightsEffectList *const body) {
@@ -377,23 +335,23 @@ esp_err_t api_discover_lights_ok(httpd_req_t *const req, const ApiLightsControll
 }
 
 esp_err_t api_get_lights_settings_ok(httpd_req_t *const req, const ApiLightsSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_lights_settings_codec, body);
 }
 
 esp_err_t api_set_lights_settings_ok(httpd_req_t *const req, const ApiLightsSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_lights_settings_codec, body);
 }
 
 esp_err_t api_get_village_ok(httpd_req_t *const req, const ApiVillageSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_village_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_village_settings_codec, body);
 }
 
 esp_err_t api_set_village_ok(httpd_req_t *const req, const ApiVillageSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_village_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_village_settings_codec, body);
 }
 
 esp_err_t api_get_network_ok(httpd_req_t *const req, const ApiNetworkSettings *const body) {
-    return web_server_send_json(req, "200 OK", api_network_settings_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_network_settings_codec, body);
 }
 
 esp_err_t api_set_network_accepted(httpd_req_t *const req) {
@@ -402,19 +360,19 @@ esp_err_t api_set_network_accepted(httpd_req_t *const req) {
 }
 
 esp_err_t api_get_time_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
-    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_gateway_clock_codec, body);
 }
 
 esp_err_t api_set_time_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
-    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_gateway_clock_codec, body);
 }
 
 esp_err_t api_set_time_settings_ok(httpd_req_t *const req, const ApiGatewayClock *const body) {
-    return web_server_send_json(req, "200 OK", api_gateway_clock_to_json(body));
+    return web_server_send_codec(req, "200 OK", &api_gateway_clock_codec, body);
 }
 
 esp_err_t api_install_firmware_accepted(httpd_req_t *const req, const ApiInstallFirmwareResponse *const body) {
-    return web_server_send_json(req, "202 Accepted", api_install_firmware_response_to_json(body));
+    return web_server_send_codec(req, "202 Accepted", &api_install_firmware_response_codec, body);
 }
 
 esp_err_t api_restart_accepted(httpd_req_t *const req) {

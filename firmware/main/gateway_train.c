@@ -62,9 +62,9 @@ void gateway_train_apply(GatewayState *const state, const TrainOutput output) {
     if (output.acquire) gateway_train_acquire(state, now_ms);
     if (output.drive) gateway_train_drive(state, &output);
     if (!output.changed) return;
-    ApiEvent event = {.type = API_EVENT_TRAIN};
-    api_map_train_status(&state->train, now_ms, &event.as.train.train);
-    gateway_emit(&event);
+    ApiEvent *const event = gateway_event_new(API_EVENT_TRAIN);
+    if (event) api_map_train_status(&state->train, now_ms, &event->as.train.train);
+    gateway_emit_new(event);
 }
 
 void gateway_train_sensors(GatewayState *const state, const LayoutChanges *const changes, const int64_t now_ms) {
