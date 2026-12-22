@@ -16,6 +16,7 @@ static const TestSuite *const suites[] = {
     &train_plan_tests,
     &lights_tests,
     &lights_saved_tests,
+    &lights_ws_tests,
     &village_saved_tests,
 };
 

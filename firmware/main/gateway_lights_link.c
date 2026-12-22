@@ -6,21 +6,19 @@
 
 #include "device.h"
 #include "esp_log.h"
-#include "esp_websocket_client.h"
+#include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gateway_lights_private.h"
 #include "lights_fetch.h"
+#include "lights_socket.h"
 
 #define LINK_TASK_STACK_SIZE 4096
 #define LINK_TASK_PRIORITY 2
-#define LINK_CLIENT_STACK_SIZE 3072
 #define LINK_FIRST_RETRY_MS 1000
 #define LINK_LAST_RETRY_MS 30000
 #define LINK_OPEN_TIMEOUT_MS 5000
-#define LINK_SEND_TIMEOUT_MS 1000
 #define LINK_BODY_SIZE 4096
-#define LINK_URI_SIZE 96
 
 static const char *TAG = "lights";
 
@@ -30,14 +28,14 @@ typedef struct LightsTarget {
 } LightsTarget;
 
 typedef struct LightsLink {
-    esp_websocket_client_handle_t client;
+    LightsSocket socket;
     char address[sizeof(((ApiLightsWled *)0)->address)];
     int64_t retry_ms;
     uint32_t backoff_ms;
     char message[LIGHTS_MESSAGE_LIMIT + 1];
 } LightsLink;
 
-static LightsLink lights_link = {.backoff_ms = LINK_FIRST_RETRY_MS};
+static LightsLink lights_link = {.socket = {.fd = -1, .random = esp_random}, .backoff_ms = LINK_FIRST_RETRY_MS};
 
 static LightsTarget link_target(void) {
     const Lights *const lights = gateway_lights_lock();
@@ -48,9 +46,7 @@ static LightsTarget link_target(void) {
 }
 
 static void link_close(void) {
-    esp_websocket_client_stop(lights_link.client);
-    esp_websocket_client_destroy(lights_link.client);
-    lights_link.client = NULL;
+    lights_socket_close(&lights_link.socket);
 }
 
 static void link_drop(void) {
@@ -69,24 +65,7 @@ static void link_retry_later(const int64_t now_ms) {
 }
 
 static bool link_open(const char *const address) {
-    char uri[LINK_URI_SIZE];
-    snprintf(uri, sizeof(uri), "ws://%s/ws", address);
-    const esp_websocket_client_config_t config = {
-        .uri = uri,
-        .buffer_size = LIGHTS_MESSAGE_LIMIT,
-        .task_stack = LINK_CLIENT_STACK_SIZE,
-        .task_prio = LINK_TASK_PRIORITY,
-        .disable_auto_reconnect = true,
-        .network_timeout_ms = LINK_OPEN_TIMEOUT_MS,
-    };
-    lights_link.client = esp_websocket_client_init(&config);
-    if (!lights_link.client) return false;
-    if (esp_websocket_client_start(lights_link.client) != ESP_OK) return false;
-    for (int waited = 0; waited < LINK_OPEN_TIMEOUT_MS; waited += LIGHTS_TICK_MS) {
-        if (esp_websocket_client_is_connected(lights_link.client)) return true;
-        vTaskDelay(pdMS_TO_TICKS(LIGHTS_TICK_MS));
-    }
-    return false;
+    return lights_socket_open(&lights_link.socket, address, LINK_OPEN_TIMEOUT_MS);
 }
 
 static bool link_read_board(const char *const address, char *const body, ApiLightsBoard *const board) {
@@ -123,40 +102,38 @@ static void link_connect(const LightsTarget *const target, const int64_t now_ms)
         return;
     }
     ESP_LOGW(TAG, "Can't reach the lights board at %s", target->address);
-    if (lights_link.client) link_close();
+    link_close();
     link_retry_later(now_ms);
 }
 
-static void link_send(const int64_t now_ms) {
+static bool link_send(const int64_t now_ms) {
     const size_t length =
         lights_next_message(gateway_lights_lock(), now_ms, lights_link.message, sizeof(lights_link.message));
     gateway_lights_unlock();
-    if (length == 0) return;
-    if (esp_websocket_client_send_text(
-            lights_link.client,
-            lights_link.message,
-            (int)length,
-            pdMS_TO_TICKS(LINK_SEND_TIMEOUT_MS)
-        )
-        < 0) {
-        ESP_LOGW(TAG, "A message to the lights board wasn't sent");
-    }
+    if (length == 0 || lights_socket_send_text(&lights_link.socket, lights_link.message, length)) return true;
+    ESP_LOGW(TAG, "A message to the lights board wasn't sent");
+    return false;
 }
 
 static void link_step(void) {
     const int64_t now_ms = device_uptime_ms();
     const LightsTarget target = link_target();
-    const bool moved = lights_link.client && (!target.enabled || strcmp(lights_link.address, target.address) != 0);
+    const bool open = lights_socket_is_open(&lights_link.socket);
+    const bool moved = open && (!target.enabled || strcmp(lights_link.address, target.address) != 0);
     if (moved) {
         link_drop();
         lights_link.backoff_ms = LINK_FIRST_RETRY_MS;
         lights_link.retry_ms = now_ms;
-    } else if (lights_link.client && !esp_websocket_client_is_connected(lights_link.client)) {
+    } else if (open && !lights_socket_poll(&lights_link.socket)) {
         link_drop();
         link_retry_later(now_ms);
     }
-    if (!lights_link.client && target.enabled && now_ms >= lights_link.retry_ms) link_connect(&target, now_ms);
-    if (lights_link.client) link_send(device_uptime_ms());
+    const bool closed = !lights_socket_is_open(&lights_link.socket);
+    if (closed && target.enabled && now_ms >= lights_link.retry_ms) link_connect(&target, now_ms);
+    if (lights_socket_is_open(&lights_link.socket) && !link_send(device_uptime_ms())) {
+        link_drop();
+        link_retry_later(now_ms);
+    }
 }
 
 static void link_task(void *const argument) {

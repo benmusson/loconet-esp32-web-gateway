@@ -14,6 +14,7 @@ idf_component_register(
         "train_store.c"
         "lights_store.c"
         "lights_fetch.c"
+        "lights_socket.c"
         "lights_discover.c"
         "gateway_lights.c"
         "gateway_lights_link.c"
@@ -53,7 +54,6 @@ idf_component_register(
         nvs_flash
         esp_partition
         esp_http_client
-        esp_websocket_client
         mdns
 )
 
