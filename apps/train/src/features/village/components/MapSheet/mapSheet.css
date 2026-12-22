@@ -28,3 +28,10 @@
   color: var(--ui-muted-foreground);
   font-size: var(--ui-text-callout);
 }
+
+.map-panel-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: var(--ui-space-2);
+}

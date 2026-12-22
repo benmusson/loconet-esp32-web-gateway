@@ -1,36 +1,30 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type {
-  TrainZone,
-  VillageBuilding,
-  VillageScenery,
-} from '@loconet-web-gateway/api'
+import type { TrainZone, VillageConfig } from '@loconet-web-gateway/api'
 import { type ReactNode, useMemo } from 'react'
-import type { Carried } from '../../hooks/useEditorGestures'
+
+import MapPieces from '../../../track/components/MapPieces'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import buildingBox from '../../utils/buildingBox'
 import buildingsOnTrack from '../../utils/buildingsOnTrack'
 import type { EditorCamera } from '../../utils/editorCamera'
+import type { LayoutPick } from '../../utils/layoutHit'
 import type { MapBox } from '../../utils/mapBox'
+import sceneryBox from '../../utils/sceneryBox'
+import sceneryOnTrack from '../../utils/sceneryOnTrack'
 import scenerySprites from '../../utils/scenerySprites'
 import type { TrackGeometry } from '../../utils/trackPoint'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
-import MapStyledBuilding from '../MapStyledBuilding'
-import MapTrack from '../MapTrack'
 import MapVillage from '../MapVillage'
 import '../VillageMap/villageMap.css'
 import './editorMap.css'
 
 export interface EditorMapProps {
   zones: readonly TrainZone[]
-  buildings: readonly VillageBuilding[]
-  scenery: readonly VillageScenery[]
-  hiddenScenery: number | null
+  layout: VillageConfig
   geometry: TrackGeometry
   camera: EditorCamera
-  selected: number | null
-  carried: Carried | null
-  dimTrack: boolean
+  picked: LayoutPick | null
   overlay: ReactNode
 }
 
@@ -50,65 +44,58 @@ function Outline({ box, kind }: { box: MapBox; kind: string }) {
   )
 }
 
+function pickedBox(layout: VillageConfig, picked: LayoutPick | null) {
+  if (picked?.kind === 'building') {
+    const building = layout.buildings.find(({ id }) => id === picked.id)
+    return building ? buildingBox(building) : null
+  }
+  if (picked?.kind === 'scenery') {
+    const piece = layout.scenery[picked.index]
+    return piece ? sceneryBox(piece) : null
+  }
+  return null
+}
+
 /**
- * The village to lay out, seen from above like the home map: the track, the trees and the zones' own buildings laid
- * out round the village's buildings where they were last put down, the one picked outlined, and what the open tab
- * draws on top, the track standing back while a new one is built. Buildings left standing on the track are outlined
- * in red until they are moved. A building being carried stays faint where it was and follows the finger on top of everything, so the
- * rest of the drawing holds still.
+ * The village to lay out, seen from above like the home map: every piece of track where it lies, the trees and the
+ * zones' own buildings laid out round the village's buildings and scenery where they were put down, and what the
+ * editor draws on top. Buildings and scenery left standing on the track are outlined in red until they are moved,
+ * and the building or piece of scenery picked is outlined.
  */
 export default function EditorMap({
   zones,
-  buildings,
-  scenery,
-  hiddenScenery,
+  layout,
   geometry,
   camera,
-  selected,
-  carried,
-  dimTrack,
+  picked,
   overlay,
 }: EditorMapProps) {
-  const layout = useVillageLayout(zones, geometry, 1, buildings, scenery)
-  const sprites = useMemo(
-    () =>
-      scenerySprites(
-        scenery.filter((_, index) => index !== hiddenScenery),
-        []
-      ),
-    [scenery, hiddenScenery]
-  )
-  const lifted = carried?.id ?? null
-  const ghost = buildings.find(({ id }) => id === lifted) ?? null
+  const { buildings, scenery } = layout
+  const villageLayout = useVillageLayout(zones, geometry, 1, buildings, scenery)
+  const sprites = useMemo(() => scenerySprites(scenery, []), [scenery])
   const drawing = useMemo(
     () => (
       <>
         <MapSky geometry={geometry} />
         <MapGround />
-        <g className="editor-track" data-dim={dimTrack || undefined}>
-          <MapTrack geometry={geometry} />
-        </g>
+        <MapPieces pieces={layout.track.pieces} />
         <MapVillage
           sprites={sprites}
-          houses={buildings.filter(({ id }) => id !== lifted)}
-          buildings={layout.zones.map(({ number, kind, scenery }) => ({
+          houses={buildings}
+          buildings={villageLayout.zones.map(({ number, kind, scenery }) => ({
             number,
             kind,
             ...scenery.building,
             lit: false,
           }))}
-          lamps={layout.lamps}
+          lamps={villageLayout.lamps}
           lights={NO_LIGHTS}
         />
       </>
     ),
-    [layout, sprites, buildings, lifted, geometry, dimTrack]
+    [villageLayout, sprites, buildings, geometry, layout.track.pieces]
   )
-  const picked = buildings.find(({ id }) => id === selected && id !== lifted)
-  const stranded = buildingsOnTrack(
-    buildings.filter(({ id }) => id !== lifted),
-    geometry
-  )
+  const box = pickedBox(layout, picked)
   return (
     <div className="village-map editor-map">
       <div
@@ -126,26 +113,21 @@ export default function EditorMap({
         >
           {drawing}
           {overlay}
-          {stranded.map((building) => (
+          {buildingsOnTrack(buildings, geometry).map((building) => (
             <Outline
               key={building.id}
               box={buildingBox(building)}
               kind="stranded"
             />
           ))}
-          {picked && <Outline box={buildingBox(picked)} kind="selected" />}
-          {ghost && carried && (
-            <>
-              <g className="editor-ghost">
-                <MapStyledBuilding building={ghost} />
-              </g>
-              <MapStyledBuilding building={{ ...ghost, ...carried }} />
-              <Outline
-                box={buildingBox({ ...ghost, ...carried })}
-                kind="carried"
-              />
-            </>
-          )}
+          {sceneryOnTrack(scenery, geometry).map((index) => (
+            <Outline
+              key={`scenery-${index}`}
+              box={sceneryBox(scenery[index])}
+              kind="stranded"
+            />
+          ))}
+          {box && <Outline box={box} kind="selected" />}
         </svg>
       </div>
     </div>

@@ -2,6 +2,7 @@
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
+import chainPieces from '../../../../../src/features/track/utils/chainPieces'
 import fitPieces from '../../../../../src/features/track/utils/fitPieces'
 import trackGeometry from '../../../../../src/features/track/utils/trackGeometry'
 import mapCamera from '../../../../../src/features/village/utils/mapCamera'
@@ -21,7 +22,7 @@ describe('trackFocus', () => {
   it('frames the whole peanut and its station boards on a phone', () => {
     const track = fitPieces(peanut)
     if (!track) throw new Error('the peanut must fit')
-    const geometry = trackGeometry(track)
+    const geometry = trackGeometry({ pieces: chainPieces(track), zones: [] })
     const placed = placeZones(trainConfig().zones, geometry, 1, [])
     const view = mapCamera(PHONE, INSETS, trackFocus(geometry, placed.zones))
     const scale = PHONE.height / view.height

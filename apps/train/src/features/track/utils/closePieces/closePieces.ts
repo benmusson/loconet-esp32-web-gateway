@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
 import type { MapPoint } from '../../../village/utils/villagePlan'
 import segmentPoints from '../segmentPoints'
+import type { ChainSegment, TrackChain } from '../trackChain'
 import { STRAIGHT_UNIT } from '../trackPieces'
 import { headingVector, type TrackPose } from '../trackPose'
 
@@ -18,7 +18,7 @@ interface Run {
   direction: MapPoint
 }
 
-function walk(track: VillageTrack): { end: TrackPose; runs: Run[] } {
+function walk(track: TrackChain): { end: TrackPose; runs: Run[] } {
   let pose: TrackPose = track.start
   const runs: Run[] = []
   track.segments.forEach((segment, index) => {
@@ -30,7 +30,7 @@ function walk(track: VillageTrack): { end: TrackPose; runs: Run[] } {
   return { end: pose, runs }
 }
 
-function gapOf(track: VillageTrack): MapPoint {
+function gapOf(track: TrackChain): MapPoint {
   const { end } = walk(track)
   return { x: track.start.x - end.x, y: track.start.y - end.y }
 }
@@ -60,12 +60,12 @@ function spread(runs: readonly Run[], gap: MapPoint): number[] | null {
 }
 
 function withLengths(
-  track: VillageTrack,
+  track: TrackChain,
   lengths: ReadonlyMap<number, number>
-): VillageTrack {
+): TrackChain {
   return {
     ...track,
-    segments: track.segments.map((segment, index): TrackSegment => {
+    segments: track.segments.map((segment, index): ChainSegment => {
       const length = lengths.get(index)
       return length === undefined ? segment : { ...segment, length }
     }),
@@ -73,10 +73,10 @@ function withLengths(
 }
 
 function settle(
-  track: VillageTrack,
+  track: TrackChain,
   runs: readonly Run[],
   fixed: number | null
-): VillageTrack | null {
+): TrackChain | null {
   const lengths = new Map(
     runs.map(({ index }) => [index, track.segments[index].length])
   )
@@ -102,8 +102,8 @@ function settle(
 
 const size = ({ x, y }: MapPoint) => Math.hypot(x, y)
 
-function rounded(track: VillageTrack, fixed: number | null): VillageTrack {
-  let best: VillageTrack = {
+function rounded(track: TrackChain, fixed: number | null): TrackChain {
+  let best: TrackChain = {
     ...track,
     segments: track.segments.map((segment) =>
       segment.kind === 'straight'
@@ -124,7 +124,7 @@ function rounded(track: VillageTrack, fixed: number | null): VillageTrack {
     )
     const better = tries
       .map((each) => ({ each, gap: size(gapOf(each)) }))
-      .reduce<{ each: VillageTrack; gap: number } | null>(
+      .reduce<{ each: TrackChain; gap: number } | null>(
         (found, each) => (each.gap < (found?.gap ?? now) ? each : found),
         null
       )
@@ -143,9 +143,9 @@ function rounded(track: VillageTrack, fixed: number | null): VillageTrack {
  * @param fixed A straight to leave as it is, such as one just made longer.
  */
 export default function closePieces(
-  track: VillageTrack,
+  track: TrackChain,
   fixed: number | null = null
-): VillageTrack | null {
+): TrackChain | null {
   const turning = track.segments.reduce(
     (sum, segment) => sum + (segment.kind === 'curve' ? segment.turn : 0),
     0

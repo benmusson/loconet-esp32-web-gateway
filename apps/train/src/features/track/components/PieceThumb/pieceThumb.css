@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.piece-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.piece-thumb-bed,
+.piece-thumb-rails {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.piece-thumb-bed {
+  stroke: #6b6f7d;
+  stroke-width: 14;
+}
+
+.piece-thumb-rails {
+  stroke: #d7dde6;
+  stroke-width: 7;
+}

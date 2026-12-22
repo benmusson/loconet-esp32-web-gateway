@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
 import closingGap from '../closingGap'
 import segmentPoints from '../segmentPoints'
+import type { ChainSegment, TrackChain } from '../trackChain'
 import type { TrackPose } from '../trackPose'
 
 /** A joint of the loop: where it is, which way the track runs through it and how far its handles reach either side. */
@@ -13,7 +13,7 @@ export interface TrackJoint extends TrackPose {
 
 const ARC_HANDLE = 4 / 3
 
-function reaches(segment: TrackSegment): [number, number] {
+function reaches(segment: ChainSegment): [number, number] {
   if (segment.kind === 'flex') return [segment.start_handle, segment.end_handle]
   if (segment.kind === 'straight') {
     return [segment.length / 3, segment.length / 3]
@@ -29,7 +29,7 @@ function reaches(segment: TrackSegment): [number, number] {
  * start.
  * @param track The loop.
  */
-export default function trackJoints(track: VillageTrack): TrackJoint[] {
+export default function trackJoints(track: TrackChain): TrackJoint[] {
   const joints: TrackJoint[] = [{ ...track.start, before: 0, after: 0 }]
   let pose: TrackPose = track.start
   for (const segment of track.segments) {

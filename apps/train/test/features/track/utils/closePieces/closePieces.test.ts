@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { VillageTrack } from '@loconet-web-gateway/api'
-import { describe, expect, it } from 'vitest'
 
+import { describe, expect, it } from 'vitest'
 import closePieces from '../../../../../src/features/track/utils/closePieces'
+import type { TrackChain } from '../../../../../src/features/track/utils/trackChain'
 import {
   curvePiece,
   STRAIGHT_UNIT,
@@ -10,7 +10,7 @@ import {
 } from '../../../../../src/features/track/utils/trackPieces'
 
 const corner = curvePiece(55, -90)
-const square = (top: number, side: number, bottom: number): VillageTrack => ({
+const square = (top: number, side: number, bottom: number): TrackChain => ({
   start: { x: 200, y: 100, heading: 0 },
   segments: [
     straightPiece(top),
@@ -22,18 +22,17 @@ const square = (top: number, side: number, bottom: number): VillageTrack => ({
     straightPiece(side),
     corner,
   ],
-  zones: [],
 })
 
 describe('closePieces', () => {
   it('shares the gap between the straights that run along it', () => {
-    const closed = closePieces(square(300, 100, 260)) as VillageTrack
+    const closed = closePieces(square(300, 100, 260)) as TrackChain
     expect(closed.segments[0].length).toBe(280)
     expect(closed.segments[4].length).toBe(280)
     expect(closed.segments[2].length).toBe(100)
   })
   it('leaves a straight it is told to keep', () => {
-    const closed = closePieces(square(300, 100, 260), 0) as VillageTrack
+    const closed = closePieces(square(300, 100, 260), 0) as TrackChain
     expect(closed.segments[0].length).toBe(300)
     expect(closed.segments[4].length).toBe(300)
   })

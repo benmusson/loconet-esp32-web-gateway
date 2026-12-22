@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import AddRow from '../../../../components/AddRow'
 import RowIcon from '../../../../components/RowIcon'
 import { ZONE_LIMIT } from '../../../../utils/configLimits'
-import { trackEditorPath } from '../../../village/utils/villagePath'
+import villagePath from '../../../village/utils/villagePath'
 import useUnassignedSections from '../../hooks/useUnassignedSections'
 import newZone from '../../utils/newZone'
 import settingsPath from '../../utils/settingsPath'
@@ -49,7 +49,7 @@ export default function SectionsGroup({ zones, onChange }: SectionsGroupProps) {
         <NavigationRow
           leading={<RowIcon name="route" />}
           label="Learn the track"
-          href={trackEditorPath()}
+          href={villagePath()}
         />
       </List>
     </>

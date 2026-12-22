@@ -4522,39 +4522,7 @@
           }
         }
       },
-      "TrackStart": {
-        "description": "Where the loop begins and which way it runs from there.",
-        "type": "object",
-        "required": [
-          "x",
-          "y",
-          "heading"
-        ],
-        "properties": {
-          "x": {
-            "minimum": 0,
-            "maximum": 800,
-            "default": 0,
-            "description": "Across the map, in map units from the left end.",
-            "type": "integer"
-          },
-          "y": {
-            "minimum": 0,
-            "maximum": 340,
-            "default": 0,
-            "description": "Down the map, in map units from the back.",
-            "type": "integer"
-          },
-          "heading": {
-            "minimum": 0,
-            "maximum": 359,
-            "default": 0,
-            "description": "The way the train runs forward from here, in degrees clockwise from the right on the map.",
-            "type": "integer"
-          }
-        }
-      },
-      "TrackSegmentKind": {
+      "TrackPieceKind": {
         "anyOf": [
           {
             "const": "straight",
@@ -4570,23 +4538,47 @@
           }
         ]
       },
-      "TrackSegment": {
-        "description": "One piece of the loop, following on from the one before. Each kind reads only its own fields; the others stay 0.",
+      "TrackPiece": {
+        "description": "One piece of track lying where it was put. Each kind reads only its own fields; the others stay 0. Two ends join where they meet facing each other.",
         "type": "object",
         "required": [
           "kind",
-          "length",
-          "radius",
-          "turn",
           "x",
           "y",
           "heading",
+          "length",
+          "radius",
+          "turn",
+          "end_x",
+          "end_y",
+          "end_heading",
           "start_handle",
           "end_handle"
         ],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/TrackSegmentKind"
+            "$ref": "#/components/schemas/TrackPieceKind"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "Where it starts across the map, in map units from the left end.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "default": 0,
+            "description": "Where it starts down the map, in map units from the back.",
+            "type": "integer"
+          },
+          "heading": {
+            "minimum": 0,
+            "maximum": 359,
+            "default": 0,
+            "description": "The way it runs from its start, in degrees clockwise from the right on the map.",
+            "type": "integer"
           },
           "length": {
             "minimum": 0,
@@ -4606,24 +4598,24 @@
             "minimum": -360,
             "maximum": 360,
             "default": 0,
-            "description": "curve: how far it turns, in degrees; positive turns left as the train runs forward.",
+            "description": "curve: how far it turns, in degrees; positive turns left as it runs from its start.",
             "type": "integer"
           },
-          "x": {
+          "end_x": {
             "minimum": 0,
             "maximum": 800,
             "default": 0,
             "description": "flex: where it ends across the map.",
             "type": "integer"
           },
-          "y": {
+          "end_y": {
             "minimum": 0,
             "maximum": 340,
             "default": 0,
             "description": "flex: where it ends down the map.",
             "type": "integer"
           },
-          "heading": {
+          "end_heading": {
             "minimum": 0,
             "maximum": 359,
             "default": 0,
@@ -4634,7 +4626,7 @@
             "minimum": 0,
             "maximum": 800,
             "default": 0,
-            "description": "flex: how far its first handle reaches along the way the track runs where it starts.",
+            "description": "flex: how far its first handle reaches along the way it runs from its start.",
             "type": "integer"
           },
           "end_handle": {
@@ -4671,20 +4663,16 @@
         "description": "The single loop of track the train runs on, as the map draws it.",
         "type": "object",
         "required": [
-          "start",
-          "segments",
+          "pieces",
           "zones"
         ],
         "properties": {
-          "start": {
-            "$ref": "#/components/schemas/TrackStart"
-          },
-          "segments": {
-            "maxItems": 48,
-            "description": "The loop’s pieces in the order the train passes them running forward. The app closes any gap left between the last and the start with a flex piece.",
+          "pieces": {
+            "maxItems": 64,
+            "description": "The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest joined run with a flex piece.",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TrackSegment"
+              "$ref": "#/components/schemas/TrackPiece"
             }
           },
           "zones": {

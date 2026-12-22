@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { VillageTrack } from '@loconet-web-gateway/api'
 
 import {
   HORIZON,
   PLAN_HEIGHT,
   PLAN_WIDTH,
 } from '../../../village/utils/villagePlan'
+import chainPath from '../chainPath'
 import { GROUND_MARGIN } from '../keepOnGround'
-import trackPath from '../trackPath'
+import type { TrackChain } from '../trackChain'
 
 /** How far a loop of pieces keeps from the sides of the plan, so the train and its signs stay in view. */
 export const PIECE_SIDE_MARGIN = 40
@@ -30,10 +30,8 @@ function shift(low: number, high: number, least: number, most: number) {
  * the same margin as any track, and further in from the sides. Null when it is too big to fit.
  * @param track The loop.
  */
-export default function piecesOnGround(
-  track: VillageTrack
-): VillageTrack | null {
-  const { points } = trackPath(track)
+export default function piecesOnGround(track: TrackChain): TrackChain | null {
+  const { points } = chainPath(track)
   const xs = points.map(({ x }) => x)
   const ys = points.map(({ y }) => y)
   const dx = shift(Math.min(...xs), Math.max(...xs), LOW.x, HIGH.x)

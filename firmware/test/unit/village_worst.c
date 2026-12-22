@@ -24,15 +24,18 @@ static ApiVillageBuilding village_worst_building(const size_t index) {
     return building;
 }
 
-static ApiTrackSegment village_worst_segment(void) {
-    return (ApiTrackSegment){
-        .kind = API_TRACK_SEGMENT_KIND_STRAIGHT,
-        .length = 2000,
-        .radius = 2000,
-        .turn = -360,
+static ApiTrackPiece village_worst_piece(void) {
+    return (ApiTrackPiece){
+        .kind = API_TRACK_PIECE_KIND_STRAIGHT,
         .x = 800,
         .y = 340,
         .heading = 359,
+        .length = 2000,
+        .radius = 2000,
+        .turn = -360,
+        .end_x = 800,
+        .end_y = 340,
+        .end_heading = 359,
         .start_handle = 800,
         .end_handle = 800,
     };
@@ -42,9 +45,8 @@ void village_worst(VillageConfig *const out) {
     village_default_config(out);
     out->buildings_count = VILLAGE_BUILDING_LIMIT;
     for (size_t i = 0; i < VILLAGE_BUILDING_LIMIT; i++) out->buildings[i] = village_worst_building(i);
-    out->track.start = (ApiTrackStart){.x = 800, .y = 340, .heading = 359};
-    out->track.segments_count = VILLAGE_TRACK_SEGMENT_LIMIT;
-    for (size_t i = 0; i < VILLAGE_TRACK_SEGMENT_LIMIT; i++) out->track.segments[i] = village_worst_segment();
+    out->track.pieces_count = VILLAGE_TRACK_PIECE_LIMIT;
+    for (size_t i = 0; i < VILLAGE_TRACK_PIECE_LIMIT; i++) out->track.pieces[i] = village_worst_piece();
     out->track.zones_count = VILLAGE_TRACK_ZONE_LIMIT;
     for (size_t i = 0; i < VILLAGE_TRACK_ZONE_LIMIT; i++) {
         out->track.zones[i] = (ApiTrackZone){.sensor = (uint16_t)(2048 - i), .start = 9999};

@@ -12,7 +12,7 @@ typedef ApiVillageConfig VillageConfig;
 #define VILLAGE_BUILDING_LIMIT ((size_t)(sizeof(((VillageConfig *)0)->buildings) / sizeof(ApiVillageBuilding)))
 
 /** @brief The most pieces of track the schema allows. */
-#define VILLAGE_TRACK_SEGMENT_LIMIT ((size_t)(sizeof(((VillageConfig *)0)->track.segments) / sizeof(ApiTrackSegment)))
+#define VILLAGE_TRACK_PIECE_LIMIT ((size_t)(sizeof(((VillageConfig *)0)->track.pieces) / sizeof(ApiTrackPiece)))
 
 /** @brief The most pieces of scenery the schema allows. */
 #define VILLAGE_SCENERY_LIMIT ((size_t)(sizeof(((VillageConfig *)0)->scenery) / sizeof(ApiVillageScenery)))

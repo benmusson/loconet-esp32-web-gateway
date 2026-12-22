@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
 import {
   HORIZON,
@@ -7,6 +6,7 @@ import {
   PLAN_HEIGHT,
   PLAN_WIDTH,
 } from '../../../village/utils/villagePlan'
+import chainPath from '../chainPath'
 import closePieces from '../closePieces'
 import { GROUND_MARGIN } from '../keepOnGround'
 import loopArea from '../loopArea'
@@ -15,7 +15,7 @@ import mergeTurns from '../mergeTurns'
 import piecesOnGround, { PIECE_SIDE_MARGIN } from '../piecesOnGround'
 import { lengthsRound } from '../resampleLoop'
 import strokeRuns, { type StrokeRun } from '../strokeRuns'
-import trackPath from '../trackPath'
+import type { ChainSegment, TrackChain } from '../trackChain'
 import {
   curvePiece,
   nearestRadius,
@@ -44,7 +44,7 @@ const SPLIT_ABOVE = 1.25 * WIDEST
 interface Piece {
   start: MapPoint
   heading: number
-  segment: TrackSegment
+  segment: ChainSegment
 }
 
 const snap = (value: number, unit: number) => Math.round(value / unit) * unit
@@ -156,13 +156,10 @@ function pieces(runs: readonly StrokeRun[]): Piece[] {
   return found
 }
 
-function centred(
-  track: VillageTrack,
-  stroke: readonly MapPoint[]
-): VillageTrack {
+function centred(track: TrackChain, stroke: readonly MapPoint[]): TrackChain {
   const middle = (values: number[]) =>
     (Math.min(...values) + Math.max(...values)) / 2
-  const { points } = trackPath(track)
+  const { points } = chainPath(track)
   const dx = middle(stroke.map(({ x }) => x)) - middle(points.map(({ x }) => x))
   const dy = middle(stroke.map(({ y }) => y)) - middle(points.map(({ y }) => y))
   return {
@@ -175,7 +172,7 @@ function centred(
   }
 }
 
-function assembled(found: readonly Piece[]): VillageTrack {
+function assembled(found: readonly Piece[]): TrackChain {
   const straights = found.filter(({ segment }) => segment.kind === 'straight')
   const first = straights.length
     ? found.indexOf(
@@ -193,11 +190,10 @@ function assembled(found: readonly Piece[]): VillageTrack {
       heading: ((snap(lead.heading, TURN_STEP) % 360) + 360) % 360,
     },
     segments: ordered.map(({ segment }) => segment),
-    zones: [],
   }
 }
 
-function tighter(segment: TrackSegment, steps: number): TrackSegment {
+function tighter(segment: ChainSegment, steps: number): ChainSegment {
   if (segment.kind !== 'curve') return segment
   const index = TRACK_RADII.indexOf(segment.radius) + steps
   const radius =
@@ -206,10 +202,10 @@ function tighter(segment: TrackSegment, steps: number): TrackSegment {
 }
 
 function swapped(
-  track: VillageTrack,
+  track: TrackChain,
   index: number,
-  segment: TrackSegment
-): VillageTrack {
+  segment: ChainSegment
+): TrackChain {
   return {
     ...track,
     segments: track.segments.map((each, at) => (at === index ? segment : each)),
@@ -217,10 +213,10 @@ function swapped(
 }
 
 function inserted(
-  track: VillageTrack,
+  track: TrackChain,
   index: number,
-  segments: TrackSegment[]
-): VillageTrack {
+  segments: ChainSegment[]
+): TrackChain {
   return {
     ...track,
     segments: [
@@ -231,7 +227,7 @@ function inserted(
   }
 }
 
-function reverseStraights(track: VillageTrack): VillageTrack[] {
+function reverseStraights(track: TrackChain): TrackChain[] {
   const count = track.segments.length
   return track.segments.flatMap((segment, index) => {
     const next = track.segments[(index + 1) % count]
@@ -245,7 +241,7 @@ function reverseStraights(track: VillageTrack): VillageTrack[] {
   })
 }
 
-function radiusChanges(track: VillageTrack): VillageTrack[] {
+function radiusChanges(track: TrackChain): TrackChain[] {
   return track.segments.flatMap((segment, index) =>
     segment.kind === 'curve'
       ? [-1, 1].map((step) => swapped(track, index, tighter(segment, step)))
@@ -253,7 +249,7 @@ function radiusChanges(track: VillageTrack): VillageTrack[] {
   )
 }
 
-function splits(track: VillageTrack): VillageTrack[] {
+function splits(track: TrackChain): TrackChain[] {
   return track.segments.flatMap((segment, index) => {
     const half = Math.trunc(segment.turn / TURN_STEP / 2) * TURN_STEP
     if (segment.kind !== 'curve' || half === 0) return []
@@ -267,7 +263,7 @@ function splits(track: VillageTrack): VillageTrack[] {
   })
 }
 
-function closed(track: VillageTrack): VillageTrack | null {
+function closed(track: TrackChain): TrackChain | null {
   const tries = [reverseStraights, radiusChanges, splits]
   for (const each of [[track], ...tries.map((make) => make(track))]) {
     const found = each.map((variant) => closePieces(variant)).find(Boolean)
@@ -276,8 +272,8 @@ function closed(track: VillageTrack): VillageTrack | null {
   return null
 }
 
-function overflow(track: VillageTrack): number {
-  const { points } = trackPath(track)
+function overflow(track: TrackChain): number {
+  const { points } = chainPath(track)
   const span = (values: number[]) => Math.max(...values) - Math.min(...values)
   return (
     Math.max(0, span(points.map(({ x }) => x)) - GROUND.width) +
@@ -285,7 +281,7 @@ function overflow(track: VillageTrack): number {
   )
 }
 
-function smaller(track: VillageTrack): VillageTrack | null {
+function smaller(track: TrackChain): TrackChain | null {
   const shorter = {
     ...track,
     segments: track.segments.map((segment) =>
@@ -313,15 +309,15 @@ function smaller(track: VillageTrack): VillageTrack | null {
           .find(Boolean) ??
         null
     )
-    .filter((each): each is VillageTrack => each !== null)
+    .filter((each): each is TrackChain => each !== null)
   if (closedOnes.length === 0) return null
   return closedOnes.reduce((best, each) =>
     overflow(each) < overflow(best) ? each : best
   )
 }
 
-function grounded(track: VillageTrack): VillageTrack | null {
-  let current: VillageTrack | null = track
+function grounded(track: TrackChain): TrackChain | null {
+  let current: TrackChain | null = track
   for (let shrink = 0; current && shrink < SHRINKS; shrink++) {
     const onGround = piecesOnGround(current)
     if (onGround) return onGround
@@ -330,7 +326,7 @@ function grounded(track: VillageTrack): VillageTrack | null {
   return null
 }
 
-function roundedRectangle(stroke: readonly MapPoint[]): VillageTrack | null {
+function roundedRectangle(stroke: readonly MapPoint[]): TrackChain | null {
   const xs = stroke.map(({ x }) => x)
   const ys = stroke.map(({ y }) => y)
   const radius = TRACK_RADII[1]
@@ -361,7 +357,6 @@ function roundedRectangle(stroke: readonly MapPoint[]): VillageTrack | null {
       straightPiece(height),
       corner,
     ],
-    zones: [],
   })
 }
 
@@ -380,7 +375,7 @@ function roundedRectangle(stroke: readonly MapPoint[]): VillageTrack | null {
  */
 export default function fitPieces(
   stroke: readonly MapPoint[]
-): VillageTrack | null {
+): TrackChain | null {
   if (stroke.length < 3) return null
   const total = lengthsRound(stroke)[stroke.length]
   if (total < SHORTEST_LOOP || Math.abs(loopArea(stroke)) < SMALLEST_AREA)

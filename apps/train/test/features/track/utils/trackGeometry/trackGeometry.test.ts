@@ -2,6 +2,7 @@
 import { DEFAULT_TRACK, type VillageTrack } from '@loconet-web-gateway/api'
 import { describe, expect, it } from 'vitest'
 
+import chainPieces from '../../../../../src/features/track/utils/chainPieces'
 import trackGeometry, {
   DEFAULT_TRACK_GEOMETRY,
 } from '../../../../../src/features/track/utils/trackGeometry'
@@ -17,12 +18,14 @@ const flat = { kind: 'straight' as const, length: 0, radius: 0, turn: 0 }
 const rest = { x: 0, y: 0, heading: 0, start_handle: 0, end_handle: 0 }
 
 const square: VillageTrack = {
-  start: { x: 300, y: 100, heading: 0 },
-  segments: [
-    { ...flat, ...rest, length: 100 },
-    { ...flat, ...rest, kind: 'curve', radius: 50, turn: -180 },
-    { ...flat, ...rest, length: 100 },
-  ],
+  pieces: chainPieces({
+    start: { x: 300, y: 100, heading: 0 },
+    segments: [
+      { ...flat, ...rest, length: 100 },
+      { ...flat, ...rest, kind: 'curve', radius: 50, turn: -180 },
+      { ...flat, ...rest, length: 100 },
+    ],
+  }),
   zones: [],
 }
 
@@ -42,8 +45,8 @@ describe('trackGeometry', () => {
     )
   })
   it('uses a few pieces for the default loop', () => {
-    expect(DEFAULT_TRACK.segments.length).toBeGreaterThanOrEqual(12)
-    expect(DEFAULT_TRACK.segments.length).toBeLessThanOrEqual(16)
+    expect(DEFAULT_TRACK.pieces.length).toBeGreaterThanOrEqual(12)
+    expect(DEFAULT_TRACK.pieces.length).toBeLessThanOrEqual(16)
   })
   it('keeps the stations where they were', () => {
     const before = smoothLoop(TRACK_WAYPOINTS, 1_200)
@@ -56,11 +59,11 @@ describe('trackGeometry', () => {
   })
   it('marks every joint of the default loop', () => {
     expect(DEFAULT_TRACK_GEOMETRY.marks).toHaveLength(
-      DEFAULT_TRACK.segments.length
+      DEFAULT_TRACK.pieces.length
     )
     expect(DEFAULT_TRACK_GEOMETRY.marks[0]).toBe(0)
   })
-  it('lays straights and curves and closes the gap they leave', () => {
+  it('lays straights and curves and closes the gap they leave with a flex piece', () => {
     const geometry = trackGeometry(square)
     const half = Math.PI * 50
     const closing = 100

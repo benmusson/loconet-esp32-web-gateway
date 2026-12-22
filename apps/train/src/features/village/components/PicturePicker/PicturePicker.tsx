@@ -14,27 +14,20 @@ export interface PicturePickerProps<T extends string> {
   label: string
   choices: readonly PictureChoice<T>[]
   value: T | null
-  compact?: boolean
   onChange: (value: T) => void
 }
 
 /**
- * Choices as pictures with their names, the chosen one marked, in a grid that a tap picks from; compact to sit in a
- * bar, such as the kinds of scenery along the bottom of the map.
+ * Choices as pictures with their names, the chosen one marked, in a grid that a tap picks from.
  */
 export default function PicturePicker<T extends string>({
   label,
   choices,
   value,
-  compact = false,
   onChange,
 }: PicturePickerProps<T>) {
   return (
-    <fieldset
-      className="picture-picker"
-      data-compact={compact || undefined}
-      aria-label={label}
-    >
+    <fieldset className="picture-picker" aria-label={label}>
       <div className="picture-picker-grid">
         {choices.map((choice) => (
           <button

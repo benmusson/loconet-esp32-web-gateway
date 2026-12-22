@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 0ebefcdf049088c01bb315af4f8ca6fc696e5d1d44a73d6adc15183c9d57bfc2 */
+/* Input sha256: d809cfa1d3cbe21fc199ea6c90cc34521dace475992bc2258ae84d7f7aa3c72f */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1199,66 +1199,52 @@ cJSON *api_village_building_to_json(const ApiVillageBuilding *value);
 
 bool api_village_building_from_json(const cJSON *json, ApiVillageBuilding *out, ApiError *error);
 
-/** @brief Where the loop begins and which way it runs from there. */
-typedef struct ApiTrackStart {
-    /** @brief Across the map, in map units from the left end. */
-    uint16_t x;
-    /** @brief Down the map, in map units from the back. */
-    uint16_t y;
-    /** @brief The way the train runs forward from here, in degrees clockwise from the right on the map. */
-    uint16_t heading;
-} ApiTrackStart;
+typedef enum ApiTrackPieceKind {
+    API_TRACK_PIECE_KIND_STRAIGHT = 0,
+    API_TRACK_PIECE_KIND_CURVE,
+    API_TRACK_PIECE_KIND_FLEX,
+} ApiTrackPieceKind;
 
-/** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiTrackStart api_track_start_default;
+#define API_TRACK_PIECE_KIND_COUNT 3
 
-cJSON *api_track_start_to_json(const ApiTrackStart *value);
-
-bool api_track_start_from_json(const cJSON *json, ApiTrackStart *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_track_start_from_json_lenient(const cJSON *json, ApiTrackStart *out, ApiError *error);
-
-typedef enum ApiTrackSegmentKind {
-    API_TRACK_SEGMENT_KIND_STRAIGHT = 0,
-    API_TRACK_SEGMENT_KIND_CURVE,
-    API_TRACK_SEGMENT_KIND_FLEX,
-} ApiTrackSegmentKind;
-
-#define API_TRACK_SEGMENT_KIND_COUNT 3
-
-extern const char *const api_track_segment_kind_names[API_TRACK_SEGMENT_KIND_COUNT];
+extern const char *const api_track_piece_kind_names[API_TRACK_PIECE_KIND_COUNT];
 
 /**
- * @brief One piece of the loop, following on from the one before. Each kind reads only its own fields; the others stay
- * 0.
+ * @brief One piece of track lying where it was put. Each kind reads only its own fields; the others stay 0. Two ends
+ * join where they meet facing each other.
  */
-typedef struct ApiTrackSegment {
-    ApiTrackSegmentKind kind;
+typedef struct ApiTrackPiece {
+    ApiTrackPieceKind kind;
+    /** @brief Where it starts across the map, in map units from the left end. */
+    uint16_t x;
+    /** @brief Where it starts down the map, in map units from the back. */
+    uint16_t y;
+    /** @brief The way it runs from its start, in degrees clockwise from the right on the map. */
+    uint16_t heading;
     /** @brief straight: how long it is. */
     uint16_t length;
     /** @brief curve: its radius. */
     uint16_t radius;
-    /** @brief curve: how far it turns, in degrees; positive turns left as the train runs forward. */
+    /** @brief curve: how far it turns, in degrees; positive turns left as it runs from its start. */
     int32_t turn;
     /** @brief flex: where it ends across the map. */
-    uint16_t x;
+    uint16_t end_x;
     /** @brief flex: where it ends down the map. */
-    uint16_t y;
+    uint16_t end_y;
     /** @brief flex: the way it runs where it ends. */
-    uint16_t heading;
-    /** @brief flex: how far its first handle reaches along the way the track runs where it starts. */
+    uint16_t end_heading;
+    /** @brief flex: how far its first handle reaches along the way it runs from its start. */
     uint16_t start_handle;
     /** @brief flex: how far its second handle reaches back from where it ends. */
     uint16_t end_handle;
-} ApiTrackSegment;
+} ApiTrackPiece;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
-extern const ApiTrackSegment api_track_segment_default;
+extern const ApiTrackPiece api_track_piece_default;
 
-cJSON *api_track_segment_to_json(const ApiTrackSegment *value);
+cJSON *api_track_piece_to_json(const ApiTrackPiece *value);
 
-bool api_track_segment_from_json(const cJSON *json, ApiTrackSegment *out, ApiError *error);
+bool api_track_piece_from_json(const cJSON *json, ApiTrackPiece *out, ApiError *error);
 
 typedef struct ApiTrackZone {
     /** @brief The zone’s sensor address, which ties it to its zone. */
@@ -1273,13 +1259,13 @@ bool api_track_zone_from_json(const cJSON *json, ApiTrackZone *out, ApiError *er
 
 /** @brief The single loop of track the train runs on, as the map draws it. */
 typedef struct ApiVillageTrack {
-    ApiTrackStart start;
     /**
-     * @brief The loop’s pieces in the order the train passes them running forward. The app closes any gap left between
-     * the last and the start with a flex piece.
+     * @brief The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them
+     * in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest
+     * joined run with a flex piece.
      */
-    ApiTrackSegment segments[48];
-    size_t segments_count;
+    ApiTrackPiece pieces[64];
+    size_t pieces_count;
     /**
      * @brief Where each zone lies along the loop, learned from the train. Empty until learned, when the app shares the
      * loop out itself.

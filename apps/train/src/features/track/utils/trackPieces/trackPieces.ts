@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment } from '@loconet-web-gateway/api'
+import type { ChainSegment } from '../trackChain'
 
 /**
  * The curve radii a drawn loop uses, tightest first, in map units: the tightest a little over a carriage long, the
@@ -19,7 +19,7 @@ export const STRAIGHT_UNIT = 10
 /** A whole turn in steps. */
 export const STEPS_ROUND = 360 / TURN_STEP
 
-const BLANK: TrackSegment = {
+const BLANK: ChainSegment = {
   kind: 'straight',
   length: 0,
   radius: 0,
@@ -35,7 +35,7 @@ const BLANK: TrackSegment = {
  * A straight piece.
  * @param length How long it is, in map units.
  */
-export const straightPiece = (length: number): TrackSegment => ({
+export const straightPiece = (length: number): ChainSegment => ({
   ...BLANK,
   length,
 })
@@ -45,7 +45,7 @@ export const straightPiece = (length: number): TrackSegment => ({
  * @param radius Its radius, in map units.
  * @param turn How far it turns, in degrees; positive turns left.
  */
-export const curvePiece = (radius: number, turn: number): TrackSegment => ({
+export const curvePiece = (radius: number, turn: number): ChainSegment => ({
   ...BLANK,
   kind: 'curve',
   radius,

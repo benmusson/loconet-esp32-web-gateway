@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment, VillageTrack } from '@loconet-web-gateway/api'
 
 import segmentPoints from '../segmentPoints'
+import type { ChainSegment, TrackChain } from '../trackChain'
 import type { TrackPose } from '../trackPose'
 
 const FULL_TURN = 360
 
-function joined(a: TrackSegment, b: TrackSegment): TrackSegment | null {
+function joined(a: ChainSegment, b: ChainSegment): ChainSegment | null {
   if (a.kind === 'straight' && b.kind === 'straight') {
     return { ...a, length: a.length + b.length }
   }
@@ -17,7 +17,7 @@ function joined(a: TrackSegment, b: TrackSegment): TrackSegment | null {
   return alike && Math.abs(turn) < FULL_TURN ? { ...a, turn } : null
 }
 
-function lastStart(track: VillageTrack): TrackPose {
+function lastStart(track: TrackChain): TrackPose {
   return track.segments
     .slice(0, -1)
     .reduce<TrackPose>(
@@ -31,15 +31,15 @@ function lastStart(track: VillageTrack): TrackPose {
  * the same way into one curve, round the join at the start too. The loop keeps its shape.
  * @param track The loop of pieces.
  */
-export default function mergePieces(track: VillageTrack): VillageTrack {
-  const segments: TrackSegment[] = []
+export default function mergePieces(track: TrackChain): TrackChain {
+  const segments: ChainSegment[] = []
   for (const segment of track.segments) {
     const last = segments.at(-1)
     const merged = last && joined(last, segment)
     if (merged) segments[segments.length - 1] = merged
     else segments.push(segment)
   }
-  const merged: VillageTrack = { ...track, segments }
+  const merged: TrackChain = { ...track, segments }
   const wrap =
     segments.length > 2 && joined(segments[segments.length - 1], segments[0])
   if (!wrap) return merged

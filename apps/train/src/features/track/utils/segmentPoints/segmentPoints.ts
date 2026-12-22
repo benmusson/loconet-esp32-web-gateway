@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrackSegment } from '@loconet-web-gateway/api'
 
 import type { MapPoint } from '../../../village/utils/villagePlan'
 import bezierPoint, { type Bezier } from '../bezierPoint'
+import type { ChainSegment } from '../trackChain'
 import { pointAlong, type TrackPose } from '../trackPose'
 
 /** A piece of track laid from a pose: points along it from its start, and the pose where it ends. */
@@ -48,7 +48,7 @@ function curve(pose: TrackPose, radius: number, turn: number): LaidSegment {
  * @param pose Where it starts.
  * @param segment The flex piece.
  */
-export function flexCurve(pose: TrackPose, segment: TrackSegment): Bezier {
+export function flexCurve(pose: TrackPose, segment: ChainSegment): Bezier {
   const end = { x: segment.x, y: segment.y }
   return [
     pose,
@@ -58,7 +58,7 @@ export function flexCurve(pose: TrackPose, segment: TrackSegment): Bezier {
   ]
 }
 
-function flex(pose: TrackPose, segment: TrackSegment): LaidSegment {
+function flex(pose: TrackPose, segment: ChainSegment): LaidSegment {
   const curve = flexCurve(pose, segment)
   const [a, b, c, d] = curve
   const rough =
@@ -78,7 +78,7 @@ function flex(pose: TrackPose, segment: TrackSegment): LaidSegment {
  */
 export default function segmentPoints(
   pose: TrackPose,
-  segment: TrackSegment
+  segment: ChainSegment
 ): LaidSegment {
   if (segment.kind === 'straight') return straight(pose, segment.length)
   if (segment.kind === 'curve') return curve(pose, segment.radius, segment.turn)

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
+import chainPieces from '../../../../../src/features/track/utils/chainPieces'
 import trackGeometry, {
   DEFAULT_TRACK_GEOMETRY,
 } from '../../../../../src/features/track/utils/trackGeometry'
@@ -37,13 +38,15 @@ describe('lampSpots', () => {
   })
   it('keeps every lamp clear of the other side of a tight loop, leaving out one that fits nowhere', () => {
     const narrow = trackGeometry({
-      start: { x: 300, y: 58, heading: 0 },
-      segments: [
-        straightPiece(200),
-        curvePiece(10, -180),
-        straightPiece(200),
-        curvePiece(10, -180),
-      ],
+      pieces: chainPieces({
+        start: { x: 300, y: 58, heading: 0 },
+        segments: [
+          straightPiece(200),
+          curvePiece(10, -180),
+          straightPiece(200),
+          curvePiece(10, -180),
+        ],
+      }),
       zones: [],
     })
     const starts = [0.1, 0.2, 0.6, 0.7]

@@ -32,13 +32,16 @@ static void a_full_village_comes_back_the_same(void) {
     }
     config.buildings[3].mirror = true;
     config.buildings[5].lights.schedule = (ApiVillageSchedule){.has_off = true, .off = "21:00"};
-    config.track.segments_count = VILLAGE_TRACK_SEGMENT_LIMIT;
-    for (size_t i = 0; i < VILLAGE_TRACK_SEGMENT_LIMIT; i++) {
-        config.track.segments[i] = (ApiTrackSegment){
-            .kind = API_TRACK_SEGMENT_KIND_FLEX,
-            .x = (uint16_t)(i * 16),
+    config.track.pieces_count = VILLAGE_TRACK_PIECE_LIMIT;
+    for (size_t i = 0; i < VILLAGE_TRACK_PIECE_LIMIT; i++) {
+        config.track.pieces[i] = (ApiTrackPiece){
+            .kind = API_TRACK_PIECE_KIND_FLEX,
+            .x = (uint16_t)(i * 12),
             .y = 300,
             .heading = 359,
+            .end_x = (uint16_t)(i * 12 + 6),
+            .end_y = 310,
+            .end_heading = 1,
             .start_handle = 800,
             .end_handle = 800,
         };
@@ -71,7 +74,8 @@ static void a_full_village_comes_back_the_same(void) {
     TEST_ASSERT(!read.buildings[5].lights.schedule.has_on);
     TEST_ASSERT(read.buildings[31].has_lights && read.buildings[31].lights.first_led == 217);
     TEST_ASSERT(!read.buildings[32].has_lights && strcmp(read.buildings[40].name, "Fezziwig's Warehouse") == 0);
-    TEST_ASSERT(read.track.segments_count == VILLAGE_TRACK_SEGMENT_LIMIT && read.track.segments[47].x == 752);
+    TEST_ASSERT(read.track.pieces_count == VILLAGE_TRACK_PIECE_LIMIT && read.track.pieces[63].x == 756);
+    TEST_ASSERT(read.track.pieces[63].end_x == 762 && read.track.pieces[63].end_heading == 1);
     TEST_ASSERT(read.track.zones_count == VILLAGE_TRACK_ZONE_LIMIT && read.track.zones[15].start == 9000);
     TEST_ASSERT(read.scenery_count == VILLAGE_SCENERY_LIMIT && read.scenery_saved);
     TEST_ASSERT(read.scenery[159].x == 795 && read.scenery[159].size == 150 && read.scenery[159].mirror);
@@ -93,9 +97,9 @@ static void a_layout_from_before_the_track_takes_the_default_loop(void) {
         &error
     ));
     TEST_ASSERT(read.buildings_count == 1);
-    TEST_ASSERT(read.track.segments_count == api_village_track_default.segments_count && read.track.segments_count > 0);
-    TEST_ASSERT(read.track.start.x == 378 && read.track.start.y == 170 && read.track.zones_count == 0);
-    TEST_ASSERT(memcmp(read.track.segments, api_village_track_default.segments, sizeof(read.track.segments)) == 0);
+    TEST_ASSERT(read.track.pieces_count == api_village_track_default.pieces_count && read.track.pieces_count > 0);
+    TEST_ASSERT(read.track.pieces[0].x == 378 && read.track.pieces[0].y == 170 && read.track.zones_count == 0);
+    TEST_ASSERT(memcmp(read.track.pieces, api_village_track_default.pieces, sizeof(read.track.pieces)) == 0);
 }
 
 static void missing_values_take_the_defaults(void) {

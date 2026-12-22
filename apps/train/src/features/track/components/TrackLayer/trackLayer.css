@@ -27,28 +27,10 @@
   vector-effect: non-scaling-stroke;
 }
 
-.track-joint {
-  fill: var(--map-text);
-  stroke: var(--map-sky-top);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.track-joint[data-selected] {
-  fill: var(--map-gold);
-}
-
 .track-handle-line {
   stroke: var(--map-gold);
   stroke-width: 1.5;
   stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.track-handle {
-  fill: var(--map-sky-top);
-  stroke: var(--map-gold);
-  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
@@ -72,48 +54,38 @@
   vector-effect: non-scaling-stroke;
 }
 
-.track-built {
+.track-extra {
   fill: none;
+  stroke: var(--map-sky-top);
+  stroke-width: 12;
+  stroke-opacity: 0.45;
+  stroke-linecap: round;
+}
+
+.track-gap {
+  fill: none;
+  stroke: var(--ui-danger);
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-free {
+  fill: var(--ui-danger);
+  stroke: var(--map-snow);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-node,
+.track-turn {
+  fill: var(--map-sky-top);
   stroke: var(--map-gold);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
-.track-ghost {
-  fill: none;
-  stroke: var(--map-text);
-  stroke-width: 4;
-  stroke-opacity: 0.75;
-  stroke-dasharray: 4 4;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.track-piece[data-refused],
-.track-build[data-refused] .track-ghost {
-  animation: track-piece-shake 0.4s ease-in-out;
-}
-
-@keyframes track-piece-shake {
-  20% {
-    transform: translateX(-4px);
-  }
-  40% {
-    transform: translateX(4px);
-  }
-  60% {
-    transform: translateX(-3px);
-  }
-  80% {
-    transform: translateX(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track-piece[data-refused],
-  .track-build[data-refused] .track-ghost {
-    animation: none;
-  }
+.track-node[data-end] {
+  fill: var(--map-gold);
 }

@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { VillageTrack } from '@loconet-web-gateway/api'
+
 import { describe, expect, it } from 'vitest'
+import chainPath from '../../../../../src/features/track/utils/chainPath'
 
 import fitPieces from '../../../../../src/features/track/utils/fitPieces'
 import { GROUND_MARGIN } from '../../../../../src/features/track/utils/keepOnGround'
 import { PIECE_SIDE_MARGIN } from '../../../../../src/features/track/utils/piecesOnGround'
 import segmentPoints from '../../../../../src/features/track/utils/segmentPoints'
-import trackPath from '../../../../../src/features/track/utils/trackPath'
+import type { TrackChain } from '../../../../../src/features/track/utils/trackChain'
 import {
   STRAIGHT_UNIT,
   TRACK_RADII,
@@ -21,16 +22,16 @@ import {
 } from '../../../../../src/features/village/utils/villagePlan'
 import peanut from './peanutStroke.json'
 
-function end(track: VillageTrack): TrackPose {
+function end(track: TrackChain): TrackPose {
   return track.segments.reduce<TrackPose>(
     (pose, segment) => segmentPoints(pose, segment).end,
     track.start
   )
 }
 
-function expectBuildable(track: VillageTrack | null): VillageTrack {
+function expectBuildable(track: TrackChain | null): TrackChain {
   expect(track).not.toBeNull()
-  const built = track as VillageTrack
+  const built = track as TrackChain
   for (const segment of built.segments) {
     expect(['straight', 'curve']).toContain(segment.kind)
     if (segment.kind === 'curve') {
@@ -47,7 +48,7 @@ function expectBuildable(track: VillageTrack | null): VillageTrack {
   expect(
     Math.hypot(last.x - built.start.x, last.y - built.start.y)
   ).toBeLessThan(0.5)
-  for (const point of trackPath(built).points) {
+  for (const point of chainPath(built).points) {
     expect(point.y).toBeGreaterThanOrEqual(HORIZON + GROUND_MARGIN - 0.01)
     expect(point.y).toBeLessThanOrEqual(PLAN_HEIGHT - GROUND_MARGIN + 0.01)
     expect(point.x).toBeGreaterThanOrEqual(PIECE_SIDE_MARGIN - 0.01)
@@ -56,7 +57,7 @@ function expectBuildable(track: VillageTrack | null): VillageTrack {
   return built
 }
 
-function headingsOf(track: VillageTrack): number[] {
+function headingsOf(track: TrackChain): number[] {
   let pose: TrackPose = track.start
   return track.segments.map((segment) => {
     const heading = ((Math.round(pose.heading) % 360) + 360) % 360
@@ -65,10 +66,10 @@ function headingsOf(track: VillageTrack): number[] {
   })
 }
 
-const curves = (track: VillageTrack) =>
+const curves = (track: TrackChain) =>
   track.segments.filter(({ kind }) => kind === 'curve')
 
-function flips(track: VillageTrack): number {
+function flips(track: TrackChain): number {
   const signs = curves(track).map(({ turn }) => Math.sign(turn))
   return signs.filter(
     (sign, index) => sign !== signs[(index + 1) % signs.length]

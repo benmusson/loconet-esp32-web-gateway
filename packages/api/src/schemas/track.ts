@@ -6,7 +6,7 @@ import { DEFAULT_TRACK } from './defaultTrack'
 
 export { DEFAULT_TRACK } from './defaultTrack'
 
-export const TRACK_SEGMENT_LIMIT = 48
+export const TRACK_PIECE_LIMIT = 64
 export const TRACK_ZONE_LIMIT = 16
 export const VILLAGE_WIDTH = 800
 export const VILLAGE_DEPTH = 340
@@ -18,30 +18,26 @@ const units = (description: string, maximum: number) =>
 const Heading = (description: string) =>
   Type.Integer({ minimum: 0, maximum: 359, default: 0, description })
 
-export const TrackStart = Type.Object(
-  {
-    x: units('Across the map, in map units from the left end.', VILLAGE_WIDTH),
-    y: units('Down the map, in map units from the back.', VILLAGE_DEPTH),
-    heading: Heading(
-      'The way the train runs forward from here, in degrees clockwise from the right on the map.'
-    ),
-  },
-  {
-    $id: 'TrackStart',
-    description: 'Where the loop begins and which way it runs from there.',
-  }
-)
-export type TrackStart = Static<typeof TrackStart>
-
-export const TrackSegmentKind = Type.Union(
+export const TrackPieceKind = Type.Union(
   [Type.Literal('straight'), Type.Literal('curve'), Type.Literal('flex')],
-  { $id: 'TrackSegmentKind' }
+  { $id: 'TrackPieceKind' }
 )
-export type TrackSegmentKind = Static<typeof TrackSegmentKind>
+export type TrackPieceKind = Static<typeof TrackPieceKind>
 
-export const TrackSegment = Type.Object(
+export const TrackPiece = Type.Object(
   {
-    kind: TrackSegmentKind,
+    kind: TrackPieceKind,
+    x: units(
+      'Where it starts across the map, in map units from the left end.',
+      VILLAGE_WIDTH
+    ),
+    y: units(
+      'Where it starts down the map, in map units from the back.',
+      VILLAGE_DEPTH
+    ),
+    heading: Heading(
+      'The way it runs from its start, in degrees clockwise from the right on the map.'
+    ),
     length: units('straight: how long it is.', 2000),
     radius: units('curve: its radius.', 2000),
     turn: Type.Integer({
@@ -49,13 +45,13 @@ export const TrackSegment = Type.Object(
       maximum: 360,
       default: 0,
       description:
-        'curve: how far it turns, in degrees; positive turns left as the train runs forward.',
+        'curve: how far it turns, in degrees; positive turns left as it runs from its start.',
     }),
-    x: units('flex: where it ends across the map.', VILLAGE_WIDTH),
-    y: units('flex: where it ends down the map.', VILLAGE_DEPTH),
-    heading: Heading('flex: the way it runs where it ends.'),
+    end_x: units('flex: where it ends across the map.', VILLAGE_WIDTH),
+    end_y: units('flex: where it ends down the map.', VILLAGE_DEPTH),
+    end_heading: Heading('flex: the way it runs where it ends.'),
     start_handle: units(
-      'flex: how far its first handle reaches along the way the track runs where it starts.',
+      'flex: how far its first handle reaches along the way it runs from its start.',
       VILLAGE_WIDTH
     ),
     end_handle: units(
@@ -64,12 +60,12 @@ export const TrackSegment = Type.Object(
     ),
   },
   {
-    $id: 'TrackSegment',
+    $id: 'TrackPiece',
     description:
-      'One piece of the loop, following on from the one before. Each kind reads only its own fields; the others stay 0.',
+      'One piece of track lying where it was put. Each kind reads only its own fields; the others stay 0. Two ends join where they meet facing each other.',
   }
 )
-export type TrackSegment = Static<typeof TrackSegment>
+export type TrackPiece = Static<typeof TrackPiece>
 
 export const TrackZone = Type.Object(
   {
@@ -90,11 +86,10 @@ export type TrackZone = Static<typeof TrackZone>
 
 export const VillageTrack = Type.Object(
   {
-    start: TrackStart,
-    segments: Type.Array(TrackSegment, {
-      maxItems: TRACK_SEGMENT_LIMIT,
+    pieces: Type.Array(TrackPiece, {
+      maxItems: TRACK_PIECE_LIMIT,
       description:
-        'The loop’s pieces in the order the train passes them running forward. The app closes any gap left between the last and the start with a flex piece.',
+        'The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest joined run with a flex piece.',
     }),
     zones: Type.Array(TrackZone, {
       maxItems: TRACK_ZONE_LIMIT,

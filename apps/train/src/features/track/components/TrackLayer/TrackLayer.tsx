@@ -1,14 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { TRACK_FRACTION, type TrackZone } from '@loconet-web-gateway/api'
+import {
+  TRACK_FRACTION,
+  type TrackPiece,
+  type TrackZone,
+} from '@loconet-web-gateway/api'
 
 import loopPath from '../../../village/utils/loopPath'
 import trackPoint, {
   type TrackGeometry,
 } from '../../../village/utils/trackPoint'
 import type { MapPoint } from '../../../village/utils/villagePlan'
-import { handlePoint } from '../../utils/moveHandle'
-import type { TrackJoint } from '../../utils/trackJoints'
+import { FLEX_NODES, flexNodePoint } from '../../utils/flexNodes'
+import type { PieceEnd } from '../../utils/pieceEnds'
+import piecePath from '../../utils/piecePath'
 import { pointAlong } from '../../utils/trackPose'
+import turnHandle from '../../utils/turnHandle'
 import './trackLayer.css'
 
 /** Where the train started and which way it went round, as the user is confirming it. */
@@ -17,25 +23,12 @@ export interface TrackStartMark {
   reverse: boolean
 }
 
-/** The piece picked on a loop of pieces, and how many times a change to it has been refused. */
-export interface PickedPiece {
-  points: readonly MapPoint[]
-  refused: number
-}
-
-/** A track being built: what is laid so far, faint previews of the pieces that could go next, and refusals. */
-export interface BuildingTrack {
-  laid: readonly MapPoint[]
-  ghosts: readonly { piece: string; points: readonly MapPoint[] }[]
-  refused: number
-}
-
 export interface TrackLayerProps {
-  build: BuildingTrack | null
   geometry: TrackGeometry
-  joints: readonly TrackJoint[]
-  piece: PickedPiece | null
-  selected: number | null
+  picked: TrackPiece | null
+  extras: readonly TrackPiece[]
+  free: readonly PieceEnd[]
+  gap: readonly MapPoint[] | null
   zones: readonly TrackZone[]
   stroke: readonly MapPoint[] | null
   picking: boolean
@@ -43,9 +36,9 @@ export interface TrackLayerProps {
   scale: number
 }
 
-const JOINT_PX = 4
-const PICKED_PX = 8
-const HANDLE_PX = 6
+const NODE_PX = 6
+const FREE_PX = 5
+const TURN_PX = 9
 const TICK_PX = 9
 const ARROW_PX = 16
 
@@ -87,28 +80,81 @@ function Arrow({
   )
 }
 
+function Handles({ piece, scale }: { piece: TrackPiece; scale: number }) {
+  const { middle, handle } = turnHandle(piece)
+  const nodes =
+    piece.kind === 'flex'
+      ? FLEX_NODES.map((node) => ({ node, at: flexNodePoint(piece, node) }))
+      : []
+  const [start, out, back, end] = nodes.map(({ at }) => at)
+  return (
+    <g className="track-handles">
+      <line
+        className="track-handle-line"
+        x1={middle.x}
+        y1={middle.y}
+        x2={handle.x}
+        y2={handle.y}
+      />
+      <circle
+        className="track-turn"
+        cx={handle.x}
+        cy={handle.y}
+        r={TURN_PX / scale}
+      />
+      {start && end && (
+        <>
+          <polyline
+            className="track-handle-line"
+            points={points([start, out])}
+          />
+          <polyline
+            className="track-handle-line"
+            points={points([back, end])}
+          />
+        </>
+      )}
+      {nodes.map(({ node, at }) => (
+        <circle
+          key={node}
+          className="track-node"
+          data-end={node === 'start' || node === 'end' || undefined}
+          cx={at.x}
+          cy={at.y}
+          r={NODE_PX / scale}
+        />
+      ))}
+    </g>
+  )
+}
+
 /**
- * What the track tab draws over the map: the line being drawn, the loop to tap while picking where the train started
- * with the way it went, where each zone begins, the piece picked on a loop of pieces, shaking when a change to it is
- * refused, and the joints as small dots with the picked one larger and its handles. A finger takes hold of them from
- * further away than they are drawn.
+ * What the editor draws over the track: pieces left out of the loop washed out, the picked piece lit with its
+ * handles, every end joined to nothing as a red dot, the gap the loop closes over as a dashed red line, where each
+ * zone begins, the line being drawn, and while picking where the train started, the loop to tap with the way it went.
  */
 export default function TrackLayer({
   geometry,
-  build,
-  joints,
-  piece,
-  selected,
+  picked,
+  extras,
+  free,
+  gap,
   zones,
   stroke,
   picking,
   start,
   scale,
 }: TrackLayerProps) {
-  const picked = selected === null ? null : joints[selected]
   return (
     <g className="track-layer">
       {picking && <path className="track-pick" d={loopPath(geometry)} />}
+      {extras.map((piece) => (
+        <polyline
+          key={`${piece.x}-${piece.y}-${piece.heading}-${piece.kind}`}
+          className="track-extra"
+          points={points(piecePath(piece).points)}
+        />
+      ))}
       {zones.map((zone) => (
         <Boundary
           key={zone.sensor}
@@ -116,75 +162,29 @@ export default function TrackLayer({
           size={TICK_PX / scale}
         />
       ))}
-      {piece && !stroke && !picking && (
+      {gap && <polyline className="track-gap" points={points(gap)} />}
+      {picked && !stroke && !picking && (
         <polyline
-          key={piece.refused}
           className="track-piece"
-          data-refused={piece.refused > 0 || undefined}
-          points={points(piece.points)}
+          points={points(piecePath(picked).points)}
         />
       )}
-      {build && (
-        <g
-          key={build.refused}
-          data-refused={build.refused > 0 || undefined}
-          className="track-build"
-        >
-          <polyline className="track-built" points={points(build.laid)} />
-          {build.ghosts.map((ghost) => (
-            <polyline
-              key={ghost.piece}
-              className="track-ghost"
-              points={points(ghost.points)}
-            />
-          ))}
-          <circle
-            className="track-start"
-            cx={build.laid[0]?.x}
-            cy={build.laid[0]?.y}
-            r={JOINT_PX / scale}
-          />
-        </g>
+      {free.map((end) => (
+        <circle
+          key={`${end.piece}-${end.side}`}
+          className="track-free"
+          cx={end.x}
+          cy={end.y}
+          r={FREE_PX / scale}
+        />
+      ))}
+      {picked && !stroke && !picking && (
+        <Handles piece={picked} scale={scale} />
       )}
       {start && (
         <Arrow mark={start} geometry={geometry} size={ARROW_PX / scale} />
       )}
       {stroke && <polyline className="track-stroke" points={points(stroke)} />}
-      {!stroke &&
-        !picking &&
-        joints.map((joint, index) => (
-          <circle
-            key={`${joint.x}-${joint.y}`}
-            className="track-joint"
-            data-selected={index === selected || undefined}
-            cx={joint.x}
-            cy={joint.y}
-            r={(index === selected ? PICKED_PX : JOINT_PX) / scale}
-          />
-        ))}
-      {picked &&
-        !stroke &&
-        !picking &&
-        (['before', 'after'] as const).map((side) => {
-          const handle = handlePoint(picked, side)
-          return (
-            <g key={side}>
-              <line
-                className="track-handle-line"
-                x1={picked.x}
-                y1={picked.y}
-                x2={handle.x}
-                y2={handle.y}
-              />
-              <circle
-                className="track-handle"
-                cx={handle.x}
-                cy={handle.y}
-                r={HANDLE_PX / scale}
-              />
-            </g>
-          )
-        })}
     </g>
   )
 }

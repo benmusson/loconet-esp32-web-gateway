@@ -33,15 +33,3 @@
   stroke: var(--ui-danger);
   stroke-dasharray: 2 2;
 }
-
-.editor-outline[data-kind="carried"] {
-  stroke-dasharray: none;
-}
-
-.editor-ghost {
-  opacity: 0.35;
-}
-
-.editor-track[data-dim] {
-  opacity: 0.25;
-}

@@ -1,17 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  TRACK_FRACTION,
-  type TrainZone,
-  type VillageTrack,
-} from '@loconet-web-gateway/api'
+import { TRACK_FRACTION, type TrainZone } from '@loconet-web-gateway/api'
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import appendPiece from '../../../../../src/features/track/utils/appendPiece'
-import buildStart from '../../../../../src/features/track/utils/buildStart'
-import closeOpen from '../../../../../src/features/track/utils/closeOpen'
-import jointsTrack from '../../../../../src/features/track/utils/jointsTrack'
-import loopThrough from '../../../../../src/features/track/utils/loopThrough'
+import chainPieces from '../../../../../src/features/track/utils/chainPieces'
 import trackGeometry from '../../../../../src/features/track/utils/trackGeometry'
 import {
   curvePiece,
@@ -25,7 +17,29 @@ import trackPoint from '../../../../../src/features/village/utils/trackPoint'
 
 const ellipse = Array.from({ length: 12 }, (_, index) => {
   const angle = (index / 12) * Math.PI * 2
-  return { x: 400 + Math.cos(angle) * 330, y: 190 + Math.sin(angle) * 110 }
+  const heading =
+    (Math.atan2(Math.cos(angle) * 110, -Math.sin(angle) * 330) * 180) / Math.PI
+  return {
+    x: Math.round(400 + Math.cos(angle) * 330),
+    y: Math.round(190 + Math.sin(angle) * 110),
+    heading: Math.round((heading + 360) % 360),
+  }
+})
+
+const flexThrough = (points: typeof ellipse) => ({
+  start: points[0],
+  segments: points.map((_, index) => {
+    const from = points[index]
+    const to = points[(index + 1) % points.length]
+    const reach = Math.round(Math.hypot(to.x - from.x, to.y - from.y) / 3)
+    return {
+      ...straightPiece(0),
+      kind: 'flex' as const,
+      ...to,
+      start_handle: reach,
+      end_handle: reach,
+    }
+  }),
 })
 const sensors = Array.from({ length: 12 }, (_, index) => index + 1)
 const zones: TrainZone[] = sensors.map((sensor, index) => ({
@@ -43,7 +57,7 @@ const learned = sensors.map((sensor, index) => ({
     Math.round(((index * 0.9) / 12 + 0.7) * TRACK_FRACTION) % TRACK_FRACTION,
 }))
 const geometry = {
-  ...trackGeometry(jointsTrack(loopThrough(ellipse))),
+  ...trackGeometry({ pieces: chainPieces(flexThrough(ellipse)), zones: [] }),
   zones: learned,
 }
 const MOST_FROM_TRACK = 130
@@ -51,11 +65,11 @@ const MOST_FROM_TRACK = 130
 function builtOval() {
   const half = Array.from({ length: 6 }, () => curvePiece(55, 30))
   const run = Array.from({ length: 4 }, () => straightPiece(40))
-  let track: VillageTrack | null = buildStart()
-  for (const piece of [...run, ...half, ...run, ...half]) {
-    track = track && appendPiece(track, piece)
-  }
-  return trackGeometry(closeOpen(track as VillageTrack) as VillageTrack)
+  const pieces = chainPieces({
+    start: { x: 330, y: 290, heading: 0 },
+    segments: [...run, ...half, ...run, ...half],
+  })
+  return trackGeometry({ pieces, zones: [] })
 }
 
 describe('placeZones', () => {

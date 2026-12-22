@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Icon, List, NavigationRow, StatusRow } from '@loconet-web-gateway/ui'
 
-import villagePath, {
-  sceneryEditorPath,
-} from '../../../village/utils/villagePath'
+import villagePath from '../../../village/utils/villagePath'
 import onTrackWords from '../../utils/onTrackWords'
 import settingsPath from '../../utils/settingsPath'
 import type { SettingsProblem } from '../../utils/settingsProblems'
@@ -12,6 +10,7 @@ export interface ProblemsGroupProps {
   problems: SettingsProblem[]
   unassigned: number[]
   onTrack: { buildings: number; scenery: number }
+  track: string[]
 }
 
 const alert = (
@@ -22,13 +21,14 @@ const alert = (
 
 /**
  * What needs looking at: what to fix before the latest changes can be saved, each row opening the page to fix it on,
- * village buildings and scenery left standing on the track, which open the layout, and the sections the train passed that no
+ * a track that isn't one closed loop and village buildings and scenery left standing on it, which open the layout, and the sections the train passed that no
  * place uses, which open the places.
  */
 export default function ProblemsGroup({
   problems,
   unassigned,
   onTrack,
+  track,
 }: ProblemsGroupProps) {
   const count =
     problems.length === 1 ? 'one thing' : `${problems.length} things`
@@ -53,14 +53,25 @@ export default function ProblemsGroup({
           })}
         </List>
       )}
-      {onTrack.buildings + onTrack.scenery > 0 && (
+      {(track.length > 0 || onTrack.buildings + onTrack.scenery > 0) && (
         <List className="settings-problems" header="Village">
-          <NavigationRow
-            leading={alert}
-            label={onTrackWords(onTrack.buildings, onTrack.scenery)}
-            error="Move them off the track."
-            href={onTrack.buildings > 0 ? villagePath() : sceneryEditorPath()}
-          />
+          {track.map((problem) => (
+            <NavigationRow
+              key={problem}
+              leading={alert}
+              label={problem}
+              error="Join the pieces in the layout."
+              href={villagePath()}
+            />
+          ))}
+          {onTrack.buildings + onTrack.scenery > 0 && (
+            <NavigationRow
+              leading={alert}
+              label={onTrackWords(onTrack.buildings, onTrack.scenery)}
+              error="Move them off the track."
+              href={villagePath()}
+            />
+          )}
         </List>
       )}
       {unassigned.length > 0 && (

@@ -56,6 +56,22 @@ static const VillagePackField village_pack_segment_fields[] = {
 };
 static const VillagePackShape village_pack_segment = VILLAGE_PACK_SHAPE(village_pack_segment_fields);
 
+static const VillagePackField village_pack_piece_fields[] = {
+    {"kind", NULL},
+    {"x", NULL},
+    {"y", NULL},
+    {"heading", NULL},
+    {"length", NULL},
+    {"radius", NULL},
+    {"turn", NULL},
+    {"end_x", NULL},
+    {"end_y", NULL},
+    {"end_heading", NULL},
+    {"start_handle", NULL},
+    {"end_handle", NULL},
+};
+static const VillagePackShape village_pack_piece = VILLAGE_PACK_SHAPE(village_pack_piece_fields);
+
 static const VillagePackField village_pack_zone_fields[] = {{"sensor", NULL}, {"start", NULL}};
 static const VillagePackShape village_pack_zone = VILLAGE_PACK_SHAPE(village_pack_zone_fields);
 
@@ -126,6 +142,7 @@ static void village_pack_lists(cJSON *const json, const VillagePackStep step) {
     cJSON *const track = cJSON_GetObjectItemCaseSensitive(json, "track");
     if (!cJSON_IsObject(track)) return;
     village_pack_list(track, "segments", &village_pack_segment, step);
+    village_pack_list(track, "pieces", &village_pack_piece, step);
     village_pack_list(track, "zones", &village_pack_zone, step);
 }
 

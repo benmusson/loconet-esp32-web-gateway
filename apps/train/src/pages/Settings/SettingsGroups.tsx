@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-web-gateway/api'
+import { DEFAULT_TRACK, type TrainConfig } from '@loconet-web-gateway/api'
 import { ActionRow, List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 
@@ -21,12 +21,14 @@ import {
   trainSummary,
 } from '../../features/settings/utils/settingsSummaries'
 import useTrackGeometry from '../../features/track/hooks/useTrackGeometry'
+import trackProblems from '../../features/track/utils/trackProblems'
 import useVillageBuildings from '../../features/village/hooks/useVillageBuildings'
 import useVillageScenery from '../../features/village/hooks/useVillageScenery'
 import buildingsOnTrack from '../../features/village/utils/buildingsOnTrack'
 import sceneryOnTrack from '../../features/village/utils/sceneryOnTrack'
 import useLightsSettings from '../../hooks/useLightsSettings'
 import useTrain from '../../hooks/useTrain'
+import useVillageSettings from '../../hooks/useVillageSettings'
 
 export interface SettingsGroupsProps {
   config: TrainConfig
@@ -54,7 +56,10 @@ export default function SettingsGroups({
     buildings: buildings ? buildingsOnTrack(buildings, geometry).length : 0,
     scenery: scenery ? sceneryOnTrack(scenery, geometry).length : 0,
   }
-  const stranded = onTrack.buildings + onTrack.scenery
+  const track = trackProblems(
+    useVillageSettings().data?.config.track ?? DEFAULT_TRACK
+  )
+  const stranded = onTrack.buildings + onTrack.scenery + track.length
   const lights = useTrain((state) => state.lights)
   const wled = useLightsSettings().data?.config.wled
   const clock = useGatewayClock().data
@@ -66,6 +71,7 @@ export default function SettingsGroups({
           problems={problems}
           unassigned={unassigned}
           onTrack={onTrack}
+          track={track}
         />
       )}
       <List header="Train">
