@@ -12,7 +12,7 @@
 #include "freertos/task.h"
 #include "lights_fetch.h"
 
-#define WEATHER_TASK_STACK_SIZE 8192
+#define WEATHER_TASK_STACK_SIZE 4096
 #define WEATHER_TASK_PRIORITY 1
 #define WEATHER_BODY_SIZE 2048
 #define WEATHER_URL_SIZE 192
@@ -20,8 +20,8 @@
 #define WEATHER_BEFORE_DUSK_MIN 60
 #define WEATHER_MINUTES_PER_HOUR 60
 #define WEATHER_HUNDREDTHS 100
-#define WEATHER_FREE_HEAP 72000
-#define WEATHER_LARGEST_BLOCK 24000
+#define WEATHER_FREE_HEAP 32000
+#define WEATHER_LARGEST_BLOCK 8000
 #define WEATHER_NO_DAY INT32_MIN
 #define WEATHER_PERCENT_LIMIT 100
 
@@ -60,7 +60,7 @@ static void weather_url(const WeatherRead *const read, char *const out, const si
     snprintf(
         out,
         size,
-        "https://api.open-meteo.com/v1/forecast?latitude=%s%ld.%02ld&longitude=%s%ld.%02ld"
+        "http://api.open-meteo.com/v1/forecast?latitude=%s%ld.%02ld&longitude=%s%ld.%02ld"
         "&hourly=cloud_cover&forecast_days=1&timezone=auto",
         place->latitude < 0 ? "-" : "",
         labs((long)place->latitude) / WEATHER_HUNDREDTHS,
@@ -85,7 +85,7 @@ static void weather_task(void *const argument) {
     char url[WEATHER_URL_SIZE];
     weather_url(read, url, sizeof(url));
     char *const body = malloc(WEATHER_BODY_SIZE);
-    const bool fetched = body && lights_fetch_secure(url, body, WEATHER_BODY_SIZE) == ESP_OK;
+    const bool fetched = body && lights_fetch_url(url, body, WEATHER_BODY_SIZE) == ESP_OK;
     const int cloud = fetched ? weather_cloud_at(body, read->hour) : LIGHTS_MOMENTS_NO_CLOUD;
     free(body);
     if (cloud != LIGHTS_MOMENTS_NO_CLOUD) {

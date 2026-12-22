@@ -56,7 +56,6 @@ idf_component_register(
         nvs_flash
         esp_partition
         esp_http_client
-        mbedtls
         mdns
 )
 
