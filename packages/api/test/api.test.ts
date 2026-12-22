@@ -3,7 +3,7 @@ import { composedDefault, toC, toOpenApi } from '@loconet-web-gateway/api-tools'
 import schemaChecker from '@loconet-web-gateway/api-tools/schemaChecker'
 import { describe, expect, it } from 'vitest'
 
-import { api, TrainConfig } from '../src'
+import { api, LightsConfig, LightsHouse, TrainConfig } from '../src'
 
 const check = schemaChecker(api)
 
@@ -23,6 +23,22 @@ describe('api', () => {
     const defaults = composedDefault(TrainConfig)
     expect(defaults.complete).toBe(true)
     expect(check('TrainConfig', defaults.value)).toBeNull()
+  })
+  it('starts the lights disabled with no houses', () => {
+    const defaults = composedDefault(LightsConfig)
+    expect(defaults.complete).toBe(true)
+    expect(defaults.value).toEqual({
+      wled: { enabled: false, address: '' },
+      houses: [],
+    })
+    expect(check('LightsConfig', defaults.value)).toBeNull()
+  })
+  it('gives a house seven LEDs and a warm candle look by default', () => {
+    expect(composedDefault(LightsHouse).value).toMatchObject({
+      led_count: 7,
+      building: null,
+      look: { color: [255, 146, 39, 0], effect: 'Candle Multi' },
+    })
   })
   it('generates C types and one handler per operation', () => {
     const files = toC(api)

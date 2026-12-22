@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e5f27eb3a04195646e7621093e482d0d97a9090a8a8302c0d45924ded5eb7ba0 */
+/* Input sha256: 5c2f8b6b751b0305dc50a3ea0e5fcd03bc95c7b341320f65d43c1aa94fb17c49 */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -99,6 +99,34 @@ esp_err_t api_get_train_settings_ok(httpd_req_t *req, const ApiTrainSettings *bo
 /** @brief PUT /api/train/settings: Save the train, its zones, timetable and schedule. */
 esp_err_t api_set_train_settings(httpd_req_t *req, const ApiTrainConfig *body);
 esp_err_t api_set_train_settings_ok(httpd_req_t *req, const ApiTrainSettings *body);
+
+/** @brief GET /api/lights: The village lights: the switch, each house and the board. */
+esp_err_t api_get_lights(httpd_req_t *req);
+esp_err_t api_get_lights_ok(httpd_req_t *req, const ApiLightsStatus *body);
+
+/** @brief PUT /api/lights: Switch the whole village on or off. */
+esp_err_t api_switch_lights(httpd_req_t *req, const ApiLightsSwitch *body);
+esp_err_t api_switch_lights_ok(httpd_req_t *req, const ApiLightsStatus *body);
+
+/** @brief PUT /api/lights/houses/{house}: Switch one house on or off. */
+esp_err_t api_switch_house(httpd_req_t *req, uint8_t house, const ApiLightsSwitch *body);
+esp_err_t api_switch_house_ok(httpd_req_t *req, const ApiLightsStatus *body);
+
+/** @brief POST /api/lights/find/{house}: Flash one house for 3 s. */
+esp_err_t api_find_house(httpd_req_t *req, uint8_t house);
+esp_err_t api_find_house_accepted(httpd_req_t *req, const ApiLightsStatus *body);
+
+/** @brief GET /api/lights/effects: The effects the board has, by name. */
+esp_err_t api_list_lights_effects(httpd_req_t *req);
+esp_err_t api_list_lights_effects_ok(httpd_req_t *req, const ApiLightsEffectList *body);
+
+/** @brief GET /api/lights/settings: The lights board and the houses. */
+esp_err_t api_get_lights_settings(httpd_req_t *req);
+esp_err_t api_get_lights_settings_ok(httpd_req_t *req, const ApiLightsSettings *body);
+
+/** @brief PUT /api/lights/settings: Save the lights board and the houses. */
+esp_err_t api_set_lights_settings(httpd_req_t *req, const ApiLightsConfig *body);
+esp_err_t api_set_lights_settings_ok(httpd_req_t *req, const ApiLightsSettings *body);
 
 /** @brief GET /api/events: WebSocket: live state and bus traffic. */
 esp_err_t api_events(httpd_req_t *req);

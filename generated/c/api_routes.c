@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e5f27eb3a04195646e7621093e482d0d97a9090a8a8302c0d45924ded5eb7ba0 */
+/* Input sha256: 5c2f8b6b751b0305dc50a3ea0e5fcd03bc95c7b341320f65d43c1aa94fb17c49 */
 
 #include "api_routes.h"
 
@@ -14,6 +14,9 @@
 #define API_DRIVE_THROTTLE_BODY_LIMIT 764
 #define API_DRIVE_TRAIN_BODY_LIMIT 720
 #define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8794
+#define API_SWITCH_LIGHTS_BODY_LIMIT 256
+#define API_SWITCH_HOUSE_BODY_LIMIT 256
+#define API_SET_LIGHTS_SETTINGS_BODY_LIMIT 38430
 #define API_SET_NETWORK_BODY_LIMIT 1616
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816
@@ -124,6 +127,48 @@ static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
     cJSON_Delete(json);
     if (!parsed) return api_route_reject(req, &error);
     return api_set_train_settings(req, &body);
+}
+
+static esp_err_t api_route_switch_lights(httpd_req_t *const req) {
+    ApiError error;
+    cJSON *const json = web_server_read_json(req, API_SWITCH_LIGHTS_BODY_LIMIT);
+    if (!json) return api_route_reject_body(req, API_SWITCH_LIGHTS_BODY_LIMIT);
+    ApiLightsSwitch body;
+    const bool parsed = api_lights_switch_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    if (!parsed) return api_route_reject(req, &error);
+    return api_switch_lights(req, &body);
+}
+
+static esp_err_t api_route_switch_house(httpd_req_t *const req) {
+    ApiError error;
+    int64_t house;
+    if (!api_codec_path_integer(req->uri, "house", 1, 32, &house, &error)) return api_route_reject(req, &error);
+    cJSON *const json = web_server_read_json(req, API_SWITCH_HOUSE_BODY_LIMIT);
+    if (!json) return api_route_reject_body(req, API_SWITCH_HOUSE_BODY_LIMIT);
+    ApiLightsSwitch body;
+    const bool parsed = api_lights_switch_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    if (!parsed) return api_route_reject(req, &error);
+    return api_switch_house(req, (uint8_t)house, &body);
+}
+
+static esp_err_t api_route_find_house(httpd_req_t *const req) {
+    ApiError error;
+    int64_t house;
+    if (!api_codec_path_integer(req->uri, "house", 1, 32, &house, &error)) return api_route_reject(req, &error);
+    return api_find_house(req, (uint8_t)house);
+}
+
+static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
+    ApiError error;
+    cJSON *const json = web_server_read_json(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT);
+    if (!json) return api_route_reject_body(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT);
+    ApiLightsConfig body;
+    const bool parsed = api_lights_config_from_json(json, &body, &error);
+    cJSON_Delete(json);
+    if (!parsed) return api_route_reject(req, &error);
+    return api_set_lights_settings(req, &body);
 }
 
 static esp_err_t api_route_set_network(httpd_req_t *const req) {
@@ -251,6 +296,34 @@ esp_err_t api_set_train_settings_ok(httpd_req_t *const req, const ApiTrainSettin
     return web_server_send_json(req, "200 OK", api_train_settings_to_json(body));
 }
 
+esp_err_t api_get_lights_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+}
+
+esp_err_t api_switch_lights_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+}
+
+esp_err_t api_switch_house_ok(httpd_req_t *const req, const ApiLightsStatus *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_status_to_json(body));
+}
+
+esp_err_t api_find_house_accepted(httpd_req_t *const req, const ApiLightsStatus *const body) {
+    return web_server_send_json(req, "202 Accepted", api_lights_status_to_json(body));
+}
+
+esp_err_t api_list_lights_effects_ok(httpd_req_t *const req, const ApiLightsEffectList *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_effect_list_to_json(body));
+}
+
+esp_err_t api_get_lights_settings_ok(httpd_req_t *const req, const ApiLightsSettings *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_settings_to_json(body));
+}
+
+esp_err_t api_set_lights_settings_ok(httpd_req_t *const req, const ApiLightsSettings *const body) {
+    return web_server_send_json(req, "200 OK", api_lights_settings_to_json(body));
+}
+
 esp_err_t api_get_network_ok(httpd_req_t *const req, const ApiNetworkSettings *const body) {
     return web_server_send_json(req, "200 OK", api_network_settings_to_json(body));
 }
@@ -302,6 +375,11 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/train/stop", .method = HTTP_POST, .handler = api_stop_train},
     {.uri = "/api/train/settings", .method = HTTP_GET, .handler = api_get_train_settings},
     {.uri = "/api/train/settings", .method = HTTP_PUT, .handler = api_route_set_train_settings},
+    {.uri = "/api/lights", .method = HTTP_GET, .handler = api_get_lights},
+    {.uri = "/api/lights", .method = HTTP_PUT, .handler = api_route_switch_lights},
+    {.uri = "/api/lights/effects", .method = HTTP_GET, .handler = api_list_lights_effects},
+    {.uri = "/api/lights/settings", .method = HTTP_GET, .handler = api_get_lights_settings},
+    {.uri = "/api/lights/settings", .method = HTTP_PUT, .handler = api_route_set_lights_settings},
     {.uri = "/api/events", .method = HTTP_GET, .handler = api_events, .is_websocket = true},
     {.uri = "/api/system/network", .method = HTTP_GET, .handler = api_get_network},
     {.uri = "/api/system/network", .method = HTTP_PUT, .handler = api_route_set_network},
@@ -319,6 +397,8 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/throttles/*", .method = HTTP_GET, .handler = api_route_get_throttle},
     {.uri = "/api/throttles/*", .method = HTTP_PATCH, .handler = api_route_drive_throttle},
     {.uri = "/api/throttles/*", .method = HTTP_DELETE, .handler = api_route_release_throttle},
+    {.uri = "/api/lights/houses/*", .method = HTTP_PUT, .handler = api_route_switch_house},
+    {.uri = "/api/lights/find/*", .method = HTTP_POST, .handler = api_route_find_house},
 };
 
 const size_t api_routes_count = sizeof(api_routes) / sizeof(api_routes[0]);

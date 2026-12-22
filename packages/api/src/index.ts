@@ -3,6 +3,7 @@ import { defineApi } from '@loconet-web-gateway/api-tools'
 
 import { eventRoutes } from './routes/events'
 import { layoutRoutes } from './routes/layout'
+import { lightsRoutes } from './routes/lights'
 import { statusRoutes } from './routes/status'
 import { systemRoutes } from './routes/system'
 import { throttleRoutes } from './routes/throttles'
@@ -14,6 +15,16 @@ import {
   Direction,
   Event,
   GatewayClock,
+  LightsBoard,
+  LightsConfig,
+  LightsEffect,
+  LightsEvent,
+  LightsHouse,
+  LightsLook,
+  LightsSettings,
+  LightsStatus,
+  LightsSwitch,
+  LightsWled,
   Message,
   NetworkSettings,
   Packet,
@@ -80,6 +91,11 @@ export const api = defineApi({
         'One train running a loop of block-detected zones: a timetable between stations, stall detection and a weekly schedule.',
     },
     {
+      name: 'lights',
+      description:
+        'The village’s house lights on a WLED board: each house is a segment the gateway switches and flashes.',
+    },
+    {
       name: 'events',
       description: 'Live state and bus traffic over a WebSocket.',
     },
@@ -129,7 +145,17 @@ export const api = defineApi({
     TrainStatus,
     TrainDrive,
     ThrottleEvent,
+    LightsWled,
+    LightsLook,
+    LightsHouse,
+    LightsConfig,
+    LightsSettings,
+    LightsBoard,
+    LightsStatus,
+    LightsEffect,
+    LightsSwitch,
     TrainEvent,
+    LightsEvent,
     StatusEvent,
     Event,
     Message,
@@ -139,6 +165,7 @@ export const api = defineApi({
     ...layoutRoutes,
     ...throttleRoutes,
     ...trainRoutes,
+    ...lightsRoutes,
     ...eventRoutes,
     ...systemRoutes,
   ],

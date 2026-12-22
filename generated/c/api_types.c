@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e5f27eb3a04195646e7621093e482d0d97a9090a8a8302c0d45924ded5eb7ba0 */
+/* Input sha256: 5c2f8b6b751b0305dc50a3ea0e5fcd03bc95c7b341320f65d43c1aa94fb17c49 */
 
 #include "api_types.h"
 
@@ -2015,6 +2015,399 @@ cJSON *api_train_settings_to_json(const ApiTrainSettings *const value) {
     return api_codec_encode(&api_train_settings_codec, value);
 }
 
+static const ApiCodecField api_lights_status_houses_item_fields[] = {
+    {
+        .name = "on",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiLightsStatusHousesItem, on),
+    },
+};
+
+static const ApiCodecType api_lights_status_houses_item_codec = {
+    .fields = api_lights_status_houses_item_fields,
+    .field_count = sizeof(api_lights_status_houses_item_fields) / sizeof(api_lights_status_houses_item_fields[0]),
+    .size = sizeof(ApiLightsStatusHousesItem),
+};
+
+cJSON *api_lights_status_houses_item_to_json(const ApiLightsStatusHousesItem *const value) {
+    return api_codec_encode(&api_lights_status_houses_item_codec, value);
+}
+
+static const ApiCodecField api_lights_board_fields[] = {
+    {
+        .name = "version",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsBoard, version),
+    },
+    {
+        .name = "led_count",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiLightsBoard, led_count),
+    },
+    {
+        .name = "segment_limit",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiLightsBoard, segment_limit),
+    },
+};
+
+static const ApiCodecType api_lights_board_codec = {
+    .fields = api_lights_board_fields,
+    .field_count = sizeof(api_lights_board_fields) / sizeof(api_lights_board_fields[0]),
+    .size = sizeof(ApiLightsBoard),
+};
+
+cJSON *api_lights_board_to_json(const ApiLightsBoard *const value) {
+    return api_codec_encode(&api_lights_board_codec, value);
+}
+
+static const ApiCodecArray api_lights_status_houses_array = {
+    .min_items = 0,
+    .max_items = 32,
+    .counted = true,
+    .count_offset = offsetof(ApiLightsStatus, houses_count),
+};
+
+static const ApiCodecField api_lights_status_fields[] = {
+    {
+        .name = "connected",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiLightsStatus, connected),
+    },
+    {
+        .name = "on",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiLightsStatus, on),
+    },
+    {
+        .name = "houses",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiLightsStatus, houses),
+        .array = &api_lights_status_houses_array,
+        .rule.type = &api_lights_status_houses_item_codec,
+    },
+    {
+        .name = "board",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiLightsStatus, board),
+        .has_offset = offsetof(ApiLightsStatus, has_board),
+        .rule.type = &api_lights_board_codec,
+    },
+};
+
+static const ApiCodecType api_lights_status_codec = {
+    .fields = api_lights_status_fields,
+    .field_count = sizeof(api_lights_status_fields) / sizeof(api_lights_status_fields[0]),
+    .size = sizeof(ApiLightsStatus),
+};
+
+cJSON *api_lights_status_to_json(const ApiLightsStatus *const value) {
+    return api_codec_encode(&api_lights_status_codec, value);
+}
+
+static const ApiCodecField api_lights_switch_fields[] = {
+    {
+        .name = "on",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiLightsSwitch, on),
+    },
+};
+
+static const ApiCodecType api_lights_switch_codec = {
+    .fields = api_lights_switch_fields,
+    .field_count = sizeof(api_lights_switch_fields) / sizeof(api_lights_switch_fields[0]),
+    .size = sizeof(ApiLightsSwitch),
+};
+
+cJSON *api_lights_switch_to_json(const ApiLightsSwitch *const value) {
+    return api_codec_encode(&api_lights_switch_codec, value);
+}
+
+bool api_lights_switch_from_json(const cJSON *const json, ApiLightsSwitch *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_switch_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecField api_lights_effect_fields[] = {
+    {
+        .name = "id",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiLightsEffect, id),
+    },
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsEffect, name),
+    },
+};
+
+static const ApiCodecType api_lights_effect_codec = {
+    .fields = api_lights_effect_fields,
+    .field_count = sizeof(api_lights_effect_fields) / sizeof(api_lights_effect_fields[0]),
+    .size = sizeof(ApiLightsEffect),
+};
+
+cJSON *api_lights_effect_to_json(const ApiLightsEffect *const value) {
+    return api_codec_encode(&api_lights_effect_codec, value);
+}
+
+cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *const value) {
+    cJSON *const array = cJSON_CreateArray();
+    ApiLightsEffect item;
+    while (value->next && value->next(value->context, &item)) {
+        cJSON_AddItemToArray(array, api_lights_effect_to_json(&item));
+    }
+    return array;
+}
+
+static const ApiCodecText api_text_0_device_address = {.min_length = 0, .pattern = &api_codec_device_address};
+
+static const ApiCodecField api_lights_wled_fields[] = {
+    {
+        .name = "enabled",
+        .kind = API_CODEC_BOOL,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsWled, enabled),
+    },
+    {
+        .name = "address",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsWled, address),
+        .rule.text = &api_text_0_device_address,
+    },
+};
+
+const ApiLightsWled api_lights_wled_default = {
+    .enabled = false,
+    .address = "",
+};
+
+static const ApiCodecType api_lights_wled_codec = {
+    .fields = api_lights_wled_fields,
+    .field_count = sizeof(api_lights_wled_fields) / sizeof(api_lights_wled_fields[0]),
+    .size = sizeof(ApiLightsWled),
+    .defaults = &api_lights_wled_default,
+};
+
+cJSON *api_lights_wled_to_json(const ApiLightsWled *const value) {
+    return api_codec_encode(&api_lights_wled_codec, value);
+}
+
+bool api_lights_wled_from_json(const cJSON *const json, ApiLightsWled *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_wled_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_wled_from_json_lenient(const cJSON *const json, ApiLightsWled *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_wled_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecRange api_range_0_255 = {.minimum = 0, .maximum = 255};
+
+static const ApiCodecArray api_lights_look_color_array = {
+    .min_items = 3,
+    .max_items = 4,
+    .counted = true,
+    .count_offset = offsetof(ApiLightsLook, color_count),
+};
+
+static const ApiCodecRange api_range_1_255 = {.minimum = 1, .maximum = 255};
+
+static const ApiCodecField api_lights_look_fields[] = {
+    {
+        .name = "color",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiLightsLook, color),
+        .array = &api_lights_look_color_array,
+        .rule.range = &api_range_0_255,
+    },
+    {
+        .name = "brightness",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsLook, brightness),
+        .rule.range = &api_range_1_255,
+    },
+    {
+        .name = "effect",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsLook, effect),
+        .rule.text = &api_text_1,
+    },
+};
+
+const ApiLightsLook api_lights_look_default = {
+    .color = {255, 146, 39, 0},
+    .color_count = 4,
+    .brightness = 192,
+    .effect = "Candle Multi",
+};
+
+static const ApiCodecType api_lights_look_codec = {
+    .fields = api_lights_look_fields,
+    .field_count = sizeof(api_lights_look_fields) / sizeof(api_lights_look_fields[0]),
+    .size = sizeof(ApiLightsLook),
+    .defaults = &api_lights_look_default,
+};
+
+cJSON *api_lights_look_to_json(const ApiLightsLook *const value) {
+    return api_codec_encode(&api_lights_look_codec, value);
+}
+
+bool api_lights_look_from_json(const cJSON *const json, ApiLightsLook *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_look_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_look_from_json_lenient(const cJSON *const json, ApiLightsLook *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_look_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecRange api_range_0_1499 = {.minimum = 0, .maximum = 1499};
+
+static const ApiCodecRange api_range_1_32 = {.minimum = 1, .maximum = 32};
+
+static const ApiCodecField api_lights_house_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiLightsHouse, name),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "first_led",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiLightsHouse, first_led),
+        .rule.range = &api_range_0_1499,
+    },
+    {
+        .name = "led_count",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouse, led_count),
+        .rule.range = &api_range_1_32,
+    },
+    {
+        .name = "building",
+        .kind = API_CODEC_TEXT,
+        .flags = API_CODEC_NULLABLE | API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouse, building),
+        .has_offset = offsetof(ApiLightsHouse, has_building),
+        .rule.text = &api_text_1,
+    },
+    {
+        .name = "look",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsHouse, look),
+        .rule.type = &api_lights_look_codec,
+    },
+};
+
+const ApiLightsHouse api_lights_house_default = {
+    .led_count = 7,
+    .look = {
+        .color = {255, 146, 39, 0},
+        .color_count = 4,
+        .brightness = 192,
+        .effect = "Candle Multi",
+    },
+};
+
+static const ApiCodecType api_lights_house_codec = {
+    .fields = api_lights_house_fields,
+    .field_count = sizeof(api_lights_house_fields) / sizeof(api_lights_house_fields[0]),
+    .size = sizeof(ApiLightsHouse),
+    .defaults = &api_lights_house_default,
+};
+
+cJSON *api_lights_house_to_json(const ApiLightsHouse *const value) {
+    return api_codec_encode(&api_lights_house_codec, value);
+}
+
+bool api_lights_house_from_json(const cJSON *const json, ApiLightsHouse *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_house_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecArray api_lights_config_houses_array = {
+    .min_items = 0,
+    .max_items = 32,
+    .counted = true,
+    .count_offset = offsetof(ApiLightsConfig, houses_count),
+};
+
+static const ApiCodecField api_lights_config_fields[] = {
+    {
+        .name = "wled",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsConfig, wled),
+        .rule.type = &api_lights_wled_codec,
+    },
+    {
+        .name = "houses",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiLightsConfig, houses),
+        .array = &api_lights_config_houses_array,
+        .rule.type = &api_lights_house_codec,
+    },
+};
+
+const ApiLightsConfig api_lights_config_default = {
+    .wled =
+        {
+            .enabled = false,
+            .address = "",
+        },
+    .houses_count = 0,
+};
+
+static const ApiCodecType api_lights_config_codec = {
+    .fields = api_lights_config_fields,
+    .field_count = sizeof(api_lights_config_fields) / sizeof(api_lights_config_fields[0]),
+    .size = sizeof(ApiLightsConfig),
+    .defaults = &api_lights_config_default,
+};
+
+cJSON *api_lights_config_to_json(const ApiLightsConfig *const value) {
+    return api_codec_encode(&api_lights_config_codec, value);
+}
+
+bool api_lights_config_from_json(const cJSON *const json, ApiLightsConfig *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_config_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_lights_config_from_json_lenient(const cJSON *const json, ApiLightsConfig *const out, ApiError *const error) {
+    return api_codec_decode(&api_lights_config_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+static const ApiCodecField api_lights_settings_fields[] = {
+    {
+        .name = "saved",
+        .kind = API_CODEC_BOOL,
+        API_CODEC_MEMBER(ApiLightsSettings, saved),
+    },
+    {
+        .name = "config",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiLightsSettings, config),
+        .rule.type = &api_lights_config_codec,
+    },
+};
+
+static const ApiCodecType api_lights_settings_codec = {
+    .fields = api_lights_settings_fields,
+    .field_count = sizeof(api_lights_settings_fields) / sizeof(api_lights_settings_fields[0]),
+    .size = sizeof(ApiLightsSettings),
+};
+
+cJSON *api_lights_settings_to_json(const ApiLightsSettings *const value) {
+    return api_codec_encode(&api_lights_settings_codec, value);
+}
+
 static const ApiCodecField api_packet_fields[] = {
     {
         .name = "ts",
@@ -2118,6 +2511,12 @@ static const ApiCodecField api_snapshot_fields[] = {
         .kind = API_CODEC_OBJECT,
         API_CODEC_MEMBER(ApiSnapshot, train),
         .rule.type = &api_train_status_codec,
+    },
+    {
+        .name = "lights",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiSnapshot, lights),
+        .rule.type = &api_lights_status_codec,
     },
     {
         .name = "packets",
@@ -2353,6 +2752,30 @@ cJSON *api_train_event_to_json(const ApiTrainEvent *const value) {
     return api_codec_encode(&api_train_event_codec, value);
 }
 
+static const ApiCodecField api_lights_event_fields[] = {
+    {
+        .name = "type",
+        .kind = API_CODEC_LITERAL,
+        .rule.literal = "lights",
+    },
+    {
+        .name = "lights",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiLightsEvent, lights),
+        .rule.type = &api_lights_status_codec,
+    },
+};
+
+static const ApiCodecType api_lights_event_codec = {
+    .fields = api_lights_event_fields,
+    .field_count = sizeof(api_lights_event_fields) / sizeof(api_lights_event_fields[0]),
+    .size = sizeof(ApiLightsEvent),
+};
+
+cJSON *api_lights_event_to_json(const ApiLightsEvent *const value) {
+    return api_codec_encode(&api_lights_event_codec, value);
+}
+
 static const ApiCodecField api_status_event_fields[] = {
     {
         .name = "type",
@@ -2397,6 +2820,8 @@ cJSON *api_message_to_json(const ApiMessage *const value) {
         return api_throttle_event_to_json(&value->as.throttle);
     case API_MESSAGE_TRAIN:
         return api_train_event_to_json(&value->as.train);
+    case API_MESSAGE_LIGHTS:
+        return api_lights_event_to_json(&value->as.lights);
     case API_MESSAGE_STATUS:
         return api_status_event_to_json(&value->as.status);
     default:
@@ -2607,6 +3032,8 @@ cJSON *api_event_to_json(const ApiEvent *const value) {
         return api_throttle_event_to_json(&value->as.throttle);
     case API_EVENT_TRAIN:
         return api_train_event_to_json(&value->as.train);
+    case API_EVENT_LIGHTS:
+        return api_lights_event_to_json(&value->as.lights);
     case API_EVENT_STATUS:
         return api_status_event_to_json(&value->as.status);
     default:

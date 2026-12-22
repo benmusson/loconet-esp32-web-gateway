@@ -7,6 +7,7 @@ export const knownPatterns: Record<string, string> = {
   '^([01][0-9]|2[0-3]):[0-5][0-9]$': 'api_codec_clock_time',
   '^[a-z0-9][a-z0-9-]{0,31}$': 'api_codec_hostname',
   '^[A-Za-z0-9.-]+$': 'api_codec_server_name',
+  '^[A-Za-z0-9.:-]*$': 'api_codec_device_address',
 }
 
 /**
