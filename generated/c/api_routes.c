@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: bb3b9ab776b6ed2c31629a6516d2b32675f2ebf653ea8757ac479ee17867a2f9 */
+/* Input sha256: 0ebefcdf049088c01bb315af4f8ca6fc696e5d1d44a73d6adc15183c9d57bfc2 */
 
 #include "api_routes.h"
 
@@ -18,7 +18,7 @@
 #define API_SWITCH_LIGHTS_BODY_LIMIT 256
 #define API_SWITCH_BUILDING_BODY_LIMIT 256
 #define API_SET_LIGHTS_SETTINGS_BODY_LIMIT 2206
-#define API_SET_VILLAGE_BODY_LIMIT 90140
+#define API_SET_VILLAGE_BODY_LIMIT 115170
 #define API_SET_NETWORK_BODY_LIMIT 1616
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816

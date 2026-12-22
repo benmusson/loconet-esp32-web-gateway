@@ -4449,6 +4449,79 @@
           }
         }
       },
+      "VillageSceneryKind": {
+        "description": "What a piece of scenery is.",
+        "anyOf": [
+          {
+            "const": "tree",
+            "type": "string"
+          },
+          {
+            "const": "lamp",
+            "type": "string"
+          },
+          {
+            "const": "carriage",
+            "type": "string"
+          },
+          {
+            "const": "christmasTree",
+            "type": "string"
+          },
+          {
+            "const": "carolers",
+            "type": "string"
+          }
+        ]
+      },
+      "VillageScenery": {
+        "description": "A tree, lamp, carriage or other piece of scenery the user placed. It has no lights of its own.",
+        "type": "object",
+        "required": [
+          "kind",
+          "x",
+          "y",
+          "size",
+          "tint",
+          "mirror"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VillageSceneryKind"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "description": "Where it stands across the village, in map units.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "description": "Where its foot stands, in map units from the back.",
+            "type": "integer"
+          },
+          "size": {
+            "minimum": 50,
+            "maximum": 150,
+            "default": 100,
+            "description": "How large it is drawn, in percent of its usual size.",
+            "type": "integer"
+          },
+          "tint": {
+            "minimum": 0,
+            "maximum": 11,
+            "default": 0,
+            "description": "Which of its colourings it is drawn in.",
+            "type": "integer"
+          },
+          "mirror": {
+            "default": false,
+            "description": "Drawn flipped left to right.",
+            "type": "boolean"
+          }
+        }
+      },
       "TrackStart": {
         "description": "Where the loop begins and which way it runs from there.",
         "type": "object",
@@ -4629,7 +4702,9 @@
         "type": "object",
         "required": [
           "buildings",
-          "track"
+          "track",
+          "scenery",
+          "scenery_saved"
         ],
         "properties": {
           "buildings": {
@@ -4643,6 +4718,20 @@
           },
           "track": {
             "$ref": "#/components/schemas/VillageTrack"
+          },
+          "scenery": {
+            "maxItems": 160,
+            "default": [],
+            "description": "The trees, lamps, carriages and other scenery, drawn back to front by where they stand. Not buildings: they count toward neither limit.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VillageScenery"
+            }
+          },
+          "scenery_saved": {
+            "default": false,
+            "description": "False until scenery has been saved with the layout. Until then the app lays out its own round the track.",
+            "type": "boolean"
           }
         }
       },

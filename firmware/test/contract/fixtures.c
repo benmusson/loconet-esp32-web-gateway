@@ -382,6 +382,22 @@ static void build_village(void) {
         .saved = true,
         .config = {.buildings_count = 3, .track = api_village_track_default},
     };
+    fixture_village.config.scenery_count = 2;
+    fixture_village.config.scenery[0] = (ApiVillageScenery){
+        .kind = API_VILLAGE_SCENERY_KIND_TREE,
+        .x = 300,
+        .y = 140,
+        .size = 90,
+        .tint = 2,
+    };
+    fixture_village.config.scenery[1] = (ApiVillageScenery){
+        .kind = API_VILLAGE_SCENERY_KIND_CHRISTMAS_TREE,
+        .x = 620,
+        .y = 260,
+        .size = 100,
+        .mirror = true,
+    };
+    fixture_village.config.scenery_saved = true;
     fixture_village.config.track.zones_count = 2;
     fixture_village.config.track.zones[0] = (ApiTrackZone){.sensor = 2, .start = 9950};
     fixture_village.config.track.zones[1] = (ApiTrackZone){.sensor = 4, .start = 1200};

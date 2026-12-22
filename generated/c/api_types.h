@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: bb3b9ab776b6ed2c31629a6516d2b32675f2ebf653ea8757ac479ee17867a2f9 */
+/* Input sha256: 0ebefcdf049088c01bb315af4f8ca6fc696e5d1d44a73d6adc15183c9d57bfc2 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1298,6 +1298,41 @@ bool api_village_track_from_json(const cJSON *json, ApiVillageTrack *out, ApiErr
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
 bool api_village_track_from_json_lenient(const cJSON *json, ApiVillageTrack *out, ApiError *error);
 
+/** @brief What a piece of scenery is. */
+typedef enum ApiVillageSceneryKind {
+    API_VILLAGE_SCENERY_KIND_TREE = 0,
+    API_VILLAGE_SCENERY_KIND_LAMP,
+    API_VILLAGE_SCENERY_KIND_CARRIAGE,
+    API_VILLAGE_SCENERY_KIND_CHRISTMAS_TREE,
+    API_VILLAGE_SCENERY_KIND_CAROLERS,
+} ApiVillageSceneryKind;
+
+#define API_VILLAGE_SCENERY_KIND_COUNT 5
+
+extern const char *const api_village_scenery_kind_names[API_VILLAGE_SCENERY_KIND_COUNT];
+
+/** @brief A tree, lamp, carriage or other piece of scenery the user placed. It has no lights of its own. */
+typedef struct ApiVillageScenery {
+    ApiVillageSceneryKind kind;
+    /** @brief Where it stands across the village, in map units. */
+    uint16_t x;
+    /** @brief Where its foot stands, in map units from the back. */
+    uint16_t y;
+    /** @brief How large it is drawn, in percent of its usual size. */
+    uint8_t size;
+    /** @brief Which of its colourings it is drawn in. */
+    uint8_t tint;
+    /** @brief Drawn flipped left to right. */
+    bool mirror;
+} ApiVillageScenery;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiVillageScenery api_village_scenery_default;
+
+cJSON *api_village_scenery_to_json(const ApiVillageScenery *value);
+
+bool api_village_scenery_from_json(const cJSON *json, ApiVillageScenery *out, ApiError *error);
+
 typedef struct ApiVillageConfig {
     /**
      * @brief No two with the same id, and at most 32 with lights. The lit buildings become the board’s segments in the
@@ -1306,6 +1341,16 @@ typedef struct ApiVillageConfig {
     ApiVillageBuilding buildings[64];
     size_t buildings_count;
     ApiVillageTrack track;
+    /**
+     * @brief The trees, lamps, carriages and other scenery, drawn back to front by where they stand. Not buildings:
+     * they count toward neither limit.
+     */
+    ApiVillageScenery scenery[160];
+    size_t scenery_count;
+    /**
+     * @brief False until scenery has been saved with the layout. Until then the app lays out its own round the track.
+     */
+    bool scenery_saved;
 } ApiVillageConfig;
 
 /** @brief The defaults the schema gives; zero for fields with none. */

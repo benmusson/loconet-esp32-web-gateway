@@ -46,8 +46,20 @@ static void a_full_village_comes_back_the_same(void) {
     for (size_t i = 0; i < VILLAGE_TRACK_ZONE_LIMIT; i++) {
         config.track.zones[i] = (ApiTrackZone){.sensor = (uint16_t)(i + 1), .start = (uint16_t)(i * 600)};
     }
+    config.scenery_count = VILLAGE_SCENERY_LIMIT;
+    for (size_t i = 0; i < VILLAGE_SCENERY_LIMIT; i++) {
+        config.scenery[i] = (ApiVillageScenery){
+            .kind = (ApiVillageSceneryKind)(i % API_VILLAGE_SCENERY_KIND_COUNT),
+            .x = (uint16_t)(i * 5),
+            .y = 300,
+            .size = 150,
+            .tint = 11,
+            .mirror = true,
+        };
+    }
+    config.scenery_saved = true;
     char *const text = village_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":3") != NULL && strlen(text) < 24000);
+    TEST_ASSERT(strstr(text, "\"version\":4") != NULL && strlen(text) < 36000);
     TEST_ASSERT(village_saved_parse(text, &read, &error));
     free(text);
     TEST_ASSERT(read.buildings_count == VILLAGE_BUILDING_LIMIT && read.buildings[3].mirror);
@@ -60,6 +72,17 @@ static void a_full_village_comes_back_the_same(void) {
     TEST_ASSERT(!read.buildings[32].has_lights && strcmp(read.buildings[40].name, "Fezziwig's Warehouse") == 0);
     TEST_ASSERT(read.track.segments_count == VILLAGE_TRACK_SEGMENT_LIMIT && read.track.segments[47].x == 752);
     TEST_ASSERT(read.track.zones_count == VILLAGE_TRACK_ZONE_LIMIT && read.track.zones[15].start == 9000);
+    TEST_ASSERT(read.scenery_count == VILLAGE_SCENERY_LIMIT && read.scenery_saved);
+    TEST_ASSERT(read.scenery[159].x == 795 && read.scenery[159].size == 150 && read.scenery[159].mirror);
+}
+
+static void a_layout_from_before_scenery_leaves_it_to_the_app(void) {
+    TEST_ASSERT(village_saved_parse(
+        "{\"version\":3,\"buildings\":[{\"id\":7,\"style\":\"inn\",\"x\":10,\"y\":90}]}",
+        &read,
+        &error
+    ));
+    TEST_ASSERT(read.buildings_count == 1 && read.scenery_count == 0 && !read.scenery_saved);
 }
 
 static void a_layout_from_before_the_track_takes_the_default_loop(void) {
@@ -88,7 +111,7 @@ static void missing_values_take_the_defaults(void) {
 }
 
 static void unknown_or_broken_layouts_are_refused(void) {
-    TEST_ASSERT(!village_saved_parse("{\"version\":4}", &read, &error) && strstr(error.message, "version 4") != NULL);
+    TEST_ASSERT(!village_saved_parse("{\"version\":5}", &read, &error) && strstr(error.message, "version 5") != NULL);
     TEST_ASSERT(!village_saved_parse("[1]", &read, &error) && !village_saved_parse("{", &read, &error));
     TEST_ASSERT(!village_saved_parse(
         "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":1,\"y\":90},{\"id\":1,\"style\":\"shop\",\"x\":2,\"y\":90}]"
@@ -104,6 +127,8 @@ static const Test tests[] = {
     {.name = "missing values take the defaults", .run = missing_values_take_the_defaults},
     {.name = "a layout from before the track takes the default loop",
      .run = a_layout_from_before_the_track_takes_the_default_loop},
+    {.name = "a layout from before scenery leaves it to the app",
+     .run = a_layout_from_before_scenery_leaves_it_to_the_app},
     {.name = "unknown or broken layouts are refused", .run = unknown_or_broken_layouts_are_refused},
 };
 

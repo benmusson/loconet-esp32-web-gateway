@@ -9,8 +9,11 @@
 #include "cJSON.h"
 #include "village.h"
 
-/** @brief The shape of the saved layout. 2 had no track, so it takes the default loop. */
-#define VILLAGE_SAVED_VERSION 3
+/**
+ * @brief The shape of the saved layout. 2 had no track, so it takes the default loop; 3 had no scenery, so the app lays
+ *        out its own until scenery is saved.
+ */
+#define VILLAGE_SAVED_VERSION 4
 
 /**
  * @brief Read a layout saved by this or an older version. A missing value takes the default the API schema gives it.

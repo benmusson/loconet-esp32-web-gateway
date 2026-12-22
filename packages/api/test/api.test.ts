@@ -46,10 +46,15 @@ describe('api', () => {
     })
     expect(check('LightsConfig', defaults.value)).toBeNull()
   })
-  it('starts the village with no buildings on the default loop', () => {
+  it('starts the village with no buildings on the default loop, scenery left to the app', () => {
     const defaults = composedDefault(VillageConfig)
     expect(defaults.complete).toBe(true)
-    expect(defaults.value).toEqual({ buildings: [], track: DEFAULT_TRACK })
+    expect(defaults.value).toEqual({
+      buildings: [],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: false,
+    })
   })
   it('starts a new gateway with its two stations as the only zones', () => {
     expect(composedDefault(TrainConfig).value).toMatchObject({
