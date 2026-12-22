@@ -7,15 +7,21 @@ import backupFile, {
 } from '../../../../../src/features/backup/utils/backupFile'
 
 describe('backupFile', () => {
-  it('names the file after the day and wraps the configuration', () => {
+  it('names the file after the day and wraps the settings, village and lights', () => {
     const config = trainConfig()
-    const file = backupFile(config, new Date('2026-12-20T09:00:00Z'))
+    const village = { buildings: [] }
+    const file = backupFile(
+      { config, village, lights: null },
+      new Date('2026-12-20T09:00:00Z')
+    )
     expect(file.name).toBe('christmas-train-2026-12-20.json')
     expect(JSON.parse(file.text)).toEqual({
       kind: BACKUP_KIND,
-      version: 4,
+      version: 5,
       saved: '2026-12-20',
       config,
+      village,
+      lights: null,
     })
   })
 })

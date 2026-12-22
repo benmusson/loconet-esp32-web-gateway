@@ -61,10 +61,27 @@ export const routes: RouteObject[] = [
             index: true,
             lazy: settingsPage('SettingsRoot'),
           },
+          { id: 'train', path: 'train', lazy: settingsPage('TrainPage') },
           {
             id: 'timetable',
             path: 'timetable',
             lazy: settingsPage('TimetablePage'),
+          },
+          {
+            id: 'speeds',
+            path: 'timetable/speeds',
+            lazy: settingsPage('SpeedsPage'),
+          },
+          {
+            id: 'schedule',
+            path: 'schedule',
+            lazy: settingsPage('SchedulePage'),
+          },
+          { id: 'places', path: 'places', lazy: settingsPage('PlacesPage') },
+          {
+            id: 'controller',
+            path: 'controller',
+            lazy: settingsPage('ControllerPage'),
           },
           { id: 'clock', path: 'clock', lazy: settingsPage('ClockPage') },
           { id: 'lap', path: 'lap', lazy: settingsPage('SettingsLap') },

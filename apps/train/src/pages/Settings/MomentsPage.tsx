@@ -27,7 +27,7 @@ export default function MomentsPage() {
     return (
       <DetailScreen
         title="Moments"
-        back={{ label: 'Village lights', href: settingsPath('lights') }}
+        back={{ label: 'Lights', href: settingsPath('lights') }}
       >
         <ErrorText error={loading.error} />
       </DetailScreen>
@@ -39,7 +39,7 @@ export default function MomentsPage() {
   return (
     <DetailScreen
       title="Moments"
-      back={{ label: 'Village lights', href: settingsPath('lights') }}
+      back={{ label: 'Lights', href: settingsPath('lights') }}
     >
       <ErrorText error={draft.saveError ?? loading.error} />
       <DuskGroup

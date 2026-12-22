@@ -12,7 +12,7 @@ export interface TextFieldRowProps {
   value: string
   placeholder?: string
   maxLength?: number
-  kind?: 'text' | 'address'
+  kind?: 'text' | 'address' | 'number' | 'search'
   align?: 'start' | 'end'
   inputLabel?: string
   inputRef?: RefObject<HTMLInputElement | null>
@@ -21,18 +21,23 @@ export interface TextFieldRowProps {
   children?: ReactNode
 }
 
-const ADDRESS = {
-  inputMode: 'url',
-  autoCapitalize: 'none',
-  autoCorrect: 'off',
-  spellCheck: false,
+const KINDS = {
+  text: {},
+  address: {
+    inputMode: 'url',
+    autoCapitalize: 'none',
+    autoCorrect: 'off',
+    spellCheck: false,
+  },
+  number: { inputMode: 'decimal' },
+  search: { type: 'search', enterKeyHint: 'search' },
 } as const
 
 /**
  * A list row with a text box: its name at the start and the text at the end. A value the app chose rather than the
  * user is passed as the `placeholder` with an empty `value`, so it reads as a default and the first keystroke
  * replaces it. An `address`, such as a host name or IP address, gets the URL keyboard without capitals or
- * corrections. `onCommit` runs when the box loses focus or Return is pressed; `children` stand after the box.
+ * corrections, a `number` the decimal keypad and a `search` the search key. `onCommit` runs when the box loses focus or Return is pressed; `children` stand after the box.
  */
 export default function TextFieldRow({
   label,
@@ -63,7 +68,7 @@ export default function TextFieldRow({
         enterKeyHint="done"
         aria-label={inputLabel}
         aria-invalid={error ? true : undefined}
-        {...(kind === 'address' ? ADDRESS : {})}
+        {...KINDS[kind]}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onCommit}
         onKeyDown={(event) => {

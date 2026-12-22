@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-web-gateway/api'
 import { saveFile } from '@loconet-web-gateway/ui'
 
-import backupFile from '../backupFile'
+import backupFile, { type BackupContents } from '../backupFile'
 
 /**
- * Save a backup of the settings as a file named with today's date.
- * @param config The settings in use.
+ * Save a backup of the settings on this phone, as a file named after today.
+ * @param contents What to keep.
  */
-export default function downloadBackup(config: TrainConfig): void {
-  const file = backupFile(config, new Date())
+export default function downloadBackup(contents: BackupContents): void {
+  const file = backupFile(contents, new Date())
   saveFile(file.name, file.text, 'application/json')
 }

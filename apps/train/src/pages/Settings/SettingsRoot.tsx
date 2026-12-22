@@ -26,10 +26,7 @@ export default function SettingsRoot() {
     >
       <SettingsGroups
         config={settings.draft}
-        saved={settings.saved}
-        errors={settings.errors}
         problems={settings.problems}
-        onChange={settings.onChange}
         onRestored={settings.onRestored}
       />
     </Screen>

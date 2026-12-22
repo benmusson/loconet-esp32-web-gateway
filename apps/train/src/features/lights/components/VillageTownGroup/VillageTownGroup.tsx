@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsLocation } from '@loconet-web-gateway/api'
-import { ActionRow, FieldRow, List, StatusRow } from '@loconet-web-gateway/ui'
+import {
+  ActionRow,
+  List,
+  StatusRow,
+  TextFieldRow,
+} from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import PendingActions from '../../../../components/PendingActions'
@@ -58,18 +63,13 @@ export default function VillageTownGroup({
         label="Town"
         value={location ? location.name || 'Set by hand' : 'Not set'}
       />
-      <FieldRow label="Find">
-        <input
-          className="ui-row-input"
-          data-align="end"
-          type="search"
-          value={name}
-          placeholder="Town name"
-          autoComplete="off"
-          enterKeyHint="search"
-          onChange={(event) => setName(event.target.value)}
-        />
-      </FieldRow>
+      <TextFieldRow
+        label="Find"
+        kind="search"
+        value={name}
+        placeholder="Town name"
+        onChange={setName}
+      />
       {towns.isError && <StatusRow value="The town search isn’t answering." />}
       {towns.data?.map((town) => (
         <ActionRow
@@ -79,44 +79,30 @@ export default function VillageTownGroup({
         />
       ))}
       {towns.data?.length === 0 && <StatusRow value="No town by that name." />}
-      <FieldRow
+      <TextFieldRow
         label="Latitude"
+        kind="number"
         error={
           latitude === null && typed.value.latitude
             ? 'From -90 to 90'
             : undefined
         }
-      >
-        <input
-          className="ui-row-input"
-          data-align="end"
-          value={typed.value.latitude}
-          placeholder="43.16"
-          inputMode="decimal"
-          onChange={(event) =>
-            typed.change({ ...typed.value, latitude: event.target.value })
-          }
-        />
-      </FieldRow>
-      <FieldRow
+        value={typed.value.latitude}
+        placeholder="43.16"
+        onChange={(latitude) => typed.change({ ...typed.value, latitude })}
+      />
+      <TextFieldRow
         label="Longitude"
+        kind="number"
         error={
           longitude === null && typed.value.longitude
             ? 'From -180 to 180'
             : undefined
         }
-      >
-        <input
-          className="ui-row-input"
-          data-align="end"
-          value={typed.value.longitude}
-          placeholder="-77.61"
-          inputMode="decimal"
-          onChange={(event) =>
-            typed.change({ ...typed.value, longitude: event.target.value })
-          }
-        />
-      </FieldRow>
+        value={typed.value.longitude}
+        placeholder="-77.61"
+        onChange={(longitude) => typed.change({ ...typed.value, longitude })}
+      />
       {typed.pending && (
         <StatusRow>
           <PendingActions

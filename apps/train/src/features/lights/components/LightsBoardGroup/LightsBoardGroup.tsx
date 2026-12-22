@@ -51,9 +51,7 @@ export default function LightsBoardGroup({
   const error = lightsErrors(
     { ...DEFAULTS, wled: { ...wled, address: typed.value } },
     null
-  )[
-    'wled.address'
-  ]
+  )['wled.address']
   const board = status?.connected ? status.board : null
   const save = () => {
     onSaveAddress(typed.value.trim())
