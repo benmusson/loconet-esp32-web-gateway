@@ -21,6 +21,6 @@ describe('pageEnter', () => {
   })
   it('pushes every page inside the settings', () => {
     expect(enters('/settings/village/arrange', 2)).toBe('push')
-    expect(enters('/settings/village/4', 2)).toBe('push')
+    expect(enters('/settings/village', 2)).toBe('push')
   })
 })

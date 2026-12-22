@@ -10,13 +10,9 @@ import placeZones from '../placeZones'
 import type { TrackGeometry } from '../trackPoint'
 import villageSprites from '../villageSprites'
 
-/**
- * The village to start from when none is saved: each house the plan draws round the zones, as a building in its own
- * style where the plan has it, numbered from 1 in plan order, unnamed and without lights.
- * @param zones The zones, in order.
- * @param geometry The track's shape.
- */
-export default function seedVillage(
+const seeded = new WeakMap<readonly TrainZone[], VillageBuilding[]>()
+
+function plannedHouses(
   zones: readonly TrainZone[],
   geometry: TrackGeometry
 ): VillageBuilding[] {
@@ -32,4 +28,22 @@ export default function seedVillage(
       mirror: false,
       lights: null,
     }))
+}
+
+/**
+ * The village to start from when none is saved: each house the plan draws round the zones, as a building in its own
+ * style where the plan has it, numbered from 1 in plan order, unnamed and without lights. Worked out once for each
+ * list of zones, however many pages ask.
+ * @param zones The zones, in order.
+ * @param geometry The track's shape.
+ */
+export default function seedVillage(
+  zones: readonly TrainZone[],
+  geometry: TrackGeometry
+): VillageBuilding[] {
+  const known = seeded.get(zones)
+  if (known) return known
+  const houses = plannedHouses(zones, geometry)
+  seeded.set(zones, houses)
+  return houses
 }

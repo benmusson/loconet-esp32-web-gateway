@@ -1,13 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .ui-route-page {
-  position: relative;
-  min-height: 100svh;
-  background: var(--ui-background);
-}
-
-.ui-route-page[data-leaving] {
   position: fixed;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ui-background);
 }

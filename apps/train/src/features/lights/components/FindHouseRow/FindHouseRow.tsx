@@ -32,7 +32,7 @@ export default function FindHouseRow({ building, ready }: FindHouseRowProps) {
   return (
     <>
       <ActionRow
-        label={blinking ? 'Blinking…' : 'Find this house'}
+        label={blinking ? 'Blinking…' : 'Find this building'}
         disabled={!ready || find.isPending || blinking}
         onClick={() => find.mutate()}
       />

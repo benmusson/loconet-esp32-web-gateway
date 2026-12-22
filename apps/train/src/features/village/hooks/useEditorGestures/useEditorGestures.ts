@@ -27,6 +27,7 @@ export interface EditorGesturesInput {
   buildings: readonly VillageBuilding[]
   onCamera: (camera: EditorCamera) => void
   onTap: (id: number | null) => void
+  onCarry: (id: number) => void
   onDrop: (carried: Carried) => void
 }
 
@@ -55,7 +56,7 @@ const clamp = (value: number, low: number, high: number) =>
  * them; and a tap picks the building under it, or nothing. Where a carried building may stand is judged only when it
  * is let go. A pinch that starts while a building is carried puts it back.
  * @param input The element that takes the touches, the part of it a finger can see, the camera, the buildings, and
- * what to call as the camera moves, on a tap and when a building is let go.
+ * what to call as the camera moves, on a tap, when a building is picked up and when it is let go.
  * @returns The building being carried, if any.
  */
 export default function useEditorGestures({
@@ -65,6 +66,7 @@ export default function useEditorGestures({
   buildings,
   onCamera,
   onTap,
+  onCarry,
   onDrop,
 }: EditorGesturesInput): Carried | null {
   const [carried, setCarried] = useState<Carried | null>(null)
@@ -125,6 +127,7 @@ export default function useEditorGestures({
       point,
     }
     frame.current = requestAnimationFrame(follow)
+    onCarry(hit.id)
     return { kind: 'carry' }
   }
 

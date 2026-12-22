@@ -3,7 +3,7 @@ import { ErrorText } from '@loconet-web-gateway/common'
 import { RoutePage, useElementSize } from '@loconet-web-gateway/ui'
 import { useMutation } from '@tanstack/react-query'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
-import { type ComponentType, useLayoutEffect, useState } from 'react'
+import { type ComponentType, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import Groups from '../../components/Groups'
 import learnedLapComplete from '../../features/setup/utils/learnedLapComplete'
@@ -71,10 +71,6 @@ export default function SetupPage() {
   const start = useTrainCommand()
   const seen = useTrain((state) => state.spotsSeen)
 
-  useLayoutEffect(() => {
-    if (step) window.scrollTo(0, 0)
-  }, [step])
-
   if (!draft) return null
   const lapDone = learnedLapComplete(learned, seen)
 
@@ -127,7 +123,12 @@ export default function SetupPage() {
   return (
     <div className="setup">
       <AnimatePresence initial={false} custom={change}>
-        <RoutePage key={step} motion="push" change={change}>
+        <RoutePage
+          key={step}
+          motion="push"
+          change={change}
+          scrollKey={`setup-${step}`}
+        >
           <SetupProgress
             step={WIZARD_STEPS.indexOf(step)}
             steps={WIZARD_STEPS.length}

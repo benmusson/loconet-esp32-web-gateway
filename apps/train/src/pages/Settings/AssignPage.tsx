@@ -6,6 +6,7 @@ import newLights from '../../features/lights/utils/newLights'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import useVillageDraft from '../../features/village/hooks/useVillageDraft'
 import buildingName from '../../features/village/utils/buildingName'
+import villagePath from '../../features/village/utils/villagePath'
 import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
@@ -13,8 +14,8 @@ import DetailScreen from './DetailScreen'
 const LIGHTS = { label: 'Village lights', href: settingsPath('lights') }
 
 /**
- * The buildings without lights, to pick one that gets them: its lights start after the last LED in use, and its page
- * opens to set them.
+ * The buildings without lights, to pick one that gets them: its lights start after the last LED in use, and the map
+ * opens on it to set them.
  */
 export default function AssignPage() {
   const { value, onSave } = useVillageDraft()
@@ -42,7 +43,7 @@ export default function AssignPage() {
                     lights,
                   }),
                 })
-                navigate(settingsPath('village', building.id), {
+                navigate(villagePath(building.id), {
                   replace: true,
                 })
               }}

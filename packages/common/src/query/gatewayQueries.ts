@@ -3,6 +3,8 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { gateway } from '../api'
 
+const VILLAGE_FRESH_MS = 60_000
+
 /** The cache keys of what the apps fetch from the gateway, all under `gateway`. */
 export const gatewayKeys = {
   all: ['gateway'] as const,
@@ -30,6 +32,7 @@ export const lightsSettingsQuery = queryOptions({
 export const villageQuery = queryOptions({
   queryKey: gatewayKeys.village,
   queryFn: () => gateway.getVillage(),
+  staleTime: VILLAGE_FRESH_MS,
 })
 
 /** The gateway's clock and time zone. */

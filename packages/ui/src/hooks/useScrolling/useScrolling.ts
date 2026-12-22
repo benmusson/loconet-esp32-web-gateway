@@ -18,11 +18,13 @@ export default function useScrolling(): boolean {
       timer = setTimeout(() => setScrolling(false), SETTLE_MS)
     }
     for (const event of EVENTS) {
-      window.addEventListener(event, onScroll, { passive: true })
+      window.addEventListener(event, onScroll, { passive: true, capture: true })
     }
     return () => {
       clearTimeout(timer)
-      for (const event of EVENTS) window.removeEventListener(event, onScroll)
+      for (const event of EVENTS) {
+        window.removeEventListener(event, onScroll, { capture: true })
+      }
     }
   }, [])
   return scrolling

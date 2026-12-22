@@ -1,41 +1,29 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { Button } from '@loconet-web-gateway/ui'
 import { AnimatePresence, m } from 'motion/react'
-import type { ReactNode } from 'react'
-
-import PendingActions from '../../../../components/PendingActions'
+import SaveStatus from '../../../../components/SaveStatus'
 
 import './editorBars.css'
 
 export interface EditorBarsProps {
-  pending: boolean
-  saving: boolean
-  wrong: boolean
   canUndo: boolean
   notice: string | null
   tools: boolean
-  error: ReactNode
   onBack: () => void
-  onSave: () => void
   onUndo: () => void
   onAdd: () => void
 }
 
 /**
- * The bars over the village being arranged: back to the village, the title and the changes waiting for Save along
- * the top, Undo and "Add a building" along the bottom while no building's card is open, and a short line between
- * them for what just happened.
+ * The bars over the village's map: back to the village, the title and how the latest change saved along the top,
+ * Undo and "Add a building" along the bottom while no building's sheet is open, and a short line between them for
+ * what just happened.
  */
 export default function EditorBars({
-  pending,
-  saving,
-  wrong,
   canUndo,
   notice,
   tools,
-  error,
   onBack,
-  onSave,
   onUndo,
   onAdd,
 }: EditorBarsProps) {
@@ -47,16 +35,10 @@ export default function EditorBars({
         </Button>
         <h1 className="village-editor-title">Arrange</h1>
         <span className="village-editor-save">
-          <PendingActions
-            pending={pending}
-            saving={saving}
-            disabled={wrong}
-            onSave={onSave}
-          />
+          <SaveStatus />
         </span>
       </header>
       <div className="village-editor-messages">
-        {error}
         <AnimatePresence>
           {notice && (
             <m.p

@@ -6,19 +6,25 @@ import VillageEditor from '../../features/village/components/VillageEditor'
 import { useSettingsContext } from './settingsContext'
 
 /**
- * Arranging the village, pushed in from the village's page or a building's: the map on the whole screen, opened on
- * one building when the link names it.
+ * The village's map editor, pushed in from the village's page: the map on the whole screen, opened on one building,
+ * or on a new one, when the link says so.
  */
 export default function ArrangePage() {
   const zones = useSettingsContext().draft.zones
   const goBack = useBack()
-  const [params] = useSearchParams()
-  const open = Number(params.get('building'))
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('building')
+  const id = Number(asked)
   return (
     <VillageEditor
       zones={zones}
-      open={Number.isInteger(open) && open > 0 ? open : null}
+      open={
+        asked === 'new' ? 'new' : Number.isInteger(id) && id > 0 ? id : null
+      }
       onClose={() => goBack(settingsPath('village'))}
+      onAdded={(added) =>
+        setParams({ building: String(added) }, { replace: true })
+      }
     />
   )
 }

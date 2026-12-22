@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { trainSettingsQuery } from '@loconet-web-gateway/common'
+import {
+  lightsSettingsQuery,
+  trainSettingsQuery,
+  villageQuery,
+} from '@loconet-web-gateway/common'
 import { Navigate, type RouteObject } from 'react-router'
 
 import { queryClient } from '../../../store'
@@ -20,7 +24,12 @@ const SHEET: PageHandle = { enter: 'sheet' }
 const PUSH: PageHandle = { enter: 'push' }
 
 async function settingsLoaded() {
-  await queryClient.ensureQueryData(trainSettingsQuery).catch(() => null)
+  const loads: Promise<unknown>[] = [
+    queryClient.ensureQueryData(trainSettingsQuery),
+    queryClient.ensureQueryData(villageQuery),
+    queryClient.ensureQueryData(lightsSettingsQuery),
+  ]
+  await Promise.all(loads.map((load) => load.catch(() => null)))
   return null
 }
 
@@ -29,7 +38,8 @@ async function settingsLoaded() {
  * each place and each button, the village lights, the village, arranging it and each building, the first-time setup,
  * and driving the train by hand. Each top-level page declares how it enters (the settings and the setup rise as
  * sheets, driving pushes in); every page inside the settings pushes. The settings, the setup and driving load on
- * first use, and wait for the train settings before they open.
+ * first use, and wait for the train settings, the village and the lights before they open, so no page changes size
+ * as it pushes in.
  */
 export const routes: RouteObject[] = [
   {
@@ -83,11 +93,6 @@ export const routes: RouteObject[] = [
             id: 'arrange',
             path: 'village/arrange',
             lazy: settingsPage('ArrangePage'),
-          },
-          {
-            id: 'building',
-            path: 'village/:building',
-            lazy: settingsPage('BuildingPage'),
           },
           { path: '*', element: <Navigate to="/settings" replace /> },
         ],

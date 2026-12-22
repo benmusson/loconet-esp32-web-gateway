@@ -32,10 +32,10 @@ describe('routes', () => {
       'settings',
       'arrange',
     ])
-    expect(matched('/settings/village/4')).toEqual([
+    expect(matched('/settings/village')).toEqual([
       'app',
       'settings',
-      'building',
+      'buildings',
     ])
   })
   it('has the setup', () => {

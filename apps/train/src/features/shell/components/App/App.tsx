@@ -2,13 +2,7 @@
 import { PAGE_SPRING, RoutePage } from '@loconet-web-gateway/ui'
 import { AnimatePresence, m } from 'motion/react'
 import { useEffect, useState } from 'react'
-import {
-  ScrollRestoration,
-  useLocation,
-  useMatches,
-  useNavigate,
-  useOutlet,
-} from 'react-router'
+import { useLocation, useMatches, useNavigate, useOutlet } from 'react-router'
 
 import useSettings from '../../../../hooks/useSettings'
 import HomePage from '../../../../pages/Home'
@@ -79,7 +73,6 @@ export default function App() {
           </RoutePage>
         )}
       </AnimatePresence>
-      <ScrollRestoration />
     </div>
   )
 }

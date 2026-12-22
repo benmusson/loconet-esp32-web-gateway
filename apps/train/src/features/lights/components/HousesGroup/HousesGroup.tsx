@@ -3,8 +3,8 @@ import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { List, NavigationRow } from '@loconet-web-gateway/ui'
 
 import AddRow from '../../../../components/AddRow'
-import settingsPath from '../../../settings/utils/settingsPath'
 import buildingName from '../../../village/utils/buildingName'
+import villagePath from '../../../village/utils/villagePath'
 import ledSpan from '../../utils/ledSpan'
 import type { LightsErrors } from '../../utils/lightsRules'
 
@@ -44,7 +44,7 @@ export default function HousesGroup({
             key={building.id}
             label={buildingName(building)}
             value={ledSpan(building.lights)}
-            href={settingsPath('village', building.id)}
+            href={villagePath(building.id)}
             error={
               Object.keys(errors).some((path) =>
                 path.startsWith(`buildings.${index}.`)
