@@ -208,6 +208,7 @@ export default function LayoutEditor({
         pick(null)
         say('Layout applied.')
       }}
+      onJson={() => setTool('json')}
       onClose={() => setTool(null)}
     />
   )
