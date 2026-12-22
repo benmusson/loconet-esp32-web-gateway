@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 010ff5ecbde216d5aa2babdbb509fe5fcf07f2f8588004778badd124be6b5261 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -551,7 +551,7 @@ typedef struct ApiTrainStatus {
      */
     ApiTrainStatusProblem problem;
     /** @brief One entry per configured zone, in order. Kept by the gateway since it started. */
-    ApiTrainZoneStats zones[8];
+    ApiTrainZoneStats zones[16];
     size_t zones_count;
     /** @brief Milliseconds since the gateway started. */
     int64_t running_ms;
@@ -582,6 +582,74 @@ typedef struct ApiTrainDrive {
 cJSON *api_train_drive_to_json(const ApiTrainDrive *value);
 
 bool api_train_drive_from_json(const cJSON *json, ApiTrainDrive *out, ApiError *error);
+
+/**
+ * @brief warming: the first lap, until the first section reports again. measuring: the second lap, recorded. done: back
+ * at the first section and stopped.
+ */
+typedef enum ApiTrainLearnState {
+    API_TRAIN_LEARN_STATE_IDLE = 0,
+    API_TRAIN_LEARN_STATE_WARMING,
+    API_TRAIN_LEARN_STATE_MEASURING,
+    API_TRAIN_LEARN_STATE_DONE,
+    API_TRAIN_LEARN_STATE_FAILED,
+} ApiTrainLearnState;
+
+#define API_TRAIN_LEARN_STATE_COUNT 5
+
+extern const char *const api_train_learn_state_names[API_TRAIN_LEARN_STATE_COUNT];
+
+/**
+ * @brief Why learning failed. timeout: no section reported in time. stopped: the train was stopped, taken over or lost
+ * power. too_many: more sections than the gateway records.
+ */
+typedef enum ApiTrainLearnProblem {
+    API_TRAIN_LEARN_PROBLEM_TIMEOUT = 0,
+    API_TRAIN_LEARN_PROBLEM_STOPPED,
+    API_TRAIN_LEARN_PROBLEM_TOO_MANY,
+} ApiTrainLearnProblem;
+
+#define API_TRAIN_LEARN_PROBLEM_COUNT 3
+
+extern const char *const api_train_learn_problem_names[API_TRAIN_LEARN_PROBLEM_COUNT];
+
+typedef struct ApiTrainLearnSection {
+    /** @brief The OPC_INPUT_REP address of the section’s detector. */
+    uint16_t address;
+    /** @brief When the train entered it, counted from the start of the measured lap. */
+    int64_t entered_ms;
+    bool has_cleared_ms;
+    /**
+     * @brief When the section last reported clear, counted from the start of the measured lap. Null while it never has.
+     */
+    int64_t cleared_ms;
+} ApiTrainLearnSection;
+
+cJSON *api_train_learn_section_to_json(const ApiTrainLearnSection *value);
+
+/**
+ * @brief Learning the track: the gateway runs the train forward at regular speed for two laps, the first to warm up,
+ * and records the second.
+ */
+typedef struct ApiTrainLearn {
+    ApiTrainLearnState state;
+    bool has_problem;
+    /**
+     * @brief Why learning failed. timeout: no section reported in time. stopped: the train was stopped, taken over or
+     * lost power. too_many: more sections than the gateway records.
+     */
+    ApiTrainLearnProblem problem;
+    /** @brief Sections the train has entered so far in this lap. */
+    int64_t seen;
+    bool has_lap_ms;
+    /** @brief How long the measured lap took, from the first section to the first section again. Null until done. */
+    int64_t lap_ms;
+    /** @brief The measured lap: each section in the order the train entered it, from the first. */
+    ApiTrainLearnSection sections[32];
+    size_t sections_count;
+} ApiTrainLearn;
+
+cJSON *api_train_learn_to_json(const ApiTrainLearn *value);
 
 typedef struct ApiTrainFunction {
     uint8_t number;
@@ -721,7 +789,7 @@ bool api_train_schedule_from_json_lenient(const cJSON *json, ApiTrainSchedule *o
 typedef struct ApiTrainConfig {
     ApiTrainLoco train;
     /** @brief In the order the train passes them running forward. Running in reverse passes them the other way. */
-    ApiTrainZone zones[8];
+    ApiTrainZone zones[16];
     size_t zones_count;
     ApiTrainTimetable timetable;
     ApiTrainSchedule schedule;
@@ -1131,6 +1199,105 @@ cJSON *api_village_building_to_json(const ApiVillageBuilding *value);
 
 bool api_village_building_from_json(const cJSON *json, ApiVillageBuilding *out, ApiError *error);
 
+/** @brief Where the loop begins and which way it runs from there. */
+typedef struct ApiTrackStart {
+    /** @brief Across the map, in map units from the left end. */
+    uint16_t x;
+    /** @brief Down the map, in map units from the back. */
+    uint16_t y;
+    /** @brief The way the train runs forward from here, in degrees clockwise from the right on the map. */
+    uint16_t heading;
+} ApiTrackStart;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrackStart api_track_start_default;
+
+cJSON *api_track_start_to_json(const ApiTrackStart *value);
+
+bool api_track_start_from_json(const cJSON *json, ApiTrackStart *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_track_start_from_json_lenient(const cJSON *json, ApiTrackStart *out, ApiError *error);
+
+typedef enum ApiTrackSegmentKind {
+    API_TRACK_SEGMENT_KIND_STRAIGHT = 0,
+    API_TRACK_SEGMENT_KIND_CURVE,
+    API_TRACK_SEGMENT_KIND_FLEX,
+} ApiTrackSegmentKind;
+
+#define API_TRACK_SEGMENT_KIND_COUNT 3
+
+extern const char *const api_track_segment_kind_names[API_TRACK_SEGMENT_KIND_COUNT];
+
+/**
+ * @brief One piece of the loop, following on from the one before. Each kind reads only its own fields; the others stay
+ * 0.
+ */
+typedef struct ApiTrackSegment {
+    ApiTrackSegmentKind kind;
+    /** @brief straight: how long it is. */
+    uint16_t length;
+    /** @brief curve: its radius. */
+    uint16_t radius;
+    /** @brief curve: how far it turns, in degrees; positive turns left as the train runs forward. */
+    int32_t turn;
+    /** @brief flex: where it ends across the map. */
+    uint16_t x;
+    /** @brief flex: where it ends down the map. */
+    uint16_t y;
+    /** @brief flex: the way it runs where it ends. */
+    uint16_t heading;
+    /** @brief flex: how far its first handle reaches along the way the track runs where it starts. */
+    uint16_t start_handle;
+    /** @brief flex: how far its second handle reaches back from where it ends. */
+    uint16_t end_handle;
+} ApiTrackSegment;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiTrackSegment api_track_segment_default;
+
+cJSON *api_track_segment_to_json(const ApiTrackSegment *value);
+
+bool api_track_segment_from_json(const cJSON *json, ApiTrackSegment *out, ApiError *error);
+
+typedef struct ApiTrackZone {
+    /** @brief The zone’s sensor address, which ties it to its zone. */
+    uint16_t sensor;
+    /** @brief Where the zone begins, in 10000ths of the way round from the loop’s start, running forward. */
+    uint16_t start;
+} ApiTrackZone;
+
+cJSON *api_track_zone_to_json(const ApiTrackZone *value);
+
+bool api_track_zone_from_json(const cJSON *json, ApiTrackZone *out, ApiError *error);
+
+/** @brief The single loop of track the train runs on, as the map draws it. */
+typedef struct ApiVillageTrack {
+    ApiTrackStart start;
+    /**
+     * @brief The loop’s pieces in the order the train passes them running forward. The app closes any gap left between
+     * the last and the start with a flex piece.
+     */
+    ApiTrackSegment segments[48];
+    size_t segments_count;
+    /**
+     * @brief Where each zone lies along the loop, learned from the train. Empty until learned, when the app shares the
+     * loop out itself.
+     */
+    ApiTrackZone zones[16];
+    size_t zones_count;
+} ApiVillageTrack;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiVillageTrack api_village_track_default;
+
+cJSON *api_village_track_to_json(const ApiVillageTrack *value);
+
+bool api_village_track_from_json(const cJSON *json, ApiVillageTrack *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_village_track_from_json_lenient(const cJSON *json, ApiVillageTrack *out, ApiError *error);
+
 typedef struct ApiVillageConfig {
     /**
      * @brief No two with the same id, and at most 32 with lights. The lit buildings become the board’s segments in the
@@ -1138,6 +1305,7 @@ typedef struct ApiVillageConfig {
      */
     ApiVillageBuilding buildings[64];
     size_t buildings_count;
+    ApiVillageTrack track;
 } ApiVillageConfig;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
@@ -1151,7 +1319,7 @@ bool api_village_config_from_json(const cJSON *json, ApiVillageConfig *out, ApiE
 bool api_village_config_from_json_lenient(const cJSON *json, ApiVillageConfig *out, ApiError *error);
 
 typedef struct ApiVillageSettings {
-    /** @brief False until a layout has been saved. Until then the app draws its own village. */
+    /** @brief False until a layout has been saved. Until then the app draws its own village on the default track. */
     bool saved;
     ApiVillageConfig config;
 } ApiVillageSettings;

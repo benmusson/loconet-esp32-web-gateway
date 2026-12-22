@@ -191,6 +191,18 @@ void control_drive_train(const TrainDriveRequest *const request, Train *const ou
     gateway_unlock();
 }
 
+void control_learn_train(TrainLearn *const out) {
+    GatewayState *const state = gateway_lock();
+    gateway_train_apply(state, train_learn_start(&state->train, &state->learn, device_uptime_ms()));
+    *out = state->learn;
+    gateway_unlock();
+}
+
+void control_train_learn(TrainLearn *const out) {
+    *out = gateway_lock()->learn;
+    gateway_unlock();
+}
+
 ControlResult control_configure_train(const TrainConfig *const config) {
     if (!train_config_valid(config)) return CONTROL_BAD_REQUEST;
     if (train_store_save(config) != ESP_OK) return CONTROL_INTERNAL;

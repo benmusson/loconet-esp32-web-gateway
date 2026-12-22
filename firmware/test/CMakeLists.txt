@@ -55,6 +55,7 @@ add_executable(gateway_tests
     unit/test_train.c
     unit/test_train_service.c
     unit/test_train_plan.c
+    unit/test_train_learn.c
     unit/wled_effects.c
     unit/test_lights.c
     unit/test_lights_saved.c
@@ -68,7 +69,7 @@ target_link_libraries(gateway_tests PRIVATE loconet_state train lights village g
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 
-add_executable(contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c)
+add_executable(contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c unit/train_harness.c)
 target_include_directories(contract_fixtures PRIVATE unit)
 target_link_libraries(contract_fixtures PRIVATE gateway_api lights village)
 gateway_host_target(contract_fixtures)

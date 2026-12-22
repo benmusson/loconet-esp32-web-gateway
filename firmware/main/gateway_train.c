@@ -71,12 +71,15 @@ void gateway_train_sensors(GatewayState *const state, const LayoutChanges *const
     for (uint8_t i = 0; i < changes->count; i++) {
         const LayoutChange *const change = &changes->items[i];
         if (change->kind != LAYOUT_CHANGE_SENSOR) continue;
+        const uint16_t address = change->sensor->address;
         const bool on = change->sensor->state == LOCONET_INPUT_STATE_ON;
-        gateway_train_apply(state, train_sensor(&state->train, change->sensor->address, on, now_ms));
+        gateway_train_apply(state, train_learn_report(&state->train, &state->learn, address, on, now_ms));
+        gateway_train_apply(state, train_sensor(&state->train, address, on, now_ms));
     }
 }
 
 void gateway_train_tick(GatewayState *const state, const int64_t now_ms) {
     const TrainLink link = gateway_train_link(state);
+    gateway_train_apply(state, train_learn_tick(&state->train, &state->learn, now_ms));
     gateway_train_apply(state, train_tick(&state->train, now_ms, gateway_train_minute(), link));
 }

@@ -11,6 +11,7 @@ static const TestSuite *const suites[] = {
     &api_map_tests,
     &api_map_train_tests,
     &train_saved_tests,
+    &train_learn_tests,
     &train_tests,
     &train_service_tests,
     &train_plan_tests,

@@ -8,6 +8,7 @@
 #include "layout.h"
 #include "throttle.h"
 #include "train.h"
+#include "train_learn.h"
 
 /** @brief The outcome of an operation. Shared by every front end: HTTP today, Modbus later. */
 typedef enum ControlResult {
@@ -46,6 +47,12 @@ void control_stop_train(Train *out);
 void control_finish_train(Train *out);
 
 void control_drive_train(const TrainDriveRequest *request, Train *out);
+
+/** @brief Start learning the track. @p out receives how learning stands now. */
+void control_learn_train(TrainLearn *out);
+
+/** @brief How learning the track stands. */
+void control_train_learn(TrainLearn *out);
 
 /**
  * @brief Save and apply a new train configuration.

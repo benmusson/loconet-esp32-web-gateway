@@ -14,5 +14,6 @@ void gateway_state_init(
     throttle_table_init(&state->throttles, throttle_id);
     packets_init(&state->packets);
     train_init(&state->train, train, train_seed);
+    train_learn_init(&state->learn);
     state->train_saved = train_saved;
 }

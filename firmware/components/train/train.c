@@ -39,6 +39,7 @@ static bool train_zones_equal(const TrainConfig *const a, const TrainConfig *con
 TrainOutput train_configure(Train *const train, const TrainConfig *const config) {
     const bool same_zones = train_zones_equal(&train->config, config);
     train->config = *config;
+    train->learning = false;
     train_halt(train, TRAIN_STOPPED);
     train_end_timetable(train);
     train->problem = TRAIN_PROBLEM_NONE;
@@ -58,6 +59,7 @@ bool train_moving(const Train *const train) {
 }
 
 TrainOutput train_start(Train *const train) {
+    train->learning = false;
     train_plan_clear(train);
     train->finishing = false;
     train->mode = TRAIN_MODE_TIMETABLE;
@@ -93,6 +95,7 @@ TrainOutput train_finish(Train *const train, const bool lights_off, const int64_
 }
 
 TrainOutput train_stop(Train *const train) {
+    train->learning = false;
     train_halt(train, TRAIN_STOPPED);
     train_end_timetable(train);
     return train_changed;
@@ -123,6 +126,7 @@ TrainOutput train_drive(Train *const train, const TrainDriveRequest *const reque
     train->functions = loco_functions_replace(train->functions, request->function_mask, request->functions);
     train->acquire_requested = true;
     if (!request->set_speed && !request->set_direction) return train_changed;
+    train->learning = false;
     train_take_over(train);
     if (request->set_direction) train_turn(train, request->direction);
     if (request->set_speed) train_drive_speed(train, request->speed);

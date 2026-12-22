@@ -8,6 +8,8 @@
 #include "api_map_train.h"
 #include "lights.h"
 #include "messages.h"
+#include "train_harness.h"
+#include "train_learn.h"
 #include "wled_effects.h"
 
 static GatewayState state;
@@ -22,6 +24,7 @@ static void apply(const LocoNetMessageRaw *const message, const int64_t now_ms) 
 static void build_layout(void) {
     TrainConfig train;
     train_default_config(&train);
+    loop_zones(&train);
     gateway_state_init(&state, 0x1234, &train, false, 7);
     LocoNetMessageRaw message = message_power_on();
     apply(&message, 5);
@@ -290,6 +293,33 @@ static cJSON *train_statuses(void) {
     return array;
 }
 
+static cJSON *learn_json(const TrainLearn *const learn) {
+    ApiTrainLearn wire;
+    api_map_train_learn(learn, &wire);
+    return api_train_learn_to_json(&wire);
+}
+
+static cJSON *train_learns(void) {
+    cJSON *const array = cJSON_CreateArray();
+    TrainLearn learn;
+    train_learn_init(&learn);
+    cJSON_AddItemToArray(array, learn_json(&learn));
+    train_learn_begin(&learn, 30000, 0);
+    const uint16_t loop[] = {5, 6, 7, 5, 6, 7};
+    for (uint8_t i = 0; i < 6; i++) {
+        train_learn_sensor(&learn, loop[i], true, 1000 * (i + 1));
+        if (i > 0) train_learn_sensor(&learn, loop[i - 1], false, 1000 * (i + 1) + 200);
+    }
+    cJSON_AddItemToArray(array, learn_json(&learn));
+    train_learn_sensor(&learn, 5, true, 7000);
+    cJSON_AddItemToArray(array, learn_json(&learn));
+    train_learn_expire(&learn, 7000);
+    train_learn_begin(&learn, 30000, 0);
+    train_learn_expire(&learn, 30000);
+    cJSON_AddItemToArray(array, learn_json(&learn));
+    return array;
+}
+
 static cJSON *train_settings(void) {
     cJSON *const array = cJSON_CreateArray();
     cJSON_AddItemToArray(array, settings_json(false, &state.train.config));
@@ -348,7 +378,13 @@ static ApiVillageBuilding village_building(const uint16_t id, const ApiVillageSt
 }
 
 static void build_village(void) {
-    fixture_village = (ApiVillageSettings){.saved = true, .config = {.buildings_count = 3}};
+    fixture_village = (ApiVillageSettings){
+        .saved = true,
+        .config = {.buildings_count = 3, .track = api_village_track_default},
+    };
+    fixture_village.config.track.zones_count = 2;
+    fixture_village.config.track.zones[0] = (ApiTrackZone){.sensor = 2, .start = 9950};
+    fixture_village.config.track.zones[1] = (ApiTrackZone){.sensor = 4, .start = 1200};
     ApiVillageBuilding *const buildings = fixture_village.config.buildings;
     buildings[0] = village_building(1, API_VILLAGE_STYLE_BAKERY, 129);
     strcpy(buildings[0].name, "Bakery");
@@ -443,6 +479,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Status", one(api_status_to_json(&status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
+    cJSON_AddItemToObject(fixtures, "TrainLearn", train_learns());
     cJSON_AddItemToObject(fixtures, "GatewayClock", one(clock_json()));
     cJSON_AddItemToObject(fixtures, "Snapshot", one(snapshot_json(&status)));
     build_village();

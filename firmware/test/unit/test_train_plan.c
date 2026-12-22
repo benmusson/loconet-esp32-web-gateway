@@ -48,6 +48,7 @@ static void plan_single_trip(const TrainTrip trip, const TrainState state, const
 static void a_seed_repeats_its_trips(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     generate_trips(&config, 42);
     TrainTrip first_run[TRIP_SAMPLES];
     memcpy(first_run, trips, sizeof(trips));
@@ -66,6 +67,7 @@ static void a_zero_seed_still_varies(void) {
 static void trips_vary_within_the_timetable(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     generate_trips(&config, 7);
     bool reversed = false;
     bool extra_laps = false;
@@ -114,6 +116,7 @@ static void every_other_station_is_chosen(void) {
 static void zones_run_both_ways_round_the_loop(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     TEST_ASSERT(train_zone_ahead(&config, 8, LOCONET_DIRECTION_FORWARD) == 1);
     TEST_ASSERT(train_zone_ahead(&config, 1, LOCONET_DIRECTION_REVERSE) == 8);
     TEST_ASSERT(train_zone_ahead(&config, TRAIN_NO_ZONE, LOCONET_DIRECTION_FORWARD) == TRAIN_NO_ZONE);

@@ -31,8 +31,23 @@ static void a_full_village_comes_back_the_same(void) {
     }
     config.buildings[3].mirror = true;
     config.buildings[5].lights.schedule = (ApiVillageSchedule){.has_off = true, .off = "21:00"};
+    config.track.segments_count = VILLAGE_TRACK_SEGMENT_LIMIT;
+    for (size_t i = 0; i < VILLAGE_TRACK_SEGMENT_LIMIT; i++) {
+        config.track.segments[i] = (ApiTrackSegment){
+            .kind = API_TRACK_SEGMENT_KIND_FLEX,
+            .x = (uint16_t)(i * 16),
+            .y = 300,
+            .heading = 359,
+            .start_handle = 800,
+            .end_handle = 800,
+        };
+    }
+    config.track.zones_count = VILLAGE_TRACK_ZONE_LIMIT;
+    for (size_t i = 0; i < VILLAGE_TRACK_ZONE_LIMIT; i++) {
+        config.track.zones[i] = (ApiTrackZone){.sensor = (uint16_t)(i + 1), .start = (uint16_t)(i * 600)};
+    }
     char *const text = village_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":2") != NULL && strlen(text) < 16000);
+    TEST_ASSERT(strstr(text, "\"version\":3") != NULL && strlen(text) < 24000);
     TEST_ASSERT(village_saved_parse(text, &read, &error));
     free(text);
     TEST_ASSERT(read.buildings_count == VILLAGE_BUILDING_LIMIT && read.buildings[3].mirror);
@@ -43,6 +58,20 @@ static void a_full_village_comes_back_the_same(void) {
     TEST_ASSERT(!read.buildings[5].lights.schedule.has_on);
     TEST_ASSERT(read.buildings[31].has_lights && read.buildings[31].lights.first_led == 217);
     TEST_ASSERT(!read.buildings[32].has_lights && strcmp(read.buildings[40].name, "Fezziwig's Warehouse") == 0);
+    TEST_ASSERT(read.track.segments_count == VILLAGE_TRACK_SEGMENT_LIMIT && read.track.segments[47].x == 752);
+    TEST_ASSERT(read.track.zones_count == VILLAGE_TRACK_ZONE_LIMIT && read.track.zones[15].start == 9000);
+}
+
+static void a_layout_from_before_the_track_takes_the_default_loop(void) {
+    TEST_ASSERT(village_saved_parse(
+        "{\"version\":2,\"buildings\":[{\"id\":7,\"style\":\"inn\",\"x\":10,\"y\":90}]}",
+        &read,
+        &error
+    ));
+    TEST_ASSERT(read.buildings_count == 1);
+    TEST_ASSERT(read.track.segments_count == api_village_track_default.segments_count && read.track.segments_count > 0);
+    TEST_ASSERT(read.track.start.x == 378 && read.track.start.y == 170 && read.track.zones_count == 0);
+    TEST_ASSERT(memcmp(read.track.segments, api_village_track_default.segments, sizeof(read.track.segments)) == 0);
 }
 
 static void missing_values_take_the_defaults(void) {
@@ -59,7 +88,7 @@ static void missing_values_take_the_defaults(void) {
 }
 
 static void unknown_or_broken_layouts_are_refused(void) {
-    TEST_ASSERT(!village_saved_parse("{\"version\":3}", &read, &error) && strstr(error.message, "version 3") != NULL);
+    TEST_ASSERT(!village_saved_parse("{\"version\":4}", &read, &error) && strstr(error.message, "version 4") != NULL);
     TEST_ASSERT(!village_saved_parse("[1]", &read, &error) && !village_saved_parse("{", &read, &error));
     TEST_ASSERT(!village_saved_parse(
         "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":1,\"y\":90},{\"id\":1,\"style\":\"shop\",\"x\":2,\"y\":90}]"
@@ -73,6 +102,8 @@ static void unknown_or_broken_layouts_are_refused(void) {
 static const Test tests[] = {
     {.name = "a full village comes back the same", .run = a_full_village_comes_back_the_same},
     {.name = "missing values take the defaults", .run = missing_values_take_the_defaults},
+    {.name = "a layout from before the track takes the default loop",
+     .run = a_layout_from_before_the_track_takes_the_default_loop},
     {.name = "unknown or broken layouts are refused", .run = unknown_or_broken_layouts_are_refused},
 };
 

@@ -4,10 +4,9 @@ import { type Static, Type } from '@sinclair/typebox'
 import withDefault from '../utils/withDefault'
 import { ClockTime } from './common'
 import { LIGHTS_HOUSE_LIMIT, LIGHTS_LED_LIMIT, LightsLook } from './lights'
+import { VILLAGE_DEPTH, VILLAGE_WIDTH, villageTrack } from './track'
 
 export const VILLAGE_BUILDING_LIMIT = 64
-export const VILLAGE_WIDTH = 800
-export const VILLAGE_DEPTH = 340
 
 export const VillageStyle = Type.Union(
   [
@@ -108,6 +107,7 @@ export const VillageConfig = Type.Object(
       default: [],
       description: `No two with the same id, and at most ${LIGHTS_HOUSE_LIMIT} with lights. The lit buildings become the board’s segments in the order of their first LED.`,
     }),
+    track: villageTrack,
   },
   { $id: 'VillageConfig' }
 )
@@ -117,7 +117,7 @@ export const VillageSettings = Type.Object(
   {
     saved: Type.Boolean({
       description:
-        'False until a layout has been saved. Until then the app draws its own village.',
+        'False until a layout has been saved. Until then the app draws its own village on the default track.',
     }),
     config: VillageConfig,
   },

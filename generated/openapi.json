@@ -912,6 +912,47 @@
         }
       }
     },
+    "/api/train/learn": {
+      "get": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Learning the track: how far it has got and what it recorded",
+        "operationId": "getTrainLearn",
+        "responses": {
+          "200": {
+            "description": "Learn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainLearn"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Learn the track",
+        "description": "Ends the timetable and runs the train forward at regular speed from wherever it stands for two laps, a lap being complete when the first section to report is entered again. The first lap warms up; the second is recorded, every section report counted, whether or not a zone uses it. Stops on its own after the second lap, when no section reports within the longest zone timeout, and on any stop or drive.",
+        "operationId": "learnTrain",
+        "responses": {
+          "202": {
+            "description": "Learning",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainLearn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/train/settings": {
       "get": {
         "tags": [
@@ -3093,16 +3134,8 @@
           },
           "zones": {
             "minItems": 1,
-            "maxItems": 8,
+            "maxItems": 16,
             "default": [
-              {
-                "name": "Zone 1",
-                "sensor": 1,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
               {
                 "name": "Station 1",
                 "sensor": 2,
@@ -3112,49 +3145,9 @@
                 "timeout_s": 30
               },
               {
-                "name": "Zone 3",
-                "sensor": 3,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
                 "name": "Station 2",
                 "sensor": 4,
                 "station": true,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 5",
-                "sensor": 5,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 6",
-                "sensor": 6,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 7",
-                "sensor": 7,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 8",
-                "sensor": 8,
-                "station": false,
                 "approach_speed": 20,
                 "stop_delay_s": 3,
                 "timeout_s": 30
@@ -3272,7 +3265,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3282,7 +3275,7 @@
           },
           "to": {
             "minimum": 1,
-            "maximum": 8,
+            "maximum": 16,
             "type": "integer"
           },
           "direction": {
@@ -3424,7 +3417,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3437,7 +3430,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3505,7 +3498,7 @@
             ]
           },
           "zones": {
-            "maxItems": 8,
+            "maxItems": 16,
             "description": "One entry per configured zone, in order. Kept by the gateway since it started.",
             "type": "array",
             "items": {
@@ -3621,6 +3614,125 @@
               "^([0-9]|1[0-9]|2[0-8])$": {
                 "type": "boolean"
               }
+            }
+          }
+        }
+      },
+      "TrainLearnSection": {
+        "type": "object",
+        "required": [
+          "address",
+          "entered_ms",
+          "cleared_ms"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "The OPC_INPUT_REP address of the section’s detector.",
+            "type": "integer"
+          },
+          "entered_ms": {
+            "minimum": 0,
+            "description": "When the train entered it, counted from the start of the measured lap.",
+            "type": "integer"
+          },
+          "cleared_ms": {
+            "description": "When the section last reported clear, counted from the start of the measured lap. Null while it never has.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrainLearnState": {
+        "description": "warming: the first lap, until the first section reports again. measuring: the second lap, recorded. done: back at the first section and stopped.",
+        "anyOf": [
+          {
+            "const": "idle",
+            "type": "string"
+          },
+          {
+            "const": "warming",
+            "type": "string"
+          },
+          {
+            "const": "measuring",
+            "type": "string"
+          },
+          {
+            "const": "done",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          }
+        ]
+      },
+      "TrainLearn": {
+        "description": "Learning the track: the gateway runs the train forward at regular speed for two laps, the first to warm up, and records the second.",
+        "type": "object",
+        "required": [
+          "state",
+          "problem",
+          "seen",
+          "lap_ms",
+          "sections"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/TrainLearnState"
+          },
+          "problem": {
+            "description": "Why learning failed. timeout: no section reported in time. stopped: the train was stopped, taken over or lost power. too_many: more sections than the gateway records.",
+            "anyOf": [
+              {
+                "const": "timeout",
+                "type": "string"
+              },
+              {
+                "const": "stopped",
+                "type": "string"
+              },
+              {
+                "const": "too_many",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seen": {
+            "minimum": 0,
+            "description": "Sections the train has entered so far in this lap.",
+            "type": "integer"
+          },
+          "lap_ms": {
+            "description": "How long the measured lap took, from the first section to the first section again. Null until done.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sections": {
+            "maxItems": 32,
+            "description": "The measured lap: each section in the order the train entered it, from the first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainLearnSection"
             }
           }
         }
@@ -4337,10 +4449,187 @@
           }
         }
       },
+      "TrackStart": {
+        "description": "Where the loop begins and which way it runs from there.",
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "heading"
+        ],
+        "properties": {
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "Across the map, in map units from the left end.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "default": 0,
+            "description": "Down the map, in map units from the back.",
+            "type": "integer"
+          },
+          "heading": {
+            "minimum": 0,
+            "maximum": 359,
+            "default": 0,
+            "description": "The way the train runs forward from here, in degrees clockwise from the right on the map.",
+            "type": "integer"
+          }
+        }
+      },
+      "TrackSegmentKind": {
+        "anyOf": [
+          {
+            "const": "straight",
+            "type": "string"
+          },
+          {
+            "const": "curve",
+            "type": "string"
+          },
+          {
+            "const": "flex",
+            "type": "string"
+          }
+        ]
+      },
+      "TrackSegment": {
+        "description": "One piece of the loop, following on from the one before. Each kind reads only its own fields; the others stay 0.",
+        "type": "object",
+        "required": [
+          "kind",
+          "length",
+          "radius",
+          "turn",
+          "x",
+          "y",
+          "heading",
+          "start_handle",
+          "end_handle"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TrackSegmentKind"
+          },
+          "length": {
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 0,
+            "description": "straight: how long it is.",
+            "type": "integer"
+          },
+          "radius": {
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 0,
+            "description": "curve: its radius.",
+            "type": "integer"
+          },
+          "turn": {
+            "minimum": -360,
+            "maximum": 360,
+            "default": 0,
+            "description": "curve: how far it turns, in degrees; positive turns left as the train runs forward.",
+            "type": "integer"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: where it ends across the map.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "default": 0,
+            "description": "flex: where it ends down the map.",
+            "type": "integer"
+          },
+          "heading": {
+            "minimum": 0,
+            "maximum": 359,
+            "default": 0,
+            "description": "flex: the way it runs where it ends.",
+            "type": "integer"
+          },
+          "start_handle": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: how far its first handle reaches along the way the track runs where it starts.",
+            "type": "integer"
+          },
+          "end_handle": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: how far its second handle reaches back from where it ends.",
+            "type": "integer"
+          }
+        }
+      },
+      "TrackZone": {
+        "type": "object",
+        "required": [
+          "sensor",
+          "start"
+        ],
+        "properties": {
+          "sensor": {
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "The zone’s sensor address, which ties it to its zone.",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Where the zone begins, in 10000ths of the way round from the loop’s start, running forward.",
+            "type": "integer"
+          }
+        }
+      },
+      "VillageTrack": {
+        "description": "The single loop of track the train runs on, as the map draws it.",
+        "type": "object",
+        "required": [
+          "start",
+          "segments",
+          "zones"
+        ],
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/TrackStart"
+          },
+          "segments": {
+            "maxItems": 48,
+            "description": "The loop’s pieces in the order the train passes them running forward. The app closes any gap left between the last and the start with a flex piece.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackSegment"
+            }
+          },
+          "zones": {
+            "maxItems": 16,
+            "default": [],
+            "description": "Where each zone lies along the loop, learned from the train. Empty until learned, when the app shares the loop out itself.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackZone"
+            }
+          }
+        }
+      },
       "VillageConfig": {
         "type": "object",
         "required": [
-          "buildings"
+          "buildings",
+          "track"
         ],
         "properties": {
           "buildings": {
@@ -4351,6 +4640,9 @@
             "items": {
               "$ref": "#/components/schemas/VillageBuilding"
             }
+          },
+          "track": {
+            "$ref": "#/components/schemas/VillageTrack"
           }
         }
       },
@@ -4362,7 +4654,7 @@
         ],
         "properties": {
           "saved": {
-            "description": "False until a layout has been saved. Until then the app draws its own village.",
+            "description": "False until a layout has been saved. Until then the app draws its own village on the default track.",
             "type": "boolean"
           },
           "config": {

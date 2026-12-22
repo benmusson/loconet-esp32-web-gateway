@@ -48,6 +48,22 @@ esp_err_t api_stop_train(httpd_req_t *const req) {
     return api_train_command(req, control_stop_train, api_stop_train_accepted);
 }
 
+esp_err_t api_get_train_learn(httpd_req_t *const req) {
+    TrainLearn learn;
+    control_train_learn(&learn);
+    ApiTrainLearn reply;
+    api_map_train_learn(&learn, &reply);
+    return api_get_train_learn_ok(req, &reply);
+}
+
+esp_err_t api_learn_train(httpd_req_t *const req) {
+    TrainLearn learn;
+    control_learn_train(&learn);
+    ApiTrainLearn reply;
+    api_map_train_learn(&learn, &reply);
+    return api_learn_train_accepted(req, &reply);
+}
+
 static void api_train_settings(ApiTrainSettings *const out) {
     const GatewayState *const state = gateway_lock();
     out->saved = state->train_saved;

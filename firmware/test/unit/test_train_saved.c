@@ -169,7 +169,7 @@ static void settings_saved_before_versions_are_read(void) {
 static void a_missing_value_takes_its_default(void) {
     TrainConfig config;
     TEST_ASSERT(train_saved_parse("{\"version\":4,\"train\":{\"address\":7}}", &config, &error));
-    TEST_ASSERT(config.train.address == 7 && config.zones_count == TRAIN_ZONE_LIMIT);
+    TEST_ASSERT(config.train.address == 7 && config.zones_count == 2 && config.zones[1].station);
     TEST_ASSERT(config.timetable.express_speed == 60 && config.schedule.days[5].enabled);
 }
 

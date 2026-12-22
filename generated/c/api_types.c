@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 010ff5ecbde216d5aa2babdbb509fe5fcf07f2f8588004778badd124be6b5261 */
 
 #include "api_types.h"
 
@@ -1190,7 +1190,7 @@ static const ApiCodecArray api_train_status_timetable_array = {
 
 static const ApiCodecArray api_train_status_zones_array = {
     .min_items = 0,
-    .max_items = 8,
+    .max_items = 16,
     .counted = true,
     .count_offset = offsetof(ApiTrainStatus, zones_count),
 };
@@ -1355,6 +1355,113 @@ cJSON *api_train_drive_to_json(const ApiTrainDrive *const value) {
 
 bool api_train_drive_from_json(const cJSON *const json, ApiTrainDrive *const out, ApiError *const error) {
     return api_codec_decode(&api_train_drive_codec, json, out, API_CODEC_STRICT, error);
+}
+
+const char *const api_train_learn_state_names[API_TRAIN_LEARN_STATE_COUNT] = {
+    [API_TRAIN_LEARN_STATE_IDLE] = "idle",
+    [API_TRAIN_LEARN_STATE_WARMING] = "warming",
+    [API_TRAIN_LEARN_STATE_MEASURING] = "measuring",
+    [API_TRAIN_LEARN_STATE_DONE] = "done",
+    [API_TRAIN_LEARN_STATE_FAILED] = "failed",
+};
+
+static const ApiCodecEnum api_train_learn_state_enum = {
+    .names = api_train_learn_state_names,
+    .count = API_TRAIN_LEARN_STATE_COUNT,
+};
+
+const char *const api_train_learn_problem_names[API_TRAIN_LEARN_PROBLEM_COUNT] = {
+    [API_TRAIN_LEARN_PROBLEM_TIMEOUT] = "timeout",
+    [API_TRAIN_LEARN_PROBLEM_STOPPED] = "stopped",
+    [API_TRAIN_LEARN_PROBLEM_TOO_MANY] = "too_many",
+};
+
+static const ApiCodecEnum api_train_learn_problem_enum = {
+    .names = api_train_learn_problem_names,
+    .count = API_TRAIN_LEARN_PROBLEM_COUNT,
+};
+
+static const ApiCodecField api_train_learn_section_fields[] = {
+    {
+        .name = "address",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrainLearnSection, address),
+    },
+    {
+        .name = "entered_ms",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTrainLearnSection, entered_ms),
+    },
+    {
+        .name = "cleared_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainLearnSection, cleared_ms),
+        .has_offset = offsetof(ApiTrainLearnSection, has_cleared_ms),
+    },
+};
+
+static const ApiCodecType api_train_learn_section_codec = {
+    .fields = api_train_learn_section_fields,
+    .field_count = sizeof(api_train_learn_section_fields) / sizeof(api_train_learn_section_fields[0]),
+    .size = sizeof(ApiTrainLearnSection),
+};
+
+cJSON *api_train_learn_section_to_json(const ApiTrainLearnSection *const value) {
+    return api_codec_encode(&api_train_learn_section_codec, value);
+}
+
+static const ApiCodecArray api_train_learn_sections_array = {
+    .min_items = 0,
+    .max_items = 32,
+    .counted = true,
+    .count_offset = offsetof(ApiTrainLearn, sections_count),
+};
+
+static const ApiCodecField api_train_learn_fields[] = {
+    {
+        .name = "state",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrainLearn, state),
+        .rule.enumeration = &api_train_learn_state_enum,
+    },
+    {
+        .name = "problem",
+        .kind = API_CODEC_ENUM,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainLearn, problem),
+        .has_offset = offsetof(ApiTrainLearn, has_problem),
+        .rule.enumeration = &api_train_learn_problem_enum,
+    },
+    {
+        .name = "seen",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTrainLearn, seen),
+    },
+    {
+        .name = "lap_ms",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_NULLABLE,
+        API_CODEC_MEMBER(ApiTrainLearn, lap_ms),
+        .has_offset = offsetof(ApiTrainLearn, has_lap_ms),
+    },
+    {
+        .name = "sections",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiTrainLearn, sections),
+        .array = &api_train_learn_sections_array,
+        .rule.type = &api_train_learn_section_codec,
+    },
+};
+
+static const ApiCodecType api_train_learn_codec = {
+    .fields = api_train_learn_fields,
+    .field_count = sizeof(api_train_learn_fields) / sizeof(api_train_learn_fields[0]),
+    .size = sizeof(ApiTrainLearn),
+};
+
+cJSON *api_train_learn_to_json(const ApiTrainLearn *const value) {
+    return api_codec_encode(&api_train_learn_codec, value);
 }
 
 static const ApiCodecText api_text_1 = {.min_length = 1};
@@ -1794,7 +1901,7 @@ bool api_train_schedule_from_json_lenient(const cJSON *const json, ApiTrainSched
 
 static const ApiCodecArray api_train_config_zones_array = {
     .min_items = 1,
-    .max_items = 8,
+    .max_items = 16,
     .counted = true,
     .count_offset = offsetof(ApiTrainConfig, zones_count),
 };
@@ -1850,25 +1957,9 @@ const ApiTrainConfig api_train_config_default = {
     .zones =
         {
             {
-                .name = "Zone 1",
-                .sensor = 1,
-                .station = false,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
-            {
                 .name = "Station 1",
                 .sensor = 2,
                 .station = true,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
-            {
-                .name = "Zone 3",
-                .sensor = 3,
-                .station = false,
                 .approach_speed = 20,
                 .stop_delay_s = 3,
                 .timeout_s = 30,
@@ -1881,40 +1972,8 @@ const ApiTrainConfig api_train_config_default = {
                 .stop_delay_s = 3,
                 .timeout_s = 30,
             },
-            {
-                .name = "Zone 5",
-                .sensor = 5,
-                .station = false,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
-            {
-                .name = "Zone 6",
-                .sensor = 6,
-                .station = false,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
-            {
-                .name = "Zone 7",
-                .sensor = 7,
-                .station = false,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
-            {
-                .name = "Zone 8",
-                .sensor = 8,
-                .station = false,
-                .approach_speed = 20,
-                .stop_delay_s = 3,
-                .timeout_s = 30,
-            },
         },
-    .zones_count = 8,
+    .zones_count = 2,
     .timetable =
         {
             .regular_speed = 40,
@@ -3020,6 +3079,660 @@ bool api_village_building_from_json(const cJSON *const json, ApiVillageBuilding 
     return api_codec_decode(&api_village_building_codec, json, out, API_CODEC_STRICT, error);
 }
 
+static const ApiCodecRange api_range_0_359 = {.minimum = 0, .maximum = 359};
+
+static const ApiCodecField api_track_start_fields[] = {
+    {
+        .name = "x",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackStart, x),
+        .rule.range = &api_range_0_800,
+    },
+    {
+        .name = "y",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackStart, y),
+        .rule.range = &api_range_0_340,
+    },
+    {
+        .name = "heading",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackStart, heading),
+        .rule.range = &api_range_0_359,
+    },
+};
+
+const ApiTrackStart api_track_start_default = {
+    .x = 0,
+    .y = 0,
+    .heading = 0,
+};
+
+static const ApiCodecType api_track_start_codec = {
+    .fields = api_track_start_fields,
+    .field_count = sizeof(api_track_start_fields) / sizeof(api_track_start_fields[0]),
+    .size = sizeof(ApiTrackStart),
+    .defaults = &api_track_start_default,
+};
+
+cJSON *api_track_start_to_json(const ApiTrackStart *const value) {
+    return api_codec_encode(&api_track_start_codec, value);
+}
+
+bool api_track_start_from_json(const cJSON *const json, ApiTrackStart *const out, ApiError *const error) {
+    return api_codec_decode(&api_track_start_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_track_start_from_json_lenient(const cJSON *const json, ApiTrackStart *const out, ApiError *const error) {
+    return api_codec_decode(&api_track_start_codec, json, out, API_CODEC_LENIENT, error);
+}
+
+const char *const api_track_segment_kind_names[API_TRACK_SEGMENT_KIND_COUNT] = {
+    [API_TRACK_SEGMENT_KIND_STRAIGHT] = "straight",
+    [API_TRACK_SEGMENT_KIND_CURVE] = "curve",
+    [API_TRACK_SEGMENT_KIND_FLEX] = "flex",
+};
+
+static const ApiCodecEnum api_track_segment_kind_enum = {
+    .names = api_track_segment_kind_names,
+    .count = API_TRACK_SEGMENT_KIND_COUNT,
+};
+
+static const ApiCodecRange api_range_0_2000 = {.minimum = 0, .maximum = 2000};
+
+static const ApiCodecRange api_range_m360_360 = {.minimum = -360, .maximum = 360};
+
+static const ApiCodecField api_track_segment_fields[] = {
+    {
+        .name = "kind",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiTrackSegment, kind),
+        .rule.enumeration = &api_track_segment_kind_enum,
+    },
+    {
+        .name = "length",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, length),
+        .rule.range = &api_range_0_2000,
+    },
+    {
+        .name = "radius",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, radius),
+        .rule.range = &api_range_0_2000,
+    },
+    {
+        .name = "turn",
+        .kind = API_CODEC_SIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, turn),
+        .rule.range = &api_range_m360_360,
+    },
+    {
+        .name = "x",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, x),
+        .rule.range = &api_range_0_800,
+    },
+    {
+        .name = "y",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, y),
+        .rule.range = &api_range_0_340,
+    },
+    {
+        .name = "heading",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, heading),
+        .rule.range = &api_range_0_359,
+    },
+    {
+        .name = "start_handle",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, start_handle),
+        .rule.range = &api_range_0_800,
+    },
+    {
+        .name = "end_handle",
+        .kind = API_CODEC_UNSIGNED,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiTrackSegment, end_handle),
+        .rule.range = &api_range_0_800,
+    },
+};
+
+const ApiTrackSegment api_track_segment_default = {
+    .length = 0,
+    .radius = 0,
+    .turn = 0,
+    .x = 0,
+    .y = 0,
+    .heading = 0,
+    .start_handle = 0,
+    .end_handle = 0,
+};
+
+static const ApiCodecType api_track_segment_codec = {
+    .fields = api_track_segment_fields,
+    .field_count = sizeof(api_track_segment_fields) / sizeof(api_track_segment_fields[0]),
+    .size = sizeof(ApiTrackSegment),
+    .defaults = &api_track_segment_default,
+};
+
+cJSON *api_track_segment_to_json(const ApiTrackSegment *const value) {
+    return api_codec_encode(&api_track_segment_codec, value);
+}
+
+bool api_track_segment_from_json(const cJSON *const json, ApiTrackSegment *const out, ApiError *const error) {
+    return api_codec_decode(&api_track_segment_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecField api_track_zone_fields[] = {
+    {
+        .name = "sensor",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrackZone, sensor),
+        .rule.range = &api_range_1_2048,
+    },
+    {
+        .name = "start",
+        .kind = API_CODEC_UNSIGNED,
+        API_CODEC_MEMBER(ApiTrackZone, start),
+        .rule.range = &api_range_0_9999,
+    },
+};
+
+static const ApiCodecType api_track_zone_codec = {
+    .fields = api_track_zone_fields,
+    .field_count = sizeof(api_track_zone_fields) / sizeof(api_track_zone_fields[0]),
+    .size = sizeof(ApiTrackZone),
+};
+
+cJSON *api_track_zone_to_json(const ApiTrackZone *const value) {
+    return api_codec_encode(&api_track_zone_codec, value);
+}
+
+bool api_track_zone_from_json(const cJSON *const json, ApiTrackZone *const out, ApiError *const error) {
+    return api_codec_decode(&api_track_zone_codec, json, out, API_CODEC_STRICT, error);
+}
+
+static const ApiCodecArray api_village_track_segments_array = {
+    .min_items = 0,
+    .max_items = 48,
+    .counted = true,
+    .count_offset = offsetof(ApiVillageTrack, segments_count),
+};
+
+static const ApiCodecArray api_village_track_zones_array = {
+    .min_items = 0,
+    .max_items = 16,
+    .counted = true,
+    .count_offset = offsetof(ApiVillageTrack, zones_count),
+};
+
+static const ApiCodecField api_village_track_fields[] = {
+    {
+        .name = "start",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiVillageTrack, start),
+        .rule.type = &api_track_start_codec,
+    },
+    {
+        .name = "segments",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiVillageTrack, segments),
+        .array = &api_village_track_segments_array,
+        .rule.type = &api_track_segment_codec,
+    },
+    {
+        .name = "zones",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_ITEMS(ApiVillageTrack, zones),
+        .array = &api_village_track_zones_array,
+        .rule.type = &api_track_zone_codec,
+    },
+};
+
+const ApiVillageTrack api_village_track_default = {
+    .start =
+        {
+            .x = 378,
+            .y = 170,
+            .heading = 0,
+        },
+    .segments =
+        {
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 430,
+                .y = 170,
+                .heading = 0,
+                .start_handle = 18,
+                .end_handle = 16,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 472,
+                .y = 170,
+                .heading = 7,
+                .start_handle = 15,
+                .end_handle = 13,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 508,
+                .y = 179,
+                .heading = 29,
+                .start_handle = 13,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 532,
+                .y = 202,
+                .heading = 46,
+                .start_handle = 11,
+                .end_handle = 11,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 556,
+                .y = 228,
+                .heading = 49,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 580,
+                .y = 258,
+                .heading = 49,
+                .start_handle = 13,
+                .end_handle = 13,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 605,
+                .y = 285,
+                .heading = 39,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 636,
+                .y = 304,
+                .heading = 22,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 672,
+                .y = 312,
+                .heading = 3,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 706,
+                .y = 308,
+                .heading = 340,
+                .start_handle = 11,
+                .end_handle = 11,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 734,
+                .y = 290,
+                .heading = 312,
+                .start_handle = 11,
+                .end_handle = 11,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 750,
+                .y = 258,
+                .heading = 286,
+                .start_handle = 11,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 754,
+                .y = 214,
+                .heading = 267,
+                .start_handle = 14,
+                .end_handle = 15,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 746,
+                .y = 170,
+                .heading = 253,
+                .start_handle = 15,
+                .end_handle = 15,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 728,
+                .y = 130,
+                .heading = 234,
+                .start_handle = 15,
+                .end_handle = 14,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 700,
+                .y = 104,
+                .heading = 210,
+                .start_handle = 13,
+                .end_handle = 13,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 660,
+                .y = 92,
+                .heading = 188,
+                .start_handle = 13,
+                .end_handle = 14,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 610,
+                .y = 92,
+                .heading = 180,
+                .start_handle = 16,
+                .end_handle = 20,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 500,
+                .y = 92,
+                .heading = 180,
+                .start_handle = 30,
+                .end_handle = 36,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 400,
+                .y = 92,
+                .heading = 180,
+                .start_handle = 34,
+                .end_handle = 33,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 300,
+                .y = 92,
+                .heading = 180,
+                .start_handle = 33,
+                .end_handle = 33,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 200,
+                .y = 92,
+                .heading = 180,
+                .start_handle = 33,
+                .end_handle = 28,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 145,
+                .y = 92,
+                .heading = 174,
+                .start_handle = 21,
+                .end_handle = 18,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 96,
+                .y = 103,
+                .heading = 156,
+                .start_handle = 17,
+                .end_handle = 16,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 60,
+                .y = 128,
+                .heading = 130,
+                .start_handle = 15,
+                .end_handle = 14,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 43,
+                .y = 164,
+                .heading = 101,
+                .start_handle = 13,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 45,
+                .y = 198,
+                .heading = 70,
+                .start_handle = 11,
+                .end_handle = 11,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 63,
+                .y = 222,
+                .heading = 36,
+                .start_handle = 10,
+                .end_handle = 10,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 98,
+                .y = 234,
+                .heading = 8,
+                .start_handle = 11,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 136,
+                .y = 232,
+                .heading = 346,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 167,
+                .y = 218,
+                .heading = 329,
+                .start_handle = 11,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 197,
+                .y = 194,
+                .heading = 326,
+                .start_handle = 12,
+                .end_handle = 13,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 228,
+                .y = 176,
+                .heading = 340,
+                .start_handle = 12,
+                .end_handle = 12,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 262,
+                .y = 170,
+                .heading = 355,
+                .start_handle = 11,
+                .end_handle = 13,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 320,
+                .y = 170,
+                .heading = 0,
+                .start_handle = 17,
+                .end_handle = 19,
+            },
+            {
+                .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                .length = 0,
+                .radius = 0,
+                .turn = 0,
+                .x = 378,
+                .y = 170,
+                .heading = 0,
+                .start_handle = 19,
+                .end_handle = 19,
+            },
+        },
+    .segments_count = 36,
+    .zones_count = 0,
+};
+
+static const ApiCodecType api_village_track_codec = {
+    .fields = api_village_track_fields,
+    .field_count = sizeof(api_village_track_fields) / sizeof(api_village_track_fields[0]),
+    .size = sizeof(ApiVillageTrack),
+    .defaults = &api_village_track_default,
+};
+
+cJSON *api_village_track_to_json(const ApiVillageTrack *const value) {
+    return api_codec_encode(&api_village_track_codec, value);
+}
+
+bool api_village_track_from_json(const cJSON *const json, ApiVillageTrack *const out, ApiError *const error) {
+    return api_codec_decode(&api_village_track_codec, json, out, API_CODEC_STRICT, error);
+}
+
+bool api_village_track_from_json_lenient(const cJSON *const json, ApiVillageTrack *const out, ApiError *const error) {
+    return api_codec_decode(&api_village_track_codec, json, out, API_CODEC_LENIENT, error);
+}
+
 static const ApiCodecArray api_village_config_buildings_array = {
     .min_items = 0,
     .max_items = 64,
@@ -3036,10 +3749,426 @@ static const ApiCodecField api_village_config_fields[] = {
         .array = &api_village_config_buildings_array,
         .rule.type = &api_village_building_codec,
     },
+    {
+        .name = "track",
+        .kind = API_CODEC_OBJECT,
+        .flags = API_CODEC_DEFAULTED,
+        API_CODEC_MEMBER(ApiVillageConfig, track),
+        .rule.type = &api_village_track_codec,
+    },
 };
 
 const ApiVillageConfig api_village_config_default = {
     .buildings_count = 0,
+    .track = {
+        .start =
+            {
+                .x = 378,
+                .y = 170,
+                .heading = 0,
+            },
+        .segments =
+            {
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 430,
+                    .y = 170,
+                    .heading = 0,
+                    .start_handle = 18,
+                    .end_handle = 16,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 472,
+                    .y = 170,
+                    .heading = 7,
+                    .start_handle = 15,
+                    .end_handle = 13,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 508,
+                    .y = 179,
+                    .heading = 29,
+                    .start_handle = 13,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 532,
+                    .y = 202,
+                    .heading = 46,
+                    .start_handle = 11,
+                    .end_handle = 11,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 556,
+                    .y = 228,
+                    .heading = 49,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 580,
+                    .y = 258,
+                    .heading = 49,
+                    .start_handle = 13,
+                    .end_handle = 13,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 605,
+                    .y = 285,
+                    .heading = 39,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 636,
+                    .y = 304,
+                    .heading = 22,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 672,
+                    .y = 312,
+                    .heading = 3,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 706,
+                    .y = 308,
+                    .heading = 340,
+                    .start_handle = 11,
+                    .end_handle = 11,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 734,
+                    .y = 290,
+                    .heading = 312,
+                    .start_handle = 11,
+                    .end_handle = 11,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 750,
+                    .y = 258,
+                    .heading = 286,
+                    .start_handle = 11,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 754,
+                    .y = 214,
+                    .heading = 267,
+                    .start_handle = 14,
+                    .end_handle = 15,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 746,
+                    .y = 170,
+                    .heading = 253,
+                    .start_handle = 15,
+                    .end_handle = 15,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 728,
+                    .y = 130,
+                    .heading = 234,
+                    .start_handle = 15,
+                    .end_handle = 14,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 700,
+                    .y = 104,
+                    .heading = 210,
+                    .start_handle = 13,
+                    .end_handle = 13,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 660,
+                    .y = 92,
+                    .heading = 188,
+                    .start_handle = 13,
+                    .end_handle = 14,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 610,
+                    .y = 92,
+                    .heading = 180,
+                    .start_handle = 16,
+                    .end_handle = 20,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 500,
+                    .y = 92,
+                    .heading = 180,
+                    .start_handle = 30,
+                    .end_handle = 36,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 400,
+                    .y = 92,
+                    .heading = 180,
+                    .start_handle = 34,
+                    .end_handle = 33,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 300,
+                    .y = 92,
+                    .heading = 180,
+                    .start_handle = 33,
+                    .end_handle = 33,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 200,
+                    .y = 92,
+                    .heading = 180,
+                    .start_handle = 33,
+                    .end_handle = 28,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 145,
+                    .y = 92,
+                    .heading = 174,
+                    .start_handle = 21,
+                    .end_handle = 18,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 96,
+                    .y = 103,
+                    .heading = 156,
+                    .start_handle = 17,
+                    .end_handle = 16,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 60,
+                    .y = 128,
+                    .heading = 130,
+                    .start_handle = 15,
+                    .end_handle = 14,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 43,
+                    .y = 164,
+                    .heading = 101,
+                    .start_handle = 13,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 45,
+                    .y = 198,
+                    .heading = 70,
+                    .start_handle = 11,
+                    .end_handle = 11,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 63,
+                    .y = 222,
+                    .heading = 36,
+                    .start_handle = 10,
+                    .end_handle = 10,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 98,
+                    .y = 234,
+                    .heading = 8,
+                    .start_handle = 11,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 136,
+                    .y = 232,
+                    .heading = 346,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 167,
+                    .y = 218,
+                    .heading = 329,
+                    .start_handle = 11,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 197,
+                    .y = 194,
+                    .heading = 326,
+                    .start_handle = 12,
+                    .end_handle = 13,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 228,
+                    .y = 176,
+                    .heading = 340,
+                    .start_handle = 12,
+                    .end_handle = 12,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 262,
+                    .y = 170,
+                    .heading = 355,
+                    .start_handle = 11,
+                    .end_handle = 13,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 320,
+                    .y = 170,
+                    .heading = 0,
+                    .start_handle = 17,
+                    .end_handle = 19,
+                },
+                {
+                    .kind = API_TRACK_SEGMENT_KIND_FLEX,
+                    .length = 0,
+                    .radius = 0,
+                    .turn = 0,
+                    .x = 378,
+                    .y = 170,
+                    .heading = 0,
+                    .start_handle = 19,
+                    .end_handle = 19,
+                },
+            },
+        .segments_count = 36,
+        .zones_count = 0,
+    },
 };
 
 static const ApiCodecType api_village_config_codec = {

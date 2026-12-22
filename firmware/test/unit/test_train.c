@@ -10,6 +10,7 @@ static const TrainLink powerless = {.held = true, .power_off = true};
 static void duplicate_sensors_are_invalid(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     config.zones[1].sensor = config.zones[0].sensor;
     TEST_ASSERT(!train_config_valid(&config));
 }

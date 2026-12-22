@@ -17,7 +17,12 @@ extern const TrainLink released;
 extern Train train;
 extern int64_t now;
 
-/** @brief The defaults with every random choice fixed: forward, regular pace, no extra laps, DWELL_S waits. */
+#define LOOP_ZONES 8
+
+/** @brief Eight zones round the loop with sensors 1 to 8 and stations at STATION_ONE and STATION_TWO. */
+void loop_zones(TrainConfig *config);
+
+/** @brief loop_zones() with every random choice fixed: forward, regular pace, no extra laps, DWELL_S waits. */
 TrainConfig calm_config(void);
 
 void reset_with(const TrainConfig *config);

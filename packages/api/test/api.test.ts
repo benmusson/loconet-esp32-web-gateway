@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   api,
+  DEFAULT_TRACK,
   LightsConfig,
   TrainConfig,
   VillageConfig,
@@ -45,10 +46,18 @@ describe('api', () => {
     })
     expect(check('LightsConfig', defaults.value)).toBeNull()
   })
-  it('starts the village with no buildings', () => {
+  it('starts the village with no buildings on the default loop', () => {
     const defaults = composedDefault(VillageConfig)
     expect(defaults.complete).toBe(true)
-    expect(defaults.value).toEqual({ buildings: [] })
+    expect(defaults.value).toEqual({ buildings: [], track: DEFAULT_TRACK })
+  })
+  it('starts a new gateway with its two stations as the only zones', () => {
+    expect(composedDefault(TrainConfig).value).toMatchObject({
+      zones: [
+        { name: 'Station 1', sensor: 2, station: true },
+        { name: 'Station 2', sensor: 4, station: true },
+      ],
+    })
   })
   it('gives a building’s lights seven LEDs and a warm candle look by default', () => {
     expect(composedDefault(VillageLights).value).toMatchObject({

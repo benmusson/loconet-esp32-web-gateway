@@ -157,6 +157,8 @@ typedef struct Train {
     bool finish_lights_off;
     /** @brief The local minute of the week from Monday 00:00, or TRAIN_MINUTE_UNKNOWN. */
     int16_t minute;
+    /** @brief Learning the track drives the train, so its stall timers wait. */
+    bool learning;
 } Train;
 
 /** @brief The defaults the API schema gives TrainConfig. */

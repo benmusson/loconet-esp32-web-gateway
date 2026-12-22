@@ -1,7 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { defineRoutes } from '@loconet-web-gateway/api-tools'
 
-import { TrainConfig, TrainDrive, TrainSettings, TrainStatus } from '../schemas'
+import {
+  TrainConfig,
+  TrainDrive,
+  TrainLearn,
+  TrainSettings,
+  TrainStatus,
+} from '../schemas'
 import { badRequest, json, unavailable } from './responses'
 
 export const trainRoutes = defineRoutes('train', [
@@ -50,6 +56,22 @@ export const trainRoutes = defineRoutes('train', [
     operationId: 'stopTrain',
     summary: 'Stop the train now',
     responses: { 202: json('Stopping', TrainStatus) },
+  },
+  {
+    method: 'get',
+    path: '/api/train/learn',
+    operationId: 'getTrainLearn',
+    summary: 'Learning the track: how far it has got and what it recorded',
+    responses: { 200: json('Learn', TrainLearn) },
+  },
+  {
+    method: 'post',
+    path: '/api/train/learn',
+    operationId: 'learnTrain',
+    summary: 'Learn the track',
+    description:
+      'Ends the timetable and runs the train forward at regular speed from wherever it stands for two laps, a lap being complete when the first section to report is entered again. The first lap warms up; the second is recorded, every section report counted, whether or not a zone uses it. Stops on its own after the second lap, when no section reports within the longest zone timeout, and on any stop or drive.',
+    responses: { 202: json('Learning', TrainLearn) },
   },
   {
     method: 'get',

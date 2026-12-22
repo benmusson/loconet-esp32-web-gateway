@@ -156,7 +156,7 @@ static void lenient_decoding_keeps_defaults(void) {
     TEST_ASSERT(
         decode_config("{\"train\":{\"address\":3},\"timetable\":{\"regular_speed\":35}}", API_CODEC_LENIENT, &config)
     );
-    TEST_ASSERT(config.train.address == 3 && config.train.speed_limit == 80 && config.zones_count == 8);
+    TEST_ASSERT(config.train.address == 3 && config.train.speed_limit == 80 && config.zones_count == 2);
     TEST_ASSERT(config.timetable.regular_speed == 35 && config.timetable.express_speed == 60);
     TEST_ASSERT(strcmp(config.schedule.days[4].start, "17:00") == 0 && config.train.functions[0].lights);
 }

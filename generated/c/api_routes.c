@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 010ff5ecbde216d5aa2babdbb509fe5fcf07f2f8588004778badd124be6b5261 */
 
 #include "api_routes.h"
 
@@ -14,11 +14,11 @@
 #define API_ACQUIRE_THROTTLE_BODY_LIMIT 256
 #define API_DRIVE_THROTTLE_BODY_LIMIT 764
 #define API_DRIVE_TRAIN_BODY_LIMIT 720
-#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8794
+#define API_SET_TRAIN_SETTINGS_BODY_LIMIT 12586
 #define API_SWITCH_LIGHTS_BODY_LIMIT 256
 #define API_SWITCH_BUILDING_BODY_LIMIT 256
 #define API_SET_LIGHTS_SETTINGS_BODY_LIMIT 2206
-#define API_SET_VILLAGE_BODY_LIMIT 76834
+#define API_SET_VILLAGE_BODY_LIMIT 90140
 #define API_SET_NETWORK_BODY_LIMIT 1616
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816
@@ -332,6 +332,14 @@ esp_err_t api_stop_train_accepted(httpd_req_t *const req, const ApiTrainStatus *
     return web_server_send_json(req, "202 Accepted", api_train_status_to_json(body));
 }
 
+esp_err_t api_get_train_learn_ok(httpd_req_t *const req, const ApiTrainLearn *const body) {
+    return web_server_send_json(req, "200 OK", api_train_learn_to_json(body));
+}
+
+esp_err_t api_learn_train_accepted(httpd_req_t *const req, const ApiTrainLearn *const body) {
+    return web_server_send_json(req, "202 Accepted", api_train_learn_to_json(body));
+}
+
 esp_err_t api_get_train_settings_ok(httpd_req_t *const req, const ApiTrainSettings *const body) {
     return web_server_send_json(req, "200 OK", api_train_settings_to_json(body));
 }
@@ -433,6 +441,8 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/train/start", .method = HTTP_POST, .handler = api_start_train},
     {.uri = "/api/train/finish", .method = HTTP_POST, .handler = api_finish_train},
     {.uri = "/api/train/stop", .method = HTTP_POST, .handler = api_stop_train},
+    {.uri = "/api/train/learn", .method = HTTP_GET, .handler = api_get_train_learn},
+    {.uri = "/api/train/learn", .method = HTTP_POST, .handler = api_learn_train},
     {.uri = "/api/train/settings", .method = HTTP_GET, .handler = api_get_train_settings},
     {.uri = "/api/train/settings", .method = HTTP_PUT, .handler = api_route_set_train_settings},
     {.uri = "/api/lights", .method = HTTP_GET, .handler = api_get_lights},

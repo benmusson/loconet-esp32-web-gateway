@@ -149,6 +149,37 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
     if (out->has_time) train_clock_text(train->minute, out->time);
 }
 
+static const ApiTrainLearnState api_map_learn_states[] = {
+    [TRAIN_LEARN_IDLE] = API_TRAIN_LEARN_STATE_IDLE,
+    [TRAIN_LEARN_WARMING] = API_TRAIN_LEARN_STATE_WARMING,
+    [TRAIN_LEARN_MEASURING] = API_TRAIN_LEARN_STATE_MEASURING,
+    [TRAIN_LEARN_DONE] = API_TRAIN_LEARN_STATE_DONE,
+    [TRAIN_LEARN_FAILED] = API_TRAIN_LEARN_STATE_FAILED,
+};
+
+static const ApiTrainLearnProblem api_map_learn_problems[] = {
+    [TRAIN_LEARN_PROBLEM_TIMEOUT] = API_TRAIN_LEARN_PROBLEM_TIMEOUT,
+    [TRAIN_LEARN_PROBLEM_STOPPED] = API_TRAIN_LEARN_PROBLEM_STOPPED,
+    [TRAIN_LEARN_PROBLEM_TOO_MANY] = API_TRAIN_LEARN_PROBLEM_TOO_MANY,
+};
+
+void api_map_train_learn(const TrainLearn *const learn, ApiTrainLearn *const out) {
+    *out = (ApiTrainLearn){
+        .state = api_map_learn_states[learn->state],
+        .has_problem = learn->problem != TRAIN_LEARN_PROBLEM_NONE,
+        .problem = api_map_learn_problems[learn->problem],
+        .seen = learn->seen,
+        .sections_count = learn->count,
+    };
+    api_map_train_time(learn->lap_ms, &out->has_lap_ms, &out->lap_ms);
+    for (uint8_t i = 0; i < learn->count; i++) {
+        const TrainLearnSection *const section = &learn->sections[i];
+        ApiTrainLearnSection *const mapped = &out->sections[i];
+        *mapped = (ApiTrainLearnSection){.address = section->address, .entered_ms = section->entered_ms};
+        api_map_train_time(section->cleared_ms, &mapped->has_cleared_ms, &mapped->cleared_ms);
+    }
+}
+
 TrainDriveRequest api_map_train_drive(const ApiTrainDrive *const body) {
     const TrainDriveRequest request = {
         .set_speed = body->has_speed,

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 010ff5ecbde216d5aa2babdbb509fe5fcf07f2f8588004778badd124be6b5261 */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -91,6 +91,14 @@ esp_err_t api_finish_train_accepted(httpd_req_t *req, const ApiTrainStatus *body
 /** @brief POST /api/train/stop: Stop the train now. */
 esp_err_t api_stop_train(httpd_req_t *req);
 esp_err_t api_stop_train_accepted(httpd_req_t *req, const ApiTrainStatus *body);
+
+/** @brief GET /api/train/learn: Learning the track: how far it has got and what it recorded. */
+esp_err_t api_get_train_learn(httpd_req_t *req);
+esp_err_t api_get_train_learn_ok(httpd_req_t *req, const ApiTrainLearn *body);
+
+/** @brief POST /api/train/learn: Learn the track. */
+esp_err_t api_learn_train(httpd_req_t *req);
+esp_err_t api_learn_train_accepted(httpd_req_t *req, const ApiTrainLearn *body);
 
 /** @brief GET /api/train/settings: The train, its zones, timetable and schedule. */
 esp_err_t api_get_train_settings(httpd_req_t *req);

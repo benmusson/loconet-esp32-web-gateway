@@ -9,6 +9,7 @@ const VILLAGE_FRESH_MS = 60_000
 export const gatewayKeys = {
   all: ['gateway'] as const,
   trainSettings: ['gateway', 'train', 'settings'] as const,
+  trainLearn: ['gateway', 'train', 'learn'] as const,
   lightsSettings: ['gateway', 'lights', 'settings'] as const,
   village: ['gateway', 'village'] as const,
   time: ['gateway', 'time'] as const,
@@ -20,6 +21,12 @@ export const gatewayKeys = {
 export const trainSettingsQuery = queryOptions({
   queryKey: gatewayKeys.trainSettings,
   queryFn: () => gateway.getTrainSettings(),
+})
+
+/** Learning the track: how far it has got and what the measured lap recorded. */
+export const trainLearnQuery = queryOptions({
+  queryKey: gatewayKeys.trainLearn,
+  queryFn: () => gateway.getTrainLearn(),
 })
 
 /** The village lights board and whether it was ever saved. */

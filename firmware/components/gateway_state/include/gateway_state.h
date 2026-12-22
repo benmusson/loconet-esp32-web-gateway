@@ -9,6 +9,7 @@
 #include "packets.h"
 #include "throttle.h"
 #include "train.h"
+#include "train_learn.h"
 
 #define GATEWAY_PULSE_CAPACITY 16
 #define GATEWAY_SWITCH_PULSE_MS 200
@@ -36,6 +37,7 @@ typedef struct GatewayState {
     SlotScan scan;
     int64_t last_packet_ms;
     Train train;
+    TrainLearn learn;
     bool train_saved;
 } GatewayState;
 

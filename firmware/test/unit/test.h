@@ -32,6 +32,7 @@ extern const TestSuite api_codec_tests;
 extern const TestSuite api_map_tests;
 extern const TestSuite api_map_train_tests;
 extern const TestSuite train_saved_tests;
+extern const TestSuite train_learn_tests;
 extern const TestSuite train_tests;
 extern const TestSuite train_service_tests;
 extern const TestSuite train_plan_tests;
