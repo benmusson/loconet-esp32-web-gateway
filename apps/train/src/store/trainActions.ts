@@ -8,6 +8,7 @@ import {
   gateway,
   gatewayNow,
   lightsFunction,
+  trainLearnQuery,
   trainSettingsQuery,
 } from '@loconet-web-gateway/common'
 
@@ -49,6 +50,13 @@ export async function stopTrain() {
  */
 export async function driveTrain(drive: TrainDrive) {
   receive(await gateway.driveTrain(drive))
+}
+
+/**
+ * Learn the track: the gateway drives the train round twice and times every section on the second lap.
+ */
+export async function learnTrack() {
+  queryClient.setQueryData(trainLearnQuery.queryKey, await gateway.learnTrain())
 }
 
 /**

@@ -18,7 +18,7 @@ describe('configLimits', () => {
     expect(RANGES.extraLaps).toEqual({ min: 1, max: 3 })
   })
   it('reads the counts and lengths from the API schema', () => {
-    expect(ZONE_LIMIT).toBe(8)
+    expect(ZONE_LIMIT).toBe(16)
     expect(BUTTON_LIMIT).toBe(8)
     expect(ZONE_NAME_LENGTH).toBe(23)
     expect(BUTTON_LABEL_LENGTH).toBe(15)

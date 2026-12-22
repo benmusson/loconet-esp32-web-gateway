@@ -11,7 +11,7 @@ import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import DetailScreen from './DetailScreen'
 
 /**
- * The village: the way in to its map, then each building with its name, its style and whether it has lights, opening
+ * The village: the way in to its layout of track and buildings, then each building with its name, its style and whether it has lights, opening
  * the map on it, and a row that adds one.
  */
 export default function BuildingsPage() {
@@ -19,10 +19,10 @@ export default function BuildingsPage() {
   const navigate = useNavigate()
   return (
     <DetailScreen title="Village">
-      <List footer="Move the buildings on the map to where they stand in your village.">
+      <List footer="Draw the track and move the buildings to where they stand in your village.">
         <NavigationRow
-          leading={<RowIcon name="treePine" />}
-          label="Arrange"
+          leading={<RowIcon name="route" />}
+          label="Layout"
           href={villagePath()}
         />
       </List>

@@ -8,6 +8,7 @@ import lightsState from '../../features/lights/utils/lightsState'
 import BackupRows from '../../features/settings/components/BackupRows'
 import ProblemsGroup from '../../features/settings/components/ProblemsGroup'
 import useGatewayClock from '../../features/settings/hooks/useGatewayClock'
+import useUnassignedSections from '../../features/settings/hooks/useUnassignedSections'
 import clockReading from '../../features/settings/utils/clockReading'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
@@ -30,7 +31,8 @@ export interface SettingsGroupsProps {
 }
 
 /**
- * The first page of the settings, every setting one step away: what needs fixing, while anything does; the train,
+ * The first page of the settings, every setting one step away: what needs fixing or looking at, while anything does,
+ * such as a section the train passed that no place uses; the train,
  * its timetable, schedule and places and the test lap; the village's buildings and lights; and the gateway's clock,
  * Light Controller, backups and the way to the Command Station. Each row sums up what is behind it.
  */
@@ -40,6 +42,7 @@ export default function SettingsGroups({
   onRestored,
 }: SettingsGroupsProps) {
   const navigate = useNavigate()
+  const unassigned = useUnassignedSections(config.zones)
   const { buildings } = useVillageBuildings()
   const lights = useTrain((state) => state.lights)
   const wled = useLightsSettings().data?.config.wled
@@ -47,7 +50,9 @@ export default function SettingsGroups({
   const unreachable = Boolean(wled?.enabled && !lights?.connected)
   return (
     <>
-      {problems.length > 0 && <ProblemsGroup problems={problems} />}
+      {(problems.length > 0 || unassigned.length > 0) && (
+        <ProblemsGroup problems={problems} unassigned={unassigned} />
+      )}
       <List header="Train">
         <NavigationRow
           leading={<RowIcon name="train" />}

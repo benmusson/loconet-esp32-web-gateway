@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 
 import useSettings from '../../../../hooks/useSettings'
 import useVillageSettings from '../../../../hooks/useVillageSettings'
+import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import seedVillage from '../../utils/seedVillage'
-import { VILLAGE_TRACK } from '../../utils/trackPoint'
 
 /** The village's buildings as the map shows them. */
 export interface VillageBuildings {
@@ -17,16 +17,17 @@ const NO_ZONES: TrainZone[] = []
 
 /**
  * The village's buildings: the saved layout, or while none is saved (or the gateway has no layout to give), the
- * plan's own houses round today's zones. Null until the gateway has answered.
+ * plan's own houses round today's zones on the track. Null until the gateway has answered.
  */
 export default function useVillageBuildings(): VillageBuildings {
   const village = useVillageSettings()
   const zones = useSettings().data?.config.zones ?? NO_ZONES
   const saved = village.data?.saved ?? false
   const waiting = village.isPending
+  const geometry = useTrackGeometry()
   const seed = useMemo(
-    () => (saved || waiting ? null : seedVillage(zones, VILLAGE_TRACK)),
-    [saved, waiting, zones]
+    () => (saved || waiting ? null : seedVillage(zones, geometry)),
+    [saved, waiting, zones, geometry]
   )
   if (saved && village.data) {
     return { buildings: village.data.config.buildings, saved: true }

@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-export { default as ArrangePage } from './ArrangePage'
 export { default as AssignPage } from './AssignPage'
 export { default as BuildingsPage } from './BuildingsPage'
 export { default as ButtonPage } from './ButtonPage'
 export { default as ClockPage } from './ClockPage'
 export { default as ControllerPage } from './ControllerPage'
+export { default as LayoutPage } from './LayoutPage'
 export { default as LightsPage } from './LightsPage'
 export { default as MomentsPage } from './MomentsPage'
 export { default as PlacePage } from './PlacePage'

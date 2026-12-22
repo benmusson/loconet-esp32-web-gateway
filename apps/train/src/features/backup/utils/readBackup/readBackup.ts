@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { LightsConfig, VillageConfig } from '@loconet-web-gateway/api'
+import { LightsConfig } from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
 
 import upgradeConfig from '../../../../utils/upgradeConfig'
+import upgradeVillage from '../../../../utils/upgradeVillage'
 import validateConfig from '../../../../utils/validateConfig'
 import { BACKUP_KIND, type BackupContents } from '../backupFile'
 
@@ -21,7 +22,8 @@ const checked = <T>(
 
 /**
  * What a backup file holds, ready to restore: its train settings brought up to date and checked, and its village and
- * lights when it has them (older backups don't), or why it can't be used.
+ * lights when it has them (older backups don't; a village from before the track gets the default loop), or why it
+ * can't be used.
  * @param text The file's text.
  */
 export default function readBackup(text: string): BackupResult {
@@ -47,7 +49,7 @@ export default function readBackup(text: string): BackupResult {
   }
   return {
     config,
-    village: checked<VillageConfig>(VillageConfig, file.village),
+    village: upgradeVillage(file.village),
     lights: checked<LightsConfig>(LightsConfig, file.lights),
     saved: typeof file.saved === 'string' ? file.saved : null,
     error: null,

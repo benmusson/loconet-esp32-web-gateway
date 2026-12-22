@@ -1,0 +1,64 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.track-layer {
+  pointer-events: none;
+}
+
+.track-stroke,
+.track-pick {
+  fill: none;
+  stroke: var(--map-gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-stroke {
+  stroke-width: 4;
+}
+
+.track-pick {
+  stroke-width: 6;
+  stroke-opacity: 0.55;
+}
+
+.track-boundary {
+  stroke: var(--map-gold);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-joint {
+  fill: var(--map-text);
+  stroke: var(--map-sky-top);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-joint[data-selected] {
+  fill: var(--map-gold);
+}
+
+.track-handle-line {
+  stroke: var(--map-gold);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-handle {
+  fill: var(--map-sky-top);
+  stroke: var(--map-gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.track-start {
+  fill: var(--map-gold);
+}
+
+.track-arrow {
+  fill: var(--map-gold);
+  stroke: var(--map-sky-top);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}

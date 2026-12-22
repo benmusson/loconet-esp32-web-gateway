@@ -62,7 +62,7 @@ function boardErrors(lit: readonly Lit[], board: LightsBoard): LightsErrors {
  * @param board The board as the gateway last read it, or null.
  */
 export default function villageRules(
-  config: VillageConfig,
+  config: Pick<VillageConfig, 'buildings'>,
   board: LightsBoard | null
 ): LightsErrors {
   const lit = litBuildings(config.buildings)

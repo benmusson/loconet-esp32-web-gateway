@@ -26,7 +26,7 @@ describe('validateConfig', () => {
       'zones.0.stop_delay_s': 'Enter a whole number from 0 to 600.',
     })
   })
-  it('needs between 1 and 8 zones and a station', () => {
+  it('needs between 1 and 16 zones and a station', () => {
     expect(validateConfig(trainConfig({ zones: [] })).zones).toBe(
       'Add at least one place.'
     )

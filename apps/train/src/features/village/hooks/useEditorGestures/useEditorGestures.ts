@@ -8,8 +8,9 @@ import edgePush, { type ClearArea } from '../../utils/edgePush'
 import {
   clampCamera,
   type EditorCamera,
+  type Pinch,
+  pinchCamera,
   toWorld,
-  zoomAround,
 } from '../../utils/editorCamera'
 import { PLAN_HEIGHT, PLAN_WIDTH } from '../../utils/villagePlan'
 
@@ -22,6 +23,7 @@ export interface Carried {
 
 export interface EditorGesturesInput {
   target: RefObject<HTMLElement | null>
+  enabled: boolean
   area: ClearArea
   camera: EditorCamera
   buildings: readonly VillageBuilding[]
@@ -40,11 +42,6 @@ interface Carry {
 type Drag =
   { kind: 'carry' } | { kind: 'pan'; camera: EditorCamera } | { kind: 'done' }
 
-interface Pinch {
-  camera: EditorCamera
-  world: { x: number; y: number }
-}
-
 const REACH_PX = 14
 
 const clamp = (value: number, low: number, high: number) =>
@@ -54,13 +51,14 @@ const clamp = (value: number, low: number, high: number) =>
  * The editor's touch handling. One finger on a building carries it wherever the finger goes, over the track too, and
  * pans the map when it nears an edge; one finger on open snow pans; two fingers pinch to zoom round the spot between
  * them; and a tap picks the building under it, or nothing. Where a carried building may stand is judged only when it
- * is let go. A pinch that starts while a building is carried puts it back.
+ * is let go. A pinch that starts while a building is carried puts it back. Nothing happens while it is not enabled.
  * @param input The element that takes the touches, the part of it a finger can see, the camera, the buildings, and
  * what to call as the camera moves, on a tap, when a building is picked up and when it is let go.
  * @returns The building being carried, if any.
  */
 export default function useEditorGestures({
   target,
+  enabled,
   area,
   camera,
   buildings,
@@ -180,15 +178,13 @@ export default function useEditorGestures({
                 world: toWorld(view.current, local(origin)),
               }
             : (memo as Pinch)
-        const scale = pinch.camera.scale * ratio
-        moveCamera(
-          clampCamera(zoomAround(pinch.world, local(origin), scale), area)
-        )
+        moveCamera(pinchCamera(pinch, local(origin), ratio, area))
         return pinch
       },
     },
     {
       target,
+      enabled,
       eventOptions: { passive: false },
       drag: { filterTaps: true, pointer: { capture: true } },
       pinch: { rubberband: false },

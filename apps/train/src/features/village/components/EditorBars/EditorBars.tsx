@@ -1,31 +1,42 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { Button } from '@loconet-web-gateway/ui'
+import { Button, ToggleGroup } from '@loconet-web-gateway/ui'
 import { AnimatePresence, m } from 'motion/react'
-import SaveStatus from '../../../../components/SaveStatus'
+import type { ReactNode } from 'react'
 
+import SaveStatus from '../../../../components/SaveStatus'
 import './editorBars.css'
 
+/** The layout editor's two tabs, sharing one map. */
+export type LayoutTab = 'track' | 'buildings'
+
 export interface EditorBarsProps {
-  canUndo: boolean
+  tab: LayoutTab
   notice: string | null
-  tools: boolean
+  tools: ReactNode
+  covered: number
+  onTab: (tab: LayoutTab) => void
   onBack: () => void
-  onUndo: () => void
-  onAdd: () => void
 }
 
+const TABS: { value: LayoutTab; label: string }[] = [
+  { value: 'track', label: 'Track' },
+  { value: 'buildings', label: 'Buildings' },
+]
+
+const NOTICE_GAP = 20
+
 /**
- * The bars over the village's map: back to the village, the title and how the latest change saved along the top,
- * Undo and "Add a building" along the bottom while no building's sheet is open, and a short line between them for
- * what just happened.
+ * The bars over the village's map: back to the village, the title and how the latest change saved along the top with
+ * the Track and Buildings tabs below them, what the open tab offers along the bottom while it offers something, and a
+ * short line for what just happened just above whatever covers the bottom.
  */
 export default function EditorBars({
-  canUndo,
+  tab,
   notice,
   tools,
+  covered,
+  onTab,
   onBack,
-  onUndo,
-  onAdd,
 }: EditorBarsProps) {
   return (
     <>
@@ -33,12 +44,25 @@ export default function EditorBars({
         <Button variant="ghost" size="sm" icon="chevronLeft" onClick={onBack}>
           Village
         </Button>
-        <h1 className="village-editor-title">Arrange</h1>
+        <h1 className="village-editor-title">Layout</h1>
         <span className="village-editor-save">
           <SaveStatus />
         </span>
+        <div className="village-editor-tabs">
+          <ToggleGroup
+            aria-label="What to lay out"
+            value={tab}
+            items={TABS}
+            size="sm"
+            block
+            onValueChange={onTab}
+          />
+        </div>
       </header>
-      <div className="village-editor-messages">
+      <div
+        className="village-editor-messages"
+        style={{ bottom: covered + NOTICE_GAP }}
+      >
         <AnimatePresence>
           {notice && (
             <m.p
@@ -53,22 +77,7 @@ export default function EditorBars({
           )}
         </AnimatePresence>
       </div>
-      {tools && (
-        <footer className="village-editor-bottom">
-          <Button
-            variant="secondary"
-            size="lg"
-            icon="rotateCcw"
-            disabled={!canUndo}
-            onClick={onUndo}
-          >
-            Undo
-          </Button>
-          <Button variant="primary" size="lg" icon="plus" onClick={onAdd}>
-            Add a building
-          </Button>
-        </footer>
-      )}
+      {tools && <footer className="village-editor-bottom">{tools}</footer>}
     </>
   )
 }

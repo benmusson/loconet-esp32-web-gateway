@@ -7,15 +7,15 @@ export interface EditorBarsCover {
   sheet: number[]
 }
 
-const TOP_BAR = 52
+const TOP_BAR = 96
 const BOTTOM_BAR = 76
 const SHEET_SMALL = 300
 const SHEET_MIDDLE_SHARE = 0.6
 const SHEET_FULL_SHARE = 0.9
 
 /**
- * How much of the editor's height the top bar, the bottom bar and the building sheet at each of its heights cover:
- * small with the name and the first styles, middle, and full with every field.
+ * How much of the editor's height the top bar with its tabs, the bottom bar and a sheet at each of its heights
+ * cover: small with the name and the first styles, middle, and full with every field.
  * @param safe The screen's safe area.
  * @param height The editor's height.
  */

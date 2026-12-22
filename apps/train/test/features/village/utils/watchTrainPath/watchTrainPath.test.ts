@@ -5,8 +5,7 @@ import {
   trainConfig,
 } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it, vi } from 'vitest'
-
-import { VILLAGE_TRACK } from '../../../../../src/features/village/utils/trackPoint'
+import { DEFAULT_TRACK_GEOMETRY } from '../../../../../src/features/track/utils/trackGeometry'
 import watchTrainPath from '../../../../../src/features/village/utils/watchTrainPath'
 import { dispatch } from '../../../../../src/store/live'
 
@@ -16,7 +15,7 @@ describe('watchTrainPath', () => {
     const onPath = vi.fn()
     const stop = watchTrainPath({
       config: trainConfig(),
-      geometry: VILLAGE_TRACK,
+      geometry: DEFAULT_TRACK_GEOMETRY,
       reduced: true,
       onPath,
     })
@@ -46,7 +45,7 @@ describe('watchTrainPath', () => {
     const onPath = vi.fn()
     const stop = watchTrainPath({
       config: trainConfig(),
-      geometry: VILLAGE_TRACK,
+      geometry: DEFAULT_TRACK_GEOMETRY,
       reduced: false,
       onPath,
     })

@@ -6,7 +6,7 @@ import villageEditorBars from '../../../../../src/features/village/utils/village
 describe('villageEditorBars', () => {
   it('covers the safe areas, the bars and the sheet at both heights', () => {
     expect(villageEditorBars({ top: 47, bottom: 34 }, 812)).toEqual({
-      top: 99,
+      top: 143,
       bottom: 110,
       sheet: [334, 487, 731],
     })

@@ -21,9 +21,8 @@ describe('zonesFromSpots', () => {
       },
     ])
   })
-  it('keeps at most eight', () => {
-    expect(
-      zonesFromSpots([11, 12, 13, 14, 15, 16, 17, 18, 19], existing)
-    ).toHaveLength(8)
+  it('keeps at most as many as the gateway takes', () => {
+    const spots = Array.from({ length: 20 }, (_, index) => index + 11)
+    expect(zonesFromSpots(spots, existing)).toHaveLength(16)
   })
 })

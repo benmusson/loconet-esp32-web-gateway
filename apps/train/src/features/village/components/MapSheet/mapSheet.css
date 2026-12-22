@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-.building-sheet-head {
+.map-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8,7 +8,7 @@
   padding: 0 var(--ui-space-3) 0 var(--ui-space-4);
 }
 
-.building-sheet-title {
+.map-sheet-title {
   margin: 0;
   overflow: hidden;
   font-family: var(--ui-font-display);
@@ -17,7 +17,14 @@
   white-space: nowrap;
 }
 
-.building-sheet-groups {
+.map-sheet-groups {
   padding: var(--ui-space-2) var(--ui-space-4)
     calc(var(--ui-safe-bottom) + var(--ui-space-4));
+}
+
+.map-sheet-text {
+  margin: 0;
+  padding: 0 var(--ui-space-2);
+  color: var(--ui-muted-foreground);
+  font-size: var(--ui-text-callout);
 }

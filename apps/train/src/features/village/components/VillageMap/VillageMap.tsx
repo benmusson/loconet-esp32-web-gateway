@@ -19,6 +19,7 @@ import describeStatus from '../../../../utils/describeStatus'
 import isPowered from '../../../../utils/isPowered'
 import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import useVillageLights from '../../../lights/hooks/useVillageLights'
+import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import useHouseTaps from '../../hooks/useHouseTaps'
 import useMapCamera from '../../hooks/useMapCamera'
 import useMapFocus from '../../hooks/useMapFocus'
@@ -31,7 +32,6 @@ import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isMoving from '../../utils/isMoving'
 import litHouses from '../../utils/litHouses'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
-import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
@@ -96,6 +96,7 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const small = useMediaQuery(SMALL_SCREEN)
   const { buildings } = useVillageBuildings()
+  const geometry = useTrackGeometry()
   const layout = useVillageLayout(
     config.zones,
     geometry,

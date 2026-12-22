@@ -37,6 +37,14 @@
   justify-self: end;
 }
 
+.village-editor-tabs {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+  padding-top: var(--ui-space-2);
+}
+
 .village-editor-title {
   margin: 0;
   overflow: hidden;
@@ -63,7 +71,6 @@
 .village-editor-messages {
   position: absolute;
   right: var(--ui-space-4);
-  bottom: calc(var(--ui-safe-bottom) + 96px);
   left: var(--ui-space-4);
   z-index: 2;
   display: flex;

@@ -24,6 +24,7 @@ export interface TrainAppState extends GatewayState {
   zoneEntries: ZoneEntry[]
   departure: Departure | null
   spotsSeen: SpotReport[]
+  sectionsRunning: number[]
 }
 
 const SPOT_HISTORY = 64
@@ -36,6 +37,7 @@ export const initialTrainState: TrainAppState = {
   zoneEntries: [],
   departure: null,
   spotsSeen: [],
+  sectionsRunning: [],
 }
 
 function trainUpdate(
@@ -61,6 +63,19 @@ function withEntry(
 
 const STANDING: TrainStatus['state'][] = ['boarding', 'stopped', 'stalled']
 
+const MOVING: TrainStatus['state'][] = ['locating', 'running', 'arriving']
+
+function withSection(
+  sections: number[],
+  train: TrainStatus | null,
+  address: number
+): number[] {
+  const moving = train !== null && MOVING.includes(train.state)
+  return moving && !sections.includes(address)
+    ? [...sections, address]
+    : sections
+}
+
 function withDeparture(
   departure: Departure | null,
   previous: TrainStatus | null,
@@ -82,8 +97,9 @@ function withDeparture(
 /**
  * The Christmas Train app's state after an action: the gateway state from `gatewayReducer`, plus
  * when the train status last arrived (for local countdowns), when the train entered each zone
- * recently, when it last left a platform (for drawing it on the map) and the recent track spots that saw a train
- * arrive (for learning the loop). A snapshot starts the zone history again.
+ * recently, when it last left a platform (for drawing it on the map), the recent track spots that saw a train
+ * arrive (for learning the loop) and every section that saw it while it ran (for finding sections no place uses). A
+ * snapshot starts the zone history again.
  * @param state The current state.
  * @param action What happened.
  */
@@ -99,6 +115,11 @@ export default function trainReducer(
     return {
       ...next,
       spotsSeen: [...state.spotsSeen, seen].slice(-SPOT_HISTORY),
+      sectionsRunning: withSection(
+        state.sectionsRunning,
+        state.train,
+        sensor.address
+      ),
     }
   }
   const update = trainUpdate(action)

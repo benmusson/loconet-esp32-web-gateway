@@ -12,6 +12,7 @@ import villageRules from '../villageRules'
 
 function trimmed(config: VillageConfig): VillageConfig {
   return {
+    ...config,
     buildings: config.buildings.map((building) => ({
       ...building,
       name: building.name.trim(),

@@ -38,6 +38,7 @@ export default function AssignPage() {
               onClick={() => {
                 const lights = newLights(buildings)
                 onSave({
+                  ...value,
                   buildings: replaceAt(buildings, index, {
                     ...building,
                     lights,

@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone, VillageBuilding } from '@loconet-web-gateway/api'
-import { useMemo } from 'react'
-
+import { type ReactNode, useMemo } from 'react'
 import type { Carried } from '../../hooks/useEditorGestures'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import buildingBox from '../../utils/buildingBox'
 import type { EditorCamera } from '../../utils/editorCamera'
 import type { MapBox } from '../../utils/mapBox'
-import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
+import type { TrackGeometry } from '../../utils/trackPoint'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
 import MapStyledBuilding from '../MapStyledBuilding'
@@ -19,9 +18,11 @@ import './editorMap.css'
 export interface EditorMapProps {
   zones: readonly TrainZone[]
   buildings: readonly VillageBuilding[]
+  geometry: TrackGeometry
   camera: EditorCamera
   selected: number | null
   carried: Carried | null
+  overlay: ReactNode
 }
 
 const NO_LIGHTS = new Map<number, boolean>()
@@ -41,16 +42,19 @@ function Outline({ box, kind }: { box: MapBox; kind: string }) {
 }
 
 /**
- * The village to arrange, seen from above like the home map: the track, the trees and the zones' own buildings laid
- * out round the village's buildings where they were last put down, the one picked outlined. A building being carried
- * stays faint where it was and follows the finger on top of everything, so the rest of the drawing holds still.
+ * The village to lay out, seen from above like the home map: the track, the trees and the zones' own buildings laid
+ * out round the village's buildings where they were last put down, the one picked outlined, and what the open tab
+ * draws on top. A building being carried stays faint where it was and follows the finger on top of everything, so the
+ * rest of the drawing holds still.
  */
 export default function EditorMap({
   zones,
   buildings,
+  geometry,
   camera,
   selected,
   carried,
+  overlay,
 }: EditorMapProps) {
   const layout = useVillageLayout(zones, geometry, 1, buildings)
   const lifted = carried?.id ?? null
@@ -75,7 +79,7 @@ export default function EditorMap({
         />
       </>
     ),
-    [layout, buildings, lifted]
+    [layout, buildings, lifted, geometry]
   )
   const picked = buildings.find(({ id }) => id === selected && id !== lifted)
   return (
@@ -94,6 +98,7 @@ export default function EditorMap({
           aria-hidden
         >
           {drawing}
+          {overlay}
           {picked && <Outline box={buildingBox(picked)} kind="selected" />}
           {ghost && carried && (
             <>

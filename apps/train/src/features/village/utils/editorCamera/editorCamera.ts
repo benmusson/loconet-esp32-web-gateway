@@ -98,3 +98,29 @@ export function zoomAround(
 ): EditorCamera {
   return { scale, x: screen.x - world.x * scale, y: screen.y - world.y * scale }
 }
+
+/** A pinch under way: the camera when it began and the drawing's point between the fingers then. */
+export interface Pinch {
+  camera: EditorCamera
+  world: { x: number; y: number }
+}
+
+/**
+ * Where a pinch takes the camera: zoomed by how far the fingers spread, round the point that was between them,
+ * kept in bounds.
+ * @param pinch The pinch.
+ * @param origin The spot between the fingers now, in pixels.
+ * @param ratio How far apart the fingers are now, compared with when the pinch began.
+ * @param size The editor's size in pixels.
+ */
+export function pinchCamera(
+  pinch: Pinch,
+  origin: { x: number; y: number },
+  ratio: number,
+  size: Size
+): EditorCamera {
+  return clampCamera(
+    zoomAround(pinch.world, origin, pinch.camera.scale * ratio),
+    size
+  )
+}

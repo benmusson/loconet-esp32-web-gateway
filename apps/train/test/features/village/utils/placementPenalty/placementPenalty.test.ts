@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
-
+import { DEFAULT_TRACK_GEOMETRY } from '../../../../../src/features/track/utils/trackGeometry'
 import placementPenalty from '../../../../../src/features/village/utils/placementPenalty'
-import { VILLAGE_TRACK } from '../../../../../src/features/village/utils/trackPoint'
 
 const box = (x: number, y: number) => ({ x, y, halfWidth: 10, halfHeight: 8 })
 
@@ -13,17 +12,17 @@ describe('placementPenalty', () => {
       building: box(400, 230),
       rest: [],
     }
-    expect(placementPenalty(placement, VILLAGE_TRACK, [])).toBe(0)
+    expect(placementPenalty(placement, DEFAULT_TRACK_GEOMETRY, [])).toBe(0)
   })
   it('weighs landing on placed scenery above a name on the rails', () => {
     const crowded = placementPenalty(
       { label: box(400, 200), building: box(400, 230), rest: [] },
-      VILLAGE_TRACK,
+      DEFAULT_TRACK_GEOMETRY,
       [box(400, 200)]
     )
     const onRails = placementPenalty(
       { label: box(400, 170), building: box(400, 230), rest: [] },
-      VILLAGE_TRACK,
+      DEFAULT_TRACK_GEOMETRY,
       []
     )
     expect(crowded).toBeGreaterThan(onRails)
@@ -31,6 +30,6 @@ describe('placementPenalty', () => {
   })
   it('counts a building in the sky', () => {
     const placement = { label: box(400, 200), building: box(400, 30), rest: [] }
-    expect(placementPenalty(placement, VILLAGE_TRACK, [])).toBe(1)
+    expect(placementPenalty(placement, DEFAULT_TRACK_GEOMETRY, [])).toBe(1)
   })
 })

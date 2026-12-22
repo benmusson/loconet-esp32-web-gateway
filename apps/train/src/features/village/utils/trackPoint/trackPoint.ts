@@ -1,12 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import smoothLoop from '../smoothLoop'
-import {
-  HORIZON,
-  PLAN_HEIGHT,
-  PLAN_WIDTH,
-  STATION_WAYPOINTS,
-  TRACK_WAYPOINTS,
-} from '../villagePlan'
+import type { TrackZone } from '@loconet-web-gateway/api'
 
 export interface TrackPoint {
   x: number
@@ -21,34 +14,9 @@ export interface TrackGeometry {
   points: TrackPoint[]
   length: number
   stations: [number, number]
+  marks: number[]
+  zones: TrackZone[]
 }
-
-const SAMPLES = 1_200
-
-const degrees = (radians: number) => (radians * 180) / Math.PI
-
-function buildTrack(): TrackGeometry {
-  const loop = smoothLoop(TRACK_WAYPOINTS, SAMPLES)
-  const count = loop.points.length
-  const points = loop.points.map((point, index) => {
-    const before = loop.points[(index - 1 + count) % count]
-    const after = loop.points[(index + 1) % count]
-    const angle = degrees(Math.atan2(after.y - before.y, after.x - before.x))
-    return { ...point, angle }
-  })
-  const [first, second] = STATION_WAYPOINTS
-  return {
-    width: PLAN_WIDTH,
-    height: PLAN_HEIGHT,
-    horizon: HORIZON,
-    points,
-    length: loop.length,
-    stations: [loop.marks[first], loop.marks[second]],
-  }
-}
-
-/** The loop along the bay window, drawn as it is seen from the room. */
-export const VILLAGE_TRACK: TrackGeometry = buildTrack()
 
 /**
  * The length of the track all the way round, in drawing units.
