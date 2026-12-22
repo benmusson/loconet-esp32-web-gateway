@@ -43,6 +43,13 @@ export const notFound = (message: string) =>
   errorReply(404, 'not_found', message)
 
 /**
+ * A 409 reply.
+ * @param message Why it isn't possible now.
+ */
+export const conflict = (message: string) =>
+  errorReply(409, 'conflict', message)
+
+/**
  * Write a reply.
  * @param response The response to write to.
  * @param answer The reply.

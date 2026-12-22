@@ -21,5 +21,15 @@ npm run dev -w @loconet-web-gateway/train
 | `--busy` | Sensor reports from other devices four times a second |
 | `--fast` | Shorter zones and waits of 4 to 10 s, so trips come quickly |
 
+## Village lights
+
+The simulator also runs a stand-in WLED 0.14.0 board on port 5301 (`WLED_PORT` changes it): 224 RGBW LEDs and up
+to 32 segments, with `/json/info`, `/json/eff`, `/json/state` and the `/ws` WebSocket. Like WLED, it ignores a
+WebSocket message longer than 1428 bytes. Open http://localhost:5301 to watch the LEDs; segments of seven LEDs are
+drawn as houses, a centre LED in a ring of six.
+
+The simulated gateway connects to it at start-up with six example houses, each linked to a building on the
+village map. With `--fresh` the lights start disabled with no houses, as on a new gateway.
+
 `npm test -w @loconet-web-gateway/sim` checks every response and event the simulator sends against the API
 schemas.

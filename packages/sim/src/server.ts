@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 
 import type { Handlers } from './api/handlers.ts'
 import { layoutHandlers } from './api/layout.ts'
+import { lightsHandlers } from './api/lights.ts'
 import { send } from './api/reply.ts'
 import { routeRequest } from './api/router.ts'
 import { systemHandlers } from './api/system.ts'
@@ -18,6 +19,7 @@ const handlers: Handlers = {
   ...layoutHandlers,
   ...throttleHandlers,
   ...trainHandlers,
+  ...lightsHandlers,
 }
 
 const networkDelay = () =>
