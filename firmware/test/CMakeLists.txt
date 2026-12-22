@@ -59,6 +59,8 @@ add_executable(gateway_tests
     unit/test_lights.c
     unit/test_lights_saved.c
     unit/test_lights_ws.c
+    unit/test_lights_sun.c
+    unit/test_lights_moments.c
     unit/test_village_saved.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)

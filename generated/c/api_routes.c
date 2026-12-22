@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
+/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
 
 #include "api_routes.h"
 
@@ -17,8 +17,8 @@
 #define API_SET_TRAIN_SETTINGS_BODY_LIMIT 8794
 #define API_SWITCH_LIGHTS_BODY_LIMIT 256
 #define API_SWITCH_BUILDING_BODY_LIMIT 256
-#define API_SET_LIGHTS_SETTINGS_BODY_LIMIT 838
-#define API_SET_VILLAGE_BODY_LIMIT 65186
+#define API_SET_LIGHTS_SETTINGS_BODY_LIMIT 2206
+#define API_SET_VILLAGE_BODY_LIMIT 76834
 #define API_SET_NETWORK_BODY_LIMIT 1616
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816
@@ -173,6 +173,15 @@ static esp_err_t api_route_find_building(httpd_req_t *const req) {
         return api_route_reject(req, &error);
     }
     return api_find_building(req, (uint16_t)building);
+}
+
+static esp_err_t api_route_start_house_party(httpd_req_t *const req) {
+    ApiError error;
+    int64_t building;
+    if (!api_codec_path_integer(req->uri, "building", 1, 65535, &building, &error)) {
+        return api_route_reject(req, &error);
+    }
+    return api_start_house_party(req, (uint16_t)building);
 }
 
 static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
@@ -347,6 +356,10 @@ esp_err_t api_find_building_accepted(httpd_req_t *const req, const ApiLightsStat
     return web_server_send_json(req, "202 Accepted", api_lights_status_to_json(body));
 }
 
+esp_err_t api_start_house_party_accepted(httpd_req_t *const req, const ApiLightsStatus *const body) {
+    return web_server_send_json(req, "202 Accepted", api_lights_status_to_json(body));
+}
+
 esp_err_t api_list_lights_effects_ok(httpd_req_t *const req, const ApiLightsEffectList *const body) {
     return web_server_send_json(req, "200 OK", api_lights_effect_list_to_json(body));
 }
@@ -449,6 +462,7 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/throttles/*", .method = HTTP_DELETE, .handler = api_route_release_throttle},
     {.uri = "/api/lights/buildings/*", .method = HTTP_PUT, .handler = api_route_switch_building},
     {.uri = "/api/lights/find/*", .method = HTTP_POST, .handler = api_route_find_building},
+    {.uri = "/api/lights/party/*", .method = HTTP_POST, .handler = api_route_start_house_party},
 };
 
 const size_t api_routes_count = sizeof(api_routes) / sizeof(api_routes[0]);

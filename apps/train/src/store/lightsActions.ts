@@ -44,3 +44,11 @@ export async function saveLightsSettings(config: LightsConfig) {
     await gateway.setLightsSettings(config)
   )
 }
+
+/**
+ * Start a house party in one building now.
+ * @param building The building's id.
+ */
+export async function startParty(building: number) {
+  receive(await gateway.startHouseParty(building))
+}

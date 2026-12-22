@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
+/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -763,6 +763,41 @@ typedef struct ApiLightsBoard {
 
 cJSON *api_lights_board_to_json(const ApiLightsBoard *value);
 
+/**
+ * @brief A time when the gateway changes buildings by itself. Each building goes back to its normal look afterwards.
+ */
+typedef enum ApiLightsMoment {
+    API_LIGHTS_MOMENT_DUSK = 0,
+    API_LIGHTS_MOMENT_LIGHTS_OUT,
+    API_LIGHTS_MOMENT_NIGHT_LIFE,
+    API_LIGHTS_MOMENT_HOUSE_PARTY,
+} ApiLightsMoment;
+
+#define API_LIGHTS_MOMENT_COUNT 4
+
+extern const char *const api_lights_moment_names[API_LIGHTS_MOMENT_COUNT];
+
+/** @brief Today’s moments. */
+typedef struct ApiLightsSky {
+    bool has_moment;
+    /**
+     * @brief The moment changing buildings now. A running Dusk or Lights out comes first, then a party, then night
+     * life.
+     */
+    ApiLightsMoment moment;
+    bool has_sunset;
+    /** @brief Today’s sunset at the village. Null without a location, a set clock or a sunset that day. */
+    char sunset[6];
+    bool has_dusk;
+    /** @brief When Dusk starts today, weather included. Null while Dusk is disabled or the sunset is unknown. */
+    char dusk[6];
+    bool has_cloud_cover;
+    /** @brief The percent cloud cover at dusk Open-Meteo last gave. Null until read, or with weather off. */
+    uint8_t cloud_cover;
+} ApiLightsSky;
+
+cJSON *api_lights_sky_to_json(const ApiLightsSky *value);
+
 typedef struct ApiLightsStatus {
     /** @brief The gateway is connected to the WLED board. */
     bool connected;
@@ -774,6 +809,7 @@ typedef struct ApiLightsStatus {
     bool has_board;
     /** @brief Null until the gateway has connected to the board. */
     ApiLightsBoard board;
+    ApiLightsSky sky;
 } ApiLightsStatus;
 
 cJSON *api_lights_status_to_json(const ApiLightsStatus *value);
@@ -844,9 +880,136 @@ bool api_lights_wled_from_json(const cJSON *json, ApiLightsWled *out, ApiError *
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
 bool api_lights_wled_from_json_lenient(const cJSON *json, ApiLightsWled *out, ApiError *error);
 
-/** @brief The board. The buildings of the village layout that have lights are its houses. */
+/** @brief Where the village is, for its sunset and weather. A town is close enough. */
+typedef struct ApiLightsLocation {
+    /** @brief The town, as the app found it, to show. */
+    char name[48];
+    /** @brief Hundredths of a degree, north positive. */
+    int32_t latitude;
+    /** @brief Hundredths of a degree, east positive. */
+    int32_t longitude;
+} ApiLightsLocation;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsLocation api_lights_location_default;
+
+cJSON *api_lights_location_to_json(const ApiLightsLocation *value);
+
+bool api_lights_location_from_json(const cJSON *json, ApiLightsLocation *out, ApiError *error);
+
+/** @brief Before sunset the buildings light one at a time, in a random order. Needs the village’s location. */
+typedef struct ApiLightsDusk {
+    bool enabled;
+    /** @brief How long before sunset the first building lights. */
+    uint8_t before_sunset_min;
+    /** @brief Seconds between one building and the next. */
+    uint16_t gap_s;
+    /**
+     * @brief Read the cloud cover from Open-Meteo and start up to 30 minutes earlier under a grey sky. Without internet
+     * Dusk keeps to sunset.
+     */
+    bool weather;
+} ApiLightsDusk;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsDusk api_lights_dusk_default;
+
+cJSON *api_lights_dusk_to_json(const ApiLightsDusk *value);
+
+bool api_lights_dusk_from_json(const cJSON *json, ApiLightsDusk *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_dusk_from_json_lenient(const cJSON *json, ApiLightsDusk *out, ApiError *error);
+
+/** @brief At a set time the lit buildings go dark one at a time, in a random order. */
+typedef struct ApiLightsOut {
+    bool enabled;
+    /** @brief Local time as HH:MM. */
+    char time[6];
+    /** @brief Seconds between one building and the next. */
+    uint16_t gap_s;
+} ApiLightsOut;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsOut api_lights_out_default;
+
+cJSON *api_lights_out_to_json(const ApiLightsOut *value);
+
+bool api_lights_out_from_json(const cJSON *json, ApiLightsOut *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_out_from_json_lenient(const cJSON *json, ApiLightsOut *out, ApiError *error);
+
+/**
+ * @brief Between Lights out and morning, now and then one dark building lights for a few minutes, as if someone got up.
+ */
+typedef struct ApiLightsNightLife {
+    bool enabled;
+    /** @brief Morning: no building lights after it. */
+    char until[6];
+    /** @brief About how often a building lights. */
+    uint8_t every_min;
+    /** @brief How long it stays lit. */
+    uint8_t stay_min;
+} ApiLightsNightLife;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsNightLife api_lights_night_life_default;
+
+cJSON *api_lights_night_life_to_json(const ApiLightsNightLife *value);
+
+bool api_lights_night_life_from_json(const cJSON *json, ApiLightsNightLife *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_night_life_from_json_lenient(const cJSON *json, ApiLightsNightLife *out, ApiError *error);
+
+/** @brief Between Dusk and Lights out, now and then one lit building plays a colourful effect for a few minutes. */
+typedef struct ApiLightsHouseParty {
+    bool enabled;
+    /** @brief About how often a party starts. */
+    uint16_t every_min;
+    /** @brief How long it lasts. */
+    uint8_t party_min;
+} ApiLightsHouseParty;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsHouseParty api_lights_house_party_default;
+
+cJSON *api_lights_house_party_to_json(const ApiLightsHouseParty *value);
+
+bool api_lights_house_party_from_json(const cJSON *json, ApiLightsHouseParty *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_house_party_from_json_lenient(const cJSON *json, ApiLightsHouseParty *out, ApiError *error);
+
+/** @brief Switching the village or a building by hand wins until the next moment changes that building. */
+typedef struct ApiLightsMoments {
+    ApiLightsDusk dusk;
+    ApiLightsOut lights_out;
+    ApiLightsNightLife night_life;
+    ApiLightsHouseParty house_party;
+} ApiLightsMoments;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiLightsMoments api_lights_moments_default;
+
+cJSON *api_lights_moments_to_json(const ApiLightsMoments *value);
+
+bool api_lights_moments_from_json(const cJSON *json, ApiLightsMoments *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_lights_moments_from_json_lenient(const cJSON *json, ApiLightsMoments *out, ApiError *error);
+
+/**
+ * @brief The board, the village’s location and its moments. The buildings of the village layout that have lights are
+ * its houses.
+ */
 typedef struct ApiLightsConfig {
     ApiLightsWled wled;
+    bool has_location;
+    /** @brief Null until set. Dusk waits for it. */
+    ApiLightsLocation location;
+    ApiLightsMoments moments;
 } ApiLightsConfig;
 
 /** @brief The defaults the schema gives; zero for fields with none. */
@@ -907,12 +1070,35 @@ bool api_lights_look_from_json(const cJSON *json, ApiLightsLook *out, ApiError *
 /** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
 bool api_lights_look_from_json_lenient(const cJSON *json, ApiLightsLook *out, ApiError *error);
 
+/**
+ * @brief A building’s own times, such as a shop that closes at 21:00. Switching by hand wins until the next of them.
+ */
+typedef struct ApiVillageSchedule {
+    bool has_on;
+    /** @brief When the building lights each evening, in place of Dusk. Null follows Dusk. */
+    char on[6];
+    bool has_off;
+    /** @brief When it goes dark, in place of Lights out. Null follows Lights out. */
+    char off[6];
+} ApiVillageSchedule;
+
+/** @brief The defaults the schema gives; zero for fields with none. */
+extern const ApiVillageSchedule api_village_schedule_default;
+
+cJSON *api_village_schedule_to_json(const ApiVillageSchedule *value);
+
+bool api_village_schedule_from_json(const cJSON *json, ApiVillageSchedule *out, ApiError *error);
+
+/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
+bool api_village_schedule_from_json_lenient(const cJSON *json, ApiVillageSchedule *out, ApiError *error);
+
 /** @brief A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED. */
 typedef struct ApiVillageLights {
     /** @brief The building’s first LED, counted from 0 across every output of the board. */
     uint16_t first_led;
     uint8_t led_count;
     ApiLightsLook look;
+    ApiVillageSchedule schedule;
 } ApiVillageLights;
 
 /** @brief The defaults the schema gives; zero for fields with none. */

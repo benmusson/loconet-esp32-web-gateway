@@ -327,7 +327,14 @@ static cJSON *clock_json(void) {
 
 static const ApiLightsBoard fixture_board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
 
-static const ApiLightsConfig fixture_wled = {.wled = {.enabled = true, .address = "wled-village.local"}};
+static ApiLightsConfig fixture_lights_config(void) {
+    ApiLightsConfig config = api_lights_config_default;
+    config.wled = (ApiLightsWled){.enabled = true, .address = "wled-village.local"};
+    config.has_location = true;
+    config.location = (ApiLightsLocation){.name = "Rochester", .latitude = 4316, .longitude = -7761};
+    config.moments.dusk.weather = true;
+    return config;
+}
 
 static ApiVillageSettings fixture_village;
 
@@ -370,7 +377,7 @@ static cJSON *lights_settings(void) {
     cJSON *const array = cJSON_CreateArray();
     const ApiLightsSettings fresh = {.saved = false, .config = api_lights_config_default};
     cJSON_AddItemToArray(array, api_lights_settings_to_json(&fresh));
-    const ApiLightsSettings saved = {.saved = true, .config = fixture_wled};
+    const ApiLightsSettings saved = {.saved = true, .config = fixture_lights_config()};
     cJSON_AddItemToArray(array, api_lights_settings_to_json(&saved));
     return array;
 }
@@ -385,13 +392,25 @@ static cJSON *lights_status_json(void) {
 
 static cJSON *lights_statuses(void) {
     static LightsConfig config;
-    lights_config_compose(&fixture_wled, &fixture_village.config, &config);
-    lights_init(&fixture_lights, &config);
+    const ApiLightsConfig settings = fixture_lights_config();
+    lights_config_compose(&settings, &fixture_village.config, &config);
+    lights_init(&fixture_lights, &config, 1);
     cJSON *const array = cJSON_CreateArray();
     cJSON_AddItemToArray(array, lights_status_json());
     lights_effects_parse(wled_effects_0_14, &fixture_lights.effects);
     lights_connected(&fixture_lights, &fixture_board);
     lights_switch_house(&fixture_lights, 2, false);
+    cJSON_AddItemToArray(array, lights_status_json());
+    const LightsMomentsClock dusk = {
+        .now_ms = 1000,
+        .known = true,
+        .day = 20809,
+        .minute = 980,
+        .sunset = 1003,
+        .cloud_cover = 40,
+    };
+    lights_tick_moments(&fixture_lights, &dusk);
+    lights_party(&fixture_lights, 2, 1000);
     cJSON_AddItemToArray(array, lights_status_json());
     return array;
 }

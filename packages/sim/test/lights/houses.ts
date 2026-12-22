@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { type LightsBoard, VillageLights } from '@loconet-web-gateway/api'
+import {
+  type LightsBoard,
+  LightsConfig,
+  VillageLights,
+} from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
 
 import type { LightsHouse, LightsSetup } from '../../src/lights/core/index.ts'
@@ -30,6 +34,12 @@ export const house = (building: number, firstLed: number): LightsHouse => ({
  * @param houses The houses.
  */
 export const config = (houses: LightsHouse[]): LightsSetup => ({
-  wled: { enabled: true, address: 'wled.local' },
+  ...settings(),
   houses,
+})
+
+/** The default lights settings with the board at wled.local. */
+export const settings = (): LightsConfig => ({
+  ...Value.Create(LightsConfig),
+  wled: { enabled: true, address: 'wled.local' },
 })

@@ -20,6 +20,8 @@ export const lightsHandlers = {
   switchBuilding: (building, { on }) =>
     houseReply(lightsWorld.switchHouse(building, on), 200),
   findBuilding: (building) => houseReply(lightsWorld.findHouse(building), 202),
+  startHouseParty: (building) =>
+    houseReply(lightsWorld.partyHouse(building), 202),
   listLightsEffects: () => reply(200, lightsWorld.effects()),
   discoverLights: () =>
     reply(200, [

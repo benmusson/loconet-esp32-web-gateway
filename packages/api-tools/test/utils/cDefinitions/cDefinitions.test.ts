@@ -20,6 +20,10 @@ describe('cDefinitions', () => {
     expect(lines).toContain('    .defaults = &api_point_default,')
     expect(lines).toContain('bool api_point_from_json_lenient(')
   })
+  it('zeroes defaults that are all null', () => {
+    const lines = structDefinitions({ ...point, defaults: { x: null } })
+    expect(lines).toContain('const ApiPoint api_point_default = {0};')
+  })
   it('encodes a union by its tag', () => {
     const union: CUnion = {
       kind: 'union',

@@ -30,12 +30,17 @@ static void a_full_village_comes_back_the_same(void) {
         config.buildings[i].lights.first_led = (uint16_t)(i * 7);
     }
     config.buildings[3].mirror = true;
+    config.buildings[5].lights.schedule = (ApiVillageSchedule){.has_off = true, .off = "21:00"};
     char *const text = village_saved_print(&config);
-    TEST_ASSERT(strstr(text, "\"version\":1") != NULL && strlen(text) < 16000);
+    TEST_ASSERT(strstr(text, "\"version\":2") != NULL && strlen(text) < 16000);
     TEST_ASSERT(village_saved_parse(text, &read, &error));
     free(text);
     TEST_ASSERT(read.buildings_count == VILLAGE_BUILDING_LIMIT && read.buildings[3].mirror);
     TEST_ASSERT(read.buildings[6].style == API_VILLAGE_STYLE_CHURCH && read.buildings[6].x == 6);
+    TEST_ASSERT(
+        read.buildings[5].lights.schedule.has_off && strcmp(read.buildings[5].lights.schedule.off, "21:00") == 0
+    );
+    TEST_ASSERT(!read.buildings[5].lights.schedule.has_on);
     TEST_ASSERT(read.buildings[31].has_lights && read.buildings[31].lights.first_led == 217);
     TEST_ASSERT(!read.buildings[32].has_lights && strcmp(read.buildings[40].name, "Fezziwig's Warehouse") == 0);
 }
@@ -50,10 +55,11 @@ static void missing_values_take_the_defaults(void) {
     TEST_ASSERT(read.buildings_count == 1 && read.buildings[0].name[0] == '\0' && !read.buildings[0].mirror);
     TEST_ASSERT(read.buildings[0].has_lights && read.buildings[0].lights.led_count == 7);
     TEST_ASSERT(strcmp(read.buildings[0].lights.look.effect, "Candle Multi") == 0);
+    TEST_ASSERT(!read.buildings[0].lights.schedule.has_on && !read.buildings[0].lights.schedule.has_off);
 }
 
 static void unknown_or_broken_layouts_are_refused(void) {
-    TEST_ASSERT(!village_saved_parse("{\"version\":2}", &read, &error) && strstr(error.message, "version 2") != NULL);
+    TEST_ASSERT(!village_saved_parse("{\"version\":3}", &read, &error) && strstr(error.message, "version 3") != NULL);
     TEST_ASSERT(!village_saved_parse("[1]", &read, &error) && !village_saved_parse("{", &read, &error));
     TEST_ASSERT(!village_saved_parse(
         "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":1,\"y\":90},{\"id\":1,\"style\":\"shop\",\"x\":2,\"y\":90}]"

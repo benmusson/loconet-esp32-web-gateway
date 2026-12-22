@@ -6,7 +6,10 @@ import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
 import lightsRules, { type LightsErrors } from '../lightsRules'
 
 function trimmed(config: LightsConfig): LightsConfig {
-  return { wled: { ...config.wled, address: config.wled.address.trim() } }
+  return {
+    ...config,
+    wled: { ...config.wled, address: config.wled.address.trim() },
+  }
 }
 
 /**

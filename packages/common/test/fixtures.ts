@@ -120,6 +120,7 @@ export function lights(overrides: Partial<LightsStatus> = {}): LightsStatus {
       { building: 4, on: false },
     ],
     board: { version: '0.14.0', led_count: 224, segment_limit: 32 },
+    sky: { moment: null, sunset: '16:32', dusk: '16:12', cloud_cover: null },
     ...overrides,
   }
 }

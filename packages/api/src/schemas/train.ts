@@ -2,7 +2,7 @@
 import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
-import { Direction, Milliseconds } from './common'
+import { ClockTime, Direction, Milliseconds } from './common'
 import { FunctionChanges, LocoAddress, ThrottleSpeed } from './throttle'
 
 export const TRAIN_ZONE_LIMIT = 8
@@ -12,13 +12,6 @@ export const TRAIN_EXTRA_LAPS_LIMIT = 3
 
 export const TRAIN_MESSAGE_LENGTH = 95
 export const TRAIN_DAYS = 7
-
-const ClockTime = Type.String({
-  minLength: 5,
-  maxLength: 5,
-  pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$',
-  description: 'Local time as HH:MM.',
-})
 
 const percent = (description: string, value: number) =>
   Type.Integer({ minimum: 0, maximum: 100, description, default: value })

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e7147d40daf10da36392e7fb2355ff1fe566bef49192fd6ebe59123512f1794e */
+/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -116,6 +116,10 @@ esp_err_t api_switch_building_ok(httpd_req_t *req, const ApiLightsStatus *body);
 esp_err_t api_find_building(httpd_req_t *req, uint16_t building);
 esp_err_t api_find_building_accepted(httpd_req_t *req, const ApiLightsStatus *body);
 
+/** @brief POST /api/lights/party/{building}: Start a house party in one building. */
+esp_err_t api_start_house_party(httpd_req_t *req, uint16_t building);
+esp_err_t api_start_house_party_accepted(httpd_req_t *req, const ApiLightsStatus *body);
+
 /** @brief GET /api/lights/effects: The effects the board has, by name. */
 esp_err_t api_list_lights_effects(httpd_req_t *req);
 esp_err_t api_list_lights_effects_ok(httpd_req_t *req, const ApiLightsEffectList *body);
@@ -124,11 +128,11 @@ esp_err_t api_list_lights_effects_ok(httpd_req_t *req, const ApiLightsEffectList
 esp_err_t api_discover_lights(httpd_req_t *req);
 esp_err_t api_discover_lights_ok(httpd_req_t *req, const ApiLightsControllerList *body);
 
-/** @brief GET /api/lights/settings: The lights board. */
+/** @brief GET /api/lights/settings: The lights board, the village’s location and the moments. */
 esp_err_t api_get_lights_settings(httpd_req_t *req);
 esp_err_t api_get_lights_settings_ok(httpd_req_t *req, const ApiLightsSettings *body);
 
-/** @brief PUT /api/lights/settings: Save the lights board. */
+/** @brief PUT /api/lights/settings: Save the lights board, the village’s location and the moments. */
 esp_err_t api_set_lights_settings(httpd_req_t *req, const ApiLightsConfig *body);
 esp_err_t api_set_lights_settings_ok(httpd_req_t *req, const ApiLightsSettings *body);
 

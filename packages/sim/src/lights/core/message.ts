@@ -14,7 +14,7 @@ import {
   TRANSITION,
 } from './types.ts'
 
-const PREFIX = `{"on":true,"tt":${TRANSITION},"seg":[`
+const prefix = (fade: number) => `{"on":true,"tt":${fade},"seg":[`
 const SUFFIX = ']}'
 const FLASH_COLOR = [255, 255, 255, 255]
 const FLASH_BRIGHTNESS = 255
@@ -49,7 +49,7 @@ function houseLook(lights: Lights, id: number, finding: boolean): LookParts {
   return {
     brightness: house.brightness,
     color: house.color,
-    effect: effectId(lights.effects, house.effect),
+    effect: lights.partyEffect[id] ?? effectId(lights.effects, house.effect),
     speed: SPEED,
   }
 }
@@ -68,25 +68,35 @@ function segmentItem(lights: Lights, id: number, flags: number): string {
   ].join('')
 }
 
-function sendOrder(lights: Lights): number[] {
+function sendOrder(lights: Lights, fade: number): number[] {
   const ids = lights.pending.map((_, id) => id)
   const setUp = ids.filter(
-    (id) => lights.pending[id] && !(lights.pending[id] & CLEAR)
+    (id) =>
+      lights.pending[id] &&
+      !(lights.pending[id] & CLEAR) &&
+      (lights.fade[id] ?? TRANSITION) === fade
   )
   const cleared = ids.filter((id) => lights.pending[id] & CLEAR).reverse()
   return [...setUp, ...cleared]
 }
 
+function firstFade(lights: Lights): number {
+  const id = lights.pending.findIndex((flags) => flags && !(flags & CLEAR))
+  return id < 0 ? TRANSITION : (lights.fade[id] ?? TRANSITION)
+}
+
 /**
  * The next message for the board, holding as many waiting changes as fit in MESSAGE_LIMIT bytes,
- * in order: houses by segment, then unused segments from the last down. The changes it holds are
+ * in order: houses by segment with the first one's fade, then unused segments from the last down. The changes it holds are
  * no longer waiting. Null when nothing waits.
  * @param lights The lights.
  */
 export function nextMessage(lights: Lights): string | null {
+  const fade = firstFade(lights)
+  const start = prefix(fade)
   const items: string[] = []
-  let length = PREFIX.length + SUFFIX.length
-  for (const id of sendOrder(lights)) {
+  let length = start.length + SUFFIX.length
+  for (const id of sendOrder(lights, fade)) {
     const item = segmentItem(lights, id, lights.pending[id])
     const added = item.length + (items.length > 0 ? 1 : 0)
     if (length + added > MESSAGE_LIMIT) break
@@ -94,5 +104,5 @@ export function nextMessage(lights: Lights): string | null {
     length += added
     lights.pending[id] = 0
   }
-  return items.length === 0 ? null : `${PREFIX}${items.join(',')}${SUFFIX}`
+  return items.length === 0 ? null : `${start}${items.join(',')}${SUFFIX}`
 }

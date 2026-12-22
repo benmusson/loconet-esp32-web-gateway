@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "device.h"
+#include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "gateway.h"
@@ -45,7 +46,12 @@ void gateway_lights_status(ApiLightsStatus *const out) {
 void gateway_lights_settings(ApiLightsSettings *const out) {
     const Lights *const lights = gateway_lights_lock();
     out->saved = gateway_lights.saved;
-    out->config = (ApiLightsConfig){.wled = lights->config.wled};
+    out->config = (ApiLightsConfig){
+        .wled = lights->config.wled,
+        .has_location = lights->config.has_location,
+        .location = lights->config.location,
+        .moments = lights->config.moments,
+    };
     gateway_lights_unlock();
 }
 
@@ -57,22 +63,28 @@ static const char *gateway_lights_check(const LightsConfig *const config) {
     return lights_config_problem(config, connected ? &board : NULL);
 }
 
-static void gateway_lights_current_houses(LightsConfig *const out, const ApiLightsWled *const wled) {
+static void gateway_lights_current_houses(LightsConfig *const out, const ApiLightsConfig *const settings) {
     *out = gateway_lights_lock()->config;
     gateway_lights_unlock();
-    out->wled = *wled;
+    out->wled = settings->wled;
+    out->has_location = settings->has_location;
+    out->location = settings->location;
+    out->moments = settings->moments;
 }
 
 static const char *gateway_lights_current_board(LightsConfig *const out, const ApiVillageConfig *const village) {
-    const ApiLightsConfig settings = {.wled = gateway_lights_lock()->config.wled};
-    gateway_lights_unlock();
-    return lights_config_compose(&settings, village, out);
+    ApiLightsSettings *const settings = malloc(sizeof(ApiLightsSettings));
+    if (!settings) return "Out of memory";
+    gateway_lights_settings(settings);
+    const char *const problem = lights_config_compose(&settings->config, village, out);
+    free(settings);
+    return problem;
 }
 
 const char *gateway_lights_problem(const ApiLightsConfig *const settings) {
     LightsConfig *const config = malloc(sizeof(LightsConfig));
     if (!config) return "Out of memory";
-    gateway_lights_current_houses(config, &settings->wled);
+    gateway_lights_current_houses(config, settings);
     const char *const problem = gateway_lights_check(config);
     free(config);
     return problem;
@@ -98,7 +110,7 @@ esp_err_t gateway_lights_configure(const ApiLightsConfig *const settings) {
     if (!config) return ESP_ERR_NO_MEM;
     const esp_err_t saved = lights_store_save(settings);
     if (saved == ESP_OK) {
-        gateway_lights_current_houses(config, &settings->wled);
+        gateway_lights_current_houses(config, settings);
         gateway_lights.saved = true;
         gateway_lights_use(config);
     }
@@ -131,11 +143,20 @@ bool gateway_lights_switch_house(const uint16_t building, const bool on, ApiLigh
     return switched;
 }
 
-LightsFindResult gateway_lights_find(const uint16_t building, ApiLightsStatus *const out) {
+LightsHouseResult gateway_lights_find(const uint16_t building, ApiLightsStatus *const out) {
     Lights *const lights = gateway_lights_lock();
-    const LightsFindResult result = lights_find(lights, building, device_uptime_ms());
+    const LightsHouseResult result = lights_find(lights, building, device_uptime_ms());
     lights_status(lights, out);
     gateway_lights_unlock();
+    return result;
+}
+
+LightsHouseResult gateway_lights_party(const uint16_t building, ApiLightsStatus *const out) {
+    Lights *const lights = gateway_lights_lock();
+    const LightsHouseResult result = lights_party(lights, building, device_uptime_ms());
+    lights_status(lights, out);
+    gateway_lights_unlock();
+    if (result == LIGHTS_HOUSE_STARTED) gateway_lights_publish();
     return result;
 }
 
@@ -155,7 +176,7 @@ esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
     if (ready) {
         gateway_lights.saved = lights_store_load(settings);
         if (lights_config_compose(settings, village, config)) config->houses_count = 0;
-        lights_init(&gateway_lights.lights, config);
+        lights_init(&gateway_lights.lights, config, esp_random());
     }
     free(settings);
     free(config);

@@ -2,6 +2,9 @@
 
 import type { LightsBoard, LightsStatus } from '@loconet-web-gateway/api'
 
+import { createMoments } from './moments.ts'
+import { lightsSky } from './tick.ts'
+
 import {
   BOUNDS,
   CLEAR,
@@ -11,7 +14,9 @@ import {
   type LightsSetup,
   LOOK,
   ON,
+  TRANSITION,
 } from './types.ts'
+import { switchedByHand } from './visits.ts'
 
 const segmentLimit = (lights: Lights) =>
   lights.board?.segment_limit ?? DEFAULT_SEGMENT_LIMIT
@@ -21,17 +26,33 @@ function setUp(lights: Lights): void {
   lights.pending = Array.from({ length: segmentLimit(lights) }, (_, id) =>
     id < count ? BOUNDS | ON | LOOK : CLEAR
   )
+  lights.fade = lights.pending.map(() => TRANSITION)
 }
 
-function mark(lights: Lights, id: number, flags: number): void {
-  if (lights.connected) lights.pending[id] |= flags
+/**
+ * Mark what a segment has to send, with its fade. Nothing while disconnected.
+ * @param lights The lights.
+ * @param id The segment.
+ * @param flags What to send.
+ * @param fade In tenths of a second.
+ */
+export function mark(
+  lights: Lights,
+  id: number,
+  flags: number,
+  fade = TRANSITION
+): void {
+  if (!lights.connected) return
+  lights.pending[id] |= flags
+  lights.fade[id] = fade
 }
 
 /**
  * The lights with a configuration, the village and every house on, and the board not connected.
  * @param config The settings.
+ * @param seed The moments' random seed.
  */
-export function createLights(config: LightsSetup): Lights {
+export function createLights(config: LightsSetup, seed = 1): Lights {
   return {
     config,
     villageOn: true,
@@ -40,7 +61,18 @@ export function createLights(config: LightsSetup): Lights {
     board: null,
     effects: [],
     pending: [],
+    fade: [],
     findUntil: config.houses.map(() => null),
+    partyEffect: config.houses.map(() => null),
+    moments: createMoments(seed),
+    clock: {
+      nowMs: 0,
+      known: false,
+      day: 0,
+      minute: 0,
+      sunset: null,
+      cloudCover: null,
+    },
   }
 }
 
@@ -88,15 +120,19 @@ export const houseIndex = (lights: Lights, building: number) =>
  */
 export function configureLights(lights: Lights, config: LightsSetup): void {
   const before = new Map(
-    lights.config.houses.map(({ building }, index) => [
-      building,
-      lights.housesOn[index] ?? true,
-    ])
+    lights.config.houses.map(({ building }, index) => [building, index])
+  )
+  const was = (building: number) => before.get(building) ?? -1
+  lights.housesOn = config.houses.map(
+    ({ building }) => lights.housesOn[was(building)] ?? true
+  )
+  lights.partyEffect = config.houses.map(
+    ({ building }) => lights.partyEffect[was(building)] ?? null
+  )
+  lights.moments.visits = config.houses.map(
+    ({ building }) => lights.moments.visits[was(building)]
   )
   lights.config = config
-  lights.housesOn = config.houses.map(
-    ({ building }) => before.get(building) ?? true
-  )
   lights.findUntil = config.houses.map(() => null)
   if (lights.connected) setUp(lights)
 }
@@ -119,7 +155,9 @@ export function switchVillage(lights: Lights, on: boolean): void {
  */
 export function switchHouse(lights: Lights, index: number, on: boolean): void {
   lights.housesOn[index] = on
-  mark(lights, index, ON)
+  const partied = switchedByHand(lights.moments, index)
+  if (partied) lights.partyEffect[index] = null
+  mark(lights, index, partied ? ON | LOOK : ON)
 }
 
 /**
@@ -166,4 +204,5 @@ export const lightsStatus = (lights: Lights): LightsStatus => ({
     on: lights.housesOn[index] ?? true,
   })),
   board: lights.connected ? lights.board : null,
+  sky: lightsSky(lights),
 })

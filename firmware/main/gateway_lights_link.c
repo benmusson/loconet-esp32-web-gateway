@@ -10,10 +10,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gateway_lights_private.h"
+#include "lights_clock.h"
 #include "lights_fetch.h"
 #include "lights_socket.h"
+#include "lights_weather.h"
 
-#define LINK_TASK_STACK_SIZE 4096
+#define LINK_TASK_STACK_SIZE 5120
 #define LINK_TASK_PRIORITY 2
 #define LINK_FIRST_RETRY_MS 1000
 #define LINK_LAST_RETRY_MS 30000
@@ -115,7 +117,39 @@ static bool link_send(const int64_t now_ms) {
     return false;
 }
 
+typedef struct LinkPlace {
+    bool known;
+    ApiLightsLocation location;
+} LinkPlace;
+
+static LinkPlace link_place(void) {
+    const Lights *const lights = gateway_lights_lock();
+    const LinkPlace place = {.known = lights->config.has_location, .location = lights->config.location};
+    gateway_lights_unlock();
+    return place;
+}
+
+static void link_moments(void) {
+    const LinkPlace place = link_place();
+    LightsMomentsClock clock;
+    lights_clock_read(place.known ? &place.location : NULL, &clock);
+    Lights *const lights = gateway_lights_lock();
+    const LightsWeatherAsk ask = {
+        .wanted = lights->config.moments.dusk.weather && place.known && clock.known,
+        .location = place.location,
+        .day = clock.day,
+        .minute = clock.minute,
+        .dusk = lights_moments_dusk(&lights->config, &clock),
+    };
+    clock.cloud_cover = ask.wanted ? lights_weather_cloud(clock.day) : LIGHTS_MOMENTS_NO_CLOUD;
+    const bool changed = lights_tick_moments(lights, &clock);
+    gateway_lights_unlock();
+    if (changed) gateway_lights_publish();
+    lights_weather_consider(&ask);
+}
+
 static void link_step(void) {
+    link_moments();
     const int64_t now_ms = device_uptime_ms();
     const LightsTarget target = link_target();
     const bool open = lights_socket_is_open(&lights_link.socket);

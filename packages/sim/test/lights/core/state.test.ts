@@ -22,6 +22,7 @@ describe('lights state', () => {
       on: true,
       houses: [{ building: 1, on: true }],
       board: null,
+      sky: { moment: null, sunset: null, dusk: null, cloud_cover: null },
     })
   })
 

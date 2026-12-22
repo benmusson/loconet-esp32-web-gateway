@@ -28,6 +28,13 @@ export const SpeedSteps = Type.Union(
 )
 export type SpeedSteps = Static<typeof SpeedSteps>
 
+export const ClockTime = Type.String({
+  minLength: 5,
+  maxLength: 5,
+  pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$',
+  description: 'Local time as HH:MM.',
+})
+
 export const Milliseconds = Type.Integer({
   minimum: 0,
   description: 'Milliseconds since the gateway started.',

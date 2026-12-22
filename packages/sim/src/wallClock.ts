@@ -4,6 +4,7 @@ import type { ClockSource, TimeSettings } from '@loconet-web-gateway/api'
 import { TimeSettings as TimeSettingsSchema } from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
 
+import { systemTime } from './clock.ts'
 import { hasFlag } from './options.ts'
 
 /** The gateway's wall clock: set by a network time server or by hand, or not yet. */
@@ -46,4 +47,4 @@ export function createWallClock(
 }
 
 /** The simulated gateway's clock, offline with `--offline` as on its own access point. */
-export const wallClock = createWallClock(!hasFlag('offline'))
+export const wallClock = createWallClock(!hasFlag('offline'), systemTime)
