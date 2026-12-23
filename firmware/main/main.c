@@ -20,6 +20,8 @@
 
 static const char *TAG = "main";
 
+static bool main_web_started;
+
 static const WifiManagerConfig main_wifi_config = {
     .access_point_prefix = "LocoNet-GW-",
     .default_hostname = "loconet-gw",
@@ -36,17 +38,18 @@ static esp_err_t main_init_nvs(void) {
 
 static esp_err_t main_start_web(void) {
     httpd_handle_t server;
-    esp_err_t result = web_server_start(&server);
+    esp_err_t result = web_server_start(&server, API_ROUTE_COUNT);
     if (result == ESP_OK) result = web_server_register(server, api_routes, api_routes_count);
     if (result == ESP_OK) result = web_server_register_assets(server, web_server_assets, web_server_asset_count);
     if (result == ESP_OK) result = events_start(server);
     return result;
 }
 
-static bool main_network_healthy(void) {
+static bool main_healthy(void) {
     WifiManagerStatus status;
     wifi_manager_status(&status);
-    return status.station_connected || (!status.station_configured && status.access_point_active);
+    const bool reachable = status.station_connected || (!status.station_configured && status.access_point_active);
+    return main_web_started && reachable;
 }
 
 void app_main(void) {
@@ -62,7 +65,8 @@ void app_main(void) {
     const esp_err_t web = main_start_web();
     if (gateway != ESP_OK) ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
     if (village != ESP_OK) ESP_LOGE(TAG, "The village and its lights failed to start: %s", esp_err_to_name(village));
-    if (web != ESP_OK) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
+    main_web_started = web == ESP_OK;
+    if (!main_web_started) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
     ESP_ERROR_CHECK(leds_start(gateway != ESP_OK || web != ESP_OK));
-    ota_update_confirm_when_healthy(main_network_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
+    ota_update_confirm_when_healthy(main_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
 }

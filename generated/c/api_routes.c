@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e357d4c107275c52b06c93bb8f6d2ee4024e0aec1e0a222d6a05cf85eb0df36f */
+/* Input sha256: 1edd3361952192c3bf0cc8f51102f6ac35354ba97c54cb976e63088bfd7d82b8 */
 
 #include "api_routes.h"
 
@@ -437,3 +437,5 @@ const httpd_uri_t api_routes[] = {
 };
 
 const size_t api_routes_count = sizeof(api_routes) / sizeof(api_routes[0]);
+
+_Static_assert(sizeof(api_routes) / sizeof(api_routes[0]) == API_ROUTE_COUNT, "API_ROUTE_COUNT is stale");

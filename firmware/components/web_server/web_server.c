@@ -5,12 +5,14 @@
 #include "perf_counters.h"
 #include "web_server.h"
 
+#include "esp_log.h"
 #include "lwip/sockets.h"
 #include "sdkconfig.h"
 #include "web_server_sessions.h"
 
 #define WEB_SERVER_RESERVED_SOCKETS 7
-#define WEB_SERVER_MAX_ROUTES 48
+
+static const char *TAG = "web_server";
 
 typedef esp_err_t (*WebServerHandler)(httpd_req_t *req);
 
@@ -63,12 +65,12 @@ static esp_err_t web_server_send_without_delay(const httpd_handle_t server, cons
     return ESP_OK;
 }
 
-esp_err_t web_server_start(httpd_handle_t *const out) {
+esp_err_t web_server_start(httpd_handle_t *const out, const size_t routes) {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.lru_purge_enable = true;
     config.max_open_sockets = CONFIG_LWIP_MAX_SOCKETS - WEB_SERVER_RESERVED_SOCKETS;
-    config.max_uri_handlers = WEB_SERVER_MAX_ROUTES;
+    config.max_uri_handlers = routes + WEB_SERVER_OWN_HANDLERS;
     config.stack_size = WEB_SERVER_STACK_SIZE;
     config.open_fn = web_server_send_without_delay;
     const esp_err_t started = httpd_start(out, &config);
@@ -91,7 +93,10 @@ static esp_err_t web_server_register_one(const httpd_handle_t server, const http
 esp_err_t web_server_register(const httpd_handle_t server, const httpd_uri_t *const routes, const size_t count) {
     for (size_t i = 0; i < count; i++) {
         const esp_err_t result = web_server_register_one(server, &routes[i]);
-        if (result != ESP_OK) return result;
+        if (result != ESP_OK) {
+            ESP_LOGE(TAG, "Couldn't register %s: %s", routes[i].uri, esp_err_to_name(result));
+            return result;
+        }
     }
     return ESP_OK;
 }

@@ -52,6 +52,8 @@ describe('toCRoutes', () => {
   it('includes the types and counts the route table', () => {
     expect(header).toContain('#include "api_types.h"')
     expect(header).toContain('extern const size_t api_routes_count;')
+    expect(header).toMatch(/#define API_ROUTE_COUNT \d+/)
+    expect(source).toContain('== API_ROUTE_COUNT, "API_ROUTE_COUNT is stale");')
     expect(source.startsWith(`${start[0]}\n\n#include "api_routes.h"`)).toBe(
       true
     )

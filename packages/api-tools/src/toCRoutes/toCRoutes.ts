@@ -130,6 +130,9 @@ function header(routes: CRoute[], start: string[]): string {
     '#include "esp_http_server.h"',
     '',
     ...routes.flatMap(routeDeclarations),
+    '/** @brief How many routes api_routes holds, each one URI handler of the server. */',
+    `#define API_ROUTE_COUNT ${routes.length}`,
+    '',
     'extern const httpd_uri_t api_routes[];',
     'extern const size_t api_routes_count;',
     '',
@@ -154,6 +157,8 @@ function source(routes: CRoute[], start: string[]): string {
     '};',
     '',
     'const size_t api_routes_count = sizeof(api_routes) / sizeof(api_routes[0]);',
+    '',
+    '_Static_assert(sizeof(api_routes) / sizeof(api_routes[0]) == API_ROUTE_COUNT, "API_ROUTE_COUNT is stale");',
     '',
   ].join('\n')
 }

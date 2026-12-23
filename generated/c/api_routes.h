@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e357d4c107275c52b06c93bb8f6d2ee4024e0aec1e0a222d6a05cf85eb0df36f */
+/* Input sha256: 1edd3361952192c3bf0cc8f51102f6ac35354ba97c54cb976e63088bfd7d82b8 */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -196,6 +196,9 @@ esp_err_t api_get_crash_dump(httpd_req_t *req);
 /** @brief DELETE /api/system/crash-dump: Delete the crash dump. */
 esp_err_t api_delete_crash_dump(httpd_req_t *req);
 esp_err_t api_delete_crash_dump_no_content(httpd_req_t *req);
+
+/** @brief How many routes api_routes holds, each one URI handler of the server. */
+#define API_ROUTE_COUNT 47
 
 extern const httpd_uri_t api_routes[];
 extern const size_t api_routes_count;
