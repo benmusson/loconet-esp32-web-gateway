@@ -16,6 +16,7 @@
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "gateway_lights.h"
 #include "gateway_train.h"
 #include "loconet_esp32.h"
 #include "network_time.h"
@@ -233,6 +234,7 @@ static void gateway_tick(const int64_t now_ms) {
     gateway_tick_pulses(state, now_ms);
     gateway_tick_scan(state, now_ms);
     gateway_train_tick(state, now_ms);
+    gateway_lights_tick(now_ms);
     ThrottleOutbox outbox = {.count = 0};
     const ThrottleChanges throttles = throttle_table_tick(&state->throttles, now_ms, &outbox);
     gateway_send_outbox(&outbox);

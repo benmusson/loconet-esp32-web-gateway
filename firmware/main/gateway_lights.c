@@ -10,13 +10,17 @@
 #include "freertos/semphr.h"
 #include "gateway.h"
 #include "gateway_lights_private.h"
+#include "lights_clock.h"
 #include "lights_settings.h"
+#include "outbound_http.h"
+#include "outbound_weather.h"
 #include "perf_counters.h"
 
 typedef struct GatewayLights {
     Lights lights;
     LightsConfig work;
     ApiEvent event;
+    int64_t next_tick_ms;
     SemaphoreHandle_t lock;
 } GatewayLights;
 
@@ -38,6 +42,35 @@ void gateway_lights_publish(void) {
     lights_status(lights, &gateway_lights.event.as.lights.lights);
     gateway_emit(&gateway_lights.event);
     gateway_lights_unlock();
+}
+
+typedef struct GatewayLightsPlace {
+    bool known;
+    ApiLightsLocation location;
+} GatewayLightsPlace;
+
+static GatewayLightsPlace gateway_lights_place(void) {
+    const Lights *const lights = gateway_lights_lock();
+    const GatewayLightsPlace place = {
+        .known = lights->config.settings.has_location,
+        .location = lights->config.settings.location,
+    };
+    gateway_lights_unlock();
+    return place;
+}
+
+void gateway_lights_tick(const int64_t now_ms) {
+    if (now_ms < gateway_lights.next_tick_ms) return;
+    gateway_lights.next_tick_ms = now_ms + LIGHTS_TICK_MS;
+    const GatewayLightsPlace place = gateway_lights_place();
+    LightsMomentsClock clock;
+    lights_clock_read(place.known ? &place.location : NULL, &clock);
+    Lights *const lights = gateway_lights_lock();
+    const bool changed = lights_tick_schedule(lights, &clock, outbound_weather_room);
+    const bool due = lights_due(lights, now_ms) || lights->weather.asked;
+    gateway_lights_unlock();
+    if (changed) gateway_lights_publish();
+    if (due) outbound_http_wake();
 }
 
 void gateway_lights_status(ApiLightsStatus *const out) {
@@ -173,5 +206,5 @@ esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
         gateway_lights.work.houses_count = 0;
     }
     lights_init(&gateway_lights.lights, &gateway_lights.work, esp_random());
-    return gateway_lights_net_start();
+    return outbound_http_start();
 }

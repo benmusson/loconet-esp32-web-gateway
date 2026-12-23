@@ -44,6 +44,7 @@ void lights_init(Lights *const lights, const LightsConfig *const config, const u
     for (uint8_t i = 0; i < LIGHTS_HOUSE_LIMIT; i++) lights->house_on[i] = true;
     lights_stop_parties(lights);
     lights_moments_init(&lights->moments, seed);
+    lights_weather_init(&lights->weather);
 }
 
 int lights_house_index(const LightsConfig *const config, const uint16_t building) {

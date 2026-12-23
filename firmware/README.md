@@ -68,11 +68,12 @@ and saving settings always puts them to use. ESP-IDF still allocates for Wi-Fi, 
 | Request bodies, replies, the performance reading, firmware upload and crash dump chunks, the event stream's first snapshot | One 11 KB scratch area, emptied at the start of each request | The web server's task, which handles one request at a time and also runs the queued broadcasts |
 | Streamed responses | One codec writer | The web server's task |
 | Events from LocoNet, the train and the throttles | One event | The gateway lock |
+| The lights' schedule: the moments and when to read the weather | Part of the lights, run from the gateway task's tick | The lights lock, taken inside the gateway lock |
 | Lights events, and the lights settings being checked or applied | One event and one working copy of the lights | The lights lock |
 | Status events | One event | The `esp_timer` task |
 | Messages waiting to go out on `/api/events` | Three 2 KB slots and a writer | The broadcast lock |
 | Reading and saving settings | One 2 KB part buffer and a writer | Boot, then the web server's task, which makes every save |
-| Replies from the WLED board and the weather service | One 4 KB buffer; the effects go straight into the lights | The `lights_net` task, which keeps the link to the board and reads the weather up to twice a day, waiting at most 2 s at a step |
+| Replies from the WLED board and the weather service | One 4 KB buffer; the effects go straight into the lights | The `outbound_http` task, which keeps the link to the board, sends what the schedule marks pending and makes the readings it asks for, waiting at most 2 s at a step |
 
 When all three broadcast slots are waiting, or an event is too long for one, the event is dropped and counted, and the
 web server closes every event stream once the next slot has gone out. Each client reconnects and starts again from a

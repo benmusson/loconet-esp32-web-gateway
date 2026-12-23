@@ -10,7 +10,7 @@
 
 const TaskInfo task_table[TASK_COUNT] = {
     [TASK_GATEWAY] = {.name = "gateway", .stack = 7168},
-    [TASK_LIGHTS_NET] = {.name = "lights_net", .stack = 5120},
+    [TASK_OUTBOUND_HTTP] = {.name = "outbound_http", .stack = 5120},
     [TASK_LEDS] = {.name = "leds", .stack = 3072},
     [TASK_HTTPD] = {.name = "httpd", .stack = WEB_SERVER_STACK_SIZE},
     [TASK_OTA_HEALTH] = {.name = OTA_UPDATE_HEALTH_TASK_NAME, .stack = OTA_UPDATE_HEALTH_STACK_SIZE},

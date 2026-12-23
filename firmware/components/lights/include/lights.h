@@ -11,6 +11,7 @@
 #include "lights_config.h"
 #include "lights_effects.h"
 #include "lights_moments.h"
+#include "lights_weather.h"
 
 #define LIGHTS_MESSAGE_LIMIT 1428
 #define LIGHTS_TICK_MS 100
@@ -50,6 +51,7 @@ typedef struct Lights {
     LightsEffects effects;
     LightsMoments moments;
     LightsMomentsClock clock;
+    LightsWeather weather;
 } Lights;
 
 void lights_default_config(LightsConfig *out);
@@ -93,6 +95,16 @@ LightsHouseResult lights_party(Lights *lights, uint16_t building, int64_t now_ms
 
 /** @brief Run the moments for @p clock. True when a house changed or the status's sky did. */
 bool lights_tick_moments(Lights *lights, const LightsMomentsClock *clock);
+
+/**
+ * @brief One tick of the lights' schedule: the moments with today's cloud cover filled into @p clock, then the weather
+ *        schedule, which may leave a request when @p room says there is room to read it. Only decides and marks
+ *        what is pending; returns whether the status changed.
+ */
+bool lights_tick_schedule(Lights *lights, LightsMomentsClock *clock, LightsWeatherRoom room);
+
+/** @brief Whether the connected board has something to be sent now: a pending segment, or a find that has run out. */
+bool lights_due(const Lights *lights, int64_t now_ms);
 
 /**
  * @brief The next message for the board's WebSocket, with as much of what is pending as fits in LIGHTS_MESSAGE_LIMIT

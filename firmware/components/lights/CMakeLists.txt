@@ -9,6 +9,8 @@ idf_component_register(
         "lights_tick.c"
         "lights_moments.c"
         "lights_moments_visits.c"
+        "lights_weather.c"
+        "lights_schedule.c"
         "lights_sun.c"
         "lights_ws.c"
         "lights_ws_reader.c"

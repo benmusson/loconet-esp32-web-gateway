@@ -39,6 +39,13 @@ LightsHouseResult gateway_lights_find(uint16_t building, ApiLightsStatus *out);
 /** @brief Start a party in building @p building now. */
 LightsHouseResult gateway_lights_party(uint16_t building, ApiLightsStatus *out);
 
+/**
+ * @brief The lights' schedule, run from the gateway task's tick every LIGHTS_TICK_MS: the moments and the weather
+ *        schedule. It only decides and marks what is pending, then wakes the outgoing network task when there is
+ *        something to send or a reading to make. Takes the lights lock inside the gateway lock.
+ */
+void gateway_lights_tick(int64_t now_ms);
+
 /** @brief Copy the board's effects into @p out. */
 void gateway_lights_effects(LightsEffects *out);
 
