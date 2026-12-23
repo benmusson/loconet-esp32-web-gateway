@@ -183,6 +183,13 @@ esp_err_t gateway_lights_link_start(void) {
     lights_link.socket.fd = -1;
     lights_link.socket.random = esp_random;
     lights_link.backoff_ms = LINK_FIRST_RETRY_MS;
-    const BaseType_t created = xTaskCreate(link_task, "lights", TASK_STACK_LIGHTS, NULL, LINK_TASK_PRIORITY, NULL);
+    const BaseType_t created = xTaskCreate(
+        link_task,
+        task_table[TASK_LIGHTS].name,
+        task_table[TASK_LIGHTS].stack,
+        NULL,
+        LINK_TASK_PRIORITY,
+        NULL
+    );
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

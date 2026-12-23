@@ -117,8 +117,14 @@ static bool weather_start(const LightsWeatherAsk *const ask) {
         .hour = ask->dusk / WEATHER_MINUTES_PER_HOUR,
     };
     weather.reading = true;
-    const BaseType_t created =
-        xTaskCreate(weather_task, "weather", TASK_STACK_WEATHER, &weather.read, WEATHER_TASK_PRIORITY, NULL);
+    const BaseType_t created = xTaskCreate(
+        weather_task,
+        task_table[TASK_WEATHER].name,
+        task_table[TASK_WEATHER].stack,
+        &weather.read,
+        WEATHER_TASK_PRIORITY,
+        NULL
+    );
     if (created != pdPASS) weather.reading = false;
     return created == pdPASS;
 }

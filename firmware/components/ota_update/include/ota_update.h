@@ -19,6 +19,9 @@
 /** @brief The stack of the task that waits for new firmware to prove healthy. */
 #define OTA_UPDATE_HEALTH_STACK_SIZE 3072
 
+/** @brief The name of that task. */
+#define OTA_UPDATE_HEALTH_TASK_NAME "ota_health"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

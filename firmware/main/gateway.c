@@ -306,8 +306,14 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     perf_free(train);
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;
-    const BaseType_t created =
-        xTaskCreate(gateway_task, "gateway", TASK_STACK_GATEWAY, NULL, GATEWAY_TASK_PRIORITY, NULL);
+    const BaseType_t created = xTaskCreate(
+        gateway_task,
+        task_table[TASK_GATEWAY].name,
+        task_table[TASK_GATEWAY].stack,
+        NULL,
+        GATEWAY_TASK_PRIORITY,
+        NULL
+    );
     ESP_LOGI(TAG, "LocoNet started, throttle ID %u", gateway.state.throttles.throttle_id);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

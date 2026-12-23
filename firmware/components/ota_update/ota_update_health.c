@@ -92,7 +92,7 @@ void ota_update_confirm_when_healthy(
     ESP_LOGW(TAG, "Running new firmware from %s; it rolls back unless healthy", ota_update_partition());
     xTaskCreate(
         ota_update_health_task,
-        "ota_health",
+        OTA_UPDATE_HEALTH_TASK_NAME,
         OTA_UPDATE_HEALTH_STACK_SIZE,
         NULL,
         OTA_UPDATE_HEALTH_PRIORITY,

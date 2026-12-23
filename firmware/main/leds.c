@@ -123,6 +123,7 @@ esp_err_t leds_start(const bool fault) {
     };
     const esp_err_t configured = gpio_config(&config);
     if (configured != ESP_OK) return configured;
-    const BaseType_t created = xTaskCreate(leds_task, "leds", TASK_STACK_LEDS, NULL, LEDS_TASK_PRIORITY, NULL);
+    const BaseType_t created =
+        xTaskCreate(leds_task, task_table[TASK_LEDS].name, task_table[TASK_LEDS].stack, NULL, LEDS_TASK_PRIORITY, NULL);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
