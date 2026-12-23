@@ -98,7 +98,7 @@ void *web_server_scratch(size_t size);
 
 /** @brief How many messages one broadcast slot holds, and how many slots wait for the server's task at once. */
 #define WEB_SERVER_BROADCAST_SIZE 2048
-#define WEB_SERVER_BROADCAST_SLOTS 4
+#define WEB_SERVER_BROADCAST_SLOTS 3
 
 /**
  * @brief How many broadcasts didn't fit: every slot was waiting, the message was larger than a slot, or the server
