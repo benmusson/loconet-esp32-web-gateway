@@ -2,6 +2,8 @@
 
 #include "gateway_lights.h"
 
+#include <string.h>
+
 #include "device.h"
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
@@ -14,6 +16,7 @@
 typedef struct GatewayLights {
     Lights lights;
     LightsConfig work;
+    ApiEvent event;
     SemaphoreHandle_t lock;
 } GatewayLights;
 
@@ -29,9 +32,12 @@ void gateway_lights_unlock(void) {
 }
 
 void gateway_lights_publish(void) {
-    ApiEvent *const event = gateway_event_new(API_EVENT_LIGHTS);
-    if (event) gateway_lights_status(&event->as.lights.lights);
-    gateway_emit_new(event);
+    const Lights *const lights = gateway_lights_lock();
+    memset(&gateway_lights.event, 0, sizeof(gateway_lights.event));
+    gateway_lights.event.type = API_EVENT_LIGHTS;
+    lights_status(lights, &gateway_lights.event.as.lights.lights);
+    gateway_emit(&gateway_lights.event);
+    gateway_lights_unlock();
 }
 
 void gateway_lights_status(ApiLightsStatus *const out) {

@@ -35,11 +35,11 @@ LocoNetSendResult gateway_send_outbox(const ThrottleOutbox *outbox);
 
 void gateway_emit(const ApiEvent *event);
 
-/** @brief A blank event of @p type on the heap, off the caller's stack, to fill in and pass to gateway_emit_new(). */
-ApiEvent *gateway_event_new(ApiEventType type);
-
-/** @brief Emit an event from gateway_event_new() and free it. Does nothing with NULL, as when out of memory. */
-void gateway_emit_new(ApiEvent *event);
+/**
+ * @brief The gateway's one event, blank and of @p type, to fill in and pass to gateway_emit(). It belongs to the
+ *        gateway lock: call it, fill it and emit it while holding the lock.
+ */
+ApiEvent *gateway_event(ApiEventType type);
 
 void gateway_emit_throttle(const Throttle *throttle);
 

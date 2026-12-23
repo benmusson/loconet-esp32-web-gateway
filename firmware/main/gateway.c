@@ -2,7 +2,7 @@
 
 #include "gateway.h"
 
-#include <stdlib.h>
+#include <string.h>
 
 #include "api_map_layout.h"
 #include "api_map_packet.h"
@@ -49,6 +49,7 @@ typedef struct Gateway {
     SemaphoreHandle_t lock;
     QueueHandle_t inbox;
     GatewayEventSink sink;
+    ApiEvent event;
 } Gateway;
 
 static Gateway gateway;
@@ -89,22 +90,16 @@ void gateway_emit(const ApiEvent *const event) {
     if (gateway.sink) gateway.sink(event);
 }
 
-ApiEvent *gateway_event_new(const ApiEventType type) {
-    ApiEvent *const event = perf_calloc(PERF_TAG_EVENTS, 1, sizeof(ApiEvent));
-    if (event) event->type = type;
-    return event;
-}
-
-void gateway_emit_new(ApiEvent *const event) {
-    if (!event) return;
-    gateway_emit(event);
-    perf_free(event);
+ApiEvent *gateway_event(const ApiEventType type) {
+    memset(&gateway.event, 0, sizeof(gateway.event));
+    gateway.event.type = type;
+    return &gateway.event;
 }
 
 void gateway_emit_throttle(const Throttle *const throttle) {
-    ApiEvent *const event = gateway_event_new(API_EVENT_THROTTLE);
-    if (event) api_map_throttle(throttle, &event->as.throttle.throttle);
-    gateway_emit_new(event);
+    ApiEvent *const event = gateway_event(API_EVENT_THROTTLE);
+    api_map_throttle(throttle, &event->as.throttle.throttle);
+    gateway_emit(event);
 }
 
 LocoNetStats gateway_loconet_stats(void) {
@@ -161,12 +156,8 @@ static bool gateway_layout_event(const LayoutChange *const change, ApiEvent *con
 
 static void gateway_emit_layout(const LayoutChanges *const changes) {
     for (uint8_t i = 0; i < changes->count; i++) {
-        ApiEvent *const event = gateway_event_new(API_EVENT_POWER);
-        if (event && !gateway_layout_event(&changes->items[i], event)) {
-            perf_free(event);
-            continue;
-        }
-        gateway_emit_new(event);
+        ApiEvent *const event = gateway_event(API_EVENT_POWER);
+        if (gateway_layout_event(&changes->items[i], event)) gateway_emit(event);
     }
 }
 
@@ -180,9 +171,9 @@ static void gateway_handle_message(const GatewayInbound *const inbound) {
     GatewayState *const state = &gateway.state;
     packets_add(&state->packets, &inbound->message, inbound->ts_ms);
     state->last_packet_ms = inbound->ts_ms;
-    ApiEvent *const event = gateway_event_new(API_EVENT_PACKET);
-    if (event) api_map_packet(&inbound->message, inbound->ts_ms, &event->as.packet.packet);
-    gateway_emit_new(event);
+    ApiEvent *const event = gateway_event(API_EVENT_PACKET);
+    api_map_packet(&inbound->message, inbound->ts_ms, &event->as.packet.packet);
+    gateway_emit(event);
     const LayoutChanges layout = layout_apply(&state->layout, &inbound->message, inbound->ts_ms);
     gateway_emit_layout(&layout);
     gateway_train_sensors(state, &layout, inbound->ts_ms);
@@ -194,9 +185,9 @@ static void gateway_handle_message(const GatewayInbound *const inbound) {
 }
 
 static void gateway_handle_transmitted(const GatewayInbound *const inbound) {
-    ApiEvent *const event = gateway_event_new(API_EVENT_TRANSMIT);
-    if (event) api_map_transmit(&inbound->message, inbound->result, inbound->ts_ms, &event->as.transmit);
-    gateway_emit_new(event);
+    ApiEvent *const event = gateway_event(API_EVENT_TRANSMIT);
+    api_map_transmit(&inbound->message, inbound->result, inbound->ts_ms, &event->as.transmit);
+    gateway_emit(event);
     const ThrottleChanges throttles =
         throttle_table_transmitted(&gateway.state.throttles, &inbound->message, inbound->result, inbound->ts_ms);
     gateway_emit_throttles(throttles);

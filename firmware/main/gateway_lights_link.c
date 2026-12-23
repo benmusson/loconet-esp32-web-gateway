@@ -14,7 +14,6 @@
 #include "lights_fetch.h"
 #include "lights_socket.h"
 #include "lights_weather.h"
-#include "perf_counters.h"
 #include "task_stacks.h"
 
 #define LINK_TASK_PRIORITY 2
@@ -36,6 +35,7 @@ typedef struct LightsLink {
     int64_t retry_ms;
     uint32_t backoff_ms;
     char message[LIGHTS_MESSAGE_LIMIT + 1];
+    char body[LINK_BODY_SIZE];
 } LightsLink;
 
 static LightsLink lights_link;
@@ -77,25 +77,20 @@ static bool link_read_board(const char *const address, char *const body, ApiLigh
     return lights_fetch(address, "/json/info", body, LINK_BODY_SIZE) == ESP_OK && lights_board_parse(body, board);
 }
 
-static bool link_read_effects(const char *const address, char *const body, LightsEffects *const effects) {
-    return lights_fetch(address, "/json/eff", body, LINK_BODY_SIZE) == ESP_OK && lights_effects_parse(body, effects);
+static bool link_take_effects(const char *const body, const ApiLightsBoard *const board) {
+    Lights *const lights = gateway_lights_lock();
+    const bool parsed = lights_effects_parse(body, &lights->effects);
+    if (parsed) lights_connected(lights, board);
+    gateway_lights_unlock();
+    return parsed;
 }
 
 static bool link_greet(const char *const address) {
-    char *const body = perf_malloc(PERF_TAG_LIGHTS, LINK_BODY_SIZE);
-    LightsEffects *const effects = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsEffects));
     ApiLightsBoard board;
-    const bool read =
-        body && effects && link_read_board(address, body, &board) && link_read_effects(address, body, effects);
-    perf_free(body);
-    if (read) {
-        Lights *const lights = gateway_lights_lock();
-        lights->effects = *effects;
-        lights_connected(lights, &board);
-        gateway_lights_unlock();
-        ESP_LOGI(TAG, "Connected to WLED %s at %s, %d LEDs", board.version, address, (int)board.led_count);
-    }
-    perf_free(effects);
+    const bool read = link_read_board(address, lights_link.body, &board)
+                   && lights_fetch(address, "/json/eff", lights_link.body, LINK_BODY_SIZE) == ESP_OK
+                   && link_take_effects(lights_link.body, &board);
+    if (read) ESP_LOGI(TAG, "Connected to WLED %s at %s, %d LEDs", board.version, address, (int)board.led_count);
     return read;
 }
 
@@ -185,6 +180,7 @@ static void link_task(void *const argument) {
 }
 
 esp_err_t gateway_lights_link_start(void) {
+    lights_weather_start();
     lights_link.socket.fd = -1;
     lights_link.socket.random = esp_random;
     lights_link.backoff_ms = LINK_FIRST_RETRY_MS;

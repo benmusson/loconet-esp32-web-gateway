@@ -2,7 +2,7 @@
 
 #include "events.h"
 
-#include <stdlib.h>
+#include <string.h>
 
 #include "api_map_snapshot.h"
 #include "api_routes.h"
@@ -13,13 +13,13 @@
 #include "gateway_lights.h"
 #include "status.h"
 #include "web_server.h"
-#include "perf_counters.h"
 
 #define EVENTS_STATUS_INTERVAL_US (5 * 1000 * 1000)
 
 static const char *TAG = "events";
 
 static httpd_handle_t events_server;
+static ApiEvent events_status_event;
 
 uint32_t events_clients(void) {
     return events_server ? (uint32_t)web_server_websocket_count(events_server) : 0;
@@ -33,12 +33,10 @@ void events_publish(const ApiEvent *const event) {
 static void events_publish_status(void *const argument) {
     (void)argument;
     if (events_clients() == 0) return;
-    ApiEvent *const event = perf_calloc(PERF_TAG_EVENTS, 1, sizeof(ApiEvent));
-    if (!event) return;
-    event->type = API_EVENT_STATUS;
-    status_read(&event->as.status.status, events_clients());
-    events_publish(event);
-    perf_free(event);
+    memset(&events_status_event, 0, sizeof(events_status_event));
+    events_status_event.type = API_EVENT_STATUS;
+    status_read(&events_status_event.as.status.status, events_clients());
+    events_publish(&events_status_event);
 }
 
 esp_err_t events_start(const httpd_handle_t server) {

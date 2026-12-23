@@ -11,7 +11,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lights_fetch.h"
-#include "perf_counters.h"
 #include "task_stacks.h"
 #include "local_clock.h"
 
@@ -43,6 +42,10 @@ typedef struct Weather {
     int32_t before_dusk_day;
     int16_t last_minute;
     WeatherRead read;
+    char body[WEATHER_BODY_SIZE];
+    TaskHandle_t task;
+    StaticTask_t task_storage;
+    StackType_t stack[TASK_WEATHER_STACK];
 } Weather;
 
 static Weather weather = {
@@ -81,14 +84,11 @@ static int weather_cloud_at(const char *const body, const int hour) {
     return cloud >= 0 && cloud <= WEATHER_PERCENT_LIMIT ? (int)cloud : LIGHTS_MOMENTS_NO_CLOUD;
 }
 
-static void weather_task(void *const argument) {
-    const WeatherRead *const read = argument;
+static void weather_fetch(const WeatherRead *const read) {
     char url[WEATHER_URL_SIZE];
     weather_url(read, url, sizeof(url));
-    char *const body = perf_malloc(PERF_TAG_WEATHER, WEATHER_BODY_SIZE);
-    const bool fetched = body && lights_fetch_url(url, body, WEATHER_BODY_SIZE) == ESP_OK;
-    const int cloud = fetched ? weather_cloud_at(body, read->hour) : LIGHTS_MOMENTS_NO_CLOUD;
-    perf_free(body);
+    const bool fetched = lights_fetch_url(url, weather.body, sizeof(weather.body)) == ESP_OK;
+    const int cloud = fetched ? weather_cloud_at(weather.body, read->hour) : LIGHTS_MOMENTS_NO_CLOUD;
     if (cloud != LIGHTS_MOMENTS_NO_CLOUD) {
         weather.cloud = (int8_t)cloud;
         weather.cloud_day = read->day;
@@ -96,8 +96,27 @@ static void weather_task(void *const argument) {
     } else {
         ESP_LOGW(TAG, "No cloud cover from Open-Meteo; dusk keeps to sunset");
     }
-    weather.reading = false;
-    vTaskDelete(NULL);
+}
+
+static void weather_task(void *const argument) {
+    (void)argument;
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        weather_fetch(&weather.read);
+        weather.reading = false;
+    }
+}
+
+void lights_weather_start(void) {
+    weather.task = xTaskCreateStatic(
+        weather_task,
+        task_table[TASK_WEATHER].name,
+        TASK_WEATHER_STACK,
+        NULL,
+        WEATHER_TASK_PRIORITY,
+        weather.stack,
+        &weather.task_storage
+    );
 }
 
 static bool weather_has_room(void) {
@@ -106,23 +125,15 @@ static bool weather_has_room(void) {
 }
 
 static bool weather_start(const LightsWeatherAsk *const ask) {
-    if (weather.reading || !weather_has_room()) return false;
+    if (!weather.task || weather.reading || !weather_has_room()) return false;
     weather.read = (WeatherRead){
         .location = ask->location,
         .day = ask->day,
         .hour = ask->dusk / CLOCK_MINUTES_PER_HOUR,
     };
     weather.reading = true;
-    const BaseType_t created = xTaskCreate(
-        weather_task,
-        task_table[TASK_WEATHER].name,
-        task_table[TASK_WEATHER].stack,
-        &weather.read,
-        WEATHER_TASK_PRIORITY,
-        NULL
-    );
-    if (created != pdPASS) weather.reading = false;
-    return created == pdPASS;
+    xTaskNotifyGive(weather.task);
+    return true;
 }
 
 static bool weather_due(int32_t *const done_day, const LightsWeatherAsk *const ask, const bool now) {

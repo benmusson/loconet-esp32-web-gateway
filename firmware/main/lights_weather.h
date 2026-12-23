@@ -27,6 +27,9 @@ typedef struct LightsWeatherAsk {
 /** @brief Start a read when one is due. Never waits. */
 void lights_weather_consider(const LightsWeatherAsk *ask);
 
+/** @brief Start the weather's own task, which waits until a reading is asked for. Call once while booting. */
+void lights_weather_start(void);
+
 /** @brief Today's cloud cover at dusk in percent, or LIGHTS_MOMENTS_NO_CLOUD. */
 int8_t lights_weather_cloud(int32_t day);
 
