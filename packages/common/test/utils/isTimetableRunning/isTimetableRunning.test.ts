@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { train } from '@loconet-web-gateway/common/fixtures'
-import { describe, expect, it } from 'vitest'
 
+import { describe, expect, it } from 'vitest'
 import isTimetableRunning from '../../../src/utils/isTimetableRunning'
+import { train } from '../../fixtures'
 
 describe('isTimetableRunning', () => {
   it('is true while the timetable runs or waits at a station', () => {

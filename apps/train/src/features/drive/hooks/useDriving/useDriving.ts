@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type {
   Direction,
   TrainConfig,
   TrainStatus,
 } from '@loconet-web-gateway/api'
+import { isPowered, isTimetableRunning } from '@loconet-web-gateway/common'
 import { useMutation } from '@tanstack/react-query'
 
 import useTrain from '../../../../hooks/useTrain'
 import useTrainCommand from '../../../../hooks/useTrainCommand'
 import { driveTrain } from '../../../../store'
-import isPowered from '../../../../utils/isPowered'
-import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import useDriveLock from '../useDriveLock'
 import useManualSpeed from '../useManualSpeed'
 

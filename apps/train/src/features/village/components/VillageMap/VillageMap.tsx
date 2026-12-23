@@ -6,7 +6,12 @@ import type {
   VillageBuilding,
   VillageScenery,
 } from '@loconet-web-gateway/api'
-import { lightsFunction, zoneName } from '@loconet-web-gateway/common'
+import {
+  isPowered,
+  isTimetableRunning,
+  lightsFunction,
+  zoneName,
+} from '@loconet-web-gateway/common'
 import {
   REDUCED_MOTION_QUERY,
   useElementSize,
@@ -17,8 +22,6 @@ import { type CSSProperties, useCallback, useMemo, useRef } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
-import isPowered from '../../../../utils/isPowered'
-import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import useVillageLights from '../../../lights/hooks/useVillageLights'
 import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import useHouseTaps from '../../hooks/useHouseTaps'

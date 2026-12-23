@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainFunction, TrainStatus } from '@loconet-web-gateway/api'
-import { ErrorText } from '@loconet-web-gateway/common'
+import { ErrorText, isPowered } from '@loconet-web-gateway/common'
 import type { ReactNode } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
-import isPowered from '../../../../utils/isPowered'
 import useFunctionError from '../../hooks/useFunctionError'
 import FunctionKey from '../FunctionKey'
 import './functionKeys.css'
