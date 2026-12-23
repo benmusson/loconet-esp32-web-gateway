@@ -1,26 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type {
-  TrainSchedule,
-  TrainStatus,
+import {
+  type TrainSchedule,
+  type TrainStatus,
   Weekday,
 } from '@loconet-web-gateway/api'
 
 import { clockMinute, clockText, MINUTES_PER_DAY } from '../../core/clock.ts'
 
-const DAYS_PER_WEEK = 7
-const MINUTES_PER_WEEK = MINUTES_PER_DAY * DAYS_PER_WEEK
-
 /** The days of the week from Monday, as the schedule lists them. */
-export const WEEKDAYS: readonly Weekday[] = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-]
+export const WEEKDAYS: readonly Weekday[] = Weekday.anyOf.map(
+  (day) => day.const
+)
+
+const MINUTES_PER_WEEK = MINUTES_PER_DAY * WEEKDAYS.length
 
 /**
  * The minute of the week, from Monday 00:00.
@@ -64,7 +57,7 @@ export function activeDay(
   schedule: TrainSchedule,
   minute: number
 ): number | null {
-  for (let day = 0; day < DAYS_PER_WEEK; day++) {
+  for (let day = 0; day < WEEKDAYS.length; day++) {
     if (dayHolds(schedule, day, minute)) return day
   }
   return null
@@ -80,8 +73,8 @@ export function nextStart(
   minute: number
 ): number | null {
   const today = Math.trunc(minute / MINUTES_PER_DAY)
-  for (let ahead = 0; ahead <= DAYS_PER_WEEK; ahead++) {
-    const day = schedule.days[(today + ahead) % DAYS_PER_WEEK]
+  for (let ahead = 0; ahead <= WEEKDAYS.length; ahead++) {
+    const day = schedule.days[(today + ahead) % WEEKDAYS.length]
     const starts = weekMinute(today + ahead, clockMinute(day.start))
     if (day.enabled && starts > minute) return starts % MINUTES_PER_WEEK
   }
