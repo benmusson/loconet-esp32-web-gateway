@@ -80,9 +80,12 @@ add_executable(gateway_tests
     unit/json_codec.c
     unit/codec_print.c
     unit/board_settings.c
+    unit/heap_watch.c
+    unit/test_no_heap.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
 target_link_libraries(gateway_tests PRIVATE loconet_state train lights village gateway_api settings perf cjson)
+target_link_options(gateway_tests PRIVATE -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc)
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 

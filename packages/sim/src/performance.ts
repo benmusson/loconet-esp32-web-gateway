@@ -195,6 +195,8 @@ export function performance() {
     ],
     holders: HOLDERS,
     holder_overhead: 8,
+    runtime_allocations: 0,
+    broadcast_drops: 0,
     tasks: tasks(seconds),
     timings: timings(seconds),
     app: { partition: 'ota_0', size: 4_194_304, used: 1_786_224 },

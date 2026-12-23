@@ -52,6 +52,18 @@ extern const char *const perf_tag_names[PERF_TAG_COUNT];
 
 extern const char *const perf_timer_names[PERF_TIMER_COUNT];
 
+/** @brief Told of the first allocation a tag makes after boot finished, so it can be logged. */
+typedef void (*PerfRuntimeReport)(PerfTag tag, size_t size);
+
+/**
+ * @brief Boot has finished: from now on the gateway's own code should take nothing from the heap. Every perf_malloc()
+ *        or perf_calloc() after this is counted as a runtime allocation, and @p report hears of each tag's first.
+ */
+void perf_boot_finished(PerfRuntimeReport report);
+
+/** @brief How many blocks the gateway's own code has allocated since boot finished. */
+uint32_t perf_runtime_allocations(void);
+
 /** @brief Allocate @p size bytes for @p tag, counted against it until perf_free(). NULL when out of memory. */
 void *perf_malloc(PerfTag tag, size_t size);
 

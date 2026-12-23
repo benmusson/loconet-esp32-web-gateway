@@ -21,6 +21,8 @@ export default function reading(
       { tag: 'lights', current: 5_000, peak: 9_000 },
     ],
     holder_overhead: 8,
+    runtime_allocations: 0,
+    broadcast_drops: 0,
     tasks: [
       {
         name: 'gateway',

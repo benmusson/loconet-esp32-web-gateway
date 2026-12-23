@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: d8acb607d1750248b115875ba3c5712d5dd9fb4bc854545c5fe1ddab28b33e04 */
+/* Input sha256: 609118aff8ddebfbe9eb3d792cc1679194fea7ec0edbb0f580826ad76426c0ba */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1684,6 +1684,16 @@ typedef struct ApiPerformance {
     size_t holders_count;
     /** @brief Bytes of bookkeeping each of the gateway’s own blocks carries, counted in no holder. */
     int64_t holder_overhead;
+    /**
+     * @brief Blocks the gateway’s own code took from the heap after boot finished. Its memory is static, so this stays
+     * 0.
+     */
+    int64_t runtime_allocations;
+    /**
+     * @brief Events that found every broadcast slot waiting or were too long for one. Each makes every event stream
+     * reconnect and start again from a snapshot.
+     */
+    int64_t broadcast_drops;
     ApiTaskRun tasks[24];
     size_t tasks_count;
     ApiWorkTiming timings[16];

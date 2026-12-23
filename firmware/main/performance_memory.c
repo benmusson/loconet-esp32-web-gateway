@@ -7,6 +7,7 @@
 
 #include "esp_heap_caps.h"
 #include "perf_counters.h"
+#include "web_server.h"
 
 typedef struct PerformanceRegion {
     ApiHeapRegionName name;
@@ -43,6 +44,8 @@ void performance_read_holders(ApiPerformance *const out) {
         strlcpy(holder->tag, perf_tag_names[i], sizeof(holder->tag));
     }
     out->holder_overhead = (int64_t)perf_overhead();
+    out->runtime_allocations = perf_runtime_allocations();
+    out->broadcast_drops = web_server_broadcast_drops();
 }
 
 void performance_read_timings(ApiPerformance *const out) {

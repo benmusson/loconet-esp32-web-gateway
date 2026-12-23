@@ -12,6 +12,7 @@
 #include "network_time.h"
 #include "nvs_flash.h"
 #include "ota_update.h"
+#include "perf_counters.h"
 #include "web_server.h"
 #include "wifi_manager.h"
 
@@ -45,6 +46,10 @@ static esp_err_t main_start_web(void) {
     return result;
 }
 
+static void main_report_allocation(const PerfTag tag, const size_t size) {
+    ESP_LOGW(TAG, "The %s code took %u bytes from the heap after boot", perf_tag_names[tag], (unsigned)size);
+}
+
 static bool main_healthy(void) {
     WifiManagerStatus status;
     wifi_manager_status(&status);
@@ -69,4 +74,5 @@ void app_main(void) {
     if (!main_web_started) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
     ESP_ERROR_CHECK(leds_start(gateway != ESP_OK || web != ESP_OK));
     ota_update_confirm_when_healthy(main_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
+    perf_boot_finished(main_report_allocation);
 }

@@ -95,6 +95,16 @@ export const Performance = Type.Object(
     holder_overhead: Bytes(
       'Bytes of bookkeeping each of the gateway’s own blocks carries, counted in no holder.'
     ),
+    runtime_allocations: Type.Integer({
+      minimum: 0,
+      description:
+        'Blocks the gateway’s own code took from the heap after boot finished. Its memory is static, so this stays 0.',
+    }),
+    broadcast_drops: Type.Integer({
+      minimum: 0,
+      description:
+        'Events that found every broadcast slot waiting or were too long for one. Each makes every event stream reconnect and start again from a snapshot.',
+    }),
     tasks: Type.Array(TaskRun, { maxItems: 24 }),
     timings: Type.Array(WorkTiming, { maxItems: 16 }),
     app: Type.Object({

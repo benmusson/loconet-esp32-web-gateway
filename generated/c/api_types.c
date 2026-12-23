@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: d8acb607d1750248b115875ba3c5712d5dd9fb4bc854545c5fe1ddab28b33e04 */
+/* Input sha256: 609118aff8ddebfbe9eb3d792cc1679194fea7ec0edbb0f580826ad76426c0ba */
 
 #include "api_types.h"
 
@@ -4255,6 +4255,16 @@ static const ApiCodecField api_performance_fields[] = {
         .name = "holder_overhead",
         .kind = API_CODEC_SIGNED,
         API_CODEC_MEMBER(ApiPerformance, holder_overhead),
+    },
+    {
+        .name = "runtime_allocations",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformance, runtime_allocations),
+    },
+    {
+        .name = "broadcast_drops",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformance, broadcast_drops),
     },
     {
         .name = "tasks",

@@ -18,7 +18,7 @@ export default function HoldersCard({
   return (
     <Card
       title="Who holds the heap"
-      description={`Bars are out of the ${formatKilobytes(total)} internal heap; the line is a holder's most at once. Each of the gateway's own blocks also carries ${performance.holder_overhead} bytes of bookkeeping.`}
+      description={`Bars are out of the ${formatKilobytes(total)} internal heap; the line is a holder's most at once. Each of the gateway's own blocks also carries ${performance.holder_overhead} bytes of bookkeeping. Allocations since boot finished: ${performance.runtime_allocations}. Event messages dropped: ${performance.broadcast_drops}.`}
     >
       <UsageBars
         bars={rows.map((row) => ({
