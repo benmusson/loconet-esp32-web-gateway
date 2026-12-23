@@ -86,8 +86,11 @@ void lights_sky(const Lights *const lights, ApiLightsSky *const out) {
     const LightsMomentsClock *const clock = &lights->clock;
     const ApiLightsMoments *const moments = &lights->config.moments;
     const int16_t dusk = lights_moments_dusk(&lights->config, clock);
+    ApiLightsMoment moment = API_LIGHTS_MOMENT_DUSK;
+    const bool has_moment = lights_moments_now(&lights->moments, &moment);
     *out = (ApiLightsSky){
-        .has_moment = lights_moments_now(&lights->moments, &out->moment),
+        .has_moment = has_moment,
+        .moment = moment,
         .has_sunset = clock->known && clock->sunset != LIGHTS_MOMENTS_NO_TIME,
         .has_dusk = dusk != LIGHTS_MOMENTS_NO_TIME,
         .has_cloud_cover =
