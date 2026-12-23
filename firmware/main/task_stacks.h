@@ -8,7 +8,7 @@
 /** @brief Every task the status and performance pages report, the gateway's own first. */
 typedef enum TaskId {
     TASK_GATEWAY = 0,
-    TASK_LIGHTS,
+    TASK_LIGHTS_NET,
     TASK_LEDS,
     TASK_HTTPD,
     TASK_OTA_HEALTH,

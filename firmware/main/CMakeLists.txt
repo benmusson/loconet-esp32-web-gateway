@@ -17,7 +17,7 @@ idf_component_register(
         "lights_weather.c"
         "lights_discover.c"
         "gateway_lights.c"
-        "gateway_lights_link.c"
+        "gateway_lights_net.c"
         "json_store.c"
         "settings_esp.c"
         "train_settings.c"

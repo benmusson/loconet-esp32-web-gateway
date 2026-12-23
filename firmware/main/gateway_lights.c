@@ -173,5 +173,5 @@ esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
         gateway_lights.work.houses_count = 0;
     }
     lights_init(&gateway_lights.lights, &gateway_lights.work, esp_random());
-    return gateway_lights_link_start();
+    return gateway_lights_net_start();
 }

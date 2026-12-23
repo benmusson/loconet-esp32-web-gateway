@@ -47,7 +47,7 @@ const TASKS: SimTask[] = [
     load: 0.009,
   },
   {
-    name: 'lights',
+    name: 'lights_net',
     core: -1,
     stack_size: 5120,
     min_free_stack: 2396,
