@@ -57,6 +57,33 @@ what it found.
 The host tests replay both folders on every run, with no fuzzing, and read four 10 MB inputs that must each finish
 within a few seconds, to catch reading that slows down as input grows.
 
+## Memory
+
+The gateway's own code takes nothing from the heap once it has booted. Everything it needs while running is static,
+sized when it is built, and owned by one task or one lock, so a request or an event can't fail for want of memory
+and saving settings always puts them to use. ESP-IDF still allocates for Wi-Fi, lwIP, sockets and NVS.
+
+| What | Where it lives | Who owns it |
+|---|---|---|
+| Request bodies, replies, the performance reading, firmware upload and crash dump chunks, the event stream's first snapshot | One 11 KB scratch area, emptied at the start of each request | The web server's task, which handles one request at a time and also runs the queued broadcasts |
+| Streamed responses | One codec writer | The web server's task |
+| Events from LocoNet, the train and the throttles | One event | The gateway lock |
+| Lights events, and the lights settings being checked or applied | One event and one working copy of the lights | The lights lock |
+| Status events | One event | The `esp_timer` task |
+| Messages waiting to go out on `/api/events` | Four 2 KB slots and a writer | The broadcast lock |
+| Reading and saving settings | One 2 KB part buffer and a writer | Boot, then the web server's task, which makes every save |
+| Replies from the WLED board | A 4 KB buffer; the effects go straight into the lights | The lights task |
+| The weather | A 2 KB buffer and its own task, which waits until a reading is asked for | The weather task |
+
+When all four broadcast slots are waiting, or an event is too long for one, the event is dropped and counted, and the
+web server closes every event stream once the next slot has gone out. Each client reconnects and starts again from a
+fresh snapshot, so none goes on with a gap.
+
+Only boot may allocate: reading settings saved by much older firmware, as one string, takes a block for as long as
+the read. After boot, `perf_malloc()` counts every call and logs the first for each holder. The Performance page
+shows the count as "Allocations since boot finished", next to who holds the heap, along with the dropped events. It
+should read 0. Light heap poisoning is on, so a write past the end of any block is caught when it is freed.
+
 ## Status LEDs
 
 | LED | GPIO | Meaning |
