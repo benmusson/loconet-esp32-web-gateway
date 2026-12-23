@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "loco_functions.h"
 
 typedef LayoutChange (*LayoutHandler)(Layout *layout, const LocoNetMessageRaw *message, int64_t now_ms);
@@ -44,6 +45,20 @@ static LayoutChange layout_power_request(
     return layout_power_changed(layout, layout_power_requested(loconet_message_raw_opcode(message)), now_ms);
 }
 
+static bool layout_insert(
+    void *const items,
+    uint16_t *const count,
+    const size_t capacity,
+    const size_t position,
+    const size_t size
+) {
+    if (*count == capacity) return false;
+    uint8_t *const at = (uint8_t *)items + position * size;
+    memmove(at + size, at, (*count - position) * size);
+    (*count)++;
+    return true;
+}
+
 static size_t layout_switch_position(const Layout *const layout, const uint16_t address) {
     size_t position = 0;
     while (position < layout->switch_count && layout->switches[position].address < address) position++;
@@ -59,11 +74,10 @@ static LayoutChange layout_switch_set(
     const size_t position = layout_switch_position(layout, address);
     LayoutSwitch *const existing = &layout->switches[position];
     const bool found = position < layout->switch_count && existing->address == address;
-    if (!found) {
-        if (layout->switch_count == LAYOUT_SWITCH_CAPACITY) return layout_unchanged;
-        memmove(existing + 1, existing, (layout->switch_count - position) * sizeof(*existing));
-        layout->switch_count++;
-    }
+    const bool room =
+        found
+        || layout_insert(layout->switches, &layout->switch_count, LAYOUT_SWITCH_CAPACITY, position, sizeof(*existing));
+    if (!room) return layout_unchanged;
     *existing = (LayoutSwitch){.address = address, .direction = direction, .updated_ms = now_ms};
     return (LayoutChange){.kind = LAYOUT_CHANGE_SWITCH, .switch_ = existing};
 }
@@ -116,11 +130,10 @@ static LayoutChange layout_input_report(
     LayoutSensor *const existing = &layout->sensors[position];
     const bool found =
         position < layout->sensor_count && existing->address == report.address && existing->source == report.source;
-    if (!found) {
-        if (layout->sensor_count == LAYOUT_SENSOR_CAPACITY) return layout_unchanged;
-        memmove(existing + 1, existing, (layout->sensor_count - position) * sizeof(*existing));
-        layout->sensor_count++;
-    }
+    const bool room =
+        found
+        || layout_insert(layout->sensors, &layout->sensor_count, LAYOUT_SENSOR_CAPACITY, position, sizeof(*existing));
+    if (!room) return layout_unchanged;
     *existing = (LayoutSensor){
         .address = report.address,
         .source = report.source,
@@ -269,7 +282,7 @@ static const LayoutRoute layout_routes[] = {
 };
 
 static LayoutHandler layout_handler(const uint8_t opcode) {
-    for (size_t i = 0; i < sizeof(layout_routes) / sizeof(layout_routes[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(layout_routes); i++) {
         if (layout_routes[i].opcode == opcode) return layout_routes[i].handler;
     }
     return NULL;

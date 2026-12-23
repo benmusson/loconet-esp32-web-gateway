@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "performance.h"
 
 #include <string.h>
@@ -27,7 +28,7 @@ void performance_read_flash(ApiPerformance *const out) {
     };
     if (running) strlcpy(out->app.partition, running->label, sizeof(out->app.partition));
     out->nvs_count = 0;
-    for (size_t i = 0; i < sizeof(performance_nvs_partitions) / sizeof(performance_nvs_partitions[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(performance_nvs_partitions); i++) {
         nvs_stats_t stats;
         if (nvs_get_stats(performance_nvs_partitions[i], &stats) != ESP_OK) continue;
         ApiNvsUsage *const usage = &out->nvs[out->nvs_count++];

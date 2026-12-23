@@ -4,6 +4,7 @@
 
 #include <stddef.h>
 
+#include "array_count.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 
@@ -41,7 +42,7 @@ void device_restart_after(const uint32_t delay_ms) {
 
 const char *device_reset_reason(void) {
     const esp_reset_reason_t reason = esp_reset_reason();
-    for (size_t i = 0; i < sizeof(device_reset_reasons) / sizeof(device_reset_reasons[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(device_reset_reasons); i++) {
         if (device_reset_reasons[i].reason == reason) return device_reset_reasons[i].name;
     }
     return "unknown";

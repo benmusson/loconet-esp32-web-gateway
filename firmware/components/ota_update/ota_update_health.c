@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
@@ -43,7 +44,7 @@ static esp_ota_img_states_t ota_update_running_state(void) {
 
 const char *ota_update_state(void) {
     const esp_ota_img_states_t state = ota_update_running_state();
-    for (size_t i = 0; i < sizeof(ota_update_state_names) / sizeof(ota_update_state_names[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(ota_update_state_names); i++) {
         if (ota_update_state_names[i].state == state) return ota_update_state_names[i].name;
     }
     return "undefined";

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "performance.h"
 
 #include <string.h>
@@ -20,7 +21,7 @@ static const PerformanceRegion performance_regions[] = {
 
 void performance_read_heap(ApiPerformance *const out) {
     out->heap_count = 0;
-    for (size_t i = 0; i < sizeof(performance_regions) / sizeof(performance_regions[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(performance_regions); i++) {
         multi_heap_info_t info;
         heap_caps_get_info(&info, performance_regions[i].caps);
         out->heap[out->heap_count++] = (ApiHeapRegion){

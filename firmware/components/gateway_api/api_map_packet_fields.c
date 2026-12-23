@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "api_map_layout.h"
 #include "api_map_packet.h"
 
@@ -199,7 +200,7 @@ bool api_map_packet_fields(const void *const context, ApiCodecWriter *const writ
     const LocoNetMessageRaw *const message = context;
     ApiCodecObject fields = api_codec_object_begin(writer);
     const uint8_t opcode = loconet_message_raw_opcode(message);
-    for (size_t i = 0; i < sizeof(api_map_field_routes) / sizeof(api_map_field_routes[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(api_map_field_routes); i++) {
         if (api_map_field_routes[i].opcode == opcode) api_map_field_routes[i].decoder(message, &fields);
     }
     api_codec_object_end(&fields);

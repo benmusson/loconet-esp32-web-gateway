@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "train.h"
 
 void train_default_config(TrainConfig *const out) {
@@ -61,7 +62,7 @@ static const char *train_speed_problem(const TrainConfig *const config) {
 
 static bool train_days_apart(const ApiTrainSchedule *const schedule) {
     if (!schedule->enabled) return true;
-    for (size_t i = 0; i < sizeof(schedule->days) / sizeof(schedule->days[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(schedule->days); i++) {
         const ApiTrainDay *const day = &schedule->days[i];
         if (day->enabled && strcmp(day->start, day->stop) == 0) return false;
     }

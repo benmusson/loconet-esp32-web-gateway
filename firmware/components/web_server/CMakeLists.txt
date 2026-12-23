@@ -6,5 +6,5 @@ idf_component_register(
         "web_server_websocket.c"
         "web_server_assets.c"
     INCLUDE_DIRS "include"
-    REQUIRES esp_http_server api_codec perf
+    REQUIRES esp_http_server api_codec perf array_count
 )

@@ -13,4 +13,5 @@ idf_component_register(
         "api_codec_patterns.c"
         "api_codec_uri.c"
     INCLUDE_DIRS "include"
+    REQUIRES array_count
 )

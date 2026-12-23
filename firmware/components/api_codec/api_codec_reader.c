@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "api_codec_private.h"
 
 #define API_CODEC_DEEPEST 32
@@ -275,7 +276,7 @@ bool api_codec_reader_take(ApiCodecReader *const reader, char *const out, const 
     if (each == '"') return api_codec_reader_string(reader, out, size, NULL) == API_CODEC_STRING_OK;
     if (each == '{' || each == '[') return false;
     static const char *const words[] = {"true", "false", "null"};
-    for (size_t i = 0; i < sizeof(words) / sizeof(words[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(words); i++) {
         if (each != words[i][0]) continue;
         if (!api_codec_reader_word(reader, words[i]) || strlen(words[i]) >= size) return false;
         strcpy(out, words[i]);

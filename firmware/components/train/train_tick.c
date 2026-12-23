@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 
+#include "array_count.h"
 #include "train.h"
 
 #include "train_motion.h"
@@ -30,7 +31,7 @@ static const TrainTimerAction train_timer_actions[] = {
 };
 
 static bool train_tick_timers(Train *const train, const int64_t now_ms) {
-    const size_t count = sizeof(train_timer_actions) / sizeof(train_timer_actions[0]);
+    const size_t count = ARRAY_COUNT(train_timer_actions);
     const TrainTimerAction action = (size_t)train->state < count ? train_timer_actions[train->state] : NULL;
     if (!action || train->learning || now_ms < train->deadline_ms) return false;
     action(train, now_ms);

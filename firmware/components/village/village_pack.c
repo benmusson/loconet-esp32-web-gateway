@@ -2,7 +2,9 @@
 
 #include "village_pack.h"
 
-#define VILLAGE_PACK_ORDER(names) {names, sizeof(names) / sizeof(names[0])}
+#include "array_count.h"
+
+#define VILLAGE_PACK_ORDER(names) {names, ARRAY_COUNT(names)}
 
 static const char *const village_pack_building_names[] = {"id", "style", "x", "y", "name", "mirror", "lights"};
 static const char *const village_pack_lights_names[] = {"first_led", "led_count", "look", "schedule"};
@@ -35,7 +37,7 @@ const VillagePackType village_pack_types[] = {
     {&api_track_zone_codec, VILLAGE_PACK_ORDER(village_pack_zone_names)},
 };
 
-const size_t village_pack_type_count = sizeof(village_pack_types) / sizeof(village_pack_types[0]);
+const size_t village_pack_type_count = ARRAY_COUNT(village_pack_types);
 
 const ApiCodecOrder *village_pack(const ApiCodecType *const type) {
     for (size_t i = 0; i < village_pack_type_count; i++) {

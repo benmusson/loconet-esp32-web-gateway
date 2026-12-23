@@ -7,5 +7,5 @@ idf_component_register(
         "throttle_send.c"
         "throttle_events.c"
     INCLUDE_DIRS "include"
-    REQUIRES loconet-esp32
+    REQUIRES loconet-esp32 array_count
 )

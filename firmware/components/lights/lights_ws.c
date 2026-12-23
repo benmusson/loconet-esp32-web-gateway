@@ -5,20 +5,13 @@
 #include <string.h>
 
 #include "lights_ws.h"
+#include "lights_ws_frame.h"
 
-#define WS_FIN 0x80u
-#define WS_MASKED 0x80u
-#define WS_SHORT_LIMIT 125
-#define WS_MEDIUM_LENGTH 126
-#define WS_MEDIUM_LIMIT 0xFFFFu
-#define WS_LONG_LENGTH 127
-#define WS_LONG_BYTES 8
 #define WS_PORT_LIMIT 65535
 #define WS_DECIMAL 10
 #define WS_BASE64_GROUP 3
 #define WS_BASE64_BITS 6
 #define WS_BASE64_MASK 0x3Fu
-#define WS_BYTE_BITS 8
 
 static const char ws_base64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 static const char ws_head_end[] = "\r\n\r\n";

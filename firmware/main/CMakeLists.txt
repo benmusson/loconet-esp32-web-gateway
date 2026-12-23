@@ -42,6 +42,7 @@ idf_component_register(
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
         loconet-esp32
+        array_count
         settings
         perf
         api_codec

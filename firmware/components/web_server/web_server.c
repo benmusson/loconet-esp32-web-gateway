@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "array_count.h"
 #include "perf_counters.h"
 #include "web_server.h"
 
@@ -34,7 +35,7 @@ static const WebServerGroup web_server_groups[] = {
 };
 
 static PerfTimer web_server_timer(const char *const uri) {
-    for (size_t i = 0; i < sizeof(web_server_groups) / sizeof(web_server_groups[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(web_server_groups); i++) {
         if (strncmp(uri, web_server_groups[i].prefix, strlen(web_server_groups[i].prefix)) == 0) {
             return web_server_groups[i].timer;
         }

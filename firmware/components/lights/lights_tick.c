@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "lights_private.h"
 
 #define LIGHTS_SEQUENCE_FADE 30
@@ -13,7 +14,7 @@
 
 static const char *const lights_party_effects[] =
     {"Rainbow", "Colorloop", "Theater Rainbow", "Colorwaves", "Pride 2015"};
-#define LIGHTS_PARTY_EFFECT_COUNT (sizeof(lights_party_effects) / sizeof(lights_party_effects[0]))
+#define LIGHTS_PARTY_EFFECT_COUNT ARRAY_COUNT(lights_party_effects)
 
 static uint8_t lights_fade_of(const ApiLightsMoment moment) {
     switch (moment) {

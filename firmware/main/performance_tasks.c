@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "performance.h"
 
 #include <string.h>
@@ -21,7 +22,7 @@ void performance_read_tasks(ApiPerformance *const out) {
     TaskStatus_t *const tasks = perf_calloc(PERF_TAG_SYSTEM, PERFORMANCE_TASK_LIMIT, sizeof(TaskStatus_t));
     if (!tasks) return;
     const UBaseType_t count = uxTaskGetSystemState(tasks, PERFORMANCE_TASK_LIMIT, NULL);
-    const size_t limit = sizeof(out->tasks) / sizeof(out->tasks[0]);
+    const size_t limit = ARRAY_COUNT(out->tasks);
     for (UBaseType_t i = 0; i < count && out->tasks_count < limit; i++) {
         ApiTaskRun *const task = &out->tasks[out->tasks_count++];
         *task = (ApiTaskRun){
