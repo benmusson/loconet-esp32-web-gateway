@@ -13,6 +13,7 @@
 
 typedef struct GatewayLights {
     Lights lights;
+    LightsConfig work;
     SemaphoreHandle_t lock;
 } GatewayLights;
 
@@ -38,66 +39,55 @@ void gateway_lights_status(ApiLightsStatus *const out) {
     gateway_lights_unlock();
 }
 
-static const char *gateway_lights_check(const LightsConfig *const config) {
-    const Lights *const lights = gateway_lights_lock();
-    const ApiLightsBoard board = lights->board;
-    const bool connected = lights->connected;
-    gateway_lights_unlock();
-    return lights_config_problem(config, connected ? &board : NULL);
+static const char *gateway_lights_check(const Lights *const lights) {
+    return lights_config_problem(&gateway_lights.work, lights->connected ? &lights->board : NULL);
 }
 
-static void gateway_lights_current_houses(LightsConfig *const out, const ApiLightsConfig *const settings) {
-    *out = gateway_lights_lock()->config;
-    gateway_lights_unlock();
-    out->settings = *settings;
+static void gateway_lights_take_settings(const Lights *const lights, const ApiLightsConfig *const settings) {
+    gateway_lights.work = lights->config;
+    gateway_lights.work.settings = *settings;
 }
 
-static const char *gateway_lights_current_board(LightsConfig *const out, const ApiVillageConfig *const village) {
-    const char *const problem = lights_config_compose(&gateway_lights_lock()->config.settings, village, out);
-    gateway_lights_unlock();
-    return problem;
+static const char *gateway_lights_take_village(const Lights *const lights, const ApiVillageConfig *const village) {
+    return lights_config_compose(&lights->config.settings, village, &gateway_lights.work);
 }
 
 const char *gateway_lights_problem(const ApiLightsConfig *const settings) {
-    LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    if (!config) return "Out of memory";
-    gateway_lights_current_houses(config, settings);
-    const char *const problem = gateway_lights_check(config);
-    perf_free(config);
+    const Lights *const lights = gateway_lights_lock();
+    gateway_lights_take_settings(lights, settings);
+    const char *const problem = gateway_lights_check(lights);
+    gateway_lights_unlock();
     return problem;
 }
 
 const char *gateway_lights_village_problem(const ApiVillageConfig *const village) {
-    LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    if (!config) return "Out of memory";
-    const char *problem = gateway_lights_current_board(config, village);
-    if (!problem) problem = gateway_lights_check(config);
-    perf_free(config);
+    const Lights *const lights = gateway_lights_lock();
+    const char *problem = gateway_lights_take_village(lights, village);
+    if (!problem) problem = gateway_lights_check(lights);
+    gateway_lights_unlock();
     return problem;
 }
 
-static void gateway_lights_use(const LightsConfig *const config) {
+static void gateway_lights_use_work(Lights *const lights) {
     const int64_t started_us = perf_now_us();
-    lights_configure(gateway_lights_lock(), config);
-    gateway_lights_unlock();
+    lights_configure(lights, &gateway_lights.work);
     perf_time(PERF_TIMER_LIGHTS_APPLY, started_us);
-    gateway_lights_publish();
 }
 
 void gateway_lights_use_settings(const ApiLightsConfig *const settings) {
-    LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    if (!config) return;
-    gateway_lights_current_houses(config, settings);
-    gateway_lights_use(config);
-    perf_free(config);
+    Lights *const lights = gateway_lights_lock();
+    gateway_lights_take_settings(lights, settings);
+    gateway_lights_use_work(lights);
+    gateway_lights_unlock();
+    gateway_lights_publish();
 }
 
 void gateway_lights_use_village(const ApiVillageConfig *const village) {
-    LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    if (!config) return;
-    if (gateway_lights_current_board(config, village)) config->houses_count = 0;
-    gateway_lights_use(config);
-    perf_free(config);
+    Lights *const lights = gateway_lights_lock();
+    if (gateway_lights_take_village(lights, village)) gateway_lights.work.houses_count = 0;
+    gateway_lights_use_work(lights);
+    gateway_lights_unlock();
+    gateway_lights_publish();
 }
 
 typedef struct GatewayLightsRequest {
@@ -174,12 +164,11 @@ LightsEffects *gateway_lights_effects(void) {
 
 esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
     gateway_lights.lock = xSemaphoreCreateMutex();
-    LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    const bool ready = gateway_lights.lock && config && lights_settings_start() == ESP_OK;
-    if (ready) {
-        if (lights_config_compose(lights_settings_config(), village, config)) config->houses_count = 0;
-        lights_init(&gateway_lights.lights, config, esp_random());
+    const bool ready = gateway_lights.lock && lights_settings_start() == ESP_OK;
+    if (!ready) return ESP_ERR_NO_MEM;
+    if (lights_config_compose(lights_settings_config(), village, &gateway_lights.work)) {
+        gateway_lights.work.houses_count = 0;
     }
-    perf_free(config);
-    return ready ? gateway_lights_link_start() : ESP_ERR_NO_MEM;
+    lights_init(&gateway_lights.lights, &gateway_lights.work, esp_random());
+    return gateway_lights_link_start();
 }
