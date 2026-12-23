@@ -1,11 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8786e0c28a3770fc9592246b9cd22d4d0f0f19d8d3ddd9a986f6ea83f69d0f75 */
+/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
 
 #include "api_routes.h"
 
 #include "perf_counters.h"
 #include "web_server.h"
+
+static const char *const api_error_statuses[] = {
+    [API_ERROR_CODE_BAD_REQUEST] = "400 Bad Request",
+    [API_ERROR_CODE_NOT_FOUND] = "404 Not Found",
+    [API_ERROR_CODE_CONFLICT] = "409 Conflict",
+    [API_ERROR_CODE_QUEUE_FULL] = "503 Service Unavailable",
+    [API_ERROR_CODE_THROTTLES_FULL] = "503 Service Unavailable",
+    [API_ERROR_CODE_INTERNAL] = "500 Internal Server Error",
+};
+
+esp_err_t api_reply_error(httpd_req_t *const req, const ApiErrorCode code, const char *const message) {
+    const ApiErrorBody body = {.error.code = code, .error.message = message};
+    return web_server_send_codec(req, api_error_statuses[code], &api_error_body_codec, &body);
+}
 
 #define API_SET_POWER_BODY_LIMIT 256
 #define API_SET_SWITCH_BODY_LIMIT 256
@@ -21,15 +35,11 @@
 #define API_SET_TIME_BODY_LIMIT 256
 #define API_SET_TIME_SETTINGS_BODY_LIMIT 816
 
-static esp_err_t api_route_reject(httpd_req_t *const req, const ApiError *const error) {
-    return web_server_send_error(req, "400 Bad Request", "bad_request", error->message);
-}
-
 static esp_err_t api_route_set_power(httpd_req_t *const req) {
     ApiError error;
     ApiSetPowerBody body;
     if (!web_server_read_codec(req, API_SET_POWER_BODY_LIMIT, &api_set_power_body_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_power(req, &body);
 }
@@ -37,24 +47,30 @@ static esp_err_t api_route_set_power(httpd_req_t *const req) {
 static esp_err_t api_route_get_slot(httpd_req_t *const req) {
     ApiError error;
     int64_t slot;
-    if (!api_codec_path_integer(req->uri, "slot", 1, 127, &slot, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "slot", 1, 127, &slot, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     return api_get_slot(req, (uint8_t)slot);
 }
 
 static esp_err_t api_route_get_switch(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
-    if (!api_codec_path_integer(req->uri, "address", 1, 2048, &address, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "address", 1, 2048, &address, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     return api_get_switch(req, (uint16_t)address);
 }
 
 static esp_err_t api_route_set_switch(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
-    if (!api_codec_path_integer(req->uri, "address", 1, 2048, &address, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "address", 1, 2048, &address, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     ApiSetSwitchBody body;
     if (!web_server_read_codec(req, API_SET_SWITCH_BODY_LIMIT, &api_set_switch_body_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_switch(req, (uint16_t)address, &body);
 }
@@ -63,7 +79,7 @@ static esp_err_t api_route_acquire_throttle(httpd_req_t *const req) {
     ApiError error;
     ApiAcquireThrottleBody body;
     if (!web_server_read_codec(req, API_ACQUIRE_THROTTLE_BODY_LIMIT, &api_acquire_throttle_body_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_acquire_throttle(req, &body);
 }
@@ -71,17 +87,21 @@ static esp_err_t api_route_acquire_throttle(httpd_req_t *const req) {
 static esp_err_t api_route_get_throttle(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
-    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     return api_get_throttle(req, (uint16_t)address);
 }
 
 static esp_err_t api_route_drive_throttle(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
-    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     ApiDriveThrottleBody body;
     if (!web_server_read_codec(req, API_DRIVE_THROTTLE_BODY_LIMIT, &api_drive_throttle_body_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_drive_throttle(req, (uint16_t)address, &body);
 }
@@ -89,7 +109,9 @@ static esp_err_t api_route_drive_throttle(httpd_req_t *const req) {
 static esp_err_t api_route_release_throttle(httpd_req_t *const req) {
     ApiError error;
     int64_t address;
-    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) return api_route_reject(req, &error);
+    if (!api_codec_path_integer(req->uri, "address", 0, 9999, &address, &error)) {
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
+    }
     return api_release_throttle(req, (uint16_t)address);
 }
 
@@ -97,7 +119,7 @@ static esp_err_t api_route_drive_train(httpd_req_t *const req) {
     ApiError error;
     ApiTrainDrive body;
     if (!web_server_read_codec(req, API_DRIVE_TRAIN_BODY_LIMIT, &api_train_drive_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_drive_train(req, &body);
 }
@@ -105,10 +127,10 @@ static esp_err_t api_route_drive_train(httpd_req_t *const req) {
 static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
     ApiError error;
     ApiTrainConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiTrainConfig));
-    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
+    if (!body) return api_reply_error(req, API_ERROR_CODE_INTERNAL, "Out of memory");
     if (!web_server_read_codec(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT, &api_train_config_codec, body, &error)) {
         perf_free(body);
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     const esp_err_t result = api_set_train_settings(req, body);
     perf_free(body);
@@ -119,7 +141,7 @@ static esp_err_t api_route_switch_lights(httpd_req_t *const req) {
     ApiError error;
     ApiLightsSwitch body;
     if (!web_server_read_codec(req, API_SWITCH_LIGHTS_BODY_LIMIT, &api_lights_switch_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_switch_lights(req, &body);
 }
@@ -128,11 +150,11 @@ static esp_err_t api_route_switch_building(httpd_req_t *const req) {
     ApiError error;
     int64_t building;
     if (!api_codec_path_integer(req->uri, "building", 1, 65535, &building, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     ApiLightsSwitch body;
     if (!web_server_read_codec(req, API_SWITCH_BUILDING_BODY_LIMIT, &api_lights_switch_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_switch_building(req, (uint16_t)building, &body);
 }
@@ -141,7 +163,7 @@ static esp_err_t api_route_find_building(httpd_req_t *const req) {
     ApiError error;
     int64_t building;
     if (!api_codec_path_integer(req->uri, "building", 1, 65535, &building, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_find_building(req, (uint16_t)building);
 }
@@ -150,7 +172,7 @@ static esp_err_t api_route_start_house_party(httpd_req_t *const req) {
     ApiError error;
     int64_t building;
     if (!api_codec_path_integer(req->uri, "building", 1, 65535, &building, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_start_house_party(req, (uint16_t)building);
 }
@@ -159,7 +181,7 @@ static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
     ApiError error;
     ApiLightsConfig body;
     if (!web_server_read_codec(req, API_SET_LIGHTS_SETTINGS_BODY_LIMIT, &api_lights_config_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_lights_settings(req, &body);
 }
@@ -167,10 +189,10 @@ static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
 static esp_err_t api_route_set_village(httpd_req_t *const req) {
     ApiError error;
     ApiVillageConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiVillageConfig));
-    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
+    if (!body) return api_reply_error(req, API_ERROR_CODE_INTERNAL, "Out of memory");
     if (!web_server_read_codec(req, API_SET_VILLAGE_BODY_LIMIT, &api_village_config_codec, body, &error)) {
         perf_free(body);
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     const esp_err_t result = api_set_village(req, body);
     perf_free(body);
@@ -181,7 +203,7 @@ static esp_err_t api_route_set_network(httpd_req_t *const req) {
     ApiError error;
     ApiSetNetworkBody body;
     if (!web_server_read_codec(req, API_SET_NETWORK_BODY_LIMIT, &api_set_network_body_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_network(req, &body);
 }
@@ -190,7 +212,7 @@ static esp_err_t api_route_set_time(httpd_req_t *const req) {
     ApiError error;
     ApiClockSet body;
     if (!web_server_read_codec(req, API_SET_TIME_BODY_LIMIT, &api_clock_set_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_time(req, &body);
 }
@@ -199,7 +221,7 @@ static esp_err_t api_route_set_time_settings(httpd_req_t *const req) {
     ApiError error;
     ApiTimeSettings body;
     if (!web_server_read_codec(req, API_SET_TIME_SETTINGS_BODY_LIMIT, &api_time_settings_codec, &body, &error)) {
-        return api_route_reject(req, &error);
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
     return api_set_time_settings(req, &body);
 }

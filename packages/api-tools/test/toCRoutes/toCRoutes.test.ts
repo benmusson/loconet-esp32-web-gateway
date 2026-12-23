@@ -30,7 +30,7 @@ describe('toCRoutes', () => {
   })
   it('parses parameters and streams bodies before the handler runs', () => {
     expect(source).toContain(
-      'if (!api_codec_path_integer(req->uri, "id", 1, 1000, &id, &error)) return api_route_reject(req, &error);'
+      '    if (!api_codec_path_integer(req->uri, "id", 1, 1000, &id, &error)) {\n        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);\n    }'
     )
     expect(source).toContain(
       'web_server_read_codec(req, API_CREATE_ITEM_BODY_LIMIT, &api_item_codec, &body, &error)'

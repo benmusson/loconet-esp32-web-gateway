@@ -4,6 +4,9 @@ import type {
   ApiResponse,
   ApiRoute,
   CApi,
+  CEnum,
+  CErrors,
+  CField,
   CParam,
   CReply,
   CRoute,
@@ -163,6 +166,66 @@ function encodeNamedSchemas(builder: CTypeBuilder, api: ApiDefinition): void {
   }
 }
 
+type Found<T> = { member: string; value: T }
+
+function findField<T>(
+  struct: CStruct,
+  pick: (field: CField) => T | undefined
+): Found<T>[] {
+  return struct.fields.flatMap((field) => {
+    const picked = pick(field)
+    if (picked !== undefined) return [{ member: field.member, value: picked }]
+    if (field.value.kind !== 'object') return []
+    return findField(field.value.struct, pick).map((found) => ({
+      member: `${field.member}.${found.member}`,
+      value: found.value,
+    }))
+  })
+}
+
+function only<T>(found: Found<T>[], what: string): Found<T> {
+  if (found.length !== 1) {
+    throw new Error(`The error body must hold exactly one ${what}`)
+  }
+  return found[0]
+}
+
+function errorModel(builder: CTypeBuilder, api: ApiDefinition): CErrors {
+  const body = builder.value(
+    { ...node(api.errors.body), $id: 'ErrorBody' },
+    'ErrorBody',
+    'errors'
+  )
+  if (body.kind !== 'object')
+    throw new Error('The error body must be an object')
+  markUsage(body.struct, 'encode')
+  const code = only(
+    findField<CEnum>(body.struct, (field) =>
+      field.value.kind === 'enum' ? field.value.enum : undefined
+    ),
+    'code enum'
+  )
+  const message = only(
+    findField(body.struct, (field) =>
+      field.value.kind === 'textPointer' ? true : undefined
+    ),
+    'message string'
+  )
+  const unstated = code.value.values.filter(
+    (value) => !(value in api.errors.statuses)
+  )
+  if (unstated.length > 0) {
+    throw new Error(`Error codes without a status: ${unstated.join(', ')}`)
+  }
+  return {
+    body: body.struct,
+    code: code.value,
+    codeMember: code.member,
+    messageMember: message.member,
+    statuses: api.errors.statuses,
+  }
+}
+
 function bodyLimit(route: ParsedRoute): number {
   if (!route.body) return 0
   return Math.max(2 * maxJsonLength(route.body), minimumBodyLimit)
@@ -171,8 +234,8 @@ function bodyLimit(route: ParsedRoute): number {
 /**
  * The C types and routes for an API: a type for every named schema and every schema a route sends or receives,
  * marked with whether it is encoded, decoded or both, and each route's typed handler, parameters, body and replies.
- * Named schemas only error responses use, such as the error body, get no type: api_codec's ApiError and the
- * server's error replies cover them. A JSON body may be up to twice the longest compact body its schema allows,
+ * Named schemas only error responses use get no type of their own; the error body is `ApiErrorBody`, so it doesn't
+ * clash with api_codec's ApiError, and `api_reply_error` sends it. A JSON body may be up to twice the longest compact body its schema allows,
  * and at least 256 bytes.
  * @param api The API definition.
  * @returns The types in declaration order, and the routes.
@@ -182,10 +245,12 @@ export default function toCModel(api: ApiDefinition): CApi {
   const builder = cTypeBuilder()
   const routes = api.routes.map((route) => parseRoute(builder, route))
   encodeNamedSchemas(builder, api)
+  const errors = errorModel(builder, api)
   checkDecodable(builder.types)
   return {
     types: orderTypes(builder.types),
     limits: api.limits,
     routes: routes.map((route) => ({ ...route, bodyLimit: bodyLimit(route) })),
+    errors,
   }
 }

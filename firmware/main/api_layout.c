@@ -51,7 +51,7 @@ static bool api_switch_found(GatewayState *const state, const uint16_t address, 
 esp_err_t api_get_slot(httpd_req_t *const req, const uint8_t number) {
     ApiSlot slot;
     if (!api_found(api_slot_found, number, &slot))
-        return api_reply_not_found(req, "This slot hasn't been seen on the bus");
+        return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, "This slot hasn't been seen on the bus");
     return api_get_slot_ok(req, &slot);
 }
 
@@ -64,7 +64,7 @@ esp_err_t api_list_switches(httpd_req_t *const req) {
 esp_err_t api_get_switch(httpd_req_t *const req, const uint16_t address) {
     ApiSwitch switch_;
     if (!api_found(api_switch_found, address, &switch_)) {
-        return api_reply_not_found(req, "This switch hasn't been seen on the bus");
+        return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, "This switch hasn't been seen on the bus");
     }
     return api_get_switch_ok(req, &switch_);
 }

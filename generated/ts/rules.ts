@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8786e0c28a3770fc9592246b9cd22d4d0f0f19d8d3ddd9a986f6ea83f69d0f75 */
+/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
 
 import { array, boolean, integer, literal, nullValue, object, string, union } from '@loconet-web-gateway/api-tools/rules'
 import type { LightsConfig, VillageLights } from '../../packages/api/src/schemas'

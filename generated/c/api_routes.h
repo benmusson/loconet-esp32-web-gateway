@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8786e0c28a3770fc9592246b9cd22d4d0f0f19d8d3ddd9a986f6ea83f69d0f75 */
+/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -10,6 +10,9 @@
 
 #include "api_types.h"
 #include "esp_http_server.h"
+
+/** @brief Reply with the error body: @p code, the HTTP status the API gives it, and @p message. */
+esp_err_t api_reply_error(httpd_req_t *req, ApiErrorCode code, const char *message);
 
 /** @brief GET /api/status: Gateway status. */
 esp_err_t api_get_status(httpd_req_t *req);

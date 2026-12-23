@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 8786e0c28a3770fc9592246b9cd22d4d0f0f19d8d3ddd9a986f6ea83f69d0f75 */
+/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1727,5 +1727,33 @@ typedef struct ApiEvent {
 
 /** @brief Write a ApiEvent as JSON. */
 bool api_event_write(const void *value, ApiCodecWriter *writer);
+
+typedef enum ApiErrorCode {
+    API_ERROR_CODE_BAD_REQUEST = 0,
+    API_ERROR_CODE_NOT_FOUND,
+    API_ERROR_CODE_CONFLICT,
+    API_ERROR_CODE_QUEUE_FULL,
+    API_ERROR_CODE_THROTTLES_FULL,
+    API_ERROR_CODE_INTERNAL,
+} ApiErrorCode;
+
+#define API_ERROR_CODE_COUNT 6
+
+extern const char *const api_error_code_names[API_ERROR_CODE_COUNT];
+
+typedef struct ApiErrorBodyError {
+    ApiErrorCode code;
+    const char *message;
+} ApiErrorBodyError;
+
+/** @brief How ApiErrorBodyError is encoded and decoded, field by field. */
+extern const ApiCodecType api_error_body_error_codec;
+
+typedef struct ApiErrorBody {
+    ApiErrorBodyError error;
+} ApiErrorBody;
+
+/** @brief How ApiErrorBody is encoded and decoded, field by field. */
+extern const ApiCodecType api_error_body_codec;
 
 #endif

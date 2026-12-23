@@ -15,6 +15,7 @@ import {
   ClockSource,
   Direction,
   Event,
+  errorStatuses,
   GatewayClock,
   HeapHolder,
   HeapRegion,
@@ -229,6 +230,7 @@ export const api = defineApi({
     Message,
   ],
   limits,
+  errors: { body: ApiError, statuses: errorStatuses },
   routes: [
     ...statusRoutes,
     ...layoutRoutes,

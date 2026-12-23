@@ -33,7 +33,7 @@ esp_err_t api_switch_lights(httpd_req_t *const req, const ApiLightsSwitch *const
 esp_err_t api_switch_building(httpd_req_t *const req, const uint16_t building, const ApiLightsSwitch *const body) {
     ApiLightsStatus status;
     if (!gateway_lights_switch_house(building, body->on, &status)) {
-        return api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
+        return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, API_LIGHTS_NO_HOUSE);
     }
     return api_switch_building_ok(req, &status);
 }
@@ -52,9 +52,9 @@ static esp_err_t api_lights_house(
     const LightsHouseResult result = action(building, status);
     esp_err_t sent;
     if (result == LIGHTS_HOUSE_MISSING) {
-        sent = api_reply_not_found(req, API_LIGHTS_NO_HOUSE);
+        sent = api_reply_error(req, API_ERROR_CODE_NOT_FOUND, API_LIGHTS_NO_HOUSE);
     } else if (result == LIGHTS_HOUSE_NOT_CONNECTED) {
-        sent = api_reply_conflict(req, API_LIGHTS_NOT_CONNECTED);
+        sent = api_reply_error(req, API_ERROR_CODE_CONFLICT, API_LIGHTS_NOT_CONNECTED);
     } else {
         sent = reply(req, status);
     }

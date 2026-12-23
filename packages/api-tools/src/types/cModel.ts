@@ -127,7 +127,20 @@ export interface CRoute {
   replies: CReply[]
 }
 
+/** The C error body, `ApiErrorBody`, and where its code and message sit in it. */
+export interface CErrors {
+  body: CStruct
+  code: CEnum
+  /** The member path to the code, such as `error.code`. */
+  codeMember: string
+  /** The member path to the message. */
+  messageMember: string
+  /** The HTTP status of each code. */
+  statuses: Readonly<Record<string, number>>
+}
+
 /** The C types and routes for an API. */
 export interface CApi extends CModel {
   routes: CRoute[]
+  errors: CErrors
 }

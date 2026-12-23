@@ -21,8 +21,13 @@ export const Item = Type.Object(
   { $id: 'Item' }
 )
 
+export const ErrorCode = Type.Union(
+  [Type.Literal('bad_request'), Type.Literal('internal')],
+  { $id: 'ErrorCode' }
+)
+
 export const ErrorBody = Type.Object(
-  { message: Type.String() },
+  { error: Type.Object({ code: ErrorCode, message: Type.String() }) },
   { $id: 'Error' }
 )
 
@@ -70,6 +75,7 @@ export function testApi(overrides: Partial<ApiDefinition> = {}): ApiDefinition {
         responses: { 101: { description: 'Switching protocols' } },
       },
     ],
+    errors: { body: ErrorBody, statuses: { bad_request: 400, internal: 500 } },
     ...overrides,
   }
 }

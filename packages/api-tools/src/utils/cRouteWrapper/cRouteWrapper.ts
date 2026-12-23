@@ -1,17 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { CRoute } from '../../types'
+import type { CErrors, CRoute } from '../../types'
+import { errorConstant } from '../cErrors'
 import { cIf, cList } from '../cLayout'
 import { constantPrefix, functionPrefix, typeName } from '../cSymbols'
 import { cString } from '../cText'
 
-const reject = 'return api_route_reject(req, &error);'
+type Replies = { reject: string; noMemory: string }
 
-const rejectHelper = [
-  'static esp_err_t api_route_reject(httpd_req_t *const req, const ApiError *const error) {',
-  '    return web_server_send_error(req, "400 Bad Request", "bad_request", error->message);',
-  '}',
-  '',
-]
+function replies(errors: CErrors): Replies {
+  return {
+    reject: `return api_reply_error(req, ${errorConstant(errors, 400)}, error.message);`,
+    noMemory: `return api_reply_error(req, ${errorConstant(errors, 500)}, "Out of memory");`,
+  }
+}
 
 /**
  * Whether a route has path parameters or a body to parse, so the server calls a wrapper before its handler.
@@ -35,7 +36,7 @@ function limitName(route: CRoute): string {
   return `${constantPrefix(route.operationId)}_BODY_LIMIT`
 }
 
-function paramLines(route: CRoute): string[] {
+function paramLines(route: CRoute, reject: string): string[] {
   return route.params.flatMap((param) => [
     `    int64_t ${param.name};`,
     ...cIf(
@@ -59,31 +60,41 @@ export const isHeapBody = (route: CRoute) =>
 const read = (route: CRoute, prefix: string, out: string) =>
   `web_server_read_codec(req, ${limitName(route)}, &${prefix}_codec, ${out}, &error)`
 
-function stackBodyLines(route: CRoute, type: string, prefix: string) {
+function stackBodyLines(
+  route: CRoute,
+  type: string,
+  prefix: string,
+  replies: Replies
+) {
   return [
     `    ${type} body;`,
-    ...cIf('    ', `!${read(route, prefix, '&body')}`, reject),
+    ...cIf('    ', `!${read(route, prefix, '&body')}`, replies.reject),
   ]
 }
 
-function heapBodyLines(route: CRoute, type: string, prefix: string) {
+function heapBodyLines(
+  route: CRoute,
+  type: string,
+  prefix: string,
+  replies: Replies
+) {
   return [
     `    ${type} *const body = perf_malloc(PERF_TAG_HTTP, sizeof(${type}));`,
-    '    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");',
+    `    if (!body) ${replies.noMemory}`,
     `    if (!${read(route, prefix, 'body')}) {`,
     '        perf_free(body);',
-    `        ${reject}`,
+    `        ${replies.reject}`,
     '    }',
   ]
 }
 
-function bodyLines(route: CRoute): string[] {
+function bodyLines(route: CRoute, replies: Replies): string[] {
   if (!route.body) return []
   const type = typeName(route.body.id)
   const prefix = functionPrefix(route.body.id)
   return isHeapBody(route)
-    ? heapBodyLines(route, type, prefix)
-    : stackBodyLines(route, type, prefix)
+    ? heapBodyLines(route, type, prefix, replies)
+    : stackBodyLines(route, type, prefix, replies)
 }
 
 function callLines(route: CRoute, values: string[]): string[] {
@@ -97,7 +108,7 @@ function callLines(route: CRoute, values: string[]): string[] {
   ]
 }
 
-function wrapper(route: CRoute): string[] {
+function wrapper(route: CRoute, replies: Replies): string[] {
   const values = [
     'req',
     ...route.params.map((param) => `(${param.type})${param.name}`),
@@ -106,8 +117,8 @@ function wrapper(route: CRoute): string[] {
   return [
     `static esp_err_t ${wrapperName(route)}(httpd_req_t *const req) {`,
     '    ApiError error;',
-    ...paramLines(route),
-    ...bodyLines(route),
+    ...paramLines(route, replies.reject),
+    ...bodyLines(route, replies),
     ...callLines(route, values),
     '}',
     '',
@@ -116,12 +127,15 @@ function wrapper(route: CRoute): string[] {
 
 /**
  * The wrappers of the routes that need one, each parsing and checking the path parameters and body, replying 400
- * with the problem, or calling the handler with typed values. Before them come the body limits and the helpers
- * that reply 400.
+ * with the problem, or calling the handler with typed values. Before them come the body limits.
  * @param routes Every route.
+ * @param errors The error body, which the wrappers reply with.
  * @returns The lines.
  */
-export default function cRouteWrappers(routes: CRoute[]): string[] {
+export default function cRouteWrappers(
+  routes: CRoute[],
+  errors: CErrors
+): string[] {
   const wrapped = routes.filter(isWrapped)
   const withBody = routes.filter((route) => route.body)
   return [
@@ -129,7 +143,6 @@ export default function cRouteWrappers(routes: CRoute[]): string[] {
       (route) => `#define ${limitName(route)} ${route.bodyLimit}`
     ),
     ...(withBody.length > 0 ? [''] : []),
-    ...(wrapped.length > 0 ? rejectHelper : []),
-    ...wrapped.flatMap(wrapper),
+    ...wrapped.flatMap((route) => wrapper(route, replies(errors))),
   ]
 }

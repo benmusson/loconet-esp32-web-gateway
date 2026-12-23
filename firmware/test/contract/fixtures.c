@@ -123,6 +123,15 @@ static ApiStatus example_status(void) {
     return status;
 }
 
+static cJSON *errors(void) {
+    cJSON *const list = cJSON_CreateArray();
+    for (int code = 0; code < API_ERROR_CODE_COUNT; code++) {
+        const ApiErrorBody body = {.error = {.code = (ApiErrorCode)code, .message = "Not possible now"}};
+        cJSON_AddItemToArray(list, json_of(&api_error_body_codec, &body));
+    }
+    return list;
+}
+
 static cJSON *one(cJSON *const item) {
     cJSON *const array = cJSON_CreateArray();
     cJSON_AddItemToArray(array, item);
@@ -541,6 +550,7 @@ int main(void) {
     build_throttles();
     const ApiStatus status = example_status();
     cJSON *const fixtures = cJSON_CreateObject();
+    cJSON_AddItemToObject(fixtures, "Error", errors());
     cJSON_AddItemToObject(fixtures, "Power", one(power_json(&state.layout.power)));
     cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));
     cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));

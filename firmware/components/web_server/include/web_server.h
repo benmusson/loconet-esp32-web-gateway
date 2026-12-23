@@ -83,9 +83,6 @@ esp_err_t web_server_send_codec(httpd_req_t *req, const char *status, const ApiC
  */
 bool web_server_read_codec(httpd_req_t *req, size_t max_size, const ApiCodecType *type, void *out, ApiError *error);
 
-/** @brief Send `{"error": {"code", "message"}}` with @p status. */
-esp_err_t web_server_send_error(httpd_req_t *req, const char *status, const char *code, const char *message);
-
 /** @brief Send an empty 204 reply. */
 esp_err_t web_server_send_no_content(httpd_req_t *req);
 

@@ -31,7 +31,7 @@ static bool api_throttle_found(GatewayState *const state, const uint16_t address
 esp_err_t api_get_throttle(httpd_req_t *const req, const uint16_t address) {
     ApiThrottle reply;
     if (!api_found(api_throttle_found, address, &reply)) {
-        return api_reply_not_found(req, "The gateway holds no throttle for this loco");
+        return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, "The gateway holds no throttle for this loco");
     }
     return api_get_throttle_ok(req, &reply);
 }
@@ -41,7 +41,7 @@ esp_err_t api_drive_throttle(httpd_req_t *const req, const uint16_t address, con
     Throttle throttle;
     const ControlResult result = control_drive_throttle(address, &drive, &throttle);
     if (result == CONTROL_BAD_REQUEST) {
-        return api_reply_bad_request(req, "F9 to F28 need a DCC address; loco 0 has none");
+        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, "F9 to F28 need a DCC address; loco 0 has none");
     }
     if (result != CONTROL_OK) return api_reply_control_error(req, result);
     ApiThrottle reply;

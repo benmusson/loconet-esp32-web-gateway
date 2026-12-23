@@ -30,7 +30,7 @@ esp_err_t api_settings_put(
 ) {
     const char *problem = NULL;
     const SettingsResult result = settings_configure(resource, config, &problem);
-    if (result == SETTINGS_REFUSED) return api_reply_bad_request(req, problem);
-    if (result == SETTINGS_NOT_WRITTEN) return api_reply_internal(req, unwritten);
+    if (result == SETTINGS_REFUSED) return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, problem);
+    if (result == SETTINGS_NOT_WRITTEN) return api_reply_error(req, API_ERROR_CODE_INTERNAL, unwritten);
     return api_settings_get(req, resource, reply);
 }
