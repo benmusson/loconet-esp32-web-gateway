@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { MINUTES_PER_DAY } from '../../core/clock.ts'
+
 const J2000 = 2451545
 const UNIX_EPOCH_JD = 2440587.5
 const J2000_UNIX_DAY = 10957
-const MINUTES_PER_DAY = 1440
 const MS_PER_DAY = 86_400_000
 const TILT = 23.4397
 const HORIZON = -0.833

@@ -2,15 +2,16 @@
 
 import type { Direction } from '@loconet-web-gateway/api'
 import { describe, expect, it } from 'vitest'
-
+import {
+  clockMinute,
+  clockText,
+  randomNext,
+  randomSeed,
+} from '../../src/core/index.ts'
 import { sunDay, sunset } from '../../src/lights/core/index.ts'
 import {
   activeDay,
-  clockMinute,
-  clockText,
   nextStart,
-  randomNext,
-  randomSeed,
   zoneAhead,
   zoneDistance,
 } from '../../src/train/core/index.ts'

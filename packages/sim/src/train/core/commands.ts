@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Direction, TrainConfig } from '@loconet-web-gateway/api'
-
+import { randomSeed } from '../../core/random.ts'
 import { ZONE_LIMIT } from './constants.ts'
 import { halt, isMoving, setSpeed, slowForDestination } from './motion.ts'
-import { randomSeed } from './random.ts'
 import { hasStation, stationAhead, zoneAhead, zoneCount } from './route.ts'
 import { endTimetable, lightsMask, park } from './timetable.ts'
 import type {

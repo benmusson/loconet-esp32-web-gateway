@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { PERCENT_MAX } from './constants.ts'
-
 const FALLBACK_SEED = 0x9e3779b9
 
 /** Something holding an xorshift32 state. */
@@ -36,11 +34,3 @@ export function randomNext(state: RandomState): number {
  */
 export const randomBelow = (state: RandomState, bound: number) =>
   bound === 0 ? 0 : randomNext(state) % bound
-
-/**
- * True with the given chance.
- * @param state The random state.
- * @param percent The chance in percent.
- */
-export const randomChance = (state: RandomState, percent: number) =>
-  randomBelow(state, PERCENT_MAX) < percent

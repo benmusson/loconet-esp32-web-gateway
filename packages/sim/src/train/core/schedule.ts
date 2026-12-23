@@ -6,8 +6,8 @@ import type {
   Weekday,
 } from '@loconet-web-gateway/api'
 
-const MINUTES_PER_HOUR = 60
-const MINUTES_PER_DAY = 1440
+import { clockMinute, clockText, MINUTES_PER_DAY } from '../../core/clock.ts'
+
 const DAYS_PER_WEEK = 7
 const MINUTES_PER_WEEK = MINUTES_PER_DAY * DAYS_PER_WEEK
 
@@ -21,25 +21,6 @@ export const WEEKDAYS: readonly Weekday[] = [
   'saturday',
   'sunday',
 ]
-
-/**
- * The minute of the day of an HH:MM time.
- * @param text The time.
- */
-export function clockMinute(text: string): number {
-  const [hours, minutes] = text.split(':').map(Number)
-  return hours * MINUTES_PER_HOUR + minutes
-}
-
-/**
- * A minute of the day, or of the week, as HH:MM.
- * @param minute The minute.
- */
-export function clockText(minute: number): string {
-  const ofDay = minute % MINUTES_PER_DAY
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${pad(Math.trunc(ofDay / MINUTES_PER_HOUR))}:${pad(ofDay % MINUTES_PER_HOUR)}`
-}
 
 /**
  * The minute of the week, from Monday 00:00.

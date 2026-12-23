@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { MINUTES_PER_DAY } from '../core/clock.ts'
+
 const SECONDS_PER_HOUR = 3600
 const SECONDS_PER_DAY = 86400
-const MINUTES_PER_DAY = 1440
 const DAYS_PER_WEEK = 7
 const LAST_WEEK = 5
 const DEFAULT_RULE_SECONDS = 2 * SECONDS_PER_HOUR

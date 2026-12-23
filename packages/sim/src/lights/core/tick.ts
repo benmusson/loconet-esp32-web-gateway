@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { LightsMoment, LightsSky } from '@loconet-web-gateway/api'
-
+import { clockText } from '../../core/clock.ts'
+import { randomBelow } from '../../core/random.ts'
 import { effectId } from './effects.ts'
 import { duskMinute, momentNow, stepMoments } from './moments.ts'
-import { type Change, type MomentsClock, randomBelow } from './momentsStep.ts'
+import type { Change, MomentsClock } from './momentsStep.ts'
 import { mark } from './state.ts'
 import { type Lights, LOOK, ON, PERCENT_LIMIT, TRANSITION } from './types.ts'
 import { startParty } from './visits.ts'
@@ -65,9 +66,6 @@ function apply(lights: Lights, { house, kind, moment }: Change): void {
     mark(lights, house, LOOK, fade)
   }
 }
-
-const clockText = (minute: number) =>
-  `${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 
 /**
  * Today's moments as the status reports them.

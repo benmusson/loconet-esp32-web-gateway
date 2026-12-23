@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainStatus } from '@loconet-web-gateway/api'
-
+import { clockText } from '../../core/clock.ts'
 import { FUNCTION_COUNT } from './constants.ts'
 import { estimatePlan } from './estimate.ts'
 import { messageText } from './message.ts'
 import { zoneAhead, zoneCount } from './route.ts'
-import { clockText, scheduleView, weekdayOf } from './schedule.ts'
+import { scheduleView, weekdayOf } from './schedule.ts'
 import type { Train } from './types.ts'
 
 /**
