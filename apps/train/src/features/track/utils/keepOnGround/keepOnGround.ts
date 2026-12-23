@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { headingVector, type MapPoint } from '../../../../utils/geometry'
 import {
   HORIZON,
-  type MapPoint,
   PLAN_HEIGHT,
   PLAN_WIDTH,
 } from '../../../village/utils/villagePlan'
 import type { TrackJoint } from '../trackJoints'
-import { headingVector } from '../trackPose'
 
 /** How far the track keeps from the sky and the edges of the plan, in map units. */
 export const GROUND_MARGIN = 12

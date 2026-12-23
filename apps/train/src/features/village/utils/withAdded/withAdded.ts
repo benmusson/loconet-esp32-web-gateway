@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageConfig } from '@loconet-web-gateway/api'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import newPiece from '../../../track/utils/newPiece'
 import snapPiece from '../../../track/utils/snapPiece'
 import type { AddItem } from '../addChoices'
 import nextBuildingId from '../nextBuildingId'
-import type { MapPoint } from '../villagePlan'
 
 /**
  * The layout with something new put down at a spot, as it shows while it is carried in from the things to add: a

@@ -1,8 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import {
-  HORIZON,
+  closedLengths,
+  headingBetween,
+  headingVector,
   type MapPoint,
+  normalizeHeading,
+} from '../../../../utils/geometry'
+import {
+  HORIZON,
   PLAN_HEIGHT,
   PLAN_WIDTH,
 } from '../../../village/utils/villagePlan'
@@ -13,7 +19,6 @@ import loopArea from '../loopArea'
 import mergePieces from '../mergePieces'
 import mergeTurns from '../mergeTurns'
 import piecesOnGround, { PIECE_SIDE_MARGIN } from '../piecesOnGround'
-import { lengthsRound } from '../resampleLoop'
 import strokeRuns, { type StrokeRun } from '../strokeRuns'
 import type { ChainSegment, TrackChain } from '../trackChain'
 import {
@@ -24,7 +29,6 @@ import {
   TRACK_RADII,
   TURN_STEP,
 } from '../trackPieces'
-import { headingBetween, headingVector } from '../trackPose'
 
 const SHORTEST_LOOP = 300
 const SMALLEST_AREA = 4_000
@@ -123,7 +127,7 @@ function endLoopRadius(
 }
 
 function nearestTurn(from: number, to: number, wanted: number): number {
-  const turn = (((to - from) % 360) + 360) % 360
+  const turn = normalizeHeading(to - from)
   return [turn - 720, turn - 360, turn, turn + 360].reduce((best, each) =>
     Math.abs(each - wanted) < Math.abs(best - wanted) ? each : best
   )
@@ -187,7 +191,7 @@ function assembled(found: readonly Piece[]): TrackChain {
     start: {
       x: Math.round(lead.start.x),
       y: Math.round(lead.start.y),
-      heading: ((snap(lead.heading, TURN_STEP) % 360) + 360) % 360,
+      heading: normalizeHeading(snap(lead.heading, TURN_STEP)),
     },
     segments: ordered.map(({ segment }) => segment),
   }
@@ -377,7 +381,7 @@ export default function fitPieces(
   stroke: readonly MapPoint[]
 ): TrackChain | null {
   if (stroke.length < 3) return null
-  const total = lengthsRound(stroke)[stroke.length]
+  const total = closedLengths(stroke)[stroke.length]
   if (total < SHORTEST_LOOP || Math.abs(loopArea(stroke)) < SMALLEST_AREA)
     return null
   const runs = mergeTurns(strokeRuns(stroke))

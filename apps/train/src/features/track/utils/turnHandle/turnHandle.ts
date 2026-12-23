@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  headingBetween,
+  type MapPoint,
+  pointAlong,
+} from '../../../../utils/geometry'
 import piecePath from '../piecePath'
-import { headingBetween, pointAlong } from '../trackPose'
 
 /** How far from a piece's middle its turning handle stands, in map units. */
 export const TURN_REACH = 26

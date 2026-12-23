@@ -6,9 +6,9 @@ import {
   type TrackZone,
 } from '@loconet-web-gateway/api'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import replaceAt from '../../../../utils/replaceAt'
 import type { LayoutHistory } from '../../../village/hooks/useLayoutHistory'
-import type { MapPoint } from '../../../village/utils/villagePlan'
 import { mirrorCurve } from '../../utils/flipPiece'
 import newPiece from '../../utils/newPiece'
 import reverseLoop from '../../utils/reverseLoop'

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { MapPoint } from '../../../../utils/geometry'
 import type { TrackPieces } from '../../../track/hooks/useTrackPieces'
 import type { AddItem } from '../../utils/addChoices'
 import groundSpot from '../../utils/groundSpot'
 import type { LayoutPick } from '../../utils/layoutHit'
-import type { MapPoint } from '../../utils/villagePlan'
 import type { SceneryEditor } from '../useSceneryEditor'
 import type { VillageEditor } from '../useVillageEditor'
 

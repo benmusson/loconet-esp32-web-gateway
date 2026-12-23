@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapBox } from '../mapBox'
+import { boxDistance, type MapBox } from '../mapBox'
 
 /** Something on the map a finger can carry: its id, where it stands and the room it takes. */
 export interface MapItem {
@@ -23,10 +23,7 @@ export default function itemAt(
 ): MapItem | null {
   let best: { item: MapItem; distance: number } | null = null
   for (const item of items) {
-    const { box } = item
-    const dx = Math.max(0, Math.abs(point.x - box.x) - box.halfWidth)
-    const dy = Math.max(0, Math.abs(point.y - box.y) - box.halfHeight)
-    const distance = Math.hypot(dx, dy)
+    const distance = boxDistance(item.box, point)
     const nearer =
       best === null ||
       distance < best.distance ||

@@ -1,10 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  distance,
+  headingVector,
+  type MapPoint,
+} from '../../../../utils/geometry'
 import segmentPoints from '../segmentPoints'
 import type { ChainSegment, TrackChain } from '../trackChain'
 import { STRAIGHT_UNIT } from '../trackPieces'
-import { headingVector, type TrackPose } from '../trackPose'
+import type { TrackPose } from '../trackPose'
 
 /** How far the end of the pieces may stay from the start for the loop to count as closed, in map units. */
 export const CLOSED_WITHIN = 0.5
@@ -100,7 +104,9 @@ function settle(
   }
 }
 
-const size = ({ x, y }: MapPoint) => Math.hypot(x, y)
+const ORIGIN: MapPoint = { x: 0, y: 0 }
+
+const size = (point: MapPoint) => distance(ORIGIN, point)
 
 function rounded(track: TrackChain, fixed: number | null): TrackChain {
   let best: TrackChain = {

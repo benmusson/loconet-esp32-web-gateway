@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 import segmentPoints from '../segmentPoints'
 import type { ChainSegment } from '../trackChain'
 import type { TrackPose } from '../trackPose'

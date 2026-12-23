@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { useState } from 'react'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import {
   type EditorCamera,
   fitCamera,
@@ -9,7 +10,6 @@ import {
   zoomBy,
 } from '../../utils/editorCamera'
 import type { EditorBarsCover } from '../../utils/villageEditorBars'
-import type { MapPoint } from '../../utils/villagePlan'
 
 /** The editor's camera, with the ways the editor moves it. */
 export interface EditorCameraState {

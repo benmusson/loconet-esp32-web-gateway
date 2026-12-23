@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageConfig } from '@loconet-web-gateway/api'
 
+import { distance, type MapPoint } from '../../../../utils/geometry'
 import {
   FLEX_NODES,
   type FlexNode,
@@ -11,7 +12,6 @@ import turnHandle from '../../../track/utils/turnHandle'
 import buildingBox from '../buildingBox'
 import itemAt from '../itemAt'
 import sceneryBox from '../sceneryBox'
-import type { MapPoint } from '../villagePlan'
 
 /** Something on the layout a finger or pointer can take hold of. */
 export type LayoutHit =
@@ -31,7 +31,7 @@ const ON_RAILS = 8
 const SCENERY_IDS = 100_000
 
 const near = (a: MapPoint, b: MapPoint, reach: number) =>
-  Math.hypot(a.x - b.x, a.y - b.y) <= reach
+  distance(a, b) <= reach
 
 function handleAt(
   layout: VillageConfig,
@@ -58,9 +58,9 @@ function pieceAt(layout: VillageConfig, point: MapPoint, reach: number) {
   let best: { index: number; distance: number } | null = null
   layout.track.pieces.forEach((piece, index) => {
     for (const each of piecePath(piece).points) {
-      const distance = Math.hypot(each.x - point.x, each.y - point.y)
-      if (distance <= reach && (!best || distance < best.distance)) {
-        best = { index, distance }
+      const away = distance(point, each)
+      if (away <= reach && (!best || away < best.distance)) {
+        best = { index, distance: away }
       }
     }
   })

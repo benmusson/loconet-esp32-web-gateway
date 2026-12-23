@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { headingBetween } from '../../../../utils/geometry'
 import type { StrokeRun } from '../strokeRuns'
-import { headingBetween } from '../trackPose'
 
 const SQUARE = 10
 const SHORT_SHARE = 0.5

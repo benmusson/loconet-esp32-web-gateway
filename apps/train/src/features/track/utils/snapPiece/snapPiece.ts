@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
 
+import { distance } from '../../../../utils/geometry'
 import freeEnds from '../freeEnds'
 import movePiece from '../movePiece'
 import pieceEnds, { type PieceEnd } from '../pieceEnds'
@@ -32,9 +33,9 @@ export default function snapPiece(
   let best: { mine: PieceEnd; to: PieceEnd; distance: number } | null = null
   for (const mine of pieceEnds([piece])) {
     for (const to of targets) {
-      const distance = Math.hypot(to.x - mine.x, to.y - mine.y)
-      if (distance <= reach && (!best || distance < best.distance)) {
-        best = { mine, to, distance }
+      const away = distance(mine, to)
+      if (away <= reach && (!best || away < best.distance)) {
+        best = { mine, to, distance: away }
       }
     }
   }

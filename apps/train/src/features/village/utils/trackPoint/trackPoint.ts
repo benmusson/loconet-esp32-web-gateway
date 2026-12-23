@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackZone } from '@loconet-web-gateway/api'
 
+import { headingDelta, lerp } from '../../../../utils/geometry'
+
 export interface TrackPoint {
   x: number
   y: number
@@ -26,9 +28,6 @@ export function trackLength(geometry: TrackGeometry): number {
   return geometry.length
 }
 
-const turnBetween = (from: number, to: number) =>
-  ((((to - from) % 360) + 540) % 360) - 180
-
 /**
  * A point on the track at a fraction of the way round, with the direction of travel in degrees.
  * Going forward the train runs counter-clockwise seen from above: left to right along the front
@@ -47,8 +46,7 @@ export default function trackPoint(
   const a = points[index]
   const b = points[(index + 1) % points.length]
   return {
-    x: a.x + (b.x - a.x) * share,
-    y: a.y + (b.y - a.y) * share,
-    angle: a.angle + turnBetween(a.angle, b.angle) * share,
+    ...lerp(a, b, share),
+    angle: a.angle + headingDelta(a.angle, b.angle) * share,
   }
 }

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
-
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import { distance, type MapPoint } from '../../../../utils/geometry'
 import moveFlexNode from '../flexNodes'
 import freeEnds from '../freeEnds'
 import { SNAP_REACH } from '../snapPiece'
@@ -26,7 +25,7 @@ export default function snapFlexEnd(
   const near = freeEnds(pieces, index)
     .map((end) => ({
       end,
-      distance: Math.hypot(end.x - spot.x, end.y - spot.y),
+      distance: distance(spot, end),
     }))
     .filter(({ distance }) => distance <= reach)
     .sort((a, b) => a.distance - b.distance)[0]

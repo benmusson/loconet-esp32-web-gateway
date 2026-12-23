@@ -2,8 +2,8 @@
 import type { TrackZone, TrainZone } from '@loconet-web-gateway/api'
 import { type ReactNode, useMemo, useState } from 'react'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import type { TrackGeometry } from '../../../village/utils/trackPoint'
-import type { MapPoint } from '../../../village/utils/villagePlan'
 import LearnSheet, { type LearnStep } from '../../components/LearnSheet'
 import type { TrackStartMark } from '../../components/TrackLayer'
 import learnedLoop from '../../utils/learnedLoop'

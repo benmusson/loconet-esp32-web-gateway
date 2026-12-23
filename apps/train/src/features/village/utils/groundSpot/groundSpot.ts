@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { HORIZON, type MapPoint, PLAN_HEIGHT, PLAN_WIDTH } from '../villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
+import { HORIZON, PLAN_HEIGHT, PLAN_WIDTH } from '../villagePlan'
 
 const EDGE = 24
 

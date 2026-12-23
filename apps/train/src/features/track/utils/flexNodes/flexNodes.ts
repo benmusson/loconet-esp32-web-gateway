@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type TrackPiece, VILLAGE_WIDTH } from '@loconet-web-gateway/api'
-
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  distance,
+  headingBetween,
+  type MapPoint,
+  pointAlong,
+} from '../../../../utils/geometry'
 import { wholeHeading, wholePose } from '../placedPiece'
-import { headingBetween, pointAlong } from '../trackPose'
 
 /** A point of a flex piece to drag: either end, or the handle reaching out from either end. */
 export type FlexNode = 'start' | 'end' | 'start_handle' | 'end_handle'
@@ -34,10 +37,7 @@ export function flexNodePoint(piece: TrackPiece, node: FlexNode): MapPoint {
 }
 
 const reach = (from: MapPoint, to: MapPoint) =>
-  Math.min(
-    VILLAGE_WIDTH,
-    Math.max(SHORTEST, Math.round(Math.hypot(to.x - from.x, to.y - from.y)))
-  )
+  Math.min(VILLAGE_WIDTH, Math.max(SHORTEST, Math.round(distance(from, to))))
 
 /**
  * A flex piece with one of its points dragged to a spot. An end moves and keeps its heading unless one is given; a

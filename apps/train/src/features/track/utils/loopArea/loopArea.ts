@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 
 /**
  * The area a closed line encloses, positive when it runs clockwise on the map.

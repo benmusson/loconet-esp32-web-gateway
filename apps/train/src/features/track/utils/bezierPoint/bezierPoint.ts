@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 
 /** A cubic Bézier curve: where it starts, its two handles and where it ends. */
 export type Bezier = [MapPoint, MapPoint, MapPoint, MapPoint]
