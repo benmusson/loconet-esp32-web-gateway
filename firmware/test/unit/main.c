@@ -9,7 +9,7 @@ static const TestSuite *const suites[] = {
     &train_tests,          &train_service_tests,    &train_plan_tests,
     &lights_tests,         &lights_saved_tests,     &lights_ws_tests,
     &lights_moments_tests, &village_saved_tests,    &api_codec_stream_tests,
-    &perf_tests,           &api_map_snapshot_tests,
+    &perf_tests,           &api_map_snapshot_tests, &settings_tests,
 };
 
 int main(void) {
