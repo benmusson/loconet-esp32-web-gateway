@@ -16,7 +16,10 @@ extern "C" {
 
 #define LOG_RING_SIZE (8 * 1024)
 
-/** @brief Start copying log output. Call it first in app_main to keep the boot messages. */
+/**
+ * @brief Start copying log output. Call it first in app_main to keep the boot messages. Each line is formatted once
+ *        into a buffer the copy keeps for itself, so logging adds little to the stack of the task that logs.
+ */
 void log_ring_start(void);
 
 /**
