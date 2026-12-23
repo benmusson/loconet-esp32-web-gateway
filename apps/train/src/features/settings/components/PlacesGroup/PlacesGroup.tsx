@@ -1,19 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-web-gateway/api'
+
+import { TRAIN_ZONE_LIMIT, type TrainZone } from '@loconet-web-gateway/api'
 import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
-
 import AddRow from '../../../../components/AddRow'
 import PlaceBadge from '../../../../components/PlaceBadge'
-import { ZONE_LIMIT } from '../../../../utils/configLimits'
+import errorsUnder, { needsFixing } from '../../../../utils/errorsUnder'
+import type { FormErrors } from '../../../../utils/formErrors'
 import numberedZones from '../../../../utils/numberedZones'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
 import newZone from '../../utils/newZone'
+import placeName from '../../utils/placeName'
 import settingsPath from '../../utils/settingsPath'
 
 export interface PlacesGroupProps {
   zones: TrainZone[]
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (zones: TrainZone[]) => void
 }
 
@@ -44,22 +45,19 @@ export default function PlacesGroup({
         </>
       }
     >
-      {numberedZones(zones).map(({ zone, number }) => {
-        const wrong = Object.keys(errors).some((path) =>
-          path.startsWith(`zones.${number - 1}.`)
-        )
-        return (
-          <NavigationRow
-            key={number}
-            leading={<PlaceBadge number={number} station={zone.station} />}
-            label={zone.name.trim() || `Place ${number}`}
-            value={zone.station ? 'Station' : undefined}
-            href={settingsPath('places', number)}
-            error={wrong ? 'Something here needs fixing.' : undefined}
-          />
-        )
-      })}
-      {zones.length < ZONE_LIMIT && <AddRow label="Add a place" onAdd={add} />}
+      {numberedZones(zones).map(({ zone, number }) => (
+        <NavigationRow
+          key={number}
+          leading={<PlaceBadge number={number} station={zone.station} />}
+          label={placeName(zone, number)}
+          value={zone.station ? 'Station' : undefined}
+          href={settingsPath('places', number)}
+          error={needsFixing(errorsUnder(errors, `zones.${number - 1}.`))}
+        />
+      ))}
+      {zones.length < TRAIN_ZONE_LIMIT && (
+        <AddRow label="Add a place" onAdd={add} />
+      )}
     </List>
   )
 }

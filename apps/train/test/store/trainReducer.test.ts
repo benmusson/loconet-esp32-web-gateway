@@ -48,6 +48,14 @@ describe('trainReducer', () => {
     ])
     expect(state.trainAt).toBe(9_000)
   })
+  it('takes the train a write returned like an event', () => {
+    const state = trainReducer(
+      receive(initialTrainState, snapshot({ train: train({ zone: 1 }) }), 0),
+      { type: 'trainResponse', train: train({ zone: 2 }), receivedAt: 4_000 }
+    )
+    expect(state.trainAt).toBe(4_000)
+    expect(state.zoneEntries.at(-1)).toEqual({ zone: 2, at: 4_000 })
+  })
   it('starts the history again with a new snapshot', () => {
     let state = receive(
       initialTrainState,

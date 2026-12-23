@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { distance, headingDelta } from '../../../../utils/geometry'
 import type { TrackPose } from '../trackPose'
 
 const CLOSE_ENOUGH = 0.5
@@ -14,7 +15,7 @@ export default function closingGap(
   end: TrackPose,
   start: TrackPose
 ): number | null {
-  const gap = Math.hypot(start.x - end.x, start.y - end.y)
-  const turn = Math.abs(((start.heading - end.heading + 540) % 360) - 180)
+  const gap = distance(end, start)
+  const turn = Math.abs(headingDelta(end.heading, start.heading))
   return gap < CLOSE_ENOUGH && turn < SAME_WAY ? null : gap
 }

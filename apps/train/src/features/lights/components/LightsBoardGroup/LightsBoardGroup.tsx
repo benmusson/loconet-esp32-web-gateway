@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsStatus, LightsWled } from '@loconet-web-gateway/api'
-import { defaults } from '@loconet-web-gateway/api/rules'
+import { defaults, rules } from '@loconet-web-gateway/api/rules'
 import {
   List,
   StatusRow,
   SwitchRow,
+  schemaInputProps,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
 
@@ -23,7 +24,9 @@ export interface LightsBoardGroupProps {
   onSaveAddress: (address: string) => void
 }
 
-const ADDRESS_LENGTH = 63
+const ADDRESS = schemaInputProps(
+  rules.LightsConfig.properties.wled.properties.address
+)
 const DEFAULTS = defaults.LightsConfig
 
 /**
@@ -68,7 +71,7 @@ export default function LightsBoardGroup({
         kind="address"
         error={error}
         value={address}
-        maxLength={ADDRESS_LENGTH}
+        maxLength={ADDRESS.maxLength}
         placeholder={
           chosen || typed.pending
             ? 'wled-village.local or 192.168.1.50'

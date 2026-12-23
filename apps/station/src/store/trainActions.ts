@@ -10,5 +10,9 @@ import { dispatch } from './live'
 export async function applyTrainResponse(
   request: Promise<TrainStatus>
 ): Promise<void> {
-  dispatch({ type: 'trainResponse', train: await request })
+  dispatch({
+    type: 'trainResponse',
+    train: await request,
+    receivedAt: Date.now(),
+  })
 }

@@ -2,7 +2,6 @@
 
 import { describe, expect, it } from 'vitest'
 import chainPath from '../../../../../src/features/track/utils/chainPath'
-
 import fitPieces from '../../../../../src/features/track/utils/fitPieces'
 import { GROUND_MARGIN } from '../../../../../src/features/track/utils/keepOnGround'
 import { PIECE_SIDE_MARGIN } from '../../../../../src/features/track/utils/piecesOnGround'
@@ -16,10 +15,10 @@ import {
 import type { TrackPose } from '../../../../../src/features/track/utils/trackPose'
 import {
   HORIZON,
-  type MapPoint,
   PLAN_HEIGHT,
   PLAN_WIDTH,
 } from '../../../../../src/features/village/utils/villagePlan'
+import type { MapPoint } from '../../../../../src/utils/geometry'
 import peanut from './peanutStroke.json'
 
 function end(track: TrackChain): TrackPose {

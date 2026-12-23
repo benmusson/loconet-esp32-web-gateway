@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 import closingGap from '../closingGap'
 import segmentPoints from '../segmentPoints'
 import type { ChainSegment, TrackChain } from '../trackChain'

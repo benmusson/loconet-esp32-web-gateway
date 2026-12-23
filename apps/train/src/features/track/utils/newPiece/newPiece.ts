@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece, TrackPieceKind } from '@loconet-web-gateway/api'
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 import { shiftPiece } from '../movePiece'
 import pieceMiddle from '../pieceMiddle'
 import placedPiece from '../placedPiece'

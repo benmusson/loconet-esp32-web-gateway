@@ -1,17 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type {
-  TrainConfig,
-  TrainStatus,
-  TrainZone,
-} from '@loconet-web-gateway/api'
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import {
   ErrorText,
   formatDuration,
+  SPEED_MAX,
+  useTrainZones,
   zoneName,
 } from '@loconet-web-gateway/common'
 import { Badge, LinkButton } from '@loconet-web-gateway/ui'
-
 import Stat from '../../components/Stat'
 import ProblemNotice from '../../features/train/components/ProblemNotice'
 import TrainButtons from '../../features/train/components/TrainButtons'
@@ -21,11 +18,8 @@ import modeLabel from '../../features/train/utils/modeLabel'
 import scheduleLook from '../../features/train/utils/scheduleLook'
 import useGateway from '../../hooks/useGateway'
 import useZoneLabel from '../../hooks/useZoneLabel'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import trainStateLook from '../../utils/trainStateLook'
 import TripStat from './TripStat'
-
-const NO_ZONES: TrainZone[] = []
 
 export interface TrainOverviewProps {
   train: TrainStatus
@@ -41,7 +35,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
   const power = useGateway((state) => state.power.state)
   const look = trainStateLook(train.state, power)
   const moving = train.state !== 'stopped'
-  const zones = config?.zones ?? NO_ZONES
+  const zones = useTrainZones()
   const schedule = scheduleLook(config?.schedule ?? null, train, useZoneLabel())
 
   return (
@@ -80,7 +74,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
           </LinkButton>
         </div>
       </div>
-      <ErrorText error={driver.error} />
+      <ErrorText error={driver.commandError} />
       <ProblemNotice
         train={train}
         zones={zones}

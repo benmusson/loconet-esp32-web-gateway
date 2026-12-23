@@ -4,8 +4,11 @@ import {
   type TrackPiece,
   type VillageTrack,
 } from '@loconet-web-gateway/api'
-
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  distance,
+  type MapPoint,
+  oppositeHeading,
+} from '../../../../utils/geometry'
 import { closingPiece } from '../chainPath'
 import piecePath from '../piecePath'
 import segmentPoints from '../segmentPoints'
@@ -20,7 +23,7 @@ export interface TrackPath {
 
 const turned = (pose: TrackPose): TrackPose => ({
   ...pose,
-  heading: (pose.heading + 180) % 360,
+  heading: oppositeHeading(pose.heading),
 })
 
 function entry(pieces: readonly TrackPiece[], run: LoopRun): TrackPose {
@@ -46,7 +49,7 @@ function runPoints(
   }
   const from = exit(pieces, runs[(index - 1 + runs.length) % runs.length])
   const to = entry(pieces, runs[(index + 1) % runs.length])
-  const gap = Math.hypot(to.x - from.x, to.y - from.y)
+  const gap = distance(from, to)
   return segmentPoints(from, closingPiece(to, gap)).points
 }
 

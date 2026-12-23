@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
+import { useCoalescedSpeed } from '@loconet-web-gateway/common'
+import { errorMessage } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 
 import { driveTrain } from '../../../../store'
@@ -21,7 +22,7 @@ const sendSpeed = (speed: number) => driveTrain({ speed })
  */
 export default function useManualSpeed(limit: number): ManualSpeed {
   const [error, setError] = useState<string | null>(null)
-  const coalesced = useCoalescedValue(sendSpeed)
+  const coalesced = useCoalescedSpeed(sendSpeed, limit)
 
   return {
     speed: coalesced.draft,
@@ -29,7 +30,7 @@ export default function useManualSpeed(limit: number): ManualSpeed {
     setSpeed: (speed) => {
       setError(null)
       coalesced
-        .set(Math.min(limit, Math.max(0, Math.round(speed))))
+        .setSpeed(speed)
         .catch((thrown) => setError(errorMessage(thrown)))
     },
     startDrag: coalesced.startDrag,

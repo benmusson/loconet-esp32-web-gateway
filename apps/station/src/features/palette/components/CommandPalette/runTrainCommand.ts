@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Direction } from '@loconet-web-gateway/api'
-import { gateway } from '@loconet-web-gateway/common'
+import { gateway, trainCommands } from '@loconet-web-gateway/common'
 
 import { applyTrainResponse, liveState } from '../../../../store'
 import oppositeDirection from '../../utils/oppositeDirection'
@@ -16,12 +16,6 @@ const words: Record<Exclude<TrainCommand, 'reverse'>, string> = {
 const headings: Record<Direction, string> = {
   forward: 'The train heads forward, driven by hand',
   reverse: 'The train heads in reverse, driven by hand',
-}
-
-const requests = {
-  start: gateway.startTrain,
-  finish: gateway.finishTrain,
-  stop: gateway.stopTrain,
 }
 
 async function reverse(): Promise<PaletteResult> {
@@ -43,6 +37,6 @@ export default async function runTrainCommand(
   command: TrainCommand
 ): Promise<PaletteResult> {
   if (command === 'reverse') return reverse()
-  await applyTrainResponse(requests[command]())
+  await applyTrainResponse(trainCommands[command]())
   return { message: words[command] }
 }

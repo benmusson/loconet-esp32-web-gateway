@@ -5,6 +5,7 @@ import {
   VILLAGE_WIDTH,
 } from '@loconet-web-gateway/api'
 
+import { normalizeHeading } from '../../../../utils/geometry'
 import type { ChainSegment } from '../trackChain'
 import type { TrackPose } from '../trackPose'
 
@@ -16,7 +17,7 @@ const clamp = (value: number, high: number) =>
  * @param degrees Any heading.
  */
 export const wholeHeading = (degrees: number): number =>
-  ((Math.round(degrees) % 360) + 360) % 360
+  normalizeHeading(Math.round(degrees))
 
 /**
  * A pose rounded to whole map units and degrees and kept on the plan.

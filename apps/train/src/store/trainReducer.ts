@@ -5,6 +5,7 @@ import {
   type GatewayState,
   gatewayReducer,
   initialGatewayState,
+  isStanding,
 } from '@loconet-web-gateway/common'
 
 export interface ZoneEntry {
@@ -43,6 +44,9 @@ export const initialTrainState: TrainAppState = {
 function trainUpdate(
   action: GatewayAction
 ): { train: TrainStatus; at: number } | null {
+  if (action.type === 'trainResponse') {
+    return { train: action.train, at: action.receivedAt }
+  }
   if (action.type !== 'message') return null
   const { message, receivedAt } = action
   if (message.type === 'train' || message.type === 'snapshot') {
@@ -60,8 +64,6 @@ function withEntry(
   if (train.zone === null || train.zone === previous?.zone) return entries
   return [...entries, { zone: train.zone, at }].slice(-ZONE_HISTORY)
 }
-
-const STANDING: TrainStatus['state'][] = ['boarding', 'stopped', 'stalled']
 
 const MOVING: TrainStatus['state'][] = ['locating', 'running', 'arriving']
 
@@ -83,12 +85,8 @@ function withDeparture(
   at: number
 ): Departure | null {
   if (train.zone === null) return null
-  const stood = previous !== null && STANDING.includes(previous.state)
-  if (
-    stood &&
-    !STANDING.includes(train.state) &&
-    previous.zone === train.zone
-  ) {
+  const stood = previous !== null && isStanding(previous.state)
+  if (stood && !isStanding(train.state) && previous.zone === train.zone) {
     return { zone: train.zone, at }
   }
   return departure?.zone === train.zone ? departure : null

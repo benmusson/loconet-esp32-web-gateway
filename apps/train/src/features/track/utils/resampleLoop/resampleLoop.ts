@@ -1,20 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapPoint } from '../../../village/utils/villagePlan'
-
-/**
- * How far round a closed line each of its points lies, from the first, ending with the whole length back to it.
- * @param points The line's points, in order.
- */
-export function lengthsRound(points: readonly MapPoint[]): number[] {
-  const lengths = [0]
-  points.forEach((point, index) => {
-    const next = points[(index + 1) % points.length]
-    lengths.push(
-      lengths[index] + Math.hypot(next.x - point.x, next.y - point.y)
-    )
-  })
-  return lengths
-}
+import { type MapPoint, resampleClosed } from '../../../../utils/geometry'
 
 function smoothed(points: readonly MapPoint[], reach: number): MapPoint[] {
   const count = points.length
@@ -42,17 +27,6 @@ export default function resampleLoop(
   count: number,
   reach = 0
 ): MapPoint[] {
-  const lengths = lengthsRound(points)
-  const total = lengths[points.length]
-  let segment = 0
-  const even = Array.from({ length: count }, (_, index) => {
-    const distance = (index / count) * total
-    while (lengths[segment + 1] < distance) segment++
-    const a = points[segment]
-    const b = points[(segment + 1) % points.length]
-    const span = lengths[segment + 1] - lengths[segment] || 1
-    const share = (distance - lengths[segment]) / span
-    return { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share }
-  })
+  const even = resampleClosed(points, count)
   return reach > 0 ? smoothed(even, reach) : even
 }

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type RefObject, useEffect, useRef } from 'react'
 
+import { distance } from '../../../../utils/geometry'
 import type { MapLitHouse } from '../../components/MapHouseLights'
 import { FITTED } from '../../utils/cameraKeyframes'
 import cameraPose from '../../utils/cameraPose'
@@ -29,7 +30,7 @@ function smallestGap(houses: readonly HouseInReach[]): number {
   let gap = Number.POSITIVE_INFINITY
   for (const [index, a] of houses.entries()) {
     for (const b of houses.slice(index + 1)) {
-      gap = Math.min(gap, Math.hypot(a.box.x - b.box.x, a.box.y - b.box.y))
+      gap = Math.min(gap, distance(a.box, b.box))
     }
   }
   return gap

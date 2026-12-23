@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  distance,
+  type MapPoint,
+  normalizeHeading,
+} from '../../../../utils/geometry'
 import resampleLoop from '../resampleLoop'
 
 /** A stretch of a drawn loop that runs straight on or keeps turning one way. */
@@ -99,8 +103,7 @@ export default function strokeRuns(stroke: readonly MapPoint[]): StrokeRun[] {
     wrap(headings[(index + 1) % count] - heading)
   )
   const steps = points.map((point, index) => {
-    const next = at(index + 1)
-    return Math.hypot(next.x - point.x, next.y - point.y)
+    return distance(point, at(index + 1))
   })
   const step = steps.reduce((sum, each) => sum + each, 0) / count
   const kinds = points.map((_, index): Kind => {
@@ -123,7 +126,7 @@ export default function strokeRuns(stroke: readonly MapPoint[]): StrokeRun[] {
     return {
       kind,
       start: at(from),
-      heading: (((headings[from] * DEGREES) % 360) + 360) % 360,
+      heading: normalizeHeading(headings[from] * DEGREES),
       length: distance,
       turn: -turn * DEGREES,
     }

@@ -2,6 +2,7 @@
 import { useGesture } from '@use-gesture/react'
 import { type RefObject, useRef } from 'react'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import {
   clampCamera,
   type EditorCamera,
@@ -12,7 +13,6 @@ import {
   zoomBy,
 } from '../../utils/editorCamera'
 import gestureTap from '../../utils/gestureTap'
-import type { MapPoint } from '../../utils/villagePlan'
 
 /** What a finger or pointer on the map does: edit what is there, draw a new loop, or tap the loop to pick a spot. */
 export type MapGestureMode = 'edit' | 'draw' | 'pick'

@@ -1,22 +1,32 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { GatewayClock, TimeSettings } from '@loconet-web-gateway/api'
-import { rules } from '@loconet-web-gateway/api/rules'
+import { rules, schemaErrors } from '@loconet-web-gateway/api/rules'
 import { ErrorText, gateway, timeQuery } from '@loconet-web-gateway/common'
 import {
   ActionRow,
   List,
   StatusRow,
   SwitchRow,
+  schemaInputProps,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { saveInto } from '../../../../store'
+import schemaMessage from '../../../../utils/schemaMessage'
 import useGatewayClock from '../../hooks/useGatewayClock'
 import clockReading from '../../utils/clockReading'
 
-const SERVER = /^[A-Za-z0-9.-]{1,63}$/
-const DEFAULT_SERVER = String(rules.TimeSettings.properties.server.default)
+const SERVER = rules.TimeSettings.properties.server
+const DEFAULT_SERVER = String(SERVER.default)
+const SERVER_TEXT = 'Use letters, digits, dots and dashes.'
+const SERVER_WORDS = { empty: SERVER_TEXT, pattern: SERVER_TEXT }
+
+function serverMessage(server: string): string | undefined {
+  const [error] = schemaErrors(SERVER, server)
+  return error && schemaMessage(error, SERVER_WORDS)
+}
 
 /**
  * The gateway's clock: its time and how it was set, a button to set it to this phone's time, and
@@ -25,10 +35,10 @@ const DEFAULT_SERVER = String(rules.TimeSettings.properties.server.default)
  */
 export default function ClockDetail() {
   const clock = useGatewayClock()
-  const client = useQueryClient()
   const action = useMutation({
-    mutationFn: (change: () => Promise<GatewayClock>) => change(),
-    onSuccess: (changed) => client.setQueryData(timeQuery.queryKey, changed),
+    mutationFn: saveInto(timeQuery, (change: () => Promise<GatewayClock>) =>
+      change()
+    ),
   })
   const [server, setServer] = useState<string | null>(null)
   if (!clock.data) return <ErrorText error={clock.error} />
@@ -36,10 +46,7 @@ export default function ClockDetail() {
   const reading = clockReading(clock.data)
   const preset = settings.server === DEFAULT_SERVER
   const typed = server ?? (preset ? '' : settings.server)
-  const serverError =
-    server === null || SERVER.test(typed.trim())
-      ? undefined
-      : 'Use letters, digits, dots and dashes.'
+  const serverError = server === null ? undefined : serverMessage(typed.trim())
 
   const apply = (change: () => Promise<GatewayClock>) => action.mutate(change)
   const save = (next: TimeSettings) =>
@@ -79,7 +86,7 @@ export default function ClockDetail() {
             kind="address"
             error={serverError}
             value={typed}
-            maxLength={63}
+            {...schemaInputProps(SERVER)}
             placeholder={preset ? DEFAULT_SERVER : 'pool.ntp.org'}
             onChange={setServer}
             onCommit={commitServer}

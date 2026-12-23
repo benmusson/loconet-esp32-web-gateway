@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece, VillageTrack } from '@loconet-web-gateway/api'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import pieceEnds, { type PieceEnd } from '../../../track/utils/pieceEnds'
 import trackLoop from '../../../track/utils/trackLoop'
 import { gapPoints } from '../../../track/utils/trackPath'
 import type { LayoutPick } from '../layoutHit'
-import type { MapPoint } from '../villagePlan'
 
 /** What the editor marks on the track: the picked piece, pieces left out of the loop, free ends and the gap. */
 export interface TrackOverlay {

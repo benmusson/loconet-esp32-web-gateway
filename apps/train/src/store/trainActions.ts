@@ -8,41 +8,29 @@ import {
   gateway,
   gatewayNow,
   lightsFunction,
+  type TrainCommand,
+  trainCommands,
   trainLearnQuery,
   trainSettingsQuery,
 } from '@loconet-web-gateway/common'
 
 import { dispatch, liveState } from './live'
-import { queryClient } from './queryClient'
+import { saveInto } from './saveInto'
 
 function receive(train: TrainStatus) {
-  dispatch({
-    type: 'message',
-    message: { type: 'train', train },
-    receivedAt: Date.now(),
-  })
+  dispatch({ type: 'trainResponse', train, receivedAt: Date.now() })
 }
 
 /**
- * Start the timetable: trips between the stations. Also restarts a stalled train.
+ * Start the timetable (which also restarts a stalled train), finish it at the next station, or stop the train now.
+ * @param command What to tell the train.
  */
-export async function startTimetable() {
-  receive(await gateway.startTrain())
+export async function commandTrain(command: TrainCommand) {
+  receive(await trainCommands[command]())
 }
 
-/**
- * Finish the timetable gracefully: the train runs on to the next station and stops there.
- */
-export async function finishTimetable() {
-  receive(await gateway.finishTrain())
-}
-
-/**
- * Stop the train now, wherever it is.
- */
-export async function stopTrain() {
-  receive(await gateway.stopTrain())
-}
+/** Stop the train now, wherever it is. */
+export const stopTrain = () => commandTrain('stop')
 
 /**
  * Drive the train by hand. A speed or direction ends the timetable until it is started again.
@@ -55,9 +43,7 @@ export async function driveTrain(drive: TrainDrive) {
 /**
  * Learn the track: the gateway drives the train round twice and times every section on the second lap.
  */
-export async function learnTrack() {
-  queryClient.setQueryData(trainLearnQuery.queryKey, await gateway.learnTrain())
-}
+export const learnTrack = saveInto(trainLearnQuery, () => gateway.learnTrain())
 
 /**
  * Drive the train forward at its regular speed with its lights on, for a lap that tests or learns
@@ -81,16 +67,11 @@ export function gatewayClock(): number {
   return gatewayNow(liveState().clockOffset) ?? 0
 }
 
-/**
- * Save the train configuration and keep what the gateway returns.
- * @param config The configuration to save.
- */
-export async function saveSettings(config: TrainConfig) {
-  queryClient.setQueryData(
-    trainSettingsQuery.queryKey,
-    await gateway.setTrainSettings(config)
-  )
-}
+/** Save the train configuration and keep what the gateway returns. */
+export const saveSettings = saveInto(
+  trainSettingsQuery,
+  (config: TrainConfig) => gateway.setTrainSettings(config)
+)
 
 /**
  * Switch the track power on, so the train can run.

@@ -1,24 +1,22 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Slot } from '@loconet-web-gateway/api'
-import { ErrorText, gateway } from '@loconet-web-gateway/common'
+import { ErrorText, SPEED_MAX } from '@loconet-web-gateway/common'
 import {
   Badge,
-  Button,
   Card,
   Icon,
   Section,
   Table,
   type Tone,
 } from '@loconet-web-gateway/ui'
-import { useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
-
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
+import ScanSlotsButton from '../../components/ScanSlotsButton'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
-import { SPEED_MAX } from '../../utils/clampSpeed'
+import useScanSlots from '../../hooks/useScanSlots'
 import formatAge from '../../utils/formatAge'
 import humanize from '../../utils/humanize'
 import slotSpeed from '../../utils/slotSpeed'
@@ -53,11 +51,7 @@ export default function Slots() {
   const slots = useGateway((state) => state.slots)
   const throttleId = useGateway((state) => state.status?.loconet.throttle_id)
   const now = useGatewayNow()
-  const {
-    isPending: busy,
-    error,
-    mutate: scanSlots,
-  } = useMutation({ mutationFn: () => gateway.scanSlots() })
+  const scanSlots = useScanSlots()
   const list = useMemo(
     () =>
       sortedBy(slots, (slot) => slot.slot).filter(
@@ -65,16 +59,7 @@ export default function Slots() {
       ),
     [slots]
   )
-  const scan = (
-    <Button
-      size="sm"
-      icon="refresh"
-      disabled={busy}
-      onClick={() => scanSlots()}
-    >
-      {busy ? 'Scanning' : 'Scan slots'}
-    </Button>
-  )
+  const scan = <ScanSlotsButton scan={scanSlots} />
 
   return (
     <Section
@@ -82,7 +67,7 @@ export default function Slots() {
       description="Command station slots in use. Free slots are hidden."
       actions={list.length > 0 && scan}
     >
-      <ErrorText error={error} />
+      <ErrorText error={scanSlots.error} />
       {list.length === 0 ? (
         <EmptyPanel icon="gauge" title="No slots seen yet" actions={scan}>
           Scan to read every slot from the command station.

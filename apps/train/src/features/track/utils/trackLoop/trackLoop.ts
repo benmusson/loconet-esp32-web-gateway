@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
 
+import { pathLength } from '../../../../utils/geometry'
 import pieceEnds, { endIndex, type PieceSide } from '../pieceEnds'
 import piecePath from '../piecePath'
 import trackJoins from '../trackJoins'
@@ -103,20 +104,7 @@ function canonical(group: Group): LoopRun[] {
 export default function trackLoop(pieces: readonly TrackPiece[]): TrackLoop {
   const ends = pieceEnds(pieces)
   const partners = trackJoins(ends)
-  const lengths = pieces.map((piece) => {
-    const { points } = piecePath(piece)
-    return points.reduce(
-      (sum, point, index) =>
-        index === 0
-          ? 0
-          : sum +
-            Math.hypot(
-              point.x - points[index - 1].x,
-              point.y - points[index - 1].y
-            ),
-      0
-    )
-  })
+  const lengths = pieces.map((piece) => pathLength(piecePath(piece).points))
   const seen = new Set<number>()
   const groups: Group[] = []
   pieces.forEach((_, piece) => {

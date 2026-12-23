@@ -7,12 +7,12 @@ import HousePartyGroup from '../../features/lights/components/HousePartyGroup'
 import LightsOutGroup from '../../features/lights/components/LightsOutGroup'
 import NightLifeGroup from '../../features/lights/components/NightLifeGroup'
 import VillageTownGroup from '../../features/lights/components/VillageTownGroup'
-import useLightsDraft from '../../features/lights/hooks/useLightsDraft'
 import skyText from '../../features/lights/utils/skyText'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import useLightsSettings from '../../hooks/useLightsSettings'
 import useTrain from '../../hooks/useTrain'
 import DetailScreen from './DetailScreen'
+import { useSettingsContext } from './settingsContext'
 
 /**
  * The village's moments, each with its switch and its few times, and the village's location that Dusk and the
@@ -20,7 +20,7 @@ import DetailScreen from './DetailScreen'
  */
 export default function MomentsPage() {
   const loading = useLightsSettings()
-  const draft = useLightsDraft()
+  const draft = useSettingsContext().lights
   const sky = useTrain((state) => state.lights?.sky ?? null)
   const config = draft.value
   if (!config) {

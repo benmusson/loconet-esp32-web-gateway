@@ -18,7 +18,7 @@ import speedLevel, {
 } from '../../features/setup/utils/timetableSpeeds'
 import useTrain from '../../hooks/useTrain'
 import useTrainCommand from '../../hooks/useTrainCommand'
-import { RANGES } from '../../utils/configLimits'
+import rangeAt from '../../utils/rangeAt'
 import type { SetupStepProps } from './setupStep'
 import TrackPicture from './TrackPicture'
 import TrainSpotted from './TrainSpotted'
@@ -92,7 +92,7 @@ export default function SetupTrack({
             <StepperRow
               label="Train number"
               value={config.train.address}
-              range={RANGES.address}
+              range={rangeAt('train.address')}
               error={errors['train.address']}
               onValueChange={(address) =>
                 onChange({ ...config, train: { ...config.train, address } })

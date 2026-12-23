@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapBox } from '../mapBox'
+import { boxDistance, type MapBox } from '../mapBox'
 
 /** A building's box on the screen, in pixels. */
 export interface ScreenHouse {
@@ -10,12 +10,6 @@ export interface ScreenHouse {
 /** A building within reach of a touch, and how far the touch was from its drawn shape. */
 export interface HouseInReach extends ScreenHouse {
   distance: number
-}
-
-function distanceTo(box: MapBox, point: { x: number; y: number }): number {
-  const dx = Math.max(0, Math.abs(point.x - box.x) - box.halfWidth)
-  const dy = Math.max(0, Math.abs(point.y - box.y) - box.halfHeight)
-  return Math.hypot(dx, dy)
 }
 
 /**
@@ -30,7 +24,7 @@ export default function housesInReach(
   reach: number
 ): HouseInReach[] {
   return houses
-    .map((house) => ({ ...house, distance: distanceTo(house.box, point) }))
+    .map((house) => ({ ...house, distance: boxDistance(house.box, point) }))
     .filter(({ distance }) => distance <= reach)
     .sort((a, b) => a.distance - b.distance)
 }

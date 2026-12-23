@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { distance, normalizeHeading } from '../../../../utils/geometry'
 import type { PieceEnd } from '../pieceEnds'
 
 /** How close two ends must be to join, in map units. */
@@ -13,7 +14,7 @@ export const JOIN_TURN = 4
  * @param b The other.
  */
 export function offFacing(a: number, b: number): number {
-  return Math.abs(((((a - b) % 360) + 360) % 360) - 180)
+  return Math.abs(normalizeHeading(a - b) - 180)
 }
 
 /**
@@ -28,12 +29,9 @@ export default function trackJoins(
   ends.forEach((a, i) => {
     ends.forEach((b, j) => {
       if (j <= i || a.piece === b.piece) return
-      const distance = Math.hypot(a.x - b.x, a.y - b.y)
-      if (
-        distance <= JOIN_REACH &&
-        offFacing(a.heading, b.heading) <= JOIN_TURN
-      ) {
-        pairs.push({ a: i, b: j, distance })
+      const apart = distance(a, b)
+      if (apart <= JOIN_REACH && offFacing(a.heading, b.heading) <= JOIN_TURN) {
+        pairs.push({ a: i, b: j, distance: apart })
       }
     })
   })

@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type {
-  TrainConfig,
-  TrainFunction,
-  TrainTimetable,
-  TrainZone,
+import {
+  TRAIN_DAYS,
+  TRAIN_FUNCTION_LIMIT,
+  type TrainConfig,
+  type TrainFunction,
+  type TrainTimetable,
+  type TrainZone,
 } from '@loconet-web-gateway/api'
 
 interface Version3Function {
@@ -48,9 +50,6 @@ export const TIMETABLE_DEFAULTS: Omit<
   extra_laps_max: 2,
   pace_percent: 50,
 }
-
-const DAYS_PER_WEEK = 7
-const BUTTON_LIMIT = 8
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -156,7 +155,7 @@ function functionsWithLights(
   const missing =
     lights !== null &&
     !functions.some((button) => button.number === lights) &&
-    functions.length < BUTTON_LIMIT
+    functions.length < TRAIN_FUNCTION_LIMIT
   return missing
     ? [
         ...marked,
@@ -178,7 +177,7 @@ function fromVersion3(config: Version3Config): TrainConfig {
     timetable: config.timetable,
     schedule: {
       enabled,
-      days: Array.from({ length: DAYS_PER_WEEK }, () => ({
+      days: Array.from({ length: TRAIN_DAYS }, () => ({
         enabled: true,
         start: open,
         stop: close,

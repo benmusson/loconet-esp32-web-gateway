@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece } from '@loconet-web-gateway/api'
 
+import { oppositeHeading } from '../../../../utils/geometry'
 import piecePath from '../piecePath'
 
 /** Which end of a piece: 0 where it starts, 1 where it ends. */
@@ -23,7 +24,12 @@ export default function pieceEnds(pieces: readonly TrackPiece[]): PieceEnd[] {
   return pieces.flatMap((piece, index): PieceEnd[] => {
     const { start, end } = piecePath(piece)
     return [
-      { piece: index, side: 0, ...start, heading: (start.heading + 180) % 360 },
+      {
+        piece: index,
+        side: 0,
+        ...start,
+        heading: oppositeHeading(start.heading),
+      },
       { piece: index, side: 1, ...end },
     ]
   })

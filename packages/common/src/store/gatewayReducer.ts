@@ -33,7 +33,7 @@ export type GatewayAction =
   | { type: 'connection'; state: ConnectionState }
   | { type: 'message'; message: Message; receivedAt: number }
   | { type: 'throttleResponse'; throttle: Throttle }
-  | { type: 'trainResponse'; train: TrainStatus }
+  | { type: 'trainResponse'; train: TrainStatus; receivedAt: number }
   | { type: 'lightsResponse'; lights: LightsStatus }
 
 export const initialGatewayState: GatewayState = {

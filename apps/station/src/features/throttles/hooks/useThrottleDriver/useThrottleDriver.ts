@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { DriveRequest, Throttle } from '@loconet-web-gateway/api'
-import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
+import { useCoalescedSpeed } from '@loconet-web-gateway/common'
+import { errorMessage } from '@loconet-web-gateway/ui'
 import { useCallback, useState } from 'react'
 
 import { driveThrottle } from '../../../../store'
-import clampSpeed from '../../../../utils/clampSpeed'
 
 export interface ThrottleDriver {
   speed: number
@@ -28,7 +28,7 @@ export default function useThrottleDriver(throttle: Throttle): ThrottleDriver {
   const report = useCallback((thrown: unknown) => {
     setError(errorMessage(thrown))
   }, [])
-  const speed = useCoalescedValue(
+  const speed = useCoalescedSpeed(
     useCallback(
       (value: number) => driveThrottle(address, { speed: value }),
       [address]
@@ -60,7 +60,7 @@ export default function useThrottleDriver(throttle: Throttle): ThrottleDriver {
     error,
     setSpeed: (value) => {
       setError(null)
-      speed.set(clampSpeed(value)).catch(report)
+      speed.setSpeed(value).catch(report)
     },
     startDrag: speed.startDrag,
     endDrag: speed.endDrag,

@@ -2,6 +2,7 @@
 import type { VillageConfig } from '@loconet-web-gateway/api'
 import { useState } from 'react'
 
+import type { MapPoint } from '../../../../utils/geometry'
 import chainPieces from '../../../track/utils/chainPieces'
 import fitPieces from '../../../track/utils/fitPieces'
 import joinedGroup from '../../../track/utils/joinedGroup'
@@ -14,7 +15,6 @@ import type { LayoutHit, LayoutPick } from '../../utils/layoutHit'
 import placeable from '../../utils/placeable'
 import { sceneryPlaceable } from '../../utils/sceneryOnTrack'
 import type { TrackGeometry } from '../../utils/trackPoint'
-import type { MapPoint } from '../../utils/villagePlan'
 import withAdded from '../../utils/withAdded'
 import type { LayoutHistory } from '../useLayoutHistory'
 

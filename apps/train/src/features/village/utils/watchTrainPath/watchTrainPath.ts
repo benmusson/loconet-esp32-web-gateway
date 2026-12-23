@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainConfig } from '@loconet-web-gateway/api'
+import { isPowered } from '@loconet-web-gateway/common'
 
 import { liveState, type TrainAppState, watchLive } from '../../../../store'
-import isPowered from '../../../../utils/isPowered'
 import pathPoint from '../pathPoint'
 import type { TrackGeometry } from '../trackPoint'
 import trainFraction from '../trainFraction'

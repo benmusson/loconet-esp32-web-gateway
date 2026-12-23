@@ -1,37 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { stateQuery } from '@loconet-web-gateway/ui'
+import { createQueryStore } from '@loconet-web-gateway/ui'
 
 import rememberLoco from '../utils/rememberLoco'
 import storedLocos from '../utils/storedLocos'
 import { queryClient } from './queryClient'
 
-const RECENT_KEY = 'loconet-station-recent-locos'
-
-function readSaved(): number[] {
-  try {
-    return storedLocos(localStorage.getItem(RECENT_KEY))
-  } catch {
-    return []
-  }
-}
+const recentLocos = createQueryStore<number[], number>({
+  client: queryClient,
+  key: 'recent-locos',
+  initial: [],
+  reduce: rememberLoco,
+  stored: {
+    storage: 'localStorage',
+    key: 'loconet-station-recent-locos',
+    read: storedLocos,
+    write: (recent) => recent,
+  },
+})
 
 /** The locos driven most recently on this browser, newest first, kept in local storage. */
-export const recentLocosQuery = stateQuery(
-  ['recent-locos'] as const,
-  readSaved()
-)
+export const recentLocosQuery = recentLocos.query
 
-/**
- * Put a loco at the front of the recent locos.
- * @param address The loco's address.
- */
-export function rememberRecentLoco(address: number): void {
-  const recent = rememberLoco(
-    queryClient.getQueryData(recentLocosQuery.queryKey) ?? [],
-    address
-  )
-  queryClient.setQueryData(recentLocosQuery.queryKey, recent)
-  try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(recent))
-  } catch {}
-}
+/** Put a loco, by its address, at the front of the recent locos. */
+export const rememberRecentLoco = recentLocos.dispatch

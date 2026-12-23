@@ -11,13 +11,14 @@ import { useSettingsContext } from './settingsContext'
  * whole screen, opened on the building or new building the link asks for.
  */
 export default function LayoutPage() {
-  const { draft, onChange } = useSettingsContext()
+  const { draft, village, onChange } = useSettingsContext()
   const goBack = useBack()
   const [params, setParams] = useSearchParams()
   const asked = params.get('building')
   const id = Number(asked)
   return (
     <LayoutEditor
+      village={village}
       zones={draft.zones}
       open={
         asked === 'new' ? 'new' : Number.isInteger(id) && id > 0 ? id : null

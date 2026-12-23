@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { wholeHeading } from '../placedPiece'
 import segmentPoints from '../segmentPoints'
 import type { ChainSegment, TrackChain } from '../trackChain'
 import type { TrackPose } from '../trackPose'
@@ -49,7 +50,7 @@ export default function mergePieces(track: TrackChain): TrackChain {
     start: {
       x: Math.round(start.x),
       y: Math.round(start.y),
-      heading: ((Math.round(start.heading) % 360) + 360) % 360,
+      heading: wholeHeading(start.heading),
     },
     segments: [wrap, ...segments.slice(1, -1)],
   }

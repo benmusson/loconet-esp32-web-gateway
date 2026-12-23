@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { MapPoint } from '../villagePlan'
+import type { MapPoint } from '../../../../utils/geometry'
 
 export type SpriteKind =
   | 'shop'

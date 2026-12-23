@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
 
-import resampleLoop, {
-  lengthsRound,
-} from '../../../../../src/features/track/utils/resampleLoop'
+import resampleLoop from '../../../../../src/features/track/utils/resampleLoop'
 
 const square = [
   { x: 0, y: 0 },
@@ -38,9 +36,5 @@ describe('resampleLoop', () => {
     const corner = resampleLoop(square, 400, 5)[100]
     expect(corner.x).toBeLessThan(100)
     expect(corner.y).toBeGreaterThan(0)
-  })
-
-  it('measures how far round each point lies', () => {
-    expect(lengthsRound(square)).toEqual([0, 100, 200, 300, 400])
   })
 })

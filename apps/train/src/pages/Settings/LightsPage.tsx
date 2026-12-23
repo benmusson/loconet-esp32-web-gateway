@@ -4,20 +4,18 @@ import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 
 import HousesGroup from '../../features/lights/components/HousesGroup'
-import useLightsDraft from '../../features/lights/hooks/useLightsDraft'
 import skyText from '../../features/lights/utils/skyText'
 import settingsPath from '../../features/settings/utils/settingsPath'
-import useVillageDraft from '../../features/village/hooks/useVillageDraft'
 import useTrain from '../../hooks/useTrain'
 import DetailScreen from './DetailScreen'
+import { useSettingsContext } from './settingsContext'
 
 /**
  * The village's lights: the way to the Light Controller while it can't be reached, the moments, and the buildings
  * with their own LEDs.
  */
 export default function LightsPage() {
-  const board = useLightsDraft()
-  const village = useVillageDraft()
+  const { lights: board, village } = useSettingsContext()
   const status = useTrain((state) => state.lights)
   const navigate = useNavigate()
   const unreachable = board.value?.wled.enabled && !status?.connected

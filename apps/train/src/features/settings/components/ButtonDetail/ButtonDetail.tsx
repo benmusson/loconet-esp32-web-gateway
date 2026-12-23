@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainFunction } from '@loconet-web-gateway/api'
 import {
   ActionRow,
@@ -6,15 +7,14 @@ import {
   SwitchRow,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-
 import StepperRow from '../../../../components/StepperRow'
-import { BUTTON_LABEL_LENGTH, RANGES } from '../../../../utils/configLimits'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
+import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface ButtonDetailProps {
   button: TrainFunction
   index: number
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (button: TrainFunction) => void
   onLightsChange: (lights: boolean) => void
   onRemove: () => void
@@ -32,25 +32,20 @@ export default function ButtonDetail({
   onLightsChange,
   onRemove,
 }: ButtonDetailProps) {
-  const error = (field: string) => errors[`train.functions.${index}.${field}`]
+  const field = useFieldBinder(
+    button,
+    onChange,
+    errors,
+    `train.functions.${index}`
+  )
   return (
     <>
       <List footer="The timetable turns the lights on when it starts and off when it finishes. A hold button works only while it is pressed, like a whistle.">
         <TextFieldRow
-          label="Label"
-          error={error('label')}
-          value={button.label}
-          maxLength={BUTTON_LABEL_LENGTH}
+          {...field.text('label')}
           placeholder={`Button ${button.number}`}
-          onChange={(label) => onChange({ ...button, label })}
         />
-        <StepperRow
-          label="Button on the train"
-          value={button.number}
-          range={RANGES.functionNumber}
-          error={error('number')}
-          onValueChange={(number) => onChange({ ...button, number })}
-        />
+        <StepperRow {...field.number('number')} />
         <SwitchRow
           label="Lights"
           checked={button.lights}

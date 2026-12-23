@@ -2,9 +2,9 @@
 import type { HeapRegion } from '@loconet-web-gateway/api'
 import { Card } from '@loconet-web-gateway/ui'
 
-import UsageBar from '../../components/UsageBar'
+import UsageBars, { type UsageBarItem } from '../../components/UsageBars'
 import formatKilobytes from '../../features/performance/utils/formatKilobytes'
-import formatPercent from '../../features/performance/utils/formatPercent'
+import usageText from '../../features/performance/utils/usageText'
 
 const REGION_LABELS: Record<HeapRegion['name'], string> = {
   internal: 'Internal RAM',
@@ -12,22 +12,19 @@ const REGION_LABELS: Record<HeapRegion['name'], string> = {
   exec: 'Code-capable (IRAM)',
 }
 
-function RegionBar({ region }: { region: HeapRegion }) {
+function regionBar(region: HeapRegion): UsageBarItem {
   const used = region.total - region.free
   const peak = region.total - region.min_free
-  return (
-    <li>
-      <UsageBar
-        label={REGION_LABELS[region.name]}
-        used={used}
-        total={region.total}
-        value={`${formatKilobytes(used)} of ${formatKilobytes(region.total)} · ${formatPercent(used / region.total)}`}
-        mark={{ at: peak, label: 'Most ever used' }}
-        stripe={{ from: used, size: region.largest_block }}
-        detail={`${formatKilobytes(region.free)} free · lowest ever ${formatKilobytes(region.min_free)} (line) · largest block ${formatKilobytes(region.largest_block)} (stripes)`}
-      />
-    </li>
-  )
+  return {
+    id: region.name,
+    label: REGION_LABELS[region.name],
+    used,
+    total: region.total,
+    value: usageText(used, region.total),
+    mark: { at: peak, label: 'Most ever used' },
+    stripe: { from: used, size: region.largest_block },
+    detail: `${formatKilobytes(region.free)} free · lowest ever ${formatKilobytes(region.min_free)} (line) · largest block ${formatKilobytes(region.largest_block)} (stripes)`,
+  }
 }
 
 /** The heap's regions: what is used, the most ever used and the largest free block. */
@@ -37,11 +34,7 @@ export default function HeapCard({ heap }: { heap: HeapRegion[] }) {
       title="Heap"
       description="Used now, with a line at the most ever used and stripes as long as the largest free block."
     >
-      <ul className="usage-bars">
-        {heap.map((region) => (
-          <RegionBar key={region.name} region={region} />
-        ))}
-      </ul>
+      <UsageBars bars={heap.map(regionBar)} />
     </Card>
   )
 }

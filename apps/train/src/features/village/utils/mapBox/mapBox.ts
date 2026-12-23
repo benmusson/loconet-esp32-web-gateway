@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import type { MapPoint } from '../../../../utils/geometry'
+
 export interface MapBox {
   x: number
   y: number
@@ -48,5 +50,17 @@ export function holds(
   return (
     Math.abs(point.x - box.x) < box.halfWidth + margin &&
     Math.abs(point.y - box.y) < box.halfHeight + margin
+  )
+}
+
+/**
+ * How far a point is from the edge of a box, or 0 inside it.
+ * @param box The box.
+ * @param point The point.
+ */
+export function boxDistance(box: MapBox, point: MapPoint): number {
+  return Math.hypot(
+    Math.max(0, Math.abs(point.x - box.x) - box.halfWidth),
+    Math.max(0, Math.abs(point.y - box.y) - box.halfHeight)
   )
 }

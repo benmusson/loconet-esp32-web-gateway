@@ -5,15 +5,14 @@ import {
   type TrackZone,
 } from '@loconet-web-gateway/api'
 
+import { type MapPoint, pointAlong } from '../../../../utils/geometry'
 import loopPath from '../../../village/utils/loopPath'
 import trackPoint, {
   type TrackGeometry,
 } from '../../../village/utils/trackPoint'
-import type { MapPoint } from '../../../village/utils/villagePlan'
 import { FLEX_NODES, flexNodePoint } from '../../utils/flexNodes'
 import type { PieceEnd } from '../../utils/pieceEnds'
 import piecePath from '../../utils/piecePath'
-import { pointAlong } from '../../utils/trackPose'
 import turnHandle from '../../utils/turnHandle'
 import './trackLayer.css'
 

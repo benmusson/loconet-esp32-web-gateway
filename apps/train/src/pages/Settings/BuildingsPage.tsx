@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router'
 
 import AddRow from '../../components/AddRow'
 import RowIcon from '../../components/RowIcon'
-import useVillageBuildings from '../../features/village/hooks/useVillageBuildings'
+import useVillage from '../../features/village/hooks/useVillage'
 import buildingName from '../../features/village/utils/buildingName'
+import buildingStyleDetail from '../../features/village/utils/buildingStyleDetail'
 import villagePath from '../../features/village/utils/villagePath'
-import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import DetailScreen from './DetailScreen'
 
 /**
@@ -15,7 +15,7 @@ import DetailScreen from './DetailScreen'
  * the map on it, and a row that adds one.
  */
 export default function BuildingsPage() {
-  const { buildings } = useVillageBuildings()
+  const { buildings } = useVillage()
   const navigate = useNavigate()
   return (
     <DetailScreen title="Village">
@@ -32,11 +32,7 @@ export default function BuildingsPage() {
             <NavigationRow
               key={building.id}
               label={buildingName(building)}
-              detail={
-                building.name.trim()
-                  ? VILLAGE_STYLES[building.style].label
-                  : undefined
-              }
+              detail={buildingStyleDetail(building)}
               value={building.lights ? 'Lights' : undefined}
               href={villagePath(building.id)}
             />

@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrackPiece, VillageConfig } from '@loconet-web-gateway/api'
 
+import { headingBetween, type MapPoint } from '../../../../utils/geometry'
 import replaceAt from '../../../../utils/replaceAt'
 import moveFlexNode from '../../../track/utils/flexNodes'
 import { shiftPiece } from '../../../track/utils/movePiece'
 import snapFlexEnd from '../../../track/utils/snapFlexEnd'
 import snapPiece from '../../../track/utils/snapPiece'
-import { headingBetween } from '../../../track/utils/trackPose'
 import turnHandle from '../../../track/utils/turnHandle'
 import turnPiece from '../../../track/utils/turnPiece'
 import type { LayoutHit } from '../layoutHit'
-import { type MapPoint, PLAN_HEIGHT, PLAN_WIDTH } from '../villagePlan'
+import { PLAN_HEIGHT, PLAN_WIDTH } from '../villagePlan'
 
 /** A drag on the layout: what was taken hold of, where, where it is now, and the pieces that go with it. */
 export interface LayoutDrag {

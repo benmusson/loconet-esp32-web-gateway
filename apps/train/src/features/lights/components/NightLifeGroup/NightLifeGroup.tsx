@@ -3,7 +3,7 @@ import type { LightsNightLife } from '@loconet-web-gateway/api'
 import { FieldRow, List, SwitchRow, TimeField } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
-import momentRanges from '../../utils/momentRanges'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 
 export interface NightLifeGroupProps {
   nightLife: LightsNightLife
@@ -19,6 +19,12 @@ export default function NightLifeGroup({
   errors,
   onChange,
 }: NightLifeGroupProps) {
+  const field = useFieldBinder(
+    nightLife,
+    onChange,
+    errors,
+    'moments.night_life'
+  )
   return (
     <List
       header="Night life"
@@ -31,7 +37,7 @@ export default function NightLifeGroup({
       />
       {nightLife.enabled && (
         <>
-          <FieldRow label="Until" error={errors['moments.night_life.until']}>
+          <FieldRow label="Until" error={field.error('until')}>
             <TimeField
               label="Night life until"
               value={nightLife.until}
@@ -39,22 +45,11 @@ export default function NightLifeGroup({
             />
           </FieldRow>
           <StepperRow
-            label="About every"
-            value={nightLife.every_min}
-            range={momentRanges.nightEvery}
+            {...field.number('every_min')}
             step={EVERY_STEP}
             unit="min"
-            error={errors['moments.night_life.every_min']}
-            onValueChange={(every_min) => onChange({ ...nightLife, every_min })}
           />
-          <StepperRow
-            label="Stays lit"
-            value={nightLife.stay_min}
-            range={momentRanges.nightStay}
-            unit="min"
-            error={errors['moments.night_life.stay_min']}
-            onValueChange={(stay_min) => onChange({ ...nightLife, stay_min })}
-          />
+          <StepperRow {...field.number('stay_min')} unit="min" />
         </>
       )}
     </List>

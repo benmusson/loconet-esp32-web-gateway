@@ -1,20 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import {
   DEFAULT_TRACK,
-  type TrainZone,
   type TrainZoneStats,
   type VillageTrack,
 } from '@loconet-web-gateway/api'
+import { useTrainZones } from '@loconet-web-gateway/common'
 import { useMemo } from 'react'
 
-import useSettings from '../../../../hooks/useSettings'
 import useTrain from '../../../../hooks/useTrain'
 import useVillageSettings from '../../../../hooks/useVillageSettings'
 import type { TrackGeometry } from '../../../village/utils/trackPoint'
 import refinedStarts from '../../utils/refinedStarts'
 import trackGeometry from '../../utils/trackGeometry'
 
-const NO_ZONES: TrainZone[] = []
 const NO_STATS: TrainZoneStats[] = []
 
 /**
@@ -28,7 +26,7 @@ export default function useTrackGeometry(
 ): TrackGeometry {
   const stored = useVillageSettings().data?.config.track ?? DEFAULT_TRACK
   const track = editing ?? stored
-  const zones = useSettings().data?.config.zones ?? NO_ZONES
+  const zones = useTrainZones()
   const stats = useTrain((state) => state.train?.zones ?? NO_STATS)
   const shape = useMemo(() => trackGeometry(track), [track])
   const learned = JSON.stringify(refinedStarts(track.zones, zones, stats))

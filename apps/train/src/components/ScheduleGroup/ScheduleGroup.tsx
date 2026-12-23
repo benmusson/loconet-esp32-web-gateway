@@ -1,22 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainSchedule } from '@loconet-web-gateway/api'
 import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
 import { ActionRow, List, SwitchRow } from '@loconet-web-gateway/ui'
-
+import errorsUnder from '../../utils/errorsUnder'
+import type { FormErrors } from '../../utils/formErrors'
 import replaceAt from '../../utils/replaceAt'
 import sameTimesEveryDay from '../../utils/sameTimesEveryDay'
-import type { ConfigErrors } from '../../utils/validateConfig'
 import ScheduleDayRow from '../ScheduleDayRow'
 
 export interface ScheduleGroupProps {
   schedule: TrainSchedule
-  errors: ConfigErrors
+  errors: FormErrors
   header?: string
   onChange: (schedule: TrainSchedule) => void
 }
 
-function hasDayErrors(errors: ConfigErrors): boolean {
-  return Object.keys(errors).some((path) => path.startsWith('schedule.days.'))
+function hasDayErrors(errors: FormErrors): boolean {
+  return Object.keys(errorsUnder(errors, 'schedule.days.')).length > 0
 }
 
 function isSameEveryDay(schedule: TrainSchedule): boolean {

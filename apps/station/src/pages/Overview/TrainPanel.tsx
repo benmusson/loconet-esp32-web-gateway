@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainStatus, TrainZone } from '@loconet-web-gateway/api'
-import { zoneName } from '@loconet-web-gateway/common'
+import { useTrainZones, zoneName } from '@loconet-web-gateway/common'
 import { Badge } from '@loconet-web-gateway/ui'
 import { useState } from 'react'
 import StationIcon from '../../components/StationIcon'
@@ -15,8 +15,6 @@ import useGateway from '../../hooks/useGateway'
 import useTrainConfig from '../../hooks/useTrainConfig'
 import trainStateLook from '../../utils/trainStateLook'
 import TrainTripLine from './TrainTripLine'
-
-const NO_ZONES: TrainZone[] = []
 
 function TrainSummary({
   train,
@@ -121,11 +119,12 @@ function TrainSummary({
 export default function TrainPanel() {
   const train = useGateway((state) => state.train)
   const config = useTrainConfig()
+  const zones = useTrainZones()
   if (!train) return <p className="muted">No train reported.</p>
   return (
     <TrainSummary
       train={train}
-      zones={config?.zones ?? NO_ZONES}
+      zones={zones}
       address={config?.train.address ?? null}
     />
   )

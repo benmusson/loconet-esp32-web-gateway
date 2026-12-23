@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { Range } from '../../../../utils/configLimits'
+import type { Range } from '../../../../utils/rangeAt'
 
 const HUNDREDTHS = 100
 const NUMBER = /^-?\d{1,3}(\.\d*)?$/

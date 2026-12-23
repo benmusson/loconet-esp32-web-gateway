@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Performance } from '@loconet-web-gateway/api'
-import { gateway, gatewayKeys } from '@loconet-web-gateway/common'
+import { gatewayQuery } from '@loconet-web-gateway/common'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
@@ -47,8 +47,7 @@ function keep(kept: Kept, reading: Performance): Kept {
  */
 export default function usePerformance(): PerformanceReadings {
   const query = useQuery({
-    queryKey: [...gatewayKeys.all, 'performance'],
-    queryFn: () => gateway.getPerformance(),
+    ...gatewayQuery('getPerformance'),
     refetchInterval: PERFORMANCE_POLL_MS,
     gcTime: 0,
   })

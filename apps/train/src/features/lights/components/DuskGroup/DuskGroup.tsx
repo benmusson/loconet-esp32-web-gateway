@@ -5,7 +5,7 @@ import { DUSK_WEATHER_MIN } from '@loconet-web-gateway/api'
 import { List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
-import momentRanges from '../../utils/momentRanges'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 
 export interface DuskGroupProps {
   dusk: LightsDusk
@@ -26,6 +26,7 @@ export default function DuskGroup({
   status,
   onChange,
 }: DuskGroupProps) {
+  const field = useFieldBinder(dusk, onChange, errors, 'moments.dusk')
   return (
     <List
       header="Dusk"
@@ -48,25 +49,11 @@ export default function DuskGroup({
       {dusk.enabled && (
         <>
           <StepperRow
-            label="Before sunset"
-            value={dusk.before_sunset_min}
-            range={momentRanges.beforeSunset}
+            {...field.number('before_sunset_min')}
             step={GAP_STEP}
             unit="min"
-            error={errors['moments.dusk.before_sunset_min']}
-            onValueChange={(before_sunset_min) =>
-              onChange({ ...dusk, before_sunset_min })
-            }
           />
-          <StepperRow
-            label="Between buildings"
-            value={dusk.gap_s}
-            range={momentRanges.duskGap}
-            step={GAP_STEP}
-            unit="s"
-            error={errors['moments.dusk.gap_s']}
-            onValueChange={(gap_s) => onChange({ ...dusk, gap_s })}
-          />
+          <StepperRow {...field.number('gap_s')} step={GAP_STEP} unit="s" />
           <SwitchRow
             label="Earlier when cloudy"
             checked={dusk.weather}

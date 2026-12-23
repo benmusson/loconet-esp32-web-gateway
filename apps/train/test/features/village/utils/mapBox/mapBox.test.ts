@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  boxDistance,
   holds,
   overlaps,
   reach,
@@ -26,5 +27,10 @@ describe('mapBox', () => {
     expect(holds(box, { x: 9, y: 3 })).toBe(true)
     expect(holds(box, { x: 12, y: 0 })).toBe(false)
     expect(holds(box, { x: 12, y: 0 }, 3)).toBe(true)
+  })
+  it('measures from its edge, and nothing inside it', () => {
+    expect(boxDistance(box, { x: 5, y: 2 })).toBe(0)
+    expect(boxDistance(box, { x: 13, y: 0 })).toBe(3)
+    expect(boxDistance(box, { x: 13, y: 8 })).toBe(5)
   })
 })

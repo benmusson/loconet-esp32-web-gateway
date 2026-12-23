@@ -5,10 +5,9 @@ import type {
   TrainProblem,
   TrainStatus,
 } from '@loconet-web-gateway/api'
-import { zoneName } from '@loconet-web-gateway/common'
+import { isIdle, isPowered, zoneName } from '@loconet-web-gateway/common'
 
 import finishStation from '../finishStation'
-import isPowered from '../isPowered'
 
 export type StatusTone = 'idle' | 'moving' | 'waiting' | 'problem'
 export type StatusProblem = 'power' | 'stall' | 'help' | null
@@ -76,7 +75,7 @@ function problemStory(
     }
   }
   const help = train.problem === null ? undefined : HELP[train.problem]
-  if (help && (train.state === 'stalled' || train.state === 'stopped')) {
+  if (help && isIdle(train)) {
     return { ...help, problem: 'help' }
   }
   if (train.state !== 'stalled') return null

@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { MapPoint } from '../../../village/utils/villagePlan'
+import {
+  type MapPoint,
+  normalizeHeading,
+  pathLength,
+  pointAlong,
+} from '../../../../utils/geometry'
 import bezierPoint, { type Bezier } from '../bezierPoint'
 import type { ChainSegment } from '../trackChain'
-import { pointAlong, type TrackPose } from '../trackPose'
+import type { TrackPose } from '../trackPose'
 
 /** A piece of track laid from a pose: points along it from its start, and the pose where it ends. */
 export interface LaidSegment {
@@ -39,7 +44,7 @@ function curve(pose: TrackPose, radius: number, turn: number): LaidSegment {
   const end = at(1)
   return {
     points: along(steps(length)).map(at),
-    end: { ...end, heading: (end.heading + 360) % 360 },
+    end: { ...end, heading: normalizeHeading(end.heading) },
   }
 }
 
@@ -60,13 +65,8 @@ export function flexCurve(pose: TrackPose, segment: ChainSegment): Bezier {
 
 function flex(pose: TrackPose, segment: ChainSegment): LaidSegment {
   const curve = flexCurve(pose, segment)
-  const [a, b, c, d] = curve
-  const rough =
-    Math.hypot(b.x - a.x, b.y - a.y) +
-    Math.hypot(c.x - b.x, c.y - b.y) +
-    Math.hypot(d.x - c.x, d.y - c.y)
   return {
-    points: along(steps(rough)).map((t) => bezierPoint(curve, t)),
+    points: along(steps(pathLength(curve))).map((t) => bezierPoint(curve, t)),
     end: { x: segment.x, y: segment.y, heading: segment.heading },
   }
 }

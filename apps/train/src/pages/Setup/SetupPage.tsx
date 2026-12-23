@@ -3,7 +3,7 @@ import { ErrorText } from '@loconet-web-gateway/common'
 import { RoutePage, useElementSize } from '@loconet-web-gateway/ui'
 import { useMutation } from '@tanstack/react-query'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
-import { type ComponentType, useState } from 'react'
+import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import Groups from '../../components/Groups'
 import learnedLapComplete from '../../features/setup/utils/learnedLapComplete'
@@ -13,39 +13,17 @@ import nextStep, {
   type WizardStep,
 } from '../../features/setup/utils/nextStep'
 import previousStep from '../../features/setup/utils/previousStep'
-import startAtLowest from '../../features/setup/utils/startAtLowest'
 import stepErrors from '../../features/setup/utils/stepErrors'
-import suggestStations from '../../features/setup/utils/suggestStations'
-import zonesFromSpots from '../../features/setup/utils/zonesFromSpots'
 import type { SetupOutlet } from '../../features/shell/components/App'
 import useConfigDraft from '../../hooks/useConfigDraft'
 import useSettings from '../../hooks/useSettings'
 import useTrain from '../../hooks/useTrain'
 import useTrainCommand from '../../hooks/useTrainCommand'
 import { saveSettings } from '../../store'
-import timeZoneForIana from '../../utils/timeZoneForIana'
 import SetupBar from './SetupBar'
-import SetupDone from './SetupDone'
-import SetupLap from './SetupLap'
 import SetupProgress from './SetupProgress'
-import SetupSchedule from './SetupSchedule'
-import SetupStops from './SetupStops'
-import SetupTrack from './SetupTrack'
-import SetupWelcome from './SetupWelcome'
-import type { SetupStepProps } from './setupStep'
+import { SETUP_STEPS } from './setupSteps'
 import './setup.css'
-
-const steps: Record<
-  WizardStep,
-  { title: string; View: ComponentType<SetupStepProps> }
-> = {
-  welcome: { title: 'Welcome', View: SetupWelcome },
-  track: { title: 'Put the train on the track', View: SetupTrack },
-  lap: { title: 'Learn the way round', View: SetupLap },
-  stops: { title: 'Name the places', View: SetupStops },
-  schedule: { title: 'Schedule', View: SetupSchedule },
-  done: { title: 'All set', View: SetupDone },
-}
 
 /**
  * The first-time setup, full screen and one friendly step at a time: welcome, put the train on
@@ -75,7 +53,8 @@ export default function SetupPage() {
   const lapDone = learnedLapComplete(learned, seen)
 
   const errors = checked ? stepErrors(step, draft) : {}
-  const { title, View } = steps[step]
+  const plan = SETUP_STEPS[step]
+  const { title, View } = plan
   const following = nextStep(step)
   const preceding = previousStep(step)
 
@@ -87,35 +66,28 @@ export default function SetupPage() {
   const forward = () => {
     setChecked(true)
     if (Object.keys(stepErrors(step, draft)).length > 0) return
-    if (step === 'lap' && lapDone) {
-      setDraft({
-        ...draft,
-        zones: suggestStations(
-          zonesFromSpots(
-            startAtLowest(learned.map((spot) => spot.address)),
-            draft.zones
-          )
-        ),
-      })
-    }
-    if (step === 'stops' && settings.data?.saved === false) {
-      const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      setDraft({
-        ...draft,
-        schedule: {
-          ...draft.schedule,
-          time_zone: timeZoneForIana(browserZone),
-        },
-      })
-    }
-    if (step === 'schedule') {
-      save.mutate({ ...draft })
+    const left =
+      plan.leave?.(draft, {
+        learned,
+        lapDone,
+        settingsSaved: settings.data?.saved,
+        browserZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      }) ?? draft
+    if (left !== draft) setDraft(left)
+    if (plan.forward === 'save') {
+      save.mutate({ ...left })
       return
     }
     if (following) go(following, false)
   }
 
   const startTheTrain = () => start.mutate('start', { onSuccess: onDone })
+  const backs: Record<typeof plan.back, () => void> = {
+    skip: onSkip,
+    previous: () => preceding && go(preceding, true),
+    close: onDone,
+  }
+  const skipping = !lapDone && plan.skipLabel !== undefined
 
   const stuck = Object.keys(errors).length > 0
   const change = { back, reduced, instant: false }
@@ -157,20 +129,13 @@ export default function SetupPage() {
       </AnimatePresence>
       <SetupBar
         ref={barRef}
-        step={step}
-        lapDone={lapDone}
+        forwardLabel={(skipping && plan.skipLabel) || plan.forwardLabel}
+        quiet={skipping}
+        celebrate={plan.forward === 'start'}
         busy={save.isPending || start.isPending}
-        onForward={step === 'done' ? startTheTrain : forward}
-        onBack={
-          step === 'done'
-            ? onDone
-            : preceding
-              ? () => go(preceding, true)
-              : onSkip
-        }
-        backLabel={
-          step === 'done' ? 'Not now' : preceding ? 'Back' : 'Skip setup'
-        }
+        onForward={plan.forward === 'start' ? startTheTrain : forward}
+        onBack={backs[plan.back]}
+        backLabel={plan.backLabel}
       />
     </div>
   )
