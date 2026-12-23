@@ -6,8 +6,8 @@ import newLights from '../../features/lights/utils/newLights'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import useVillageDraft from '../../features/village/hooks/useVillageDraft'
 import buildingName from '../../features/village/utils/buildingName'
+import buildingStyleDetail from '../../features/village/utils/buildingStyleDetail'
 import villagePath from '../../features/village/utils/villagePath'
-import { VILLAGE_STYLES } from '../../features/village/utils/villageStyles'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
 
@@ -30,11 +30,7 @@ export default function AssignPage() {
             <NavigationRow
               key={building.id}
               label={buildingName(building)}
-              detail={
-                building.name.trim()
-                  ? VILLAGE_STYLES[building.style].label
-                  : undefined
-              }
+              detail={buildingStyleDetail(building)}
               onClick={() => {
                 const lights = newLights(buildings)
                 onSave({
