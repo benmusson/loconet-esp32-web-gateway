@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { TrainConfig } from '@loconet-web-gateway/api'
-import { type ValueError, ValueErrorType } from '@sinclair/typebox/errors'
-import { Value } from '@sinclair/typebox/value'
+import type { TrainConfig } from '@loconet-web-gateway/api'
+import {
+  schemaErrors as ruleErrors,
+  rules,
+  type SchemaError,
+  SchemaErrorType,
+} from '@loconet-web-gateway/api/rules'
 
 /** What is wrong with a configuration, keyed by field path such as `zones.2.sensor`. */
 export type ConfigErrors = Record<string, string>
@@ -19,28 +23,28 @@ const ITEMS: Record<string, string> = {
   'train.functions': 'buttons',
 }
 
-function fieldPath(error: ValueError): string {
+function fieldPath(error: SchemaError): string {
   return error.path.split('/').filter(Boolean).join('.')
 }
 
-function friendly(error: ValueError, path: string): string {
-  const limits = error.schema as Limits
+function friendly(error: SchemaError, path: string): string {
+  const limits: Limits = error.schema
   if (limits.pattern) return 'Pick a time.'
   switch (error.type) {
-    case ValueErrorType.Integer:
-    case ValueErrorType.IntegerMinimum:
-    case ValueErrorType.IntegerMaximum:
-    case ValueErrorType.Number:
+    case SchemaErrorType.Integer:
+    case SchemaErrorType.IntegerMinimum:
+    case SchemaErrorType.IntegerMaximum:
+    case SchemaErrorType.Number:
       return `Enter a whole number from ${limits.minimum} to ${limits.maximum}.`
-    case ValueErrorType.StringMinLength:
+    case SchemaErrorType.StringMinLength:
       return path === 'schedule.time_zone'
         ? 'Pick a time zone.'
         : 'Enter a name.'
-    case ValueErrorType.StringMaxLength:
+    case SchemaErrorType.StringMaxLength:
       return `Use ${limits.maxLength} characters or fewer.`
-    case ValueErrorType.ArrayMinItems:
+    case SchemaErrorType.ArrayMinItems:
       return 'Add at least one place.'
-    case ValueErrorType.ArrayMaxItems:
+    case SchemaErrorType.ArrayMaxItems:
       return `Use ${limits.maxItems} ${ITEMS[path] ?? 'items'} or fewer.`
     default:
       return 'Check this setting.'
@@ -73,7 +77,7 @@ function trimmed(config: TrainConfig): TrainConfig {
  */
 export default function schemaErrors(config: TrainConfig): ConfigErrors {
   const errors: ConfigErrors = {}
-  for (const error of Value.Errors(TrainConfig, trimmed(config))) {
+  for (const error of ruleErrors(rules.TrainConfig, trimmed(config))) {
     const path = fieldPath(error)
     errors[path] ??= friendly(error, path)
   }

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type GatewayClock, TimeSettings } from '@loconet-web-gateway/api'
+import type { GatewayClock, TimeSettings } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 import { ErrorText, gateway, timeQuery } from '@loconet-web-gateway/common'
 import {
   ActionRow,
@@ -15,7 +16,7 @@ import useGatewayClock from '../../hooks/useGatewayClock'
 import clockReading from '../../utils/clockReading'
 
 const SERVER = /^[A-Za-z0-9.-]{1,63}$/
-const DEFAULT_SERVER: string = TimeSettings.properties.server.default
+const DEFAULT_SERVER = String(rules.TimeSettings.properties.server.default)
 
 /**
  * The gateway's clock: its time and how it was set, a button to set it to this phone's time, and

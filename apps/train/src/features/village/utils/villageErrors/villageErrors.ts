@@ -1,10 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  type LightsBoard,
-  VillageConfig,
-  VillageLights,
-} from '@loconet-web-gateway/api'
-import { Value } from '@sinclair/typebox/value'
+import type { LightsBoard, VillageConfig } from '@loconet-web-gateway/api'
+import { rules, schemaErrors } from '@loconet-web-gateway/api/rules'
 
 import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
 import type { LightsErrors } from '../../../lights/utils/lightsRules'
@@ -32,14 +28,14 @@ export default function villageErrors(
 ): LightsErrors {
   const errors = villageRules(config, board)
   const tidy = trimmed(config)
-  for (const error of Value.Errors(VillageConfig, tidy)) {
+  for (const error of schemaErrors(rules.VillageConfig, tidy)) {
     if (!error.path.endsWith('/lights')) {
       errors[schemaPath(error)] = schemaMessage(error, 'buildings')
     }
   }
   tidy.buildings.forEach(({ lights }, index) => {
     if (!lights) return
-    for (const error of Value.Errors(VillageLights, lights)) {
+    for (const error of schemaErrors(rules.VillageLights, lights)) {
       errors[`buildings.${index}.lights.${schemaPath(error)}`] = schemaMessage(
         error,
         'colours'

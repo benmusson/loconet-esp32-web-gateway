@@ -1,16 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  LightsConfig,
-  type LightsStatus,
-  type LightsWled,
-} from '@loconet-web-gateway/api'
+import type { LightsStatus, LightsWled } from '@loconet-web-gateway/api'
+import { defaults } from '@loconet-web-gateway/api/rules'
 import {
   List,
   StatusRow,
   SwitchRow,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-import { Value } from '@sinclair/typebox/value'
 
 import PendingActions from '../../../../components/PendingActions'
 import usePendingChanges from '../../../../hooks/usePendingChanges'
@@ -28,7 +24,7 @@ export interface LightsBoardGroupProps {
 }
 
 const ADDRESS_LENGTH = 63
-const DEFAULTS = Value.Create(LightsConfig)
+const DEFAULTS = defaults.LightsConfig
 
 /**
  * The WLED Light Controller that drives the buildings' LEDs: whether the gateway uses it, its address on the network

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type LightsBoard, LightsConfig } from '@loconet-web-gateway/api'
-import { Value } from '@sinclair/typebox/value'
+import type { LightsBoard, LightsConfig } from '@loconet-web-gateway/api'
+import { rules, schemaErrors } from '@loconet-web-gateway/api/rules'
 
 import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
 import lightsRules, { type LightsErrors } from '../lightsRules'
@@ -23,7 +23,7 @@ export default function lightsErrors(
   board: LightsBoard | null
 ): LightsErrors {
   const errors = lightsRules(config, board)
-  for (const error of Value.Errors(LightsConfig, trimmed(config))) {
+  for (const error of schemaErrors(rules.LightsConfig, trimmed(config))) {
     errors[schemaPath(error)] = schemaMessage(error, 'items')
   }
   return errors

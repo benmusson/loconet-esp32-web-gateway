@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type VillageBuilding, VillageLights } from '@loconet-web-gateway/api'
+import type { VillageBuilding, VillageLights } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 import { List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
@@ -16,7 +17,7 @@ export interface BuildingLightsFieldProps {
   onEnable: (on: boolean) => void
 }
 
-const LIGHTS = VillageLights.properties
+const LIGHTS = rules.VillageLights.properties
 
 const range = (schema: { minimum?: number; maximum?: number }): Range => ({
   min: schema.minimum ?? 0,

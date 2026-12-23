@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { VillageConfig } from '@loconet-web-gateway/api'
-import type { ValueError } from '@sinclair/typebox/errors'
-import { Value } from '@sinclair/typebox/value'
+import type { VillageConfig } from '@loconet-web-gateway/api'
+import {
+  rules,
+  type SchemaError,
+  schemaErrors,
+} from '@loconet-web-gateway/api/rules'
 
 import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
 
@@ -19,7 +22,7 @@ export type LayoutJson =
 const MOST_ERRORS = 8
 const GENERAL = 'Check this setting.'
 
-function message(error: ValueError): string {
+function message(error: SchemaError): string {
   const words = schemaMessage(error, 'items')
   return words === GENERAL ? `${error.message}.` : words
 }
@@ -39,8 +42,10 @@ export default function readLayoutJson(text: string): LayoutJson {
       errors: [{ path: '', message: `Not JSON: ${message}` }],
     }
   }
-  if (Value.Check(VillageConfig, value)) return { layout: value, errors: [] }
-  const errors = [...Value.Errors(VillageConfig, value)]
+  if (rules.VillageConfig.check(value)) {
+    return { layout: value as VillageConfig, errors: [] }
+  }
+  const errors = schemaErrors(rules.VillageConfig, value)
     .slice(0, MOST_ERRORS)
     .map((error) => ({
       path: schemaPath(error) || 'layout',

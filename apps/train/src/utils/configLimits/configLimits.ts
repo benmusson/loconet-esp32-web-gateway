@@ -1,17 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  TrainConfig,
-  TrainFunction,
-  TrainLoco,
-  TrainTimetable,
-  TrainZone,
-} from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 
 /** The smallest and largest whole number a setting takes. */
 export interface Range {
   min: number
   max: number
 }
+
+const { TrainConfig, TrainFunction, TrainLoco, TrainTimetable, TrainZone } =
+  rules
 
 function range(schema: { minimum?: number; maximum?: number }): Range {
   return { min: schema.minimum ?? 0, max: schema.maximum ?? 0 }

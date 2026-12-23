@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { DEFAULT_TRACK, VillageConfig } from '@loconet-web-gateway/api'
-import { Value } from '@sinclair/typebox/value'
+import { DEFAULT_TRACK, type VillageConfig } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 
 /**
  * A village layout read from a file, brought up to date: one saved before the track was part of it gets the default
@@ -13,5 +13,5 @@ export default function upgradeVillage(value: unknown): VillageConfig | null {
     typeof value === 'object' && value !== null
       ? { track: DEFAULT_TRACK, scenery: [], scenery_saved: false, ...value }
       : value
-  return Value.Check(VillageConfig, layout) ? layout : null
+  return rules.VillageConfig.check(layout) ? (layout as VillageConfig) : null
 }

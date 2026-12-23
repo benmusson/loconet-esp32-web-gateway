@@ -1,13 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
+import { rules } from '@loconet-web-gateway/api/rules'
+
+import type { Range } from '../../../../utils/configLimits'
+
+const {
   LightsDusk,
   LightsHouseParty,
   LightsLocation,
   LightsNightLife,
   LightsOut,
-} from '@loconet-web-gateway/api'
-
-import type { Range } from '../../../../utils/configLimits'
+} = rules
 
 function range(schema: { minimum?: number; maximum?: number }): Range {
   return { min: schema.minimum ?? 0, max: schema.maximum ?? 0 }
