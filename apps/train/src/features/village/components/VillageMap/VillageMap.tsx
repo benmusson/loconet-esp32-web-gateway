@@ -31,7 +31,7 @@ import useVillageBuildings from '../../hooks/useVillageBuildings'
 import useVillageLayout from '../../hooks/useVillageLayout'
 import useVillageScenery from '../../hooks/useVillageScenery'
 import cameraRig, { type CameraRig } from '../../utils/cameraRig'
-import isMoving from '../../utils/isMoving'
+import isDriving from '../../utils/isDriving'
 import litHouses from '../../utils/litHouses'
 import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
 import { MOST_SIGN_BOOST } from '../../utils/signRoom'
@@ -151,7 +151,7 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const lightsOn = lights !== null && (train.functions[lights] ?? false)
   const lost = train.zone === null || train.zone > config.zones.length
   const running = isTimetableRunning(train)
-  const follow = running || isMoving(train) || train.state === 'stalled'
+  const follow = running || isDriving(train) || train.state === 'stalled'
   const overview = rig !== null && (reduced || !follow)
   useMapCamera({
     element: camera,
@@ -290,7 +290,7 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
               config={config}
               geometry={geometry}
               lightsOn={lightsOn}
-              moving={isMoving(train)}
+              moving={isDriving(train)}
               stalled={train.state === 'stalled'}
               pace={Math.min(
                 1,

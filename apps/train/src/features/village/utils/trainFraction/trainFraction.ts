@@ -2,7 +2,7 @@
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 
 import type { TrainAppState } from '../../../../store/trainReducer'
-import isMoving from '../isMoving'
+import isDriving from '../isDriving'
 import type { TrackGeometry } from '../trackPoint'
 import zoneProgress from '../zoneProgress'
 import zoneSpan from '../zoneSpan'
@@ -21,7 +21,7 @@ function stopsHere(train: TrainStatus, atStation: boolean): boolean {
 
 function standsHere(train: TrainStatus, atStation: boolean): boolean {
   if (train.state === 'boarding') return true
-  return atStation && !isMoving(train)
+  return atStation && !isDriving(train)
 }
 
 /**
@@ -52,7 +52,7 @@ export default function trainFraction(
     zoneEntries.findLast((entry) => entry.zone === train.zone)?.at ??
     trainAt ??
     now
-  const live = isMoving(train) || train.state === 'boarding'
+  const live = isDriving(train) || train.state === 'boarding'
   const progress = zoneProgress({
     travelMs: zoneTravelMs(train, train.zone, config),
     elapsedMs: (live ? now : (trainAt ?? now)) - enteredAt,

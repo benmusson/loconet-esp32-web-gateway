@@ -12,7 +12,7 @@ const MOVING: TrainStatus['state'][] = [
  * Whether the train is driving, as opposed to stopped, stalled or boarding at a station.
  * @param train The train status.
  */
-export default function isMoving(train: TrainStatus): boolean {
+export default function isDriving(train: TrainStatus): boolean {
   if (train.mode === 'manual')
     return train.speed > 0 && train.state !== 'stalled'
   return MOVING.includes(train.state)

@@ -1,2 +1,2 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-export { default } from './isMoving'
+export { default } from './isDriving'
