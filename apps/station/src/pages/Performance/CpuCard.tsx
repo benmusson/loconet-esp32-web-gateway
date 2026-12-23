@@ -2,6 +2,7 @@
 import { Card } from '@loconet-web-gateway/ui'
 
 import UsageBar from '../../components/UsageBar'
+import UsageBars from '../../components/UsageBars'
 import type {
   CpuLoad,
   TaskShare,
@@ -12,18 +13,15 @@ import LoadHistory from './LoadHistory'
 
 function ShareBars({ tasks }: { tasks: TaskShare[] }) {
   return (
-    <ul className="usage-bars">
-      {tasks.map((task) => (
-        <li key={task.name}>
-          <UsageBar
-            label={task.name}
-            used={task.share}
-            total={1}
-            value={formatPercent(task.share)}
-          />
-        </li>
-      ))}
-    </ul>
+    <UsageBars
+      bars={tasks.map((task) => ({
+        id: task.name,
+        label: task.name,
+        used: task.share,
+        total: 1,
+        value: formatPercent(task.share),
+      }))}
+    />
   )
 }
 

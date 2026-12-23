@@ -2,7 +2,7 @@
 import type { Performance } from '@loconet-web-gateway/api'
 import { Card } from '@loconet-web-gateway/ui'
 
-import UsageBar from '../../components/UsageBar'
+import UsageBars from '../../components/UsageBars'
 import formatKilobytes from '../../features/performance/utils/formatKilobytes'
 import heapHolders from '../../features/performance/utils/heapHolders'
 
@@ -20,27 +20,22 @@ export default function HoldersCard({
       title="Who holds the heap"
       description={`Bars are out of the ${formatKilobytes(total)} internal heap; the line is a holder's most at once. Each of the gateway's own blocks also carries ${performance.holder_overhead} bytes of bookkeeping.`}
     >
-      <ul className="usage-bars">
-        {rows.map((row) => (
-          <li key={row.name}>
-            <UsageBar
-              label={row.name}
-              used={row.current}
-              total={total}
-              value={
-                row.peak === undefined
-                  ? formatKilobytes(row.current)
-                  : `${formatKilobytes(row.current)} · most ${formatKilobytes(row.peak)}`
-              }
-              mark={
-                row.peak === undefined
-                  ? undefined
-                  : { at: row.peak, label: 'Most at once' }
-              }
-            />
-          </li>
-        ))}
-      </ul>
+      <UsageBars
+        bars={rows.map((row) => ({
+          id: row.name,
+          label: row.name,
+          used: row.current,
+          total,
+          value:
+            row.peak === undefined
+              ? formatKilobytes(row.current)
+              : `${formatKilobytes(row.current)} · most ${formatKilobytes(row.peak)}`,
+          mark:
+            row.peak === undefined
+              ? undefined
+              : { at: row.peak, label: 'Most at once' },
+        }))}
+      />
     </Card>
   )
 }
