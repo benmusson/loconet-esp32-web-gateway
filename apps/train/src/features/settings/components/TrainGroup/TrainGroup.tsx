@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { TrainLoco } from '@loconet-web-gateway/api'
+import { TRAIN_FUNCTION_LIMIT, type TrainLoco } from '@loconet-web-gateway/api'
 import { List } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 import AddRow from '../../../../components/AddRow'
 import StepperRow from '../../../../components/StepperRow'
-import {
-  BUTTON_LIMIT,
-  FUNCTION_NUMBERS,
-  RANGES,
-} from '../../../../utils/configLimits'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
+import { FUNCTION_NUMBERS } from '../../../../utils/configLimits'
+import errorsUnder, { needsFixing } from '../../../../utils/errorsUnder'
 import type { FormErrors } from '../../../../utils/formErrors'
+import buttonName from '../../utils/buttonName'
 import lightsAt from '../../utils/lightsAt'
 import settingsPath from '../../utils/settingsPath'
 import ButtonRow from '../ButtonRow'
@@ -20,8 +19,6 @@ export interface TrainGroupProps {
   errors: FormErrors
   onChange: (train: TrainLoco) => void
 }
-
-const WRONG = 'Something here needs fixing.'
 
 /**
  * The train: its number, the fastest anyone can drive it, and its buttons, each opening its own
@@ -37,6 +34,7 @@ export default function TrainGroup({
   const used = new Set(functions.map((button) => button.number))
   const free = FUNCTION_NUMBERS.find((number) => !used.has(number))
   const navigate = useNavigate()
+  const field = useFieldBinder(train, onChange, errors, 'train')
   const add = (number: number) => {
     const button = {
       number,
@@ -63,32 +61,17 @@ export default function TrainGroup({
         </>
       }
     >
-      <StepperRow
-        label="Train number"
-        value={train.address}
-        range={RANGES.address}
-        error={errors['train.address']}
-        onValueChange={(address) => onChange({ ...train, address })}
-      />
-      <StepperRow
-        label="Top speed"
-        value={train.speed_limit}
-        range={RANGES.speed}
-        error={errors['train.speed_limit']}
-        onValueChange={(speed_limit) => onChange({ ...train, speed_limit })}
-      />
+      <StepperRow {...field.number('address')} />
+      <StepperRow {...field.number('speed_limit')} />
       {functions.map((button, index) => {
         const path = `train.functions.${index}.`
-        const wrong = Object.keys(errors).some((field) =>
-          field.startsWith(path)
-        )
         return (
           <ButtonRow
             key={path}
             button={button}
-            name={button.label.trim() || `Button ${index + 1}`}
+            name={buttonName(button, index + 1)}
             href={settingsPath('buttons', index + 1)}
-            error={wrong ? WRONG : undefined}
+            error={needsFixing(errorsUnder(errors, path))}
             onLightsChange={(lights) =>
               onChange({
                 ...train,
@@ -98,7 +81,7 @@ export default function TrainGroup({
           />
         )
       })}
-      {functions.length < BUTTON_LIMIT && free !== undefined && (
+      {functions.length < TRAIN_FUNCTION_LIMIT && free !== undefined && (
         <AddRow label="Add a button" onAdd={() => add(free)} />
       )}
     </List>

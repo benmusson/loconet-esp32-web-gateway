@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-web-gateway/api'
+import { TRAIN_ZONE_LIMIT, type TrainZone } from '@loconet-web-gateway/api'
 import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
 
 import AddRow from '../../../../components/AddRow'
 import RowIcon from '../../../../components/RowIcon'
-import { ZONE_LIMIT } from '../../../../utils/configLimits'
 import villagePath from '../../../village/utils/villagePath'
 import useUnassignedSections from '../../hooks/useUnassignedSections'
 import newZone from '../../utils/newZone'
@@ -23,7 +22,7 @@ export interface SectionsGroupProps {
 export default function SectionsGroup({ zones, onChange }: SectionsGroupProps) {
   const navigate = useNavigate()
   const unassigned = useUnassignedSections(zones)
-  const room = zones.length < ZONE_LIMIT
+  const room = zones.length < TRAIN_ZONE_LIMIT
   return (
     <>
       {unassigned.length > 0 && (

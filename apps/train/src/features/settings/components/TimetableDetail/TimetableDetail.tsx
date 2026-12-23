@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
 import type { TrainTimetable } from '@loconet-web-gateway/api'
 import { List } from '@loconet-web-gateway/ui'
+
 import StepperRow from '../../../../components/StepperRow'
-import { RANGES, type Range } from '../../../../utils/configLimits'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface TimetableDetailProps {
@@ -14,29 +14,24 @@ export interface TimetableDetailProps {
 
 interface Setting {
   field: keyof TrainTimetable
-  label: string
-  range: Range
+  label?: string
   step?: number
   unit?: string
 }
 
 const SPEEDS: Setting[] = [
-  { field: 'leisurely_speed', label: 'Leisurely', range: RANGES.tripSpeed },
-  { field: 'regular_speed', label: 'Regular', range: RANGES.tripSpeed },
-  { field: 'express_speed', label: 'Express', range: RANGES.tripSpeed },
+  { field: 'leisurely_speed', label: 'Leisurely' },
+  { field: 'regular_speed', label: 'Regular' },
+  { field: 'express_speed', label: 'Express' },
 ]
 
-const PERCENT = { range: RANGES.percent, step: 5, unit: '%' }
+const PERCENT = { step: 5, unit: '%' }
 
 const CHANCES: Setting[] = [
-  { field: 'reverse_percent', label: 'Changing direction', ...PERCENT },
-  { field: 'extra_laps_percent', label: 'Extra laps', ...PERCENT },
-  {
-    field: 'extra_laps_max',
-    label: 'Most extra laps',
-    range: RANGES.extraLaps,
-  },
-  { field: 'pace_percent', label: 'Leisurely or express', ...PERCENT },
+  { field: 'reverse_percent', ...PERCENT },
+  { field: 'extra_laps_percent', ...PERCENT },
+  { field: 'extra_laps_max' },
+  { field: 'pace_percent', ...PERCENT },
 ]
 
 /**
@@ -48,17 +43,14 @@ export default function TimetableDetail({
   errors,
   onChange,
 }: TimetableDetailProps) {
+  const field = useFieldBinder(timetable, onChange, errors, 'timetable')
   const rows = (settings: Setting[]) =>
-    settings.map(({ field, label, range, step, unit }) => (
+    settings.map(({ field: name, label, step, unit }) => (
       <StepperRow
-        key={field}
-        label={label}
-        value={timetable[field]}
-        range={range}
+        key={name}
+        {...field.number(name, label)}
         step={step}
         unit={unit}
-        error={errors[`timetable.${field}`]}
-        onValueChange={(value) => onChange({ ...timetable, [field]: value })}
       />
     ))
   return (

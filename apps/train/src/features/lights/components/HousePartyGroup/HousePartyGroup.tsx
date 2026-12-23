@@ -3,7 +3,7 @@ import type { LightsHouseParty } from '@loconet-web-gateway/api'
 import { List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
-import momentRanges from '../../utils/momentRanges'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 
 export interface HousePartyGroupProps {
   party: LightsHouseParty
@@ -19,6 +19,7 @@ export default function HousePartyGroup({
   errors,
   onChange,
 }: HousePartyGroupProps) {
+  const field = useFieldBinder(party, onChange, errors, 'moments.house_party')
   return (
     <List
       header="House party"
@@ -32,22 +33,11 @@ export default function HousePartyGroup({
       {party.enabled && (
         <>
           <StepperRow
-            label="About every"
-            value={party.every_min}
-            range={momentRanges.partyEvery}
+            {...field.number('every_min')}
             step={EVERY_STEP}
             unit="min"
-            error={errors['moments.house_party.every_min']}
-            onValueChange={(every_min) => onChange({ ...party, every_min })}
           />
-          <StepperRow
-            label="Lasts"
-            value={party.party_min}
-            range={momentRanges.partyLength}
-            unit="min"
-            error={errors['moments.house_party.party_min']}
-            onValueChange={(party_min) => onChange({ ...party, party_min })}
-          />
+          <StepperRow {...field.number('party_min')} unit="min" />
         </>
       )}
     </List>

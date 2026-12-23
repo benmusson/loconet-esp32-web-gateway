@@ -8,7 +8,7 @@ import {
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
 import StepperRow from '../../../../components/StepperRow'
-import { RANGES, ZONE_NAME_LENGTH } from '../../../../utils/configLimits'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface PlaceDetailProps {
@@ -32,18 +32,11 @@ export default function PlaceDetail({
   onChange,
   onRemove,
 }: PlaceDetailProps) {
-  const error = (field: string) => errors[`zones.${number - 1}.${field}`]
+  const field = useFieldBinder(zone, onChange, errors, `zones.${number - 1}`)
   return (
     <>
       <List footer="The train runs between the stations, and slows down in the place before one by itself.">
-        <TextFieldRow
-          label="Name"
-          error={error('name')}
-          value={zone.name}
-          maxLength={ZONE_NAME_LENGTH}
-          placeholder={`Place ${number}`}
-          onChange={(name) => onChange({ ...zone, name })}
-        />
+        <TextFieldRow {...field.text('name')} placeholder={`Place ${number}`} />
         <SwitchRow
           label="Station"
           checked={zone.station}
@@ -60,48 +53,17 @@ export default function PlaceDetail({
       >
         {zone.station && (
           <>
-            <StepperRow
-              label="Arrival speed"
-              value={zone.approach_speed}
-              range={RANGES.speed}
-              error={error('approach_speed')}
-              onValueChange={(approach_speed) =>
-                onChange({ ...zone, approach_speed })
-              }
-            />
-            <StepperRow
-              label="Wait before stopping"
-              value={zone.stop_delay_s}
-              range={RANGES.stopDelay}
-              unit="s"
-              error={error('stop_delay_s')}
-              onValueChange={(stop_delay_s) =>
-                onChange({ ...zone, stop_delay_s })
-              }
-            />
+            <StepperRow {...field.number('approach_speed')} />
+            <StepperRow {...field.number('stop_delay_s')} unit="s" />
           </>
         )}
-        <StepperRow
-          label="Time to cross"
-          value={zone.timeout_s}
-          range={RANGES.zoneTimeout}
-          step={5}
-          unit="s"
-          error={error('timeout_s')}
-          onValueChange={(timeout_s) => onChange({ ...zone, timeout_s })}
-        />
+        <StepperRow {...field.number('timeout_s')} step={5} unit="s" />
       </List>
       <List
         header="Advanced"
         footer="The track spot is the detector where the layout sees the train in this place."
       >
-        <StepperRow
-          label="Track spot"
-          value={zone.sensor}
-          range={RANGES.sensor}
-          error={error('sensor')}
-          onValueChange={(sensor) => onChange({ ...zone, sensor })}
-        />
+        <StepperRow {...field.number('sensor')} />
       </List>
       {removable && (
         <List>

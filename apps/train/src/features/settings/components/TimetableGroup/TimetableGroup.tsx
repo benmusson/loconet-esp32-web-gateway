@@ -3,7 +3,8 @@
 import type { TrainTimetable } from '@loconet-web-gateway/api'
 import { List, NavigationRow, SwitchRow } from '@loconet-web-gateway/ui'
 import StepperRow from '../../../../components/StepperRow'
-import { RANGES } from '../../../../utils/configLimits'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
+import errorsUnder, { needsFixing } from '../../../../utils/errorsUnder'
 import type { FormErrors } from '../../../../utils/formErrors'
 import settingsPath from '../../utils/settingsPath'
 import toggleChance, { type Chance } from '../../utils/toggleChance'
@@ -31,32 +32,19 @@ export default function TimetableGroup({
   errors,
   onChange,
 }: TimetableGroupProps) {
-  const finer = Object.keys(errors).some(
-    (path) => path.startsWith('timetable.') && !path.includes('dwell')
-  )
+  const field = useFieldBinder(timetable, onChange, errors, 'timetable')
+  const {
+    'timetable.dwell_min_s': shortest,
+    'timetable.dwell_max_s': longest,
+    ...finer
+  } = errorsUnder(errors, 'timetable.')
   return (
     <List
       header="Timetable"
       footer="Each wait at a station is a different length, somewhere in this range. Each trip is picked at random from what is switched on."
     >
-      <StepperRow
-        label="Shortest wait"
-        value={timetable.dwell_min_s}
-        range={RANGES.dwell}
-        step={WAIT_STEP}
-        unit="s"
-        error={errors['timetable.dwell_min_s']}
-        onValueChange={(dwell_min_s) => onChange({ ...timetable, dwell_min_s })}
-      />
-      <StepperRow
-        label="Longest wait"
-        value={timetable.dwell_max_s}
-        range={RANGES.dwell}
-        step={WAIT_STEP}
-        unit="s"
-        error={errors['timetable.dwell_max_s']}
-        onValueChange={(dwell_max_s) => onChange({ ...timetable, dwell_max_s })}
-      />
+      <StepperRow {...field.number('dwell_min_s')} step={WAIT_STEP} unit="s" />
+      <StepperRow {...field.number('dwell_max_s')} step={WAIT_STEP} unit="s" />
       {VARIETY.map(({ chance, label }) => (
         <SwitchRow
           key={chance}
@@ -70,7 +58,7 @@ export default function TimetableGroup({
       <NavigationRow
         label="Speeds and chances"
         href={settingsPath('timetable', 'speeds')}
-        error={finer ? 'Something here needs fixing.' : undefined}
+        error={needsFixing(finer)}
       />
     </List>
   )

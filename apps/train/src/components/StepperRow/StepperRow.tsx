@@ -2,7 +2,7 @@
 import { FieldRow, Stepper } from '@loconet-web-gateway/ui'
 import type { ReactNode } from 'react'
 
-import type { Range } from '../../utils/configLimits'
+import type { Range } from '../../utils/rangeAt'
 
 export interface StepperRowProps {
   label: string

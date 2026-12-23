@@ -5,11 +5,14 @@ import { useState } from 'react'
 
 import PlaceBadge from '../../components/PlaceBadge'
 import StepperRow from '../../components/StepperRow'
-import { RANGES, ZONE_NAME_LENGTH } from '../../utils/configLimits'
 import numberedZones from '../../utils/numberedZones'
+import rangeAt from '../../utils/rangeAt'
 import replaceAt from '../../utils/replaceAt'
+import ruleAt from '../../utils/ruleAt'
 import StationCheck from './StationCheck'
 import type { SetupStepProps } from './setupStep'
+
+const NAME_LENGTH = ruleAt('zones.*.name')?.maxLength
 
 /**
  * Setup step 4: name the places in the order the train passes them and pick the stations the
@@ -46,7 +49,7 @@ export default function SetupStops({
               leading={<PlaceBadge number={number} station={zone.station} />}
               error={errors[`${path}.name`] ?? errors[`${path}.sensor`]}
               value={zone.name}
-              maxLength={ZONE_NAME_LENGTH}
+              maxLength={NAME_LENGTH}
               placeholder={`Place ${number}`}
               align="start"
               inputLabel={`Name of place ${number}`}
@@ -82,7 +85,7 @@ export default function SetupStops({
               key={number}
               label={zone.name || `Place ${number}`}
               value={zone.sensor}
-              range={RANGES.sensor}
+              range={rangeAt('zones.*.sensor')}
               error={errors[`zones.${number - 1}.sensor`]}
               onValueChange={(sensor) =>
                 update(number - 1, { ...zone, sensor })
