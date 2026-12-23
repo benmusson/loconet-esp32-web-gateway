@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
+/* Input sha256: 4aadaaa0394dd2e3f9b51492bfebc19e8fffe43f782f3f31ecb2f8f5605bcae5 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1755,5 +1755,13 @@ typedef struct ApiErrorBody {
 
 /** @brief How ApiErrorBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_error_body_codec;
+
+/** @brief The types a packed saved form keeps as arrays of their values, each with the frozen order of its values. */
+extern const ApiCodecPacked api_packed_types[];
+
+extern const size_t api_packed_type_count;
+
+/** @brief The order a packed saved form keeps @p type's values in, or NULL to keep it an object. An ApiCodecPack. */
+const ApiCodecOrder *api_packed_order(const ApiCodecType *type);
 
 #endif

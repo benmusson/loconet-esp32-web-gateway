@@ -59,6 +59,8 @@ export interface CStruct extends CUsage {
   defaults?: JsonObject
   /** Every required field has a default. */
   complete: boolean
+  /** The frozen order a packed saved form keeps the values in, from the schema's `packed`. */
+  packed?: string[]
 }
 
 export interface CEnum {

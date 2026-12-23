@@ -45,6 +45,7 @@ export const VillageSchedule = Type.Object(
   },
   {
     $id: 'VillageSchedule',
+    packed: ['on', 'off'],
     description:
       'A building’s own times, such as a shop that closes at 21:00. Switching by hand wins until the next of them.',
   }
@@ -65,6 +66,7 @@ export const VillageLights = Type.Object(
   },
   {
     $id: 'VillageLights',
+    packed: ['first_led', 'led_count', 'look', 'schedule'],
     description:
       'A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED.',
   }
@@ -102,7 +104,10 @@ export const VillageBuilding = Type.Object(
       description: 'The building’s LEDs, or null when it has none.',
     }),
   },
-  { $id: 'VillageBuilding' }
+  {
+    $id: 'VillageBuilding',
+    packed: ['id', 'style', 'x', 'y', 'name', 'mirror', 'lights'],
+  }
 )
 export type VillageBuilding = Static<typeof VillageBuilding>
 
@@ -150,6 +155,7 @@ export const VillageScenery = Type.Object(
   },
   {
     $id: 'VillageScenery',
+    packed: ['kind', 'x', 'y', 'size', 'tint', 'mirror'],
     description:
       'A tree, lamp, carriage or other piece of scenery the user placed. It has no lights of its own.',
   }

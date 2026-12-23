@@ -43,6 +43,22 @@ function description(schema: SchemaNode): string | undefined {
   return typeof schema.description === 'string' ? schema.description : undefined
 }
 
+function packedOrder(
+  schema: SchemaNode,
+  names: string[],
+  path: string
+): string[] | undefined {
+  if (schema.packed === undefined) return undefined
+  const packed = schema.packed as string[]
+  const same =
+    packed.length === names.length &&
+    names.every((name) => packed.includes(name))
+  if (!same) {
+    throw new Error(`${path}: packed must list each property once`)
+  }
+  return packed
+}
+
 /**
  * Turns schemas into C types, giving each schema object one type however often it is used. A schema with an `$id`
  * is named after it; any other after where it is first used.
@@ -162,6 +178,7 @@ export default function cTypeBuilder(): CTypeBuilder & { types: CNamed[] } {
         complete: defaults.complete,
         encode: false,
         decode: false,
+        packed: undefined as string[] | undefined,
       } satisfies CStruct,
       path
     )
@@ -170,6 +187,7 @@ export default function cTypeBuilder(): CTypeBuilder & { types: CNamed[] } {
     struct.fields = Object.entries(properties).map(([name, property]) =>
       field(name, property, required.has(name), struct.id, path)
     )
+    struct.packed = packedOrder(schema, Object.keys(properties), path)
     return struct
   }
 

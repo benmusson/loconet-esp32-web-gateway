@@ -7,7 +7,7 @@ function referenceTo(id: string): JsonObject {
 
 /**
  * Copy a schema as plain JSON, replacing every nested named schema with a `$ref` to its
- * OpenAPI component and dropping `$id`s.
+ * OpenAPI component and dropping `$id`s and the C codec's `packed` orders.
  * @param value The schema, or any part of one.
  * @param named The `$id`s that are components.
  * @param root Whether @p value is the component itself, which stays inline.
@@ -27,7 +27,7 @@ export default function referenceSchemas(
   }
   return Object.fromEntries(
     Object.entries(object)
-      .filter(([key]) => key !== '$id')
+      .filter(([key]) => key !== '$id' && key !== 'packed')
       .map(([key, item]) => [key, referenceSchemas(item, named)])
   )
 }

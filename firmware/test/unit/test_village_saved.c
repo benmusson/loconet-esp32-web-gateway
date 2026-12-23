@@ -5,7 +5,6 @@
 
 #include "test.h"
 #include "village_board_v5.h"
-#include "village_pack.h"
 #include "village_saved.h"
 #include "village_worst.h"
 
@@ -181,10 +180,10 @@ static bool is_field(const ApiCodecType *const type, const char *const name) {
 }
 
 static void every_packed_name_is_a_field_of_its_type(void) {
-    TEST_ASSERT(village_pack_type_count > 0);
-    for (size_t i = 0; i < village_pack_type_count; i++) {
-        const VillagePackType *const packed = &village_pack_types[i];
-        TEST_ASSERT(village_pack(packed->type) == &packed->order);
+    TEST_ASSERT(api_packed_type_count > 0);
+    for (size_t i = 0; i < api_packed_type_count; i++) {
+        const ApiCodecPacked *const packed = &api_packed_types[i];
+        TEST_ASSERT(api_packed_order(packed->type) == &packed->order);
         for (size_t j = 0; j < packed->order.count; j++) {
             TEST_ASSERT(is_field(packed->type, packed->order.names[j]));
         }

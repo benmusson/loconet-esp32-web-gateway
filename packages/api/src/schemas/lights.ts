@@ -41,7 +41,7 @@ export const LightsLook = Type.Object(
         'A WLED effect by name, as GET /api/lights/effects lists them. An effect the board doesn’t have shows as Solid.',
     }),
   },
-  { $id: 'LightsLook' }
+  { $id: 'LightsLook', packed: ['color', 'brightness', 'effect'] }
 )
 export type LightsLook = Static<typeof LightsLook>
 

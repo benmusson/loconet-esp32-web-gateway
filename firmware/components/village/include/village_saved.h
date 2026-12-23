@@ -15,7 +15,7 @@
  */
 #define VILLAGE_SAVED_VERSION 5
 
-/** @brief How the layout is saved: packed by village_pack(), and checked by village_config_problem(). */
+/** @brief How the layout is saved: packed in the schema's frozen orders, and checked by village_config_problem(). */
 extern const ApiCodecSaved village_saved;
 
 /**

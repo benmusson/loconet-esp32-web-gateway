@@ -1,3 +1,4 @@
+import { Type } from '@sinclair/typebox'
 import { describe, expect, it } from 'vitest'
 import toCModel from '../../src/toCModel'
 import toCTypes from '../../src/toCTypes'
@@ -17,6 +18,35 @@ describe('toCTypes', () => {
       '#define API_ITEM_LIMIT 12\n#define API_NAME_LENGTH 31'
     )
     expect(header).not.toContain('@name The limits')
+  })
+  it('generates the frozen order of each packed type', () => {
+    const Packed = Type.Object(
+      { a: Type.Boolean(), b: Type.Boolean() },
+      { $id: 'Packed', packed: ['b', 'a'] }
+    )
+    const packed = toCTypes(
+      toCModel({ ...testApi(), schemas: [...testApi().schemas, Packed] }),
+      start
+    )
+    expect(packed.source).toContain(
+      'static const char *const api_packed_packed_names[] = {\n    "b",\n    "a",\n};'
+    )
+    expect(packed.source).toContain(
+      '    {&api_packed_codec, {api_packed_packed_names, 2}},'
+    )
+    expect(packed.header).toContain(
+      'const ApiCodecOrder *api_packed_order(const ApiCodecType *type);'
+    )
+    expect(header).not.toContain('api_packed_order')
+  })
+  it('refuses a packed order that misses a property', () => {
+    const Packed = Type.Object(
+      { a: Type.Boolean(), b: Type.Boolean() },
+      { $id: 'Packed', packed: ['a'] }
+    )
+    expect(() =>
+      toCModel({ ...testApi(), schemas: [...testApi().schemas, Packed] })
+    ).toThrow('packed must list each property once')
   })
   it('declares enums with their names', () => {
     expect(header).toContain('    API_KIND_SMALL = 0,')

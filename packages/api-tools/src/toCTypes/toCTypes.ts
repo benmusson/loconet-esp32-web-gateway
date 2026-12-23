@@ -8,6 +8,7 @@ import {
   unionDefinitions,
 } from '../utils/cDefinitions'
 import cFieldTable from '../utils/cFieldTable'
+import cPacked, { packedDeclarations } from '../utils/cPacked'
 import type { CFile } from '../utils/cText'
 
 function structSource(type: CStruct, defined: Set<string>): string[] {
@@ -71,6 +72,7 @@ export default function toCTypes(model: CModel, start: string[]): CFile {
     '',
     ...limitDefines(model.limits),
     ...model.types.flatMap(cDeclarations),
+    ...packedDeclarations(model.types),
     '#endif',
     '',
   ]
@@ -81,6 +83,7 @@ export default function toCTypes(model: CModel, start: string[]): CFile {
     '#include "api_types.h"',
     '',
     ...model.types.flatMap((type) => [...typeSource(type, defined), '']),
+    ...cPacked(model.types),
   ]
   return { header: header.join('\n'), source: source.join('\n') }
 }

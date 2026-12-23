@@ -2,8 +2,6 @@
 
 #include "village_saved.h"
 
-#include "village_pack.h"
-
 static const char *village_saved_problem(const void *const value) {
     return village_config_problem(value);
 }
@@ -11,6 +9,6 @@ static const char *village_saved_problem(const void *const value) {
 const ApiCodecSaved village_saved = {
     .type = &api_village_config_codec,
     .version = VILLAGE_SAVED_VERSION,
-    .pack = village_pack,
+    .pack = api_packed_order,
     .problem = village_saved_problem,
 };

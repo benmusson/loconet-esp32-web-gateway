@@ -60,6 +60,20 @@ export const TrackPiece = Type.Object(
   },
   {
     $id: 'TrackPiece',
+    packed: [
+      'kind',
+      'x',
+      'y',
+      'heading',
+      'length',
+      'radius',
+      'turn',
+      'end_x',
+      'end_y',
+      'end_heading',
+      'start_handle',
+      'end_handle',
+    ],
     description:
       'One piece of track lying where it was put. Each kind reads only its own fields; the others stay 0. Two ends join where they meet facing each other.',
   }
@@ -79,7 +93,7 @@ export const TrackZone = Type.Object(
       description: `Where the zone begins, in ${TRACK_FRACTION}ths of the way round from the loop’s start, running forward.`,
     }),
   },
-  { $id: 'TrackZone' }
+  { $id: 'TrackZone', packed: ['sensor', 'start'] }
 )
 export type TrackZone = Static<typeof TrackZone>
 

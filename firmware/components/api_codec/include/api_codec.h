@@ -179,6 +179,12 @@ typedef struct ApiCodecOrder {
     size_t count;
 } ApiCodecOrder;
 
+/** @brief A type a packed form keeps as an array of its values, and the order of them. */
+typedef struct ApiCodecPacked {
+    const ApiCodecType *type;
+    ApiCodecOrder order;
+} ApiCodecPacked;
+
 /**
  * @brief Which objects a packed form keeps as arrays of their values, to save room: the order of @p type's values,
  *        or NULL to keep it an object.

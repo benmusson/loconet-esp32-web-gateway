@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 87b1243062ecb21ee1a84ce1ab645334088f3917d263f2c9f6b708aae991bc0c */
+/* Input sha256: 4aadaaa0394dd2e3f9b51492bfebc19e8fffe43f782f3f31ecb2f8f5605bcae5 */
 
 #include "api_types.h"
 
@@ -4368,3 +4368,79 @@ const ApiCodecType api_error_body_codec = {
     .field_count = sizeof(api_error_body_fields) / sizeof(api_error_body_fields[0]),
     .size = sizeof(ApiErrorBody),
 };
+
+static const char *const api_lights_look_packed_names[] = {
+    "color",
+    "brightness",
+    "effect",
+};
+
+static const char *const api_village_schedule_packed_names[] = {
+    "on",
+    "off",
+};
+
+static const char *const api_village_lights_packed_names[] = {
+    "first_led",
+    "led_count",
+    "look",
+    "schedule",
+};
+
+static const char *const api_village_building_packed_names[] = {
+    "id",
+    "style",
+    "x",
+    "y",
+    "name",
+    "mirror",
+    "lights",
+};
+
+static const char *const api_track_piece_packed_names[] = {
+    "kind",
+    "x",
+    "y",
+    "heading",
+    "length",
+    "radius",
+    "turn",
+    "end_x",
+    "end_y",
+    "end_heading",
+    "start_handle",
+    "end_handle",
+};
+
+static const char *const api_track_zone_packed_names[] = {
+    "sensor",
+    "start",
+};
+
+static const char *const api_village_scenery_packed_names[] = {
+    "kind",
+    "x",
+    "y",
+    "size",
+    "tint",
+    "mirror",
+};
+
+const ApiCodecPacked api_packed_types[] = {
+    {&api_lights_look_codec, {api_lights_look_packed_names, 3}},
+    {&api_village_schedule_codec, {api_village_schedule_packed_names, 2}},
+    {&api_village_lights_codec, {api_village_lights_packed_names, 4}},
+    {&api_village_building_codec, {api_village_building_packed_names, 7}},
+    {&api_track_piece_codec, {api_track_piece_packed_names, 12}},
+    {&api_track_zone_codec, {api_track_zone_packed_names, 2}},
+    {&api_village_scenery_codec, {api_village_scenery_packed_names, 6}},
+};
+
+const size_t api_packed_type_count = 7;
+
+const ApiCodecOrder *api_packed_order(const ApiCodecType *const type) {
+    for (size_t i = 0; i < api_packed_type_count; i++) {
+        if (api_packed_types[i].type == type) return &api_packed_types[i].order;
+    }
+    return NULL;
+}
