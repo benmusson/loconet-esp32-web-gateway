@@ -6,7 +6,7 @@ import { heldThrottle } from '../throttle.ts'
 import { trainWorld } from '../train/index.ts'
 import { broadcast } from '../webSocket.ts'
 import type { Handlers } from './handlers.ts'
-import { notFound, reply } from './reply.ts'
+import { badRequest, notFound, reply } from './reply.ts'
 
 const SLOT = 7
 const ACQUIRE_DELAY_MS = 600
@@ -15,6 +15,11 @@ const held = new Map<number, Throttle>()
 
 const sendThrottle = (throttle: Throttle) =>
   broadcast({ type: 'throttle', throttle })
+
+const F8 = 8
+
+const needsDccAddress = (functions: Record<string, boolean> = {}) =>
+  Object.keys(functions).some((number) => Number(number) > F8)
 
 const throttleFor = (address: number) =>
   held.get(address) ?? heldThrottle(address, SLOT)
@@ -41,9 +46,12 @@ export const throttleHandlers = {
     const throttle = allThrottles().find((each) => each.address === address)
     return throttle
       ? reply(200, throttle)
-      : notFound(`No throttle for loco ${address}`)
+      : notFound('The gateway holds no throttle for this loco')
   },
   driveThrottle: (address, change) => {
+    if (address === 0 && needsDccAddress(change.functions)) {
+      return badRequest('F9 to F28 need a DCC address; loco 0 has none')
+    }
     const throttle = throttleFor(address)
     const functions = [...throttle.functions]
     for (const [number, on] of Object.entries(change.functions ?? {})) {

@@ -6,7 +6,8 @@ import type { Handlers } from './handlers.ts'
 import { badRequest, conflict, notFound, type Reply, reply } from './reply.ts'
 
 function houseReply(answer: HouseAnswer, status: number): Reply {
-  if (answer === 'no_house') return notFound('No such house')
+  if (answer === 'no_house')
+    return notFound('No building with lights has that id')
   if (answer === 'not_connected') {
     return conflict("The lights board isn't connected")
   }
