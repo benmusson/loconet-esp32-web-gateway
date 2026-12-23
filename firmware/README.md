@@ -1,9 +1,25 @@
 # Firmware
 
-The ESP-IDF project. `main/` wires the gateway together and answers the API. `components/` holds the LocoNet
-state, the train, the mapping to API types, and parts any ESP32 web project can use: `web_server`, `api_codec`,
-`wifi_manager`, `ota_update`, `log_ring`, `crash_dump`, `device` and `network_time`. `test/` holds the host tests
-and the API contract fixtures.
+The ESP-IDF project. `main/` boots the gateway, glues the parts together and answers the API. `test/` holds the host
+tests and the API contract fixtures. `components/`:
+
+| Component | Job |
+|---|---|
+| `loconet_state` | The layout as LocoNet reports it: power, slots, switches, sensors, throttles and recent packets |
+| `gateway_state` | Everything the gateway task owns, in one struct |
+| `train` | The train's timetable, schedule, motion and learning |
+| `lights` | The village lights: moments, visits, sunset, the weather schedule, and which segments need sending |
+| `wled` | The WLED protocol: segment messages, WebSocket frames, board info and effects |
+| `outbound_http` | The task for outgoing network: the WebSocket link to WLED, HTTP fetches, the weather and finding boards |
+| `village` | The village layout and its saved form |
+| `settings` | A settings resource: load, check, save and apply |
+| `api_types` | The API's types and codecs, generated from the schema |
+| `api_map` | Gateway state mapped to API types |
+| `api_codec` | A streaming JSON reader and writer driven by the generated field tables |
+| `web_server` | The HTTP and WebSocket server, its scratch area and broadcast ring |
+| `perf` | Heap holders, timings and the count of allocations after boot |
+| `wifi_manager`, `network_time`, `ota_update`, `log_ring`, `crash_dump`, `device` | Wi-Fi and mDNS, the clock, firmware updates, the log, crash dumps and the board itself |
+| `local_clock`, `xorshift`, `array_count` | Clock text and minutes, a small random number generator, and counting array items |
 
 ## Updating over the network
 
