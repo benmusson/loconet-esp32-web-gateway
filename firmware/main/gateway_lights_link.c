@@ -36,7 +36,6 @@ typedef struct LightsLink {
     int64_t retry_ms;
     uint32_t backoff_ms;
     char message[LIGHTS_MESSAGE_LIMIT + 1];
-    ApiCodecWriter writer;
 } LightsLink;
 
 static LightsLink lights_link;
@@ -113,13 +112,8 @@ static void link_connect(const LightsTarget *const target, const int64_t now_ms)
 }
 
 static bool link_send(const int64_t now_ms) {
-    const size_t length = lights_next_message(
-        gateway_lights_lock(),
-        now_ms,
-        &lights_link.writer,
-        lights_link.message,
-        sizeof(lights_link.message)
-    );
+    const size_t length =
+        lights_next_message(gateway_lights_lock(), now_ms, lights_link.message, sizeof(lights_link.message));
     gateway_lights_unlock();
     if (length == 0 || lights_socket_send_text(&lights_link.socket, lights_link.message, length)) return true;
     ESP_LOGW(TAG, "A message to the lights board wasn't sent");

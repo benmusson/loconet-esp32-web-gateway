@@ -169,22 +169,17 @@ static bool lights_start(LightsText *const text) {
     return api_codec_writer_end(text->writer);
 }
 
-size_t lights_next_message(
-    Lights *const lights,
-    const int64_t now_ms,
-    ApiCodecWriter *const writer,
-    char *const out,
-    const size_t size
-) {
+size_t lights_next_message(Lights *const lights, const int64_t now_ms, char *const out, const size_t size) {
     if (!lights->connected || size == 0) return 0;
     lights_expire_finds(lights, now_ms);
+    ApiCodecWriter writer;
     LightsText text = {
         .out = out,
         .length = 0,
         .limit = size - 1 < LIGHTS_MESSAGE_LIMIT ? size - 1 : LIGHTS_MESSAGE_LIMIT,
         .items = false,
         .fade = lights_first_fade(lights),
-        .writer = writer,
+        .writer = &writer,
     };
     if (!lights_start(&text)) return 0;
     lights_pack(lights, &text);

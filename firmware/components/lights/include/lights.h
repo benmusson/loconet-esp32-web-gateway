@@ -97,10 +97,9 @@ bool lights_tick_moments(Lights *lights, const LightsMomentsClock *clock);
 /**
  * @brief The next message for the board's WebSocket, with as much of what is pending as fits in LIGHTS_MESSAGE_LIMIT
  *        bytes and @p size - 1. Send at most one every LIGHTS_TICK_MS.
- * @param writer Writes each segment into @p out; kept by the caller so it isn't on the stack.
  * @return Its length, or 0 when there is nothing to send.
  */
-size_t lights_next_message(Lights *lights, int64_t now_ms, ApiCodecWriter *writer, char *out, size_t size);
+size_t lights_next_message(Lights *lights, int64_t now_ms, char *out, size_t size);
 
 void lights_status(const Lights *lights, ApiLightsStatus *out);
 

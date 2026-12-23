@@ -11,7 +11,6 @@ static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .seg
 
 static Lights lights;
 static char message[LIGHTS_MESSAGE_LIMIT + 1];
-static ApiCodecWriter writer;
 
 static LightsHouse house(const uint16_t building, const uint16_t first_led) {
     LightsHouse built = {.building = building, .lights = api_village_lights_default};
@@ -33,7 +32,7 @@ static void connect(const uint8_t count) {
 }
 
 static size_t next(const int64_t now_ms) {
-    return lights_next_message(&lights, now_ms, &writer, message, sizeof(message));
+    return lights_next_message(&lights, now_ms, message, sizeof(message));
 }
 
 static void drain(void) {

@@ -205,18 +205,17 @@ static void nothing_happens_without_a_clock(void) {
 
 static Lights lights;
 static char message[LIGHTS_MESSAGE_LIMIT + 1];
-static ApiCodecWriter writer;
 
 static void a_moment_brings_the_village_back_on(void) {
     setup(false);
     lights_init(&lights, &config, 3);
     lights_connected(&lights, &(ApiLightsBoard){.led_count = 224, .segment_limit = 32});
-    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) continue;
+    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
     lights_switch(&lights, false);
-    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) continue;
+    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
     const LightsMomentsClock before = at(MOMENTS_DUSK - 1, 0);
     TEST_ASSERT(lights_tick_moments(&lights, &before));
-    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) continue;
+    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
     const LightsMomentsClock dusk = at(MOMENTS_DUSK, 1000);
     TEST_ASSERT(lights_tick_moments(&lights, &dusk) && lights.village_on);
     int lit = 0;
@@ -224,7 +223,7 @@ static void a_moment_brings_the_village_back_on(void) {
     TEST_ASSERT(lit == 1);
     bool faded = false;
     bool quick = false;
-    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) {
+    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) {
         faded |= strstr(message, "\"tt\":30") != NULL && strstr(message, "\"on\":true") != NULL;
         quick |= strstr(message, "\"tt\":10") != NULL && strstr(message, "\"on\":false") != NULL;
     }
@@ -241,15 +240,11 @@ static void a_party_sends_a_colourful_effect(void) {
     TEST_ASSERT(lights_party(&lights, 2, 0) == LIGHTS_HOUSE_NOT_CONNECTED);
     TEST_ASSERT(lights_party(&lights, 9, 0) == LIGHTS_HOUSE_MISSING);
     lights_connected(&lights, &(ApiLightsBoard){.led_count = 224, .segment_limit = 32});
-    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) continue;
+    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
     TEST_ASSERT(lights_party(&lights, 2, 0) == LIGHTS_HOUSE_STARTED && lights.party_effect[1] == 9);
-    TEST_ASSERT(
-        lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0 && strstr(message, "\"fx\":9") != NULL
-    );
+    TEST_ASSERT(lights_next_message(&lights, 0, message, sizeof(message)) > 0 && strstr(message, "\"fx\":9") != NULL);
     TEST_ASSERT(lights_switch_house(&lights, 2, true) && lights.party_effect[1] == LIGHTS_NO_PARTY);
-    TEST_ASSERT(
-        lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0 && strstr(message, "\"fx\":0") != NULL
-    );
+    TEST_ASSERT(lights_next_message(&lights, 0, message, sizeof(message)) > 0 && strstr(message, "\"fx\":0") != NULL);
 }
 
 static const Test tests[] = {
