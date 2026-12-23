@@ -1,10 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type Static, Type } from '@sinclair/typebox'
-
+import { LIGHTS_HOUSE_LIMIT } from './limits'
 import { LightsLocation, LightsMoments, LightsSky } from './moments'
-
-export const LIGHTS_HOUSE_LIMIT = 32
-export const LIGHTS_LED_LIMIT = 1500
 
 const Channel = Type.Integer({ minimum: 0, maximum: 255 })
 

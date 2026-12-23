@@ -3,14 +3,13 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { DEFAULT_PIECES, DEFAULT_TRACK } from './defaultTrack'
-
-export { DEFAULT_TRACK } from './defaultTrack'
-
-export const TRACK_PIECE_LIMIT = 64
-export const TRACK_ZONE_LIMIT = 16
-export const VILLAGE_WIDTH = 800
-export const VILLAGE_DEPTH = 340
-export const TRACK_FRACTION = 10000
+import {
+  TRACK_FRACTION,
+  TRACK_PIECE_LIMIT,
+  TRACK_ZONE_LIMIT,
+  VILLAGE_DEPTH,
+  VILLAGE_WIDTH,
+} from './limits'
 
 const units = (description: string, maximum: number) =>
   Type.Integer({ minimum: 0, maximum, default: 0, description })

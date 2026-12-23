@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 export * from './common'
+export { DEFAULT_TRACK } from './defaultTrack'
 export * from './events'
 export * from './layout'
 export * from './lights'
+export * from './limits'
 export * from './moments'
 export * from './performance'
 export * from './status'

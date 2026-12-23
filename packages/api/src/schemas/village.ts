@@ -3,11 +3,16 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { ClockTime } from './common'
-import { LIGHTS_HOUSE_LIMIT, LIGHTS_LED_LIMIT, LightsLook } from './lights'
-import { VILLAGE_DEPTH, VILLAGE_WIDTH, villageTrack } from './track'
-
-export const VILLAGE_BUILDING_LIMIT = 64
-export const VILLAGE_SCENERY_LIMIT = 160
+import { LightsLook } from './lights'
+import {
+  LIGHTS_HOUSE_LIMIT,
+  LIGHTS_LED_LIMIT,
+  VILLAGE_BUILDING_LIMIT,
+  VILLAGE_DEPTH,
+  VILLAGE_SCENERY_LIMIT,
+  VILLAGE_WIDTH,
+} from './limits'
+import { villageTrack } from './track'
 
 export const VillageStyle = Type.Union(
   [

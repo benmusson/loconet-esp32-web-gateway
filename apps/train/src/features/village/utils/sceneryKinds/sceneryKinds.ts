@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { VillageSceneryKind } from '@loconet-web-gateway/api'
+import type { VillageSceneryKind } from '@loconet-web-gateway/api'
 
 /** What each kind of scenery is called. */
 export const SCENERY_LABELS: Record<VillageSceneryKind, string> = {
@@ -17,5 +17,6 @@ export const SCENERY_SHORT_LABELS: Record<VillageSceneryKind, string> = {
 }
 
 /** The kinds of scenery in the order the tray shows them. */
-export const SCENERY_ORDER: readonly VillageSceneryKind[] =
-  VillageSceneryKind.anyOf.map((literal) => literal.const)
+export const SCENERY_ORDER = Object.keys(
+  SCENERY_LABELS
+) as readonly VillageSceneryKind[]

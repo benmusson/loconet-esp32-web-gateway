@@ -7,15 +7,6 @@ const gateway = process.env.GATEWAY ?? 'http://loconet-gw.local'
 export default defineConfig({
   base: '/station/',
   plugins: [react()],
-  build: {
-    outDir: 'dist',
-    assetsDir: 'assets',
-    emptyOutDir: true,
-    sourcemap: false,
-    assetsInlineLimit: 8192,
-    cssCodeSplit: false,
-    modulePreload: false,
-  },
   server: {
     proxy: {
       '/api/events': { target: gateway.replace(/^http/, 'ws'), ws: true },

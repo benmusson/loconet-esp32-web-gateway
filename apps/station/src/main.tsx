@@ -25,9 +25,7 @@ connectLive({ client: queryClient, dispatch })
 queryClient.prefetchQuery(trainSettingsQuery)
 queryClient.prefetchQuery(networkQuery)
 
-const router = createBrowserRouter(routes, {
-  basename: import.meta.env.BASE_URL.replace(/\/$/, ''),
-})
+const router = createBrowserRouter(routes, { basename: '/station' })
 const root = document.getElementById('root')
 if (root) {
   createRoot(root).render(

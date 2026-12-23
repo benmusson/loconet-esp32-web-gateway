@@ -81,7 +81,10 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
 
     web_server_embed_assets(
         TARGET ${COMPONENT_LIB}
-        MOUNTS "/=${GATEWAY_ROOT}/generated/web/train" "/station/=${GATEWAY_ROOT}/generated/web/station"
+        MOUNTS
+            "/=${GATEWAY_ROOT}/generated/web/train"
+            "/station/=${GATEWAY_ROOT}/generated/web/station"
+            "/assets/=${GATEWAY_ROOT}/generated/web/assets"
         EXTRA "/openapi.json=${GATEWAY_GENERATED}/openapi.json"
         DEPENDS "${GATEWAY_GENERATED}/web.sha256" "${GATEWAY_GENERATED}/openapi.json")
 endif()

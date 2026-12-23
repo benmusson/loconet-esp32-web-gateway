@@ -3,16 +3,16 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { ClockTime, Direction, Milliseconds } from './common'
+import {
+  TRAIN_DAYS,
+  TRAIN_EXTRA_LAPS_LIMIT,
+  TRAIN_FUNCTION_LIMIT,
+  TRAIN_LEARN_LIMIT,
+  TRAIN_MESSAGE_LENGTH,
+  TRAIN_TIMETABLE_LENGTH,
+  TRAIN_ZONE_LIMIT,
+} from './limits'
 import { FunctionChanges, LocoAddress, ThrottleSpeed } from './throttle'
-
-export const TRAIN_ZONE_LIMIT = 16
-export const TRAIN_FUNCTION_LIMIT = 8
-export const TRAIN_TIMETABLE_LENGTH = 4
-export const TRAIN_EXTRA_LAPS_LIMIT = 3
-export const TRAIN_LEARN_LIMIT = 32
-
-export const TRAIN_MESSAGE_LENGTH = 95
-export const TRAIN_DAYS = 7
 
 const percent = (description: string, value: number) =>
   Type.Integer({ minimum: 0, maximum: 100, description, default: value })

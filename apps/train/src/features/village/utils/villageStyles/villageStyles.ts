@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { VillageStyle } from '@loconet-web-gateway/api'
+import type { VillageStyle } from '@loconet-web-gateway/api'
 
 /** How a style of building is named and how much room it takes, standing on its base at full size. */
 export interface StyleLook {
@@ -23,6 +23,6 @@ export const VILLAGE_STYLES: Record<VillageStyle, StyleLook> = {
 }
 
 /** The styles in the order the picker shows them. */
-export const STYLE_ORDER: readonly VillageStyle[] = VillageStyle.anyOf.map(
-  (literal) => literal.const
-)
+export const STYLE_ORDER = Object.keys(
+  VILLAGE_STYLES
+) as readonly VillageStyle[]

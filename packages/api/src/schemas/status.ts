@@ -2,6 +2,7 @@
 import { type Static, Type } from '@sinclair/typebox'
 
 import { Milliseconds } from './common'
+import { TASK_STACK_LIMIT } from './limits'
 
 const Text = Type.String({ maxLength: 32 })
 const Address = Type.String({ maxLength: 15 })
@@ -34,8 +35,6 @@ export const TaskStack = Type.Object(
   { $id: 'TaskStack' }
 )
 export type TaskStack = Static<typeof TaskStack>
-
-export const TASK_STACK_LIMIT = 16
 
 export const Status = Type.Object(
   {
