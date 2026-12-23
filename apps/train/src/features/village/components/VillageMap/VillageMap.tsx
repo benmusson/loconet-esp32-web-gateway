@@ -30,9 +30,8 @@ import useMapFocus from '../../hooks/useMapFocus'
 import usePageVisible from '../../hooks/usePageVisible'
 import useStartMoment from '../../hooks/useStartMoment'
 import useViewBoxFit from '../../hooks/useViewBoxFit'
-import useVillageBuildings from '../../hooks/useVillageBuildings'
+import useVillage from '../../hooks/useVillage'
 import useVillageLayout from '../../hooks/useVillageLayout'
-import useVillageScenery from '../../hooks/useVillageScenery'
 import cameraRig, { type CameraRig } from '../../utils/cameraRig'
 import isDriving from '../../utils/isDriving'
 import litHouses from '../../utils/litHouses'
@@ -102,15 +101,14 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  */
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const small = useMediaQuery(SMALL_SCREEN)
-  const { buildings } = useVillageBuildings()
+  const { buildings, scenery } = useVillage()
   const geometry = useTrackGeometry()
-  const scenery = useVillageScenery() ?? NO_SCENERY
   const layout = useVillageLayout(
     config.zones,
     geometry,
     1,
     buildings ?? NO_BUILDINGS,
-    scenery
+    scenery ?? NO_SCENERY
   )
   const drawing = useRef<SVGSVGElement>(null)
   const camera = useRef<HTMLDivElement>(null)
