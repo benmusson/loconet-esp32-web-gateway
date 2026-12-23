@@ -17,6 +17,7 @@ tests and the API contract fixtures. `components/`:
 | `api_map` | Gateway state mapped to API types |
 | `api_codec` | A streaming JSON reader and writer driven by the generated field tables |
 | `web_server` | The HTTP and WebSocket server, its scratch area and broadcast ring |
+| `frame_ring` | Encoded messages of any length packed into a fixed buffer, taken out in order |
 | `perf` | Heap holders, timings and the count of allocations after boot |
 | `wifi_manager`, `network_time`, `ota_update`, `log_ring`, `crash_dump`, `device` | Wi-Fi and mDNS, the clock, firmware updates, the log, crash dumps and the board itself |
 | `local_clock`, `xorshift`, `array_count` | Clock text and minutes, a small random number generator, and counting array items |
@@ -87,13 +88,14 @@ and saving settings always puts them to use. ESP-IDF still allocates for Wi-Fi, 
 | The lights' schedule: the moments and when to read the weather | Part of the lights, run from the gateway task's tick | The lights lock, taken inside the gateway lock |
 | Lights events, and the lights settings being checked or applied | One event and one working copy of the lights | The lights lock |
 | Status events | One event | The `esp_timer` task |
-| Messages waiting to go out on `/api/events` | Three 2 KB slots and a writer | The broadcast lock |
+| Messages waiting to go out on `/api/events` | A 6 KB ring the messages are packed into one after another, each up to 2 KB, and a writer | The broadcast lock |
 | Reading and saving settings | One 2 KB part buffer and a writer | Boot, then the web server's task, which makes every save |
 | Replies from the WLED board and the weather service | One 4 KB buffer; the effects go straight into the lights | The `outbound_http` task, which keeps the link to the board, sends what the schedule marks pending and makes the readings it asks for, waiting at most 2 s at a step |
 
-When all three broadcast slots are waiting, or an event is too long for one, the event is dropped and counted, and the
-web server closes every event stream once the next slot has gone out. Each client reconnects and starts again from a
-fresh snapshot, so none goes on with a gap.
+When the ring has no room for an event, or an event is longer than 2 KB, the event is dropped and counted, and the
+web server closes every event stream once the ring has drained. Each client reconnects and starts again from a fresh
+snapshot, so none goes on with a gap. One queued job on the web server's task sends every waiting message in order,
+each to every client, and frees a message's room only after that.
 
 Only boot may allocate: reading settings saved by much older firmware, as one string, takes a block for as long as
 the read. After boot, `perf_malloc()` counts every call and logs the first for each holder. The Performance page

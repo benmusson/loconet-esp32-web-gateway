@@ -29,6 +29,7 @@ static const TestSuite *const suites[] = {
     &lights_message_tests,
     &no_heap_tests,
     &lights_schedule_tests,
+    &frame_ring_tests,
 };
 
 int main(void) {

@@ -40,7 +40,7 @@ function(idf_component_register)
     set(COMPONENT_LIB ${name} PARENT_SCOPE)
 endfunction()
 
-foreach(component array_count local_clock xorshift perf api_codec settings api_types loconet_state train wled lights village gateway_state api_map)
+foreach(component array_count local_clock xorshift perf api_codec frame_ring settings api_types loconet_state train wled lights village gateway_state api_map)
     add_subdirectory(${GATEWAY_COMPONENTS}/${component} ${component})
 endforeach()
 
@@ -72,6 +72,7 @@ add_executable(gateway_tests
     unit/test_lights_saved.c
     unit/test_lights_message.c
     unit/test_lights_schedule.c
+    unit/test_frame_ring.c
     unit/test_wled_ws.c
     unit/test_wled.c
     unit/test_lights_moments.c
@@ -86,7 +87,7 @@ add_executable(gateway_tests
     unit/test_no_heap.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
-target_link_libraries(gateway_tests PRIVATE loconet_state train lights village api_map settings perf cjson)
+target_link_libraries(gateway_tests PRIVATE loconet_state train lights village api_map settings perf frame_ring cjson)
 target_link_options(gateway_tests PRIVATE -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc)
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)

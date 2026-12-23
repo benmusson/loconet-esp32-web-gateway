@@ -40,6 +40,7 @@ extern const TestSuite lights_tests;
 extern const TestSuite lights_saved_tests;
 extern const TestSuite lights_message_tests;
 extern const TestSuite lights_schedule_tests;
+extern const TestSuite frame_ring_tests;
 extern const TestSuite saved_forms_tests;
 extern const TestSuite no_heap_tests;
 extern const TestSuite wled_ws_tests;

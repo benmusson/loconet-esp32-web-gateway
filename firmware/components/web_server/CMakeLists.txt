@@ -7,5 +7,5 @@ idf_component_register(
         "web_server_broadcast.c"
         "web_server_assets.c"
     INCLUDE_DIRS "include"
-    REQUIRES esp_http_server api_codec perf array_count
+    REQUIRES esp_http_server api_codec frame_ring perf array_count
 )

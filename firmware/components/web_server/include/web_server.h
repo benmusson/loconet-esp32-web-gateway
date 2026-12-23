@@ -96,14 +96,14 @@ esp_err_t web_server_send_no_content(httpd_req_t *req);
  */
 void *web_server_scratch(size_t size);
 
-/** @brief How many messages one broadcast slot holds, and how many slots wait for the server's task at once. */
+/** @brief The longest broadcast message, and the bytes of the ring the waiting messages are packed into. */
 #define WEB_SERVER_BROADCAST_SIZE 2048
-#define WEB_SERVER_BROADCAST_SLOTS 3
+#define WEB_SERVER_BROADCAST_BYTES (3 * WEB_SERVER_BROADCAST_SIZE)
 
 /**
- * @brief How many broadcasts didn't fit: every slot was waiting, the message was larger than a slot, or the server
- *        couldn't queue it. After one, the server closes every WebSocket session so each client reconnects and
- *        starts again from a fresh snapshot.
+ * @brief How many broadcasts didn't fit: the ring had no room left or the message was longer than
+ *        WEB_SERVER_BROADCAST_SIZE. After one, the server closes every WebSocket session once the ring has drained, so
+ *        each client reconnects and starts again from a fresh snapshot.
  */
 uint32_t web_server_broadcast_drops(void);
 
@@ -111,8 +111,9 @@ uint32_t web_server_broadcast_drops(void);
 size_t web_server_websocket_count(httpd_handle_t server);
 
 /**
- * @brief Queue what @p write writes of @p value to every WebSocket session, written once into a free broadcast slot.
- *        Returns at once; the server's task sends it.
+ * @brief Queue what @p write writes of @p value to every WebSocket session, written once into the broadcast ring.
+ *        Returns at once; the server's task sends every waiting message in order, each to every session, before it
+ *        frees its room.
  */
 void web_server_websocket_broadcast(httpd_handle_t server, ApiCodecWrite write, const void *value);
 
