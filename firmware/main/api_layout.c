@@ -6,6 +6,7 @@
 #include "api_reply.h"
 #include "api_routes.h"
 #include "gateway.h"
+#include "perf_counters.h"
 
 esp_err_t api_get_power(httpd_req_t *const req) {
     ApiPower power;
@@ -29,7 +30,7 @@ esp_err_t api_list_slots(httpd_req_t *const req) {
     ApiMapLayoutCursor cursor;
     const ApiSlotList slots = api_map_slots(&cursor, &state->layout);
     const esp_err_t result = api_list_slots_ok(req, &slots);
-    free(state);
+    perf_free(state);
     return result;
 }
 
@@ -57,7 +58,7 @@ esp_err_t api_list_switches(httpd_req_t *const req) {
     ApiMapLayoutCursor cursor;
     const ApiSwitchList switches = api_map_switches(&cursor, &state->layout);
     const esp_err_t result = api_list_switches_ok(req, &switches);
-    free(state);
+    perf_free(state);
     return result;
 }
 
@@ -84,6 +85,6 @@ esp_err_t api_list_sensors(httpd_req_t *const req) {
     ApiMapLayoutCursor cursor;
     const ApiSensorList sensors = api_map_sensors(&cursor, &state->layout);
     const esp_err_t result = api_list_sensors_ok(req, &sensors);
-    free(state);
+    perf_free(state);
     return result;
 }

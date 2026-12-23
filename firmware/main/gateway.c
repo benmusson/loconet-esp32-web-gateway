@@ -20,10 +20,11 @@
 #include "loconet_esp32.h"
 #include "network_time.h"
 #include "train_store.h"
+#include "perf_counters.h"
+#include "task_stacks.h"
 
 #define GATEWAY_INBOX_SIZE 32
 #define GATEWAY_TICK_MS 20
-#define GATEWAY_TASK_STACK_SIZE 7168
 #define GATEWAY_TASK_PRIORITY 5
 #define GATEWAY_THROTTLE_ID_MASK 0x3FFF
 
@@ -62,7 +63,7 @@ void gateway_unlock(void) {
 }
 
 GatewayState *gateway_copy(void) {
-    GatewayState *const copy = malloc(sizeof(GatewayState));
+    GatewayState *const copy = perf_malloc(PERF_TAG_LOCONET, sizeof(GatewayState));
     if (!copy) return NULL;
     *copy = *gateway_lock();
     gateway_unlock();
@@ -87,7 +88,7 @@ void gateway_emit(const ApiEvent *const event) {
 }
 
 ApiEvent *gateway_event_new(const ApiEventType type) {
-    ApiEvent *const event = calloc(1, sizeof(ApiEvent));
+    ApiEvent *const event = perf_calloc(PERF_TAG_EVENTS, 1, sizeof(ApiEvent));
     if (event) event->type = type;
     return event;
 }
@@ -95,7 +96,7 @@ ApiEvent *gateway_event_new(const ApiEventType type) {
 void gateway_emit_new(ApiEvent *const event) {
     if (!event) return;
     gateway_emit(event);
-    free(event);
+    perf_free(event);
 }
 
 void gateway_emit_throttle(const Throttle *const throttle) {
@@ -160,7 +161,7 @@ static void gateway_emit_layout(const LayoutChanges *const changes) {
     for (uint8_t i = 0; i < changes->count; i++) {
         ApiEvent *const event = gateway_event_new(API_EVENT_POWER);
         if (event && !gateway_layout_event(&changes->items[i], event)) {
-            free(event);
+            perf_free(event);
             continue;
         }
         gateway_emit_new(event);
@@ -259,8 +260,14 @@ static void gateway_task(void *const argument) {
         GatewayInbound inbound;
         const bool received = xQueueReceive(gateway.inbox, &inbound, pdMS_TO_TICKS(GATEWAY_TICK_MS)) == pdTRUE;
         gateway_lock();
-        if (received) gateway_handle(&inbound);
+        if (received) {
+            const int64_t handled_us = perf_now_us();
+            gateway_handle(&inbound);
+            perf_time(PERF_TIMER_LOCONET_MESSAGE, handled_us);
+        }
+        const int64_t ticked_us = perf_now_us();
         gateway_tick(device_uptime_ms());
+        perf_time(PERF_TIMER_GATEWAY_TICK, ticked_us);
         gateway_unlock();
     }
 }
@@ -289,16 +296,16 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     gateway.lock = xSemaphoreCreateMutex();
     gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
     if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
-    TrainConfig *const train = malloc(sizeof(TrainConfig));
+    TrainConfig *const train = perf_malloc(PERF_TAG_TRAIN, sizeof(TrainConfig));
     if (!train) return ESP_ERR_NO_MEM;
     const bool train_saved = train_store_load(train);
     network_time_set_zone(train->schedule.time_zone);
     gateway_state_init(&gateway.state, gateway_throttle_id(), train, train_saved, esp_random());
-    free(train);
+    perf_free(train);
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;
     const BaseType_t created =
-        xTaskCreate(gateway_task, "gateway", GATEWAY_TASK_STACK_SIZE, NULL, GATEWAY_TASK_PRIORITY, NULL);
+        xTaskCreate(gateway_task, "gateway", TASK_STACK_GATEWAY, NULL, GATEWAY_TASK_PRIORITY, NULL);
     ESP_LOGI(TAG, "LocoNet started, throttle ID %u", gateway.state.throttles.throttle_id);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

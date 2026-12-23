@@ -5,6 +5,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "gateway_lights.h"
+#include "perf_counters.h"
 #include "village_store.h"
 
 typedef struct GatewayVillage {
@@ -27,7 +28,9 @@ const char *gateway_village_problem(const VillageConfig *const config) {
 }
 
 esp_err_t gateway_village_configure(const VillageConfig *const config) {
+    const int64_t started_us = perf_now_us();
     const esp_err_t saved = village_store_save(config);
+    perf_time(PERF_TIMER_VILLAGE_SAVE, started_us);
     if (saved != ESP_OK) return saved;
     xSemaphoreTake(gateway_village.lock, portMAX_DELAY);
     gateway_village.settings.config = *config;

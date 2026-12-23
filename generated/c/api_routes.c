@@ -1,12 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
+/* Input sha256: ffeb096dd5e7655dfef276ff00705b96fb66f5c98858ed94b51648631937c001 */
 
 #include "api_routes.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-
+#include "perf_counters.h"
 #include "web_server.h"
 
 #define API_SET_POWER_BODY_LIMIT 256
@@ -106,14 +104,14 @@ static esp_err_t api_route_drive_train(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
     ApiError error;
-    ApiTrainConfig *const body = malloc(sizeof(ApiTrainConfig));
+    ApiTrainConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiTrainConfig));
     if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
     if (!web_server_read_codec(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT, &api_train_config_codec, body, &error)) {
-        free(body);
+        perf_free(body);
         return api_route_reject(req, &error);
     }
     const esp_err_t result = api_set_train_settings(req, body);
-    free(body);
+    perf_free(body);
     return result;
 }
 
@@ -168,14 +166,14 @@ static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_village(httpd_req_t *const req) {
     ApiError error;
-    ApiVillageConfig *const body = malloc(sizeof(ApiVillageConfig));
+    ApiVillageConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiVillageConfig));
     if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");
     if (!web_server_read_codec(req, API_SET_VILLAGE_BODY_LIMIT, &api_village_config_codec, body, &error)) {
-        free(body);
+        perf_free(body);
         return api_route_reject(req, &error);
     }
     const esp_err_t result = api_set_village(req, body);
-    free(body);
+    perf_free(body);
     return result;
 }
 
@@ -380,6 +378,10 @@ esp_err_t api_restart_accepted(httpd_req_t *const req) {
     return httpd_resp_send(req, NULL, 0);
 }
 
+esp_err_t api_get_performance_ok(httpd_req_t *const req, const ApiPerformance *const body) {
+    return web_server_send_codec(req, "200 OK", &api_performance_codec, body);
+}
+
 esp_err_t api_delete_crash_dump_no_content(httpd_req_t *const req) {
     return web_server_send_no_content(req);
 }
@@ -419,6 +421,7 @@ const httpd_uri_t api_routes[] = {
     {.uri = "/api/system/time/settings", .method = HTTP_PUT, .handler = api_route_set_time_settings},
     {.uri = "/api/system/firmware", .method = HTTP_POST, .handler = api_install_firmware},
     {.uri = "/api/system/restart", .method = HTTP_POST, .handler = api_restart},
+    {.uri = "/api/system/performance", .method = HTTP_GET, .handler = api_get_performance},
     {.uri = "/api/system/log", .method = HTTP_GET, .handler = api_get_log},
     {.uri = "/api/system/crash-dump", .method = HTTP_GET, .handler = api_get_crash_dump},
     {.uri = "/api/system/crash-dump", .method = HTTP_DELETE, .handler = api_delete_crash_dump},

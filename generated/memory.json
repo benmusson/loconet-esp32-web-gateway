@@ -1,0 +1,156 @@
+{
+  "dram": {
+    "total": 180736,
+    "used": 94364
+  },
+  "iram": {
+    "total": 131072,
+    "used": 105351
+  },
+  "archives": [
+    {
+      "name": "main",
+      "data": 100,
+      "bss": 45813,
+      "iram": 0
+    },
+    {
+      "name": "net80211",
+      "data": 852,
+      "bss": 7965,
+      "iram": 5252
+    },
+    {
+      "name": "log_ring",
+      "data": 8,
+      "bss": 8464,
+      "iram": 0
+    },
+    {
+      "name": "freertos",
+      "data": 4234,
+      "bss": 1077,
+      "iram": 18352
+    },
+    {
+      "name": "pp",
+      "data": 2639,
+      "bss": 1532,
+      "iram": 21815
+    },
+    {
+      "name": "hal",
+      "data": 3948,
+      "bss": 8,
+      "iram": 5914
+    },
+    {
+      "name": "lwip",
+      "data": 16,
+      "bss": 3894,
+      "iram": 0
+    },
+    {
+      "name": "espressif__mdns",
+      "data": 48,
+      "bss": 2027,
+      "iram": 0
+    },
+    {
+      "name": "spi_flash",
+      "data": 1332,
+      "bss": 24,
+      "iram": 9393
+    },
+    {
+      "name": "wpa_supplicant",
+      "data": 8,
+      "bss": 1330,
+      "iram": 0
+    },
+    {
+      "name": "phy",
+      "data": 584,
+      "bss": 635,
+      "iram": 8990
+    },
+    {
+      "name": "xtensa",
+      "data": 1044,
+      "bss": 0,
+      "iram": 1789
+    },
+    {
+      "name": "other",
+      "data": 2743,
+      "bss": 3683,
+      "iram": 31764
+    }
+  ],
+  "symbols": [
+    {
+      "name": "gateway",
+      "size": 25088
+    },
+    {
+      "name": "gateway_village",
+      "size": 10716
+    },
+    {
+      "name": "log_ring",
+      "size": 8464
+    },
+    {
+      "name": "gateway_lights",
+      "size": 6848
+    },
+    {
+      "name": "port_IntStack",
+      "size": 4192
+    },
+    {
+      "name": "g_cnxMgr",
+      "size": 3880
+    },
+    {
+      "name": "lights_link",
+      "size": 3136
+    },
+    {
+      "name": "packet$6",
+      "size": 1460
+    },
+    {
+      "name": "s_wifi_nvs",
+      "size": 1308
+    },
+    {
+      "name": "dns_table",
+      "size": 1184
+    },
+    {
+      "name": "TxRxCxt",
+      "size": 972
+    },
+    {
+      "name": "gWpaSm",
+      "size": 828
+    },
+    {
+      "name": "g_ic",
+      "size": 700
+    },
+    {
+      "name": "gChmCxt",
+      "size": 592
+    },
+    {
+      "name": "s_reg_dump$0",
+      "size": 588
+    },
+    {
+      "name": "g_pm",
+      "size": 544
+    }
+  ]
+}

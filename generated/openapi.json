@@ -1708,6 +1708,28 @@
         }
       }
     },
+    "/api/system/performance": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Where memory and time go",
+        "description": "The heap by region and by holder, the tasks with their stacks and run times, timed work and flash use. Read it only while it is shown.",
+        "operationId": "getPerformance",
+        "responses": {
+          "200": {
+            "description": "Performance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Performance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/system/log": {
       "get": {
         "tags": [
@@ -2545,6 +2567,259 @@
           "clients": {
             "description": "Connected WebSocket clients.",
             "type": "integer"
+          }
+        }
+      },
+      "HeapRegion": {
+        "type": "object",
+        "required": [
+          "name",
+          "total",
+          "free",
+          "min_free",
+          "largest_block"
+        ],
+        "properties": {
+          "name": {
+            "description": "internal: all internal RAM for data; dma: the part DMA can reach; exec: RAM code can run from.",
+            "anyOf": [
+              {
+                "const": "internal",
+                "type": "string"
+              },
+              {
+                "const": "dma",
+                "type": "string"
+              },
+              {
+                "const": "exec",
+                "type": "string"
+              }
+            ]
+          },
+          "total": {
+            "minimum": 0,
+            "description": "All the region’s heap.",
+            "type": "integer"
+          },
+          "free": {
+            "minimum": 0,
+            "description": "Free now.",
+            "type": "integer"
+          },
+          "min_free": {
+            "minimum": 0,
+            "description": "The least that has been free since start.",
+            "type": "integer"
+          },
+          "largest_block": {
+            "minimum": 0,
+            "description": "The largest block free in one piece.",
+            "type": "integer"
+          }
+        }
+      },
+      "HeapHolder": {
+        "type": "object",
+        "required": [
+          "tag",
+          "current",
+          "peak"
+        ],
+        "properties": {
+          "tag": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "current": {
+            "minimum": 0,
+            "description": "Held now by the gateway’s own code under this tag.",
+            "type": "integer"
+          },
+          "peak": {
+            "minimum": 0,
+            "description": "The most held at once since start.",
+            "type": "integer"
+          }
+        }
+      },
+      "TaskRun": {
+        "type": "object",
+        "required": [
+          "name",
+          "core",
+          "stack_size",
+          "min_free_stack",
+          "run_time_us"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "core": {
+            "minimum": -1,
+            "maximum": 1,
+            "description": "The core it runs on, or -1 for either.",
+            "type": "integer"
+          },
+          "stack_size": {
+            "minimum": 0,
+            "description": "Its stack, or 0 when the gateway doesn’t know it.",
+            "type": "integer"
+          },
+          "min_free_stack": {
+            "minimum": 0,
+            "description": "The least of its stack it has had left.",
+            "type": "integer"
+          },
+          "run_time_us": {
+            "minimum": 0,
+            "description": "Time it has run since start, in microseconds; shares come from the change between two reads.",
+            "type": "integer"
+          }
+        }
+      },
+      "WorkTiming": {
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "total_us",
+          "max_us"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 23,
+            "type": "string"
+          },
+          "count": {
+            "minimum": 0,
+            "description": "Runs since start.",
+            "type": "integer"
+          },
+          "total_us": {
+            "minimum": 0,
+            "description": "Their time in all since start.",
+            "type": "integer"
+          },
+          "max_us": {
+            "minimum": 0,
+            "description": "The longest run since the last read.",
+            "type": "integer"
+          }
+        }
+      },
+      "NvsUsage": {
+        "type": "object",
+        "required": [
+          "partition",
+          "used_entries",
+          "free_entries",
+          "total_entries"
+        ],
+        "properties": {
+          "partition": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "used_entries": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "free_entries": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_entries": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      },
+      "Performance": {
+        "description": "Where the gateway’s memory and time go. Costs a little to read, so read it only while it is shown.",
+        "type": "object",
+        "required": [
+          "uptime_us",
+          "heap",
+          "holders",
+          "holder_overhead",
+          "tasks",
+          "timings",
+          "app",
+          "nvs"
+        ],
+        "properties": {
+          "uptime_us": {
+            "minimum": 0,
+            "description": "The clock the tasks’ run times count on.",
+            "type": "integer"
+          },
+          "heap": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeapRegion"
+            }
+          },
+          "holders": {
+            "maxItems": 12,
+            "description": "The gateway’s own heap by what holds it; the rest of what is used belongs to ESP-IDF, Wi-Fi, lwIP and the task stacks.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeapHolder"
+            }
+          },
+          "holder_overhead": {
+            "minimum": 0,
+            "description": "Bytes of bookkeeping each of the gateway’s own blocks carries, counted in no holder.",
+            "type": "integer"
+          },
+          "tasks": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskRun"
+            }
+          },
+          "timings": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTiming"
+            }
+          },
+          "app": {
+            "type": "object",
+            "required": [
+              "partition",
+              "size",
+              "used"
+            ],
+            "properties": {
+              "partition": {
+                "maxLength": 15,
+                "type": "string"
+              },
+              "size": {
+                "minimum": 0,
+                "description": "The app partition.",
+                "type": "integer"
+              },
+              "used": {
+                "minimum": 0,
+                "description": "The running app’s image.",
+                "type": "integer"
+              }
+            }
+          },
+          "nvs": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NvsUsage"
+            }
           }
         }
       },

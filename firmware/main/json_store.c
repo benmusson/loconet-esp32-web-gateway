@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "esp_log.h"
+#include "perf_counters.h"
 
 #define JSON_STORE_WHOLE_KEY "config"
 #define JSON_STORE_HEAD_KEY "head"
@@ -74,17 +75,17 @@ static bool json_store_read_parts(
     void *const out,
     ApiError *const error
 ) {
-    JsonStoreParts *const parts = malloc(sizeof(JsonStoreParts));
+    JsonStoreParts *const parts = perf_malloc(PERF_TAG_STORE, sizeof(JsonStoreParts));
     if (!parts) return false;
     *parts = (JsonStoreParts){.handle = handle, .index = 0, .length = 0, .at = 0, .failed = false};
     if (!json_store_head(handle, &parts->head)) {
-        free(parts);
+        perf_free(parts);
         return false;
     }
     ApiCodecReader reader;
     api_codec_reader_init(&reader, json_store_read_part, parts);
     const bool read = api_codec_read_saved(store->saved, &reader, parts->head.version, out, error) && !parts->failed;
-    free(parts);
+    perf_free(parts);
     return read;
 }
 
@@ -92,12 +93,12 @@ static char *json_store_read_whole(const nvs_handle_t handle) {
     size_t size = 0;
     const bool text = nvs_get_str(handle, JSON_STORE_WHOLE_KEY, NULL, &size) == ESP_OK;
     if (!text && nvs_get_blob(handle, JSON_STORE_WHOLE_KEY, NULL, &size) != ESP_OK) return NULL;
-    char *const whole = malloc(size + 1);
+    char *const whole = perf_malloc(PERF_TAG_STORE, size + 1);
     if (!whole) return NULL;
     const esp_err_t got = text ? nvs_get_str(handle, JSON_STORE_WHOLE_KEY, whole, &size)
                                : nvs_get_blob(handle, JSON_STORE_WHOLE_KEY, whole, &size);
     if (got != ESP_OK) {
-        free(whole);
+        perf_free(whole);
         return NULL;
     }
     whole[size] = '\0';
@@ -114,7 +115,7 @@ static bool json_store_read(
     if (json_store_head(handle, &head)) return json_store_read_parts(store, handle, out, error);
     char *const whole = json_store_read_whole(handle);
     const bool read = whole && api_codec_parse_saved(store->saved, whole, out, error);
-    free(whole);
+    perf_free(whole);
     return read;
 }
 
@@ -182,12 +183,12 @@ static esp_err_t json_store_write(JsonStoreSave *const save, const JsonStore *co
     JsonStoreHead old;
     const bool had_head = json_store_head(save->handle, &old);
     save->set = had_head && old.set == JSON_STORE_SET_A ? JSON_STORE_SET_B : JSON_STORE_SET_A;
-    ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
+    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_STORE, sizeof(ApiCodecWriter));
     if (!writer) return ESP_ERR_NO_MEM;
     api_codec_writer_init(writer, json_store_take, save);
     const bool written = api_codec_write_saved(store->saved, value, writer) && api_codec_writer_end(writer);
     const uint32_t length = (uint32_t)writer->total;
-    free(writer);
+    perf_free(writer);
     json_store_write_part(save);
     if (save->result == ESP_OK && !written) save->result = ESP_FAIL;
     if (save->result != ESP_OK) return save->result;
@@ -205,7 +206,7 @@ static esp_err_t json_store_write(JsonStoreSave *const save, const JsonStore *co
 }
 
 esp_err_t json_store_save(const JsonStore *const store, const void *const value) {
-    JsonStoreSave *const save = malloc(sizeof(JsonStoreSave));
+    JsonStoreSave *const save = perf_malloc(PERF_TAG_STORE, sizeof(JsonStoreSave));
     if (!save) return ESP_ERR_NO_MEM;
     *save = (JsonStoreSave){.index = 0, .length = 0, .result = ESP_OK};
     esp_err_t result = nvs_open_from_partition(store->partition, store->name, NVS_READWRITE, &save->handle);
@@ -214,6 +215,6 @@ esp_err_t json_store_save(const JsonStore *const store, const void *const value)
         nvs_close(save->handle);
     }
     if (result != ESP_OK) ESP_LOGE(TAG, "Saving the %s settings failed: %s", store->name, esp_err_to_name(result));
-    free(save);
+    perf_free(save);
     return result;
 }

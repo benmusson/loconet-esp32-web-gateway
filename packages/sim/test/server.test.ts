@@ -55,6 +55,7 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   setTimeSettings: { body: { network: true, server: 'time.example.org' } },
   installFirmware: { body: 'firmware' },
   restart: {},
+  getPerformance: {},
   getLog: {},
   getCrashDump: { status: 404 },
   deleteCrashDump: {},

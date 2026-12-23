@@ -11,8 +11,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lights_fetch.h"
+#include "perf_counters.h"
+#include "task_stacks.h"
 
-#define WEATHER_TASK_STACK_SIZE 4096
 #define WEATHER_TASK_PRIORITY 1
 #define WEATHER_BODY_SIZE 2048
 #define WEATHER_URL_SIZE 192
@@ -88,10 +89,10 @@ static void weather_task(void *const argument) {
     const WeatherRead *const read = argument;
     char url[WEATHER_URL_SIZE];
     weather_url(read, url, sizeof(url));
-    char *const body = malloc(WEATHER_BODY_SIZE);
+    char *const body = perf_malloc(PERF_TAG_WEATHER, WEATHER_BODY_SIZE);
     const bool fetched = body && lights_fetch_url(url, body, WEATHER_BODY_SIZE) == ESP_OK;
     const int cloud = fetched ? weather_cloud_at(body, read->hour) : LIGHTS_MOMENTS_NO_CLOUD;
-    free(body);
+    perf_free(body);
     if (cloud != LIGHTS_MOMENTS_NO_CLOUD) {
         weather.cloud = (int8_t)cloud;
         weather.cloud_day = read->day;
@@ -117,7 +118,7 @@ static bool weather_start(const LightsWeatherAsk *const ask) {
     };
     weather.reading = true;
     const BaseType_t created =
-        xTaskCreate(weather_task, "weather", WEATHER_TASK_STACK_SIZE, &weather.read, WEATHER_TASK_PRIORITY, NULL);
+        xTaskCreate(weather_task, "weather", TASK_STACK_WEATHER, &weather.read, WEATHER_TASK_PRIORITY, NULL);
     if (created != pdPASS) weather.reading = false;
     return created == pdPASS;
 }

@@ -16,6 +16,9 @@
 
 #include "esp_http_server.h"
 
+/** @brief The stack of the task that waits for new firmware to prove healthy. */
+#define OTA_UPDATE_HEALTH_STACK_SIZE 3072
+
 #ifdef __cplusplus
 extern "C" {
 #endif

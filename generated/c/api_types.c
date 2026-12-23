@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
+/* Input sha256: ffeb096dd5e7655dfef276ff00705b96fb66f5c98858ed94b51648631937c001 */
 
 #include "api_types.h"
 
@@ -4008,6 +4008,287 @@ const ApiCodecType api_install_firmware_response_codec = {
     .fields = api_install_firmware_response_fields,
     .field_count = sizeof(api_install_firmware_response_fields) / sizeof(api_install_firmware_response_fields[0]),
     .size = sizeof(ApiInstallFirmwareResponse),
+};
+
+const char *const api_heap_region_name_names[API_HEAP_REGION_NAME_COUNT] = {
+    [API_HEAP_REGION_NAME_INTERNAL] = "internal",
+    [API_HEAP_REGION_NAME_DMA] = "dma",
+    [API_HEAP_REGION_NAME_EXEC] = "exec",
+};
+
+static const ApiCodecEnum api_heap_region_name_enum = {
+    .names = api_heap_region_name_names,
+    .count = API_HEAP_REGION_NAME_COUNT,
+};
+
+static const ApiCodecField api_heap_region_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_ENUM,
+        API_CODEC_MEMBER(ApiHeapRegion, name),
+        .rule.enumeration = &api_heap_region_name_enum,
+    },
+    {
+        .name = "total",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapRegion, total),
+    },
+    {
+        .name = "free",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapRegion, free),
+    },
+    {
+        .name = "min_free",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapRegion, min_free),
+    },
+    {
+        .name = "largest_block",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapRegion, largest_block),
+    },
+};
+
+const ApiCodecType api_heap_region_codec = {
+    .fields = api_heap_region_fields,
+    .field_count = sizeof(api_heap_region_fields) / sizeof(api_heap_region_fields[0]),
+    .size = sizeof(ApiHeapRegion),
+};
+
+static const ApiCodecField api_heap_holder_fields[] = {
+    {
+        .name = "tag",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiHeapHolder, tag),
+    },
+    {
+        .name = "current",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapHolder, current),
+    },
+    {
+        .name = "peak",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiHeapHolder, peak),
+    },
+};
+
+const ApiCodecType api_heap_holder_codec = {
+    .fields = api_heap_holder_fields,
+    .field_count = sizeof(api_heap_holder_fields) / sizeof(api_heap_holder_fields[0]),
+    .size = sizeof(ApiHeapHolder),
+};
+
+static const ApiCodecField api_task_run_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTaskRun, name),
+    },
+    {
+        .name = "core",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTaskRun, core),
+    },
+    {
+        .name = "stack_size",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTaskRun, stack_size),
+    },
+    {
+        .name = "min_free_stack",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTaskRun, min_free_stack),
+    },
+    {
+        .name = "run_time_us",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTaskRun, run_time_us),
+    },
+};
+
+const ApiCodecType api_task_run_codec = {
+    .fields = api_task_run_fields,
+    .field_count = sizeof(api_task_run_fields) / sizeof(api_task_run_fields[0]),
+    .size = sizeof(ApiTaskRun),
+};
+
+static const ApiCodecField api_work_timing_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiWorkTiming, name),
+    },
+    {
+        .name = "count",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiWorkTiming, count),
+    },
+    {
+        .name = "total_us",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiWorkTiming, total_us),
+    },
+    {
+        .name = "max_us",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiWorkTiming, max_us),
+    },
+};
+
+const ApiCodecType api_work_timing_codec = {
+    .fields = api_work_timing_fields,
+    .field_count = sizeof(api_work_timing_fields) / sizeof(api_work_timing_fields[0]),
+    .size = sizeof(ApiWorkTiming),
+};
+
+static const ApiCodecField api_performance_app_fields[] = {
+    {
+        .name = "partition",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiPerformanceApp, partition),
+    },
+    {
+        .name = "size",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformanceApp, size),
+    },
+    {
+        .name = "used",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformanceApp, used),
+    },
+};
+
+const ApiCodecType api_performance_app_codec = {
+    .fields = api_performance_app_fields,
+    .field_count = sizeof(api_performance_app_fields) / sizeof(api_performance_app_fields[0]),
+    .size = sizeof(ApiPerformanceApp),
+};
+
+static const ApiCodecField api_nvs_usage_fields[] = {
+    {
+        .name = "partition",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiNvsUsage, partition),
+    },
+    {
+        .name = "used_entries",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiNvsUsage, used_entries),
+    },
+    {
+        .name = "free_entries",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiNvsUsage, free_entries),
+    },
+    {
+        .name = "total_entries",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiNvsUsage, total_entries),
+    },
+};
+
+const ApiCodecType api_nvs_usage_codec = {
+    .fields = api_nvs_usage_fields,
+    .field_count = sizeof(api_nvs_usage_fields) / sizeof(api_nvs_usage_fields[0]),
+    .size = sizeof(ApiNvsUsage),
+};
+
+static const ApiCodecArray api_performance_heap_array = {
+    .min_items = 0,
+    .max_items = 3,
+    .counted = true,
+    .count_offset = offsetof(ApiPerformance, heap_count),
+};
+
+static const ApiCodecArray api_performance_holders_array = {
+    .min_items = 0,
+    .max_items = 12,
+    .counted = true,
+    .count_offset = offsetof(ApiPerformance, holders_count),
+};
+
+static const ApiCodecArray api_performance_tasks_array = {
+    .min_items = 0,
+    .max_items = 24,
+    .counted = true,
+    .count_offset = offsetof(ApiPerformance, tasks_count),
+};
+
+static const ApiCodecArray api_performance_timings_array = {
+    .min_items = 0,
+    .max_items = 16,
+    .counted = true,
+    .count_offset = offsetof(ApiPerformance, timings_count),
+};
+
+static const ApiCodecArray api_performance_nvs_array = {
+    .min_items = 0,
+    .max_items = 4,
+    .counted = true,
+    .count_offset = offsetof(ApiPerformance, nvs_count),
+};
+
+static const ApiCodecField api_performance_fields[] = {
+    {
+        .name = "uptime_us",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformance, uptime_us),
+    },
+    {
+        .name = "heap",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiPerformance, heap),
+        .array = &api_performance_heap_array,
+        .rule.type = &api_heap_region_codec,
+    },
+    {
+        .name = "holders",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiPerformance, holders),
+        .array = &api_performance_holders_array,
+        .rule.type = &api_heap_holder_codec,
+    },
+    {
+        .name = "holder_overhead",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiPerformance, holder_overhead),
+    },
+    {
+        .name = "tasks",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiPerformance, tasks),
+        .array = &api_performance_tasks_array,
+        .rule.type = &api_task_run_codec,
+    },
+    {
+        .name = "timings",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiPerformance, timings),
+        .array = &api_performance_timings_array,
+        .rule.type = &api_work_timing_codec,
+    },
+    {
+        .name = "app",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_MEMBER(ApiPerformance, app),
+        .rule.type = &api_performance_app_codec,
+    },
+    {
+        .name = "nvs",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiPerformance, nvs),
+        .array = &api_performance_nvs_array,
+        .rule.type = &api_nvs_usage_codec,
+    },
+};
+
+const ApiCodecType api_performance_codec = {
+    .fields = api_performance_fields,
+    .field_count = sizeof(api_performance_fields) / sizeof(api_performance_fields[0]),
+    .size = sizeof(ApiPerformance),
 };
 
 bool api_event_write(const void *const value, ApiCodecWriter *const writer) {

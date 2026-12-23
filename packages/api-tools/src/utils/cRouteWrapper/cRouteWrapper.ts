@@ -68,10 +68,10 @@ function stackBodyLines(route: CRoute, type: string, prefix: string) {
 
 function heapBodyLines(route: CRoute, type: string, prefix: string) {
   return [
-    `    ${type} *const body = malloc(sizeof(${type}));`,
+    `    ${type} *const body = perf_malloc(PERF_TAG_HTTP, sizeof(${type}));`,
     '    if (!body) return web_server_send_error(req, "500 Internal Server Error", "internal", "Out of memory");',
     `    if (!${read(route, prefix, 'body')}) {`,
-    '        free(body);',
+    '        perf_free(body);',
     `        ${reject}`,
     '    }',
   ]
@@ -92,7 +92,7 @@ function callLines(route: CRoute, values: string[]): string[] {
   }
   return [
     ...cList('    ', `const esp_err_t result = ${route.handler}`, values, ';'),
-    '    free(body);',
+    '    perf_free(body);',
     '    return result;',
   ]
 }

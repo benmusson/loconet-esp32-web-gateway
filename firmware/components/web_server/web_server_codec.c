@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "web_server.h"
+#include "perf_counters.h"
 
 typedef struct WebServerBody {
     httpd_req_t *req;
@@ -67,11 +68,11 @@ esp_err_t web_server_send_with(
 ) {
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, "application/json");
-    ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
+    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_HTTP, sizeof(ApiCodecWriter));
     if (!writer) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
     api_codec_writer_init(writer, web_server_send_chunk, req);
     const bool sent = write(value, writer) && api_codec_writer_end(writer);
-    free(writer);
+    perf_free(writer);
     if (!sent) return ESP_FAIL;
     return httpd_resp_send_chunk(req, NULL, 0);
 }

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
+/* Input sha256: ffeb096dd5e7655dfef276ff00705b96fb66f5c98858ed94b51648631937c001 */
 
 /** Where each operation is sent, by operationId. */
 export const operations = {
@@ -167,6 +167,10 @@ export const operations = {
   restart: {
     method: 'POST',
     path: '/api/system/restart',
+  },
+  getPerformance: {
+    method: 'GET',
+    path: '/api/system/performance',
   },
   getLog: {
     method: 'GET',

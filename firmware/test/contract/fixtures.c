@@ -177,6 +177,31 @@ static void add_layout_events(cJSON *const array) {
     add_event(array, &event);
 }
 
+static cJSON *performance_json(void) {
+    static ApiPerformance performance;
+    performance = (ApiPerformance){
+        .uptime_us = 3600000000,
+        .heap =
+            {{.name = API_HEAP_REGION_NAME_INTERNAL,
+              .total = 280000,
+              .free = 116500,
+              .min_free = 46700,
+              .largest_block = 102400}},
+        .heap_count = 1,
+        .holders = {{.tag = "village", .current = 10724, .peak = 21448}},
+        .holders_count = 1,
+        .holder_overhead = 8,
+        .tasks = {{.name = "gateway", .core = -1, .stack_size = 7168, .min_free_stack = 4464, .run_time_us = 912345}},
+        .tasks_count = 1,
+        .timings = {{.name = "gateway_tick", .count = 180000, .total_us = 5400000, .max_us = 812}},
+        .timings_count = 1,
+        .app = {.partition = "ota_0", .size = 4194304, .used = 1786224},
+        .nvs = {{.partition = "village", .used_entries = 300, .free_entries = 1590, .total_entries = 2016}},
+        .nvs_count = 1,
+    };
+    return json_of(&api_performance_codec, &performance);
+}
+
 static cJSON *events(const ApiStatus *const status) {
     cJSON *const array = cJSON_CreateArray();
     Packet packet;
@@ -498,6 +523,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));
     add_lists(fixtures);
     cJSON_AddItemToObject(fixtures, "Status", one(json_of(&api_status_codec, &status)));
+    cJSON_AddItemToObject(fixtures, "Performance", one(performance_json()));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "TrainLearn", train_learns());

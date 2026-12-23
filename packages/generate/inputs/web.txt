@@ -27,3 +27,4 @@ apps/station/index.html
 apps/station/package.json
 apps/station/tsconfig.json
 apps/station/vite.config.ts
+generated/memory.json

@@ -29,8 +29,8 @@ describe('cRouteWrapper', () => {
     const text = cRouteWrappers([
       { ...createItem, bodyLimit: HEAP_BODY_LIMIT + 1 },
     ]).join('\n')
-    expect(text).toContain('*const body = malloc(sizeof(')
-    expect(text).toContain('free(body);\n    return result;')
+    expect(text).toContain('*const body = perf_malloc(PERF_TAG_HTTP, sizeof(')
+    expect(text).toContain('perf_free(body);\n    return result;')
     expect(cRouteWrappers([createItem]).join('\n')).not.toContain('malloc')
   })
 })

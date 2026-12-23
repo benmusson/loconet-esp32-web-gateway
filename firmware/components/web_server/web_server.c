@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include <string.h>
+
+#include "perf_counters.h"
 #include "web_server.h"
 
 #include "lwip/sockets.h"
@@ -7,7 +10,6 @@
 #include "web_server_sessions.h"
 
 #define WEB_SERVER_RESERVED_SOCKETS 7
-#define WEB_SERVER_STACK_SIZE 8192
 #define WEB_SERVER_MAX_ROUTES 48
 
 typedef esp_err_t (*WebServerHandler)(httpd_req_t *req);
@@ -16,11 +18,35 @@ static void web_server_allow_any_origin(httpd_req_t *const req) {
     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
 }
 
+typedef struct WebServerGroup {
+    const char *prefix;
+    PerfTimer timer;
+} WebServerGroup;
+
+static const WebServerGroup web_server_groups[] = {
+    {"/api/train", PERF_TIMER_HTTP_TRAIN},
+    {"/api/village", PERF_TIMER_HTTP_VILLAGE},
+    {"/api/lights", PERF_TIMER_HTTP_LIGHTS},
+    {"/api/system", PERF_TIMER_HTTP_SYSTEM},
+    {"/api/status", PERF_TIMER_HTTP_SYSTEM},
+};
+
+static PerfTimer web_server_timer(const char *const uri) {
+    for (size_t i = 0; i < sizeof(web_server_groups) / sizeof(web_server_groups[0]); i++) {
+        if (strncmp(uri, web_server_groups[i].prefix, strlen(web_server_groups[i].prefix)) == 0) {
+            return web_server_groups[i].timer;
+        }
+    }
+    return PERF_TIMER_HTTP_LAYOUT;
+}
+
 static esp_err_t web_server_route_handler(httpd_req_t *const req) {
+    const int64_t started_us = perf_now_us();
     const WebServerHandler handler = (WebServerHandler)req->user_ctx;
     web_server_allow_any_origin(req);
     const esp_err_t result = handler(req);
     web_server_websocket_outrank_requests(req->handle);
+    perf_time(web_server_timer(req->uri), started_us);
     return result;
 }
 

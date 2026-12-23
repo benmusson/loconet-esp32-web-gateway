@@ -14,8 +14,9 @@
 #include "lights_fetch.h"
 #include "lights_socket.h"
 #include "lights_weather.h"
+#include "perf_counters.h"
+#include "task_stacks.h"
 
-#define LINK_TASK_STACK_SIZE 5120
 #define LINK_TASK_PRIORITY 2
 #define LINK_FIRST_RETRY_MS 1000
 #define LINK_LAST_RETRY_MS 30000
@@ -79,12 +80,12 @@ static bool link_read_effects(const char *const address, char *const body, Light
 }
 
 static bool link_greet(const char *const address) {
-    char *const body = malloc(LINK_BODY_SIZE);
-    LightsEffects *const effects = malloc(sizeof(LightsEffects));
+    char *const body = perf_malloc(PERF_TAG_LIGHTS, LINK_BODY_SIZE);
+    LightsEffects *const effects = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsEffects));
     ApiLightsBoard board;
     const bool read =
         body && effects && link_read_board(address, body, &board) && link_read_effects(address, body, effects);
-    free(body);
+    perf_free(body);
     if (read) {
         Lights *const lights = gateway_lights_lock();
         lights->effects = *effects;
@@ -92,7 +93,7 @@ static bool link_greet(const char *const address) {
         gateway_lights_unlock();
         ESP_LOGI(TAG, "Connected to WLED %s at %s, %d LEDs", board.version, address, (int)board.led_count);
     }
-    free(effects);
+    perf_free(effects);
     return read;
 }
 
@@ -182,6 +183,6 @@ esp_err_t gateway_lights_link_start(void) {
     lights_link.socket.fd = -1;
     lights_link.socket.random = esp_random;
     lights_link.backoff_ms = LINK_FIRST_RETRY_MS;
-    const BaseType_t created = xTaskCreate(link_task, "lights", LINK_TASK_STACK_SIZE, NULL, LINK_TASK_PRIORITY, NULL);
+    const BaseType_t created = xTaskCreate(link_task, "lights", TASK_STACK_LIGHTS, NULL, LINK_TASK_PRIORITY, NULL);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

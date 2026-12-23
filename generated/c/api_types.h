@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
+/* Input sha256: ffeb096dd5e7655dfef276ff00705b96fb66f5c98858ed94b51648631937c001 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -1561,6 +1561,119 @@ typedef struct ApiInstallFirmwareResponse {
 
 /** @brief How ApiInstallFirmwareResponse is encoded and decoded, field by field. */
 extern const ApiCodecType api_install_firmware_response_codec;
+
+/** @brief internal: all internal RAM for data; dma: the part DMA can reach; exec: RAM code can run from. */
+typedef enum ApiHeapRegionName {
+    API_HEAP_REGION_NAME_INTERNAL = 0,
+    API_HEAP_REGION_NAME_DMA,
+    API_HEAP_REGION_NAME_EXEC,
+} ApiHeapRegionName;
+
+#define API_HEAP_REGION_NAME_COUNT 3
+
+extern const char *const api_heap_region_name_names[API_HEAP_REGION_NAME_COUNT];
+
+typedef struct ApiHeapRegion {
+    /** @brief internal: all internal RAM for data; dma: the part DMA can reach; exec: RAM code can run from. */
+    ApiHeapRegionName name;
+    /** @brief All the region’s heap. */
+    int64_t total;
+    /** @brief Free now. */
+    int64_t free;
+    /** @brief The least that has been free since start. */
+    int64_t min_free;
+    /** @brief The largest block free in one piece. */
+    int64_t largest_block;
+} ApiHeapRegion;
+
+/** @brief How ApiHeapRegion is encoded and decoded, field by field. */
+extern const ApiCodecType api_heap_region_codec;
+
+typedef struct ApiHeapHolder {
+    char tag[16];
+    /** @brief Held now by the gateway’s own code under this tag. */
+    int64_t current;
+    /** @brief The most held at once since start. */
+    int64_t peak;
+} ApiHeapHolder;
+
+/** @brief How ApiHeapHolder is encoded and decoded, field by field. */
+extern const ApiCodecType api_heap_holder_codec;
+
+typedef struct ApiTaskRun {
+    char name[16];
+    /** @brief The core it runs on, or -1 for either. */
+    int32_t core;
+    /** @brief Its stack, or 0 when the gateway doesn’t know it. */
+    int64_t stack_size;
+    /** @brief The least of its stack it has had left. */
+    int64_t min_free_stack;
+    /** @brief Time it has run since start, in microseconds; shares come from the change between two reads. */
+    int64_t run_time_us;
+} ApiTaskRun;
+
+/** @brief How ApiTaskRun is encoded and decoded, field by field. */
+extern const ApiCodecType api_task_run_codec;
+
+typedef struct ApiWorkTiming {
+    char name[24];
+    /** @brief Runs since start. */
+    int64_t count;
+    /** @brief Their time in all since start. */
+    int64_t total_us;
+    /** @brief The longest run since the last read. */
+    int64_t max_us;
+} ApiWorkTiming;
+
+/** @brief How ApiWorkTiming is encoded and decoded, field by field. */
+extern const ApiCodecType api_work_timing_codec;
+
+typedef struct ApiPerformanceApp {
+    char partition[16];
+    /** @brief The app partition. */
+    int64_t size;
+    /** @brief The running app’s image. */
+    int64_t used;
+} ApiPerformanceApp;
+
+/** @brief How ApiPerformanceApp is encoded and decoded, field by field. */
+extern const ApiCodecType api_performance_app_codec;
+
+typedef struct ApiNvsUsage {
+    char partition[16];
+    int64_t used_entries;
+    int64_t free_entries;
+    int64_t total_entries;
+} ApiNvsUsage;
+
+/** @brief How ApiNvsUsage is encoded and decoded, field by field. */
+extern const ApiCodecType api_nvs_usage_codec;
+
+/** @brief Where the gateway’s memory and time go. Costs a little to read, so read it only while it is shown. */
+typedef struct ApiPerformance {
+    /** @brief The clock the tasks’ run times count on. */
+    int64_t uptime_us;
+    ApiHeapRegion heap[3];
+    size_t heap_count;
+    /**
+     * @brief The gateway’s own heap by what holds it; the rest of what is used belongs to ESP-IDF, Wi-Fi, lwIP and the
+     * task stacks.
+     */
+    ApiHeapHolder holders[12];
+    size_t holders_count;
+    /** @brief Bytes of bookkeeping each of the gateway’s own blocks carries, counted in no holder. */
+    int64_t holder_overhead;
+    ApiTaskRun tasks[24];
+    size_t tasks_count;
+    ApiWorkTiming timings[16];
+    size_t timings_count;
+    ApiPerformanceApp app;
+    ApiNvsUsage nvs[4];
+    size_t nvs_count;
+} ApiPerformance;
+
+/** @brief How ApiPerformance is encoded and decoded, field by field. */
+extern const ApiCodecType api_performance_codec;
 
 typedef enum ApiEventType {
     API_EVENT_PACKET = 0,

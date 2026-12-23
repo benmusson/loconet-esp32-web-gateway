@@ -9,6 +9,7 @@
 #include "esp_app_format.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
+#include "perf_counters.h"
 
 #define OTA_UPDATE_CHUNK_SIZE 4096
 #define OTA_UPDATE_HEADER_SIZE                                                                                         \
@@ -93,10 +94,10 @@ OtaUpdateResult ota_update_receive(httpd_req_t *const req, OtaUpdateWritten *con
     OtaUpdateSession session = {.target = esp_ota_get_next_update_partition(NULL), .begun = false, .received = 0};
     if (!session.target) return OTA_UPDATE_NO_PARTITION;
     if (req->content_len == 0 || req->content_len > session.target->size) return OTA_UPDATE_BAD_SIZE;
-    uint8_t *const chunk = malloc(OTA_UPDATE_CHUNK_SIZE);
+    uint8_t *const chunk = perf_malloc(PERF_TAG_SYSTEM, OTA_UPDATE_CHUNK_SIZE);
     if (!chunk) return OTA_UPDATE_WRITE_FAILED;
     const OtaUpdateResult received = ota_update_receive_body(req, &session, chunk);
-    free(chunk);
+    perf_free(chunk);
     const OtaUpdateResult result = ota_update_finish(&session, received);
     if (result != OTA_UPDATE_OK) {
         ESP_LOGE(TAG, "Update failed: %s", ota_update_result_message(result));

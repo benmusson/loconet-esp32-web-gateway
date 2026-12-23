@@ -23,6 +23,11 @@ idf_component_register(
         "village_store.c"
         "json_store.c"
         "status_tasks.c"
+        "task_stacks.c"
+        "api_performance.c"
+        "performance_memory.c"
+        "performance_tasks.c"
+        "performance_flash.c"
         "gateway_village.c"
         "api_reply.c"
         "api_status.c"
@@ -36,6 +41,7 @@ idf_component_register(
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
         loconet-esp32
+        perf
         api_codec
         api_types
         loconet_state
@@ -55,6 +61,8 @@ idf_component_register(
         esp_timer
         esp_app_format
         nvs_flash
+        app_update
+        bootloader_support
         esp_partition
         esp_http_client
         mdns

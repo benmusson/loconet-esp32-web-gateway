@@ -5,6 +5,7 @@ import ApiPage from '../../../pages/Api'
 import LayoutPage from '../../../pages/Layout'
 import MonitorPage from '../../../pages/Monitor'
 import OverviewPage from '../../../pages/Overview'
+import PerformancePage from '../../../pages/Performance'
 import SystemPage from '../../../pages/System'
 import ThrottlesPage from '../../../pages/Throttles'
 import TrainPage from '../../../pages/Train'
@@ -26,6 +27,11 @@ export const routes: RouteObject[] = [
       { id: 'layout', path: 'layout', Component: LayoutPage },
       { id: 'monitor', path: 'monitor', Component: MonitorPage },
       { id: 'system', path: 'system', Component: SystemPage },
+      {
+        id: 'performance',
+        path: 'performance',
+        Component: PerformancePage,
+      },
       { id: 'api', path: 'api', Component: ApiPage },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

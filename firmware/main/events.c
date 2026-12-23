@@ -13,6 +13,7 @@
 #include "gateway_lights.h"
 #include "status.h"
 #include "web_server.h"
+#include "perf_counters.h"
 
 #define EVENTS_STATUS_INTERVAL_US (5 * 1000 * 1000)
 
@@ -32,12 +33,12 @@ void events_publish(const ApiEvent *const event) {
 static void events_publish_status(void *const argument) {
     (void)argument;
     if (events_clients() == 0) return;
-    ApiEvent *const event = calloc(1, sizeof(ApiEvent));
+    ApiEvent *const event = perf_calloc(PERF_TAG_EVENTS, 1, sizeof(ApiEvent));
     if (!event) return;
     event->type = API_EVENT_STATUS;
     status_read(&event->as.status.status, events_clients());
     events_publish(event);
-    free(event);
+    perf_free(event);
 }
 
 esp_err_t events_start(const httpd_handle_t server) {
@@ -59,18 +60,18 @@ typedef struct EventsSnapshot {
 } EventsSnapshot;
 
 static esp_err_t events_send_snapshot(httpd_req_t *const req) {
-    EventsSnapshot *const parts = malloc(sizeof(EventsSnapshot));
+    EventsSnapshot *const parts = perf_malloc(PERF_TAG_EVENTS, sizeof(EventsSnapshot));
     GatewayState *const state = parts ? gateway_copy() : NULL;
     if (!state) {
-        free(parts);
+        perf_free(parts);
         return ESP_ERR_NO_MEM;
     }
     status_read(&parts->status, events_clients());
     api_map_snapshot(state, &parts->status, device_uptime_ms(), &parts->cursors, &parts->snapshot);
     gateway_lights_status(&parts->snapshot.lights);
     const esp_err_t result = web_server_websocket_send(req, events_write_snapshot, &parts->snapshot);
-    free(state);
-    free(parts);
+    perf_free(state);
+    perf_free(parts);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());
     return result;
 }
