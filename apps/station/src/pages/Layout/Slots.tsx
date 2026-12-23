@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Slot } from '@loconet-web-gateway/api'
-import { ErrorText } from '@loconet-web-gateway/common'
+import { ErrorText, SPEED_MAX } from '@loconet-web-gateway/common'
 import {
   Badge,
   Card,
@@ -11,14 +11,12 @@ import {
   type Tone,
 } from '@loconet-web-gateway/ui'
 import { useMemo } from 'react'
-
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
 import ScanSlotsButton from '../../components/ScanSlotsButton'
 import useGateway from '../../hooks/useGateway'
 import useGatewayNow from '../../hooks/useGatewayNow'
 import useScanSlots from '../../hooks/useScanSlots'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import formatAge from '../../utils/formatAge'
 import humanize from '../../utils/humanize'
 import slotSpeed from '../../utils/slotSpeed'

@@ -12,4 +12,7 @@ describe('clampSpeed', () => {
   it('rounds to whole steps', () => {
     expect(clampSpeed(12.6)).toBe(13)
   })
+  it('keeps to a lower limit', () => {
+    expect(clampSpeed(90, 80)).toBe(80)
+  })
 })

@@ -43,6 +43,9 @@ export const initialTrainState: TrainAppState = {
 function trainUpdate(
   action: GatewayAction
 ): { train: TrainStatus; at: number } | null {
+  if (action.type === 'trainResponse') {
+    return { train: action.train, at: action.receivedAt }
+  }
   if (action.type !== 'message') return null
   const { message, receivedAt } = action
   if (message.type === 'train' || message.type === 'snapshot') {

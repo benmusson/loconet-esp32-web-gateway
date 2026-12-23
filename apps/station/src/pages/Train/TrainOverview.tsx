@@ -8,10 +8,10 @@ import type {
 import {
   ErrorText,
   formatDuration,
+  SPEED_MAX,
   zoneName,
 } from '@loconet-web-gateway/common'
 import { Badge, LinkButton } from '@loconet-web-gateway/ui'
-
 import Stat from '../../components/Stat'
 import ProblemNotice from '../../features/train/components/ProblemNotice'
 import TrainButtons from '../../features/train/components/TrainButtons'
@@ -21,7 +21,6 @@ import modeLabel from '../../features/train/utils/modeLabel'
 import scheduleLook from '../../features/train/utils/scheduleLook'
 import useGateway from '../../hooks/useGateway'
 import useZoneLabel from '../../hooks/useZoneLabel'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import trainStateLook from '../../utils/trainStateLook'
 import TripStat from './TripStat'
 
@@ -80,7 +79,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
           </LinkButton>
         </div>
       </div>
-      <ErrorText error={driver.error} />
+      <ErrorText error={driver.commandError} />
       <ProblemNotice
         train={train}
         zones={zones}

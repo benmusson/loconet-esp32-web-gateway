@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
-import { ErrorText, trainButtons } from '@loconet-web-gateway/common'
-import { Button, Card, Slider } from '@loconet-web-gateway/ui'
-
+import { ErrorText, SPEED_MAX, trainButtons } from '@loconet-web-gateway/common'
+import { Button, Card } from '@loconet-web-gateway/ui'
 import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
+import SpeedSlider from '../../components/SpeedSlider'
 import useTrainDriver from '../../features/train/hooks/useTrainDriver'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import TrainFunctionButton from './TrainFunctionButton'
 
 export interface TrainDriveCardProps {
@@ -40,17 +39,7 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
           Speed 0
         </Button>
       </div>
-      <Slider
-        size="lg"
-        min={0}
-        max={limit}
-        value={Math.min(driver.speed, limit)}
-        aria-label="Train speed"
-        aria-valuetext={`${driver.speed} of ${limit}`}
-        onValueChange={driver.setSpeed}
-        onDragStart={driver.startDrag}
-        onDragEnd={driver.endDrag}
-      />
+      <SpeedSlider driver={driver} limit={limit} aria-label="Train speed" />
       <DirectionToggle
         aria-label="Train direction"
         value={train.direction}
@@ -74,7 +63,7 @@ export default function TrainDriveCard({ train, config }: TrainDriveCardProps) {
         hidden={new Set(buttons.map((button) => button.number))}
         onToggle={driver.setFunction}
       />
-      <ErrorText error={driver.error} />
+      <ErrorText error={driver.driveError} />
     </Card>
   )
 }
