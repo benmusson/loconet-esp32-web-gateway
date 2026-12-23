@@ -32,6 +32,7 @@ idf_component_register(
         "performance_flash.c"
         "api_reply.c"
         "api_status.c"
+        "api_found.c"
         "api_layout.c"
         "api_throttles.c"
         "api_system.c"

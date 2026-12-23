@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "api_found.h"
 #include "api_map_layout.h"
 #include "api_reply.h"
 #include "api_routes.h"
@@ -35,13 +36,22 @@ esp_err_t api_scan_slots(httpd_req_t *const req) {
     return api_scan_slots_accepted(req, &reply);
 }
 
+static bool api_slot_found(GatewayState *const state, const uint16_t number, void *const out) {
+    const LayoutSlot *const seen = layout_slot(&state->layout, (uint8_t)number);
+    if (seen) api_map_slot(seen, out);
+    return seen != NULL;
+}
+
+static bool api_switch_found(GatewayState *const state, const uint16_t address, void *const out) {
+    const LayoutSwitch *const seen = layout_switch(&state->layout, address);
+    if (seen) api_map_switch(seen, out);
+    return seen != NULL;
+}
+
 esp_err_t api_get_slot(httpd_req_t *const req, const uint8_t number) {
     ApiSlot slot;
-    const GatewayState *const state = gateway_lock();
-    const LayoutSlot *const seen = layout_slot(&state->layout, number);
-    if (seen) api_map_slot(seen, &slot);
-    gateway_unlock();
-    if (!seen) return api_reply_not_found(req, "This slot hasn't been seen on the bus");
+    if (!api_found(api_slot_found, number, &slot))
+        return api_reply_not_found(req, "This slot hasn't been seen on the bus");
     return api_get_slot_ok(req, &slot);
 }
 
@@ -53,11 +63,9 @@ esp_err_t api_list_switches(httpd_req_t *const req) {
 
 esp_err_t api_get_switch(httpd_req_t *const req, const uint16_t address) {
     ApiSwitch switch_;
-    const GatewayState *const state = gateway_lock();
-    const LayoutSwitch *const seen = layout_switch(&state->layout, address);
-    if (seen) api_map_switch(seen, &switch_);
-    gateway_unlock();
-    if (!seen) return api_reply_not_found(req, "This switch hasn't been seen on the bus");
+    if (!api_found(api_switch_found, address, &switch_)) {
+        return api_reply_not_found(req, "This switch hasn't been seen on the bus");
+    }
     return api_get_switch_ok(req, &switch_);
 }
 

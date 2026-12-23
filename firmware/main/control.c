@@ -79,18 +79,29 @@ ControlResult control_scan_slots(uint8_t *const count) {
     return running ? CONTROL_CONFLICT : CONTROL_OK;
 }
 
-static ControlResult control_acquire_locked(
-    GatewayState *const state,
-    const uint16_t address,
-    const bool steal,
-    Throttle *const out
-) {
+typedef struct ControlThrottleCall {
+    uint16_t address;
+    bool steal;
+    const ThrottleDrive *drive;
+    Throttle *out;
+} ControlThrottleCall;
+
+typedef ControlResult (*ControlThrottleStep)(GatewayState *state, const ControlThrottleCall *call);
+
+static ControlResult control_locked(const ControlThrottleStep step, const ControlThrottleCall *const call) {
+    GatewayState *const state = gateway_lock();
+    const ControlResult result = step(state, call);
+    gateway_unlock();
+    return result;
+}
+
+static ControlResult control_acquire_locked(GatewayState *const state, const ControlThrottleCall *const call) {
     ThrottleOutbox outbox = {.count = 0};
     Throttle *throttle;
     const ThrottleAcquireResult acquired =
-        throttle_acquire(&state->throttles, address, steal, device_uptime_ms(), &outbox, &throttle);
+        throttle_acquire(&state->throttles, call->address, call->steal, device_uptime_ms(), &outbox, &throttle);
     if (acquired == THROTTLE_ACQUIRE_FULL) return CONTROL_THROTTLES_FULL;
-    *out = *throttle;
+    *call->out = *throttle;
     if (acquired == THROTTLE_ACQUIRE_HELD) return CONTROL_UNCHANGED;
     const ControlResult sent = control_from_send(gateway_send_outbox(&outbox));
     if (sent != CONTROL_OK) {
@@ -103,10 +114,8 @@ static ControlResult control_acquire_locked(
 
 ControlResult control_acquire_throttle(const uint16_t address, const bool steal, Throttle *const out) {
     if (address > THROTTLE_ADDRESS_MAX) return CONTROL_BAD_REQUEST;
-    GatewayState *const state = gateway_lock();
-    const ControlResult result = control_acquire_locked(state, address, steal, out);
-    gateway_unlock();
-    return result;
+    const ControlThrottleCall call = {.address = address, .steal = steal, .drive = NULL, .out = out};
+    return control_locked(control_acquire_locked, &call);
 }
 
 static ControlResult control_from_drive(const ThrottleDriveResult result) {
@@ -120,32 +129,25 @@ static ControlResult control_from_drive(const ThrottleDriveResult result) {
     }
 }
 
-static ControlResult control_drive_locked(
-    GatewayState *const state,
-    const uint16_t address,
-    const ThrottleDrive *const drive,
-    Throttle *const out
-) {
-    Throttle *const throttle = throttle_find(&state->throttles, address);
+static ControlResult control_drive_locked(GatewayState *const state, const ControlThrottleCall *const call) {
+    Throttle *const throttle = throttle_find(&state->throttles, call->address);
     if (!throttle) return CONTROL_NOT_FOUND;
     ThrottleOutbox outbox = {.count = 0};
-    const ControlResult driven = control_from_drive(throttle_drive(throttle, drive, &outbox));
+    const ControlResult driven = control_from_drive(throttle_drive(throttle, call->drive, &outbox));
     if (driven != CONTROL_OK) return driven;
     const ControlResult sent = control_from_send(gateway_send_outbox(&outbox));
-    *out = *throttle;
+    *call->out = *throttle;
     gateway_emit_throttle(throttle);
     return sent;
 }
 
 ControlResult control_drive_throttle(const uint16_t address, const ThrottleDrive *const drive, Throttle *const out) {
-    GatewayState *const state = gateway_lock();
-    const ControlResult result = control_drive_locked(state, address, drive, out);
-    gateway_unlock();
-    return result;
+    const ControlThrottleCall call = {.address = address, .steal = false, .drive = drive, .out = out};
+    return control_locked(control_drive_locked, &call);
 }
 
-static ControlResult control_release_locked(GatewayState *const state, const uint16_t address) {
-    Throttle *const throttle = throttle_find(&state->throttles, address);
+static ControlResult control_release_locked(GatewayState *const state, const ControlThrottleCall *const call) {
+    Throttle *const throttle = throttle_find(&state->throttles, call->address);
     if (!throttle) return CONTROL_NOT_FOUND;
     ThrottleOutbox outbox = {.count = 0};
     throttle_release(throttle, &outbox);
@@ -155,39 +157,52 @@ static ControlResult control_release_locked(GatewayState *const state, const uin
 }
 
 ControlResult control_release_throttle(const uint16_t address) {
-    GatewayState *const state = gateway_lock();
-    const ControlResult result = control_release_locked(state, address);
-    gateway_unlock();
-    return result;
+    const ControlThrottleCall call = {.address = address, .steal = false, .drive = NULL, .out = NULL};
+    return control_locked(control_release_locked, &call);
 }
 
-static void control_train_applied(GatewayState *const state, const TrainOutput output, Train *const out) {
-    gateway_train_apply(state, output);
+typedef TrainOutput (*ControlTrainCommand)(GatewayState *state, const TrainDriveRequest *request);
+
+static void control_train(const ControlTrainCommand command, const TrainDriveRequest *const request, Train *const out) {
+    GatewayState *const state = gateway_lock();
+    gateway_train_apply(state, command(state, request));
     *out = state->train;
+    gateway_unlock();
+}
+
+static TrainOutput control_train_start(GatewayState *const state, const TrainDriveRequest *const request) {
+    (void)request;
+    return train_start(&state->train);
+}
+
+static TrainOutput control_train_finish(GatewayState *const state, const TrainDriveRequest *const request) {
+    (void)request;
+    return train_finish(&state->train, true, device_uptime_ms());
+}
+
+static TrainOutput control_train_stop(GatewayState *const state, const TrainDriveRequest *const request) {
+    (void)request;
+    return train_stop(&state->train);
+}
+
+static TrainOutput control_train_drive(GatewayState *const state, const TrainDriveRequest *const request) {
+    return train_drive(&state->train, request);
 }
 
 void control_start_train(Train *const out) {
-    GatewayState *const state = gateway_lock();
-    control_train_applied(state, train_start(&state->train), out);
-    gateway_unlock();
+    control_train(control_train_start, NULL, out);
 }
 
 void control_finish_train(Train *const out) {
-    GatewayState *const state = gateway_lock();
-    control_train_applied(state, train_finish(&state->train, true, device_uptime_ms()), out);
-    gateway_unlock();
+    control_train(control_train_finish, NULL, out);
 }
 
 void control_stop_train(Train *const out) {
-    GatewayState *const state = gateway_lock();
-    control_train_applied(state, train_stop(&state->train), out);
-    gateway_unlock();
+    control_train(control_train_stop, NULL, out);
 }
 
 void control_drive_train(const TrainDriveRequest *const request, Train *const out) {
-    GatewayState *const state = gateway_lock();
-    control_train_applied(state, train_drive(&state->train, request), out);
-    gateway_unlock();
+    control_train(control_train_drive, request, out);
 }
 
 void control_learn_train(TrainLearn *const out) {
