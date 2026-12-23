@@ -2,24 +2,15 @@
 import { Button, Icon } from '@loconet-web-gateway/ui'
 import type { Ref } from 'react'
 
-import type { WizardStep } from '../../features/setup/utils/nextStep'
-
 export interface SetupBarProps {
   ref: Ref<HTMLDivElement>
-  step: WizardStep
-  lapDone: boolean
+  forwardLabel: string
+  quiet: boolean
+  celebrate: boolean
   busy: boolean
   backLabel: string
   onForward: () => void
   onBack: () => void
-}
-
-function forwardLabel(step: WizardStep, lapDone: boolean): string {
-  if (step === 'welcome') return 'Get started'
-  if (step === 'lap' && !lapDone) return 'Skip the lap'
-  if (step === 'schedule') return 'Save'
-  if (step === 'done') return 'Start the train'
-  return 'Continue'
 }
 
 /**
@@ -28,14 +19,14 @@ function forwardLabel(step: WizardStep, lapDone: boolean): string {
  */
 export default function SetupBar({
   ref,
-  step,
-  lapDone,
+  forwardLabel,
+  quiet,
+  celebrate,
   busy,
   backLabel,
   onForward,
   onBack,
 }: SetupBarProps) {
-  const quiet = step === 'lap' && !lapDone
   return (
     <div ref={ref} className="setup-bar">
       <div className="setup-bar-inner">
@@ -46,8 +37,8 @@ export default function SetupBar({
           disabled={busy}
           onClick={onForward}
         >
-          {step === 'done' && <Icon name="sparkles" size={22} />}
-          {forwardLabel(step, lapDone)}
+          {celebrate && <Icon name="sparkles" size={22} />}
+          {forwardLabel}
         </Button>
         <Button
           className="setup-back"
