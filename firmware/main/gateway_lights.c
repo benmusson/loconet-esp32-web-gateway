@@ -22,6 +22,7 @@ typedef struct GatewayLights {
     ApiEvent event;
     int64_t next_tick_ms;
     SemaphoreHandle_t lock;
+    StaticSemaphore_t lock_storage;
 } GatewayLights;
 
 static GatewayLights gateway_lights;
@@ -198,13 +199,20 @@ void gateway_lights_effects(LightsEffects *const out) {
     gateway_lights_unlock();
 }
 
+void gateway_lights_init(void) {
+    gateway_lights.lock = xSemaphoreCreateMutexStatic(&gateway_lights.lock_storage);
+    lights_default_config(&gateway_lights.work);
+    lights_init(&gateway_lights.lights, &gateway_lights.work, esp_random());
+}
+
 esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
-    gateway_lights.lock = xSemaphoreCreateMutex();
-    const bool ready = gateway_lights.lock && lights_settings_start() == ESP_OK;
-    if (!ready) return ESP_ERR_NO_MEM;
+    const esp_err_t settings = lights_settings_start();
+    if (settings != ESP_OK) return settings;
+    Lights *const lights = gateway_lights_lock();
     if (lights_config_compose(lights_settings_config(), village, &gateway_lights.work)) {
         gateway_lights.work.houses_count = 0;
     }
-    lights_init(&gateway_lights.lights, &gateway_lights.work, esp_random());
+    lights_init(lights, &gateway_lights.work, esp_random());
+    gateway_lights_unlock();
     return outbound_http_start();
 }

@@ -6,6 +6,7 @@
 #include "esp_netif.h"
 #include "events.h"
 #include "gateway.h"
+#include "gateway_lights.h"
 #include "village_settings.h"
 #include "leds.h"
 #include "log_ring.h"
@@ -65,6 +66,7 @@ void app_main(void) {
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
     ESP_ERROR_CHECK(network_time_start());
+    gateway_lights_init();
     const esp_err_t gateway = gateway_start(events_publish);
     const esp_err_t village = village_settings_start();
     const esp_err_t web = main_start_web();

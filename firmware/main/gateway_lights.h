@@ -9,6 +9,12 @@
 #include "esp_err.h"
 #include "lights.h"
 
+/**
+ * @brief Make the lights and their lock ready, with no houses yet, before any task can tick or read them. Call it
+ *        before the gateway starts.
+ */
+void gateway_lights_init(void);
+
 /** @brief Load the board's settings, use the lit buildings of @p village, and start the low-priority task that keeps
  * the WLED board in step. */
 esp_err_t gateway_lights_start(const ApiVillageConfig *village);
