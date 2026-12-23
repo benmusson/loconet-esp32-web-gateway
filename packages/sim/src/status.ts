@@ -31,7 +31,7 @@ export function status() {
       tasks: [
         { name: 'gateway', min_free_stack: 3800 },
         { name: 'httpd', min_free_stack: 6100 },
-        { name: 'lights_net', min_free_stack: 3300 },
+        { name: 'outbound_http', min_free_stack: 3300 },
       ],
       reset_reason: 'software',
       partition: 'ota_0',

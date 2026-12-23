@@ -47,7 +47,7 @@ const TASKS: SimTask[] = [
     load: 0.009,
   },
   {
-    name: 'lights_net',
+    name: 'outbound_http',
     core: -1,
     stack_size: 5120,
     min_free_stack: 2396,
