@@ -228,10 +228,12 @@ static cJSON *events(const ApiStatus *const status) {
 }
 
 static void add_lists(cJSON *const fixtures) {
-    ApiMapSnapshotCursors cursors;
-    const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout, NULL);
-    const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles, NULL);
-    const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets, NULL);
+    ApiMapLayoutCursor slot_cursor;
+    ApiMapThrottleCursor throttle_cursor;
+    ApiMapPacketCursor packet_cursor;
+    const ApiSlotList slots = api_map_slots(&slot_cursor, &state.layout, NULL);
+    const ApiThrottleList throttles = api_map_throttles(&throttle_cursor, &state.throttles, NULL);
+    const ApiPacketList packets = api_map_packets(&packet_cursor, &state.packets, NULL);
     cJSON_AddItemToObject(fixtures, "Slot", json_written(api_slot_list_write, &slots));
     cJSON_AddItemToObject(fixtures, "Throttle", json_written(api_throttle_list_write, &throttles));
     cJSON_AddItemToObject(fixtures, "Packet", json_written(api_packet_list_write, &packets));

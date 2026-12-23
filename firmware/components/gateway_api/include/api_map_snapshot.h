@@ -12,15 +12,6 @@
 #include "api_types.h"
 #include "gateway_state.h"
 
-/** @brief Where each list in a snapshot has got to while it is encoded. */
-typedef struct ApiMapSnapshotCursors {
-    ApiMapLayoutCursor slots;
-    ApiMapLayoutCursor switches;
-    ApiMapLayoutCursor sensors;
-    ApiMapThrottleCursor throttles;
-    ApiMapPacketCursor packets;
-} ApiMapSnapshotCursors;
-
 /**
  * @brief Where the first message on /api/events comes from. Each table is read an entry at a time under @c lock, and
  *        power and the train each under one hold of it, so the snapshot isn't one instant; the events that follow it

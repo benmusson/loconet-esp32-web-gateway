@@ -102,7 +102,6 @@ bool api_codec_read_value(ApiCodecDecoder *decoder, const ApiCodecField *field, 
 bool api_codec_read_object(ApiCodecDecoder *decoder, const ApiCodecType *type, void *out);
 
 /** @brief Write a value of the field's kind from @p member. */
-void api_codec_write_value(ApiCodecWriter *writer, const ApiCodecField *field, const void *member, ApiCodecPack pack);
 
 /** @brief The `has_` flag of a field's value, or of one item of a nullable array. */
 bool *api_codec_has(const ApiCodecField *field, void *out, size_t index);

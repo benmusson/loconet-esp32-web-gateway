@@ -77,8 +77,16 @@ static void release(void *const block) {
     free(block);
 }
 
+typedef struct WholeCursors {
+    ApiMapLayoutCursor slots;
+    ApiMapLayoutCursor switches;
+    ApiMapLayoutCursor sensors;
+    ApiMapThrottleCursor throttles;
+    ApiMapPacketCursor packets;
+} WholeCursors;
+
 typedef struct WholeSnapshot {
-    ApiMapSnapshotCursors cursors;
+    WholeCursors cursors;
     ApiSnapshot snapshot;
 } WholeSnapshot;
 

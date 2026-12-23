@@ -254,6 +254,9 @@ void api_codec_object_end(ApiCodecObject *object);
  */
 bool api_codec_write(const ApiCodecType *type, const void *value, ApiCodecWriter *writer, ApiCodecPack pack);
 
+/** @brief Write the value of one @p field, held at @p member, as api_codec_write() writes it inside its object. */
+void api_codec_write_value(ApiCodecWriter *writer, const ApiCodecField *field, const void *member, ApiCodecPack pack);
+
 /** @brief Write the members of @p value as api_codec_write() does, without the braces round them. */
 bool api_codec_write_members(const ApiCodecType *type, const void *value, ApiCodecWriter *writer, ApiCodecPack pack);
 
