@@ -73,6 +73,7 @@ add_executable(gateway_tests
     unit/test_lights_ws.c
     unit/test_lights_moments.c
     unit/test_village_saved.c
+    unit/test_saved_forms.c
     unit/village_worst.c
     unit/village_board_v5.c
     unit/json_codec.c

@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdlib.h>
 #include <string.h>
 
 #include "board_settings.h"
@@ -30,18 +29,6 @@ static void a_value_this_firmware_does_not_know_is_ignored(void) {
     TEST_ASSERT(config.train.address == 6);
 }
 
-static void saved_settings_carry_their_version(void) {
-    TrainConfig config;
-    TrainConfig read;
-    train_default_config(&config);
-    config.timetable.express_speed = 70;
-    char *const text = api_codec_print_saved(&train_saved, &config);
-    TEST_ASSERT(strstr(text, "\"version\":4") != NULL);
-    TEST_ASSERT(api_codec_parse_saved(&train_saved, text, &read, &error));
-    TEST_ASSERT(memcmp(&config, &read, sizeof(config)) == 0);
-    free(text);
-}
-
 static void a_missing_value_takes_its_default(void) {
     TrainConfig config;
     TEST_ASSERT(api_codec_parse_saved(&train_saved, "{\"version\":4,\"train\":{\"address\":7}}", &config, &error));
@@ -51,9 +38,6 @@ static void a_missing_value_takes_its_default(void) {
 
 static void unreadable_settings_are_refused(void) {
     TrainConfig config;
-    TEST_ASSERT(!api_codec_parse_saved(&train_saved, "{\"version\":5}", &config, &error));
-    TEST_ASSERT(strcmp(error.message, "version 5 is unknown to this firmware") == 0);
-    TEST_ASSERT(!api_codec_parse_saved(&train_saved, "not json", &config, &error));
     TEST_ASSERT(
         !api_codec_parse_saved(&train_saved, "{\"version\":4,\"train\":{\"speed_limit\":300}}", &config, &error)
     );
@@ -70,7 +54,6 @@ static void unreadable_settings_are_refused(void) {
 static const Test tests[] = {
     {.name = "the board's settings still load", .run = the_boards_settings_still_load},
     {.name = "a value this firmware does not know is ignored", .run = a_value_this_firmware_does_not_know_is_ignored},
-    {.name = "saved settings carry their version", .run = saved_settings_carry_their_version},
     {.name = "a missing value takes its default", .run = a_missing_value_takes_its_default},
     {.name = "unreadable settings are refused", .run = unreadable_settings_are_refused},
 };

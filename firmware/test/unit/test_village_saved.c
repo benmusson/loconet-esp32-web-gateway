@@ -119,15 +119,7 @@ static void missing_values_take_the_defaults(void) {
     TEST_ASSERT(!read.buildings[0].lights.schedule.has_on && !read.buildings[0].lights.schedule.has_off);
 }
 
-static void unknown_or_broken_layouts_are_refused(void) {
-    TEST_ASSERT(
-        !api_codec_parse_saved(&village_saved, "{\"version\":6}", &read, &error)
-        && strstr(error.message, "version 6") != NULL
-    );
-    TEST_ASSERT(
-        !api_codec_parse_saved(&village_saved, "[1]", &read, &error)
-        && !api_codec_parse_saved(&village_saved, "{", &read, &error)
-    );
+static void buildings_sharing_an_id_are_refused(void) {
     TEST_ASSERT(!api_codec_parse_saved(
         &village_saved,
         "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":1,\"y\":90},{\"id\":1,\"style\":\"shop\",\"x\":2,\"y\":90}]"
@@ -202,7 +194,7 @@ static const Test tests[] = {
      .run = a_layout_from_before_the_track_takes_the_default_loop},
     {.name = "a layout from before scenery leaves it to the app",
      .run = a_layout_from_before_scenery_leaves_it_to_the_app},
-    {.name = "unknown or broken layouts are refused", .run = unknown_or_broken_layouts_are_refused},
+    {.name = "buildings sharing an id are refused", .run = buildings_sharing_an_id_are_refused},
 };
 
 const TestSuite village_saved_tests = {.name = "village saved", .tests = tests, .count = TEST_COUNT(tests)};

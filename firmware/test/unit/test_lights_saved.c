@@ -37,14 +37,8 @@ static void missing_values_take_the_defaults(void) {
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "10.0.0.5") == 0);
 }
 
-static void unknown_or_broken_settings_are_refused(void) {
+static void an_empty_board_address_is_refused(void) {
     ApiLightsConfig read;
-    TEST_ASSERT(!api_codec_parse_saved(&lights_saved, "{\"version\":3}", &read, &error));
-    TEST_ASSERT(strstr(error.message, "version 3") != NULL);
-    TEST_ASSERT(
-        !api_codec_parse_saved(&lights_saved, "[1]", &read, &error)
-        && !api_codec_parse_saved(&lights_saved, "{", &read, &error)
-    );
     TEST_ASSERT(!api_codec_parse_saved(&lights_saved, "{\"wled\":{\"enabled\":true,\"address\":\"\"}}", &read, &error));
 }
 
@@ -60,7 +54,7 @@ static const Test tests[] = {
     {.name = "the board's settings still load", .run = the_boards_settings_still_load},
     {.name = "saved settings come back the same", .run = saved_settings_come_back_the_same},
     {.name = "missing values take the defaults", .run = missing_values_take_the_defaults},
-    {.name = "unknown or broken settings are refused", .run = unknown_or_broken_settings_are_refused},
+    {.name = "an empty board address is refused", .run = an_empty_board_address_is_refused},
 };
 
 const TestSuite lights_saved_tests = {.name = "lights saved", .tests = tests, .count = TEST_COUNT(tests)};
