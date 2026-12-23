@@ -89,6 +89,8 @@ export type CNamed = CStruct | CEnum | CList | CUnion
 /** The C types for an API, each after the types it uses. */
 export interface CModel {
   types: CNamed[]
+  /** The API's limits, by name. */
+  limits?: Readonly<Record<string, number>>
 }
 
 /** An integer path parameter. */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 88f92d083d29a51fa113249c34110b4050c2d4370def8f67df7eb8f6d1f246d4 */
+/* Input sha256: 8786e0c28a3770fc9592246b9cd22d4d0f0f19d8d3ddd9a986f6ea83f69d0f75 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -10,6 +10,27 @@
 #include <stdint.h>
 
 #include "api_codec.h"
+
+/** @name The limits the API declares. @{ */
+#define API_DUSK_WEATHER_MIN 30
+#define API_LIGHTS_HOUSE_LIMIT 32
+#define API_LIGHTS_LED_LIMIT 1500
+#define API_TASK_STACK_LIMIT 16
+#define API_TRACK_FRACTION 10000
+#define API_TRACK_PIECE_LIMIT 64
+#define API_TRACK_ZONE_LIMIT 16
+#define API_TRAIN_DAYS 7
+#define API_TRAIN_EXTRA_LAPS_LIMIT 3
+#define API_TRAIN_FUNCTION_LIMIT 8
+#define API_TRAIN_LEARN_LIMIT 32
+#define API_TRAIN_MESSAGE_LENGTH 95
+#define API_TRAIN_TIMETABLE_LENGTH 4
+#define API_TRAIN_ZONE_LIMIT 16
+#define API_VILLAGE_BUILDING_LIMIT 64
+#define API_VILLAGE_DEPTH 340
+#define API_VILLAGE_SCENERY_LIMIT 160
+#define API_VILLAGE_WIDTH 800
+/** @} */
 
 typedef struct ApiStatusFirmware {
     char version[33];

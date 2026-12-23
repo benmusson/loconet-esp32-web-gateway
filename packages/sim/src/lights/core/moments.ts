@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { LightsMoment } from '@loconet-web-gateway/api'
+import { DUSK_WEATHER_MIN, type LightsMoment } from '@loconet-web-gateway/api'
 import {
   type Change,
   emit,
@@ -17,7 +17,6 @@ import { chances, endParties, endVisit, endVisits } from './visits.ts'
 
 const CATCH_UP_MIN = 5
 const DUSK_LATE_MIN = 60
-const DUSK_WEATHER_MIN = 30
 
 /**
  * Nothing running; the first step with a known clock settles every house to its times.

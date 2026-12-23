@@ -94,6 +94,7 @@ import {
   Weekday,
   WorkTiming,
 } from './schemas'
+import * as limits from './schemas/limits'
 
 export * from './problems'
 export * from './schemas'
@@ -227,6 +228,7 @@ export const api = defineApi({
     Event,
     Message,
   ],
+  limits,
   routes: [
     ...statusRoutes,
     ...layoutRoutes,

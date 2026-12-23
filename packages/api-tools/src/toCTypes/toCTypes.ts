@@ -38,6 +38,17 @@ function typeSource(type: CNamed, defined: Set<string>): string[] {
   }
 }
 
+function limitDefines(limits: Readonly<Record<string, number>> = {}): string[] {
+  const entries = Object.entries(limits)
+  if (entries.length === 0) return []
+  return [
+    '/** @name The limits the API declares. @{ */',
+    ...entries.map(([name, value]) => `#define API_${name} ${value}`),
+    '/** @} */',
+    '',
+  ]
+}
+
 /**
  * Generate `api_types.h` and `api_types.c`: one struct or enum per type, with the field tables that stream it to and
  * from JSON and check it, and writers for lists and unions, built on the api_codec component.
@@ -58,6 +69,7 @@ export default function toCTypes(model: CModel, start: string[]): CFile {
     '',
     '#include "api_codec.h"',
     '',
+    ...limitDefines(model.limits),
     ...model.types.flatMap(cDeclarations),
     '#endif',
     '',

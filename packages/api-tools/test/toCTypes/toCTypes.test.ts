@@ -8,6 +8,16 @@ const start = ['/* SPDX-License-Identifier: MIT */']
 describe('toCTypes', () => {
   const { header, source } = toCTypes(toCModel(testApi()), start)
 
+  it('defines each limit the API declares', () => {
+    const limited = toCTypes(
+      toCModel({ ...testApi(), limits: { ITEM_LIMIT: 12, NAME_LENGTH: 31 } }),
+      start
+    ).header
+    expect(limited).toContain(
+      '#define API_ITEM_LIMIT 12\n#define API_NAME_LENGTH 31'
+    )
+    expect(header).not.toContain('@name The limits')
+  })
   it('declares enums with their names', () => {
     expect(header).toContain('    API_KIND_SMALL = 0,')
     expect(header).toContain('#define API_KIND_COUNT 2')

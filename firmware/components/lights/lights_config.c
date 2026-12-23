@@ -4,6 +4,9 @@
 
 #include "lights.h"
 
+#define LIGHTS_TEXT(value) #value
+#define LIGHTS_NUMBER_TEXT(value) LIGHTS_TEXT(value)
+
 static uint32_t lights_house_end(const LightsHouse *const house) {
     return (uint32_t)house->lights.first_led + house->lights.led_count;
 }
@@ -52,7 +55,8 @@ const char *lights_config_compose(
     for (size_t i = 0; i < village->buildings_count; i++) {
         const ApiVillageBuilding *const building = &village->buildings[i];
         if (!building->has_lights) continue;
-        if (out->houses_count == LIGHTS_HOUSE_LIMIT) return "More than 32 buildings have lights";
+        if (out->houses_count == LIGHTS_HOUSE_LIMIT)
+            return "More than " LIGHTS_NUMBER_TEXT(API_LIGHTS_HOUSE_LIMIT) " buildings have lights";
         out->houses[out->houses_count++] = (LightsHouse){.building = building->id, .lights = building->lights};
     }
     qsort(out->houses, out->houses_count, sizeof(LightsHouse), lights_by_first_led);

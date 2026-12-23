@@ -37,4 +37,6 @@ export interface ApiDefinition {
   tags: readonly ApiTag[]
   schemas: readonly TSchema[]
   routes: readonly ApiRoute[]
+  /** Whole-number limits the firmware shares, such as LIGHTS_HOUSE_LIMIT, each a `#define API_<name>` in C. */
+  limits?: Readonly<Record<string, number>>
 }

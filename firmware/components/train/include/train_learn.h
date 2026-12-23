@@ -9,7 +9,7 @@
 #include "train.h"
 
 /** @brief The most sections one measured lap records, as the schema allows. */
-#define TRAIN_LEARN_LIMIT ((uint8_t)(sizeof(((ApiTrainLearn *)0)->sections) / sizeof(ApiTrainLearnSection)))
+#define TRAIN_LEARN_LIMIT API_TRAIN_LEARN_LIMIT
 
 typedef enum TrainLearnState {
     TRAIN_LEARN_IDLE = 0,

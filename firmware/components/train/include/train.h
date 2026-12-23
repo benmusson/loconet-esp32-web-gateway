@@ -9,7 +9,7 @@
 #include "api_types.h"
 #include "loconet.h"
 
-#define TRAIN_TIMETABLE_LENGTH 4
+#define TRAIN_TIMETABLE_LENGTH API_TRAIN_TIMETABLE_LENGTH
 #define TRAIN_PERCENT_MAX 100
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
@@ -36,7 +36,7 @@ typedef ApiTrainLoco TrainLoco;
 typedef ApiTrainConfig TrainConfig;
 
 /** @brief The most zones the schema allows. */
-#define TRAIN_ZONE_LIMIT ((uint8_t)(sizeof(((TrainConfig *)0)->zones) / sizeof(TrainZone)))
+#define TRAIN_ZONE_LIMIT API_TRAIN_ZONE_LIMIT
 
 typedef enum TrainState {
     TRAIN_STOPPED = 0,

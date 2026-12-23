@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { LightsDusk } from '@loconet-web-gateway/api'
+import { DUSK_WEATHER_MIN } from '@loconet-web-gateway/api'
 import { List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
@@ -32,8 +34,8 @@ export default function DuskGroup({
           <p>{status}</p>
           <p>
             The buildings light one at a time in a random order. Earlier when
-            cloudy reads the weather on the internet and starts up to 30 minutes
-            sooner under a grey sky.
+            cloudy reads the weather on the internet and starts up to{' '}
+            {DUSK_WEATHER_MIN} minutes sooner under a grey sky.
           </p>
         </>
       }

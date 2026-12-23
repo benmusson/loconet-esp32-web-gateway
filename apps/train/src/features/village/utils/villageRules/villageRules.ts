@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type {
-  LightsBoard,
-  VillageBuilding,
-  VillageConfig,
-  VillageLights,
+import {
+  LIGHTS_HOUSE_LIMIT,
+  type LightsBoard,
+  type VillageBuilding,
+  type VillageConfig,
+  type VillageLights,
 } from '@loconet-web-gateway/api'
 
 import type { LightsErrors } from '../../../lights/utils/lightsRules'
 import buildingName from '../buildingName'
-
-const HOUSE_LIMIT = 32
 
 interface Lit {
   building: VillageBuilding
@@ -67,8 +66,10 @@ export default function villageRules(
 ): LightsErrors {
   const lit = litBuildings(config.buildings)
   return {
-    ...(lit.length > HOUSE_LIMIT
-      ? { buildings: `Give lights to ${HOUSE_LIMIT} buildings or fewer.` }
+    ...(lit.length > LIGHTS_HOUSE_LIMIT
+      ? {
+          buildings: `Give lights to ${LIGHTS_HOUSE_LIMIT} buildings or fewer.`,
+        }
       : {}),
     ...(board ? boardErrors(lit, board) : {}),
     ...overlapErrors(lit),

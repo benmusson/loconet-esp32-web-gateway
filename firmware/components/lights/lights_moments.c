@@ -7,7 +7,6 @@
 #define MOMENTS_MS_PER_SECOND 1000
 #define MOMENTS_CATCH_UP_MIN 5
 #define MOMENTS_DUSK_LATE_MIN 60
-#define MOMENTS_DUSK_WEATHER_MIN 30
 #define MOMENTS_PERCENT 100
 #define MOMENTS_MINUTES_PER_HOUR 60
 #define MOMENTS_NO_DAY INT32_MIN
@@ -55,7 +54,7 @@ int16_t lights_moments_dusk(const LightsConfig *const config, const LightsMoment
     const ApiLightsDusk *const dusk = &config->moments.dusk;
     if (!dusk->enabled || !clock->known || clock->sunset == LIGHTS_MOMENTS_NO_TIME) return LIGHTS_MOMENTS_NO_TIME;
     const int cloud = dusk->weather && clock->cloud_cover >= 0 ? clock->cloud_cover : 0;
-    const int start = clock->sunset - dusk->before_sunset_min - MOMENTS_DUSK_WEATHER_MIN * cloud / MOMENTS_PERCENT;
+    const int start = clock->sunset - dusk->before_sunset_min - API_DUSK_WEATHER_MIN * cloud / MOMENTS_PERCENT;
     return (int16_t)(start < 0 ? 0 : start);
 }
 

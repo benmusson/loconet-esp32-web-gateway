@@ -9,7 +9,7 @@
 #include "api_types.h"
 
 /** @brief The most houses the schema allows, and the most segment ids the gateway looks after. */
-#define LIGHTS_HOUSE_LIMIT ((uint8_t)(sizeof(((ApiLightsStatus *)0)->houses) / sizeof(ApiLightsStatusHousesItem)))
+#define LIGHTS_HOUSE_LIMIT API_LIGHTS_HOUSE_LIMIT
 
 /** @brief A building of the village with lights, by its id. */
 typedef struct LightsHouse {

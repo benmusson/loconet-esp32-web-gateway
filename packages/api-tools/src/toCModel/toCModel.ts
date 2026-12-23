@@ -185,6 +185,7 @@ export default function toCModel(api: ApiDefinition): CApi {
   checkDecodable(builder.types)
   return {
     types: orderTypes(builder.types),
+    limits: api.limits,
     routes: routes.map((route) => ({ ...route, bodyLimit: bodyLimit(route) })),
   }
 }
