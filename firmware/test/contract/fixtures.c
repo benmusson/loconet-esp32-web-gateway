@@ -179,12 +179,15 @@ static void add_layout_events(cJSON *const array) {
 
 static cJSON *events(const ApiStatus *const status) {
     cJSON *const array = cJSON_CreateArray();
-    const Packet *const packet = packets_at(&state.packets, 1);
+    Packet packet;
+    Packet first;
+    packets_at(&state.packets, 1, &packet);
+    packets_at(&state.packets, 0, &first);
     ApiEvent event = {.type = API_EVENT_PACKET};
-    api_map_packet(&packet->message, packet->ts_ms, &event.as.packet.packet);
+    api_map_packet(&packet.message, packet.ts_ms, &event.as.packet.packet);
     add_event(array, &event);
     event.type = API_EVENT_TRANSMIT;
-    api_map_transmit(&packets_at(&state.packets, 0)->message, LOCONET_TRANSMIT_NO_ECHO, 80, &event.as.transmit);
+    api_map_transmit(&first.message, LOCONET_TRANSMIT_NO_ECHO, 80, &event.as.transmit);
     add_event(array, &event);
     add_layout_events(array);
     event.type = API_EVENT_THROTTLE;

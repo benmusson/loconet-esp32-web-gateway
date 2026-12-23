@@ -34,9 +34,9 @@ void api_map_packet(const LocoNetMessageRaw *const message, const int64_t ts_ms,
 
 static bool api_map_next_packet(void *const context, ApiPacket *const out) {
     ApiMapPacketCursor *const cursor = context;
-    if (cursor->next >= cursor->packets->count) return false;
-    const Packet *const packet = packets_at(cursor->packets, cursor->next++);
-    api_map_packet(&packet->message, packet->ts_ms, out);
+    if (!packets_at(cursor->packets, cursor->next, &cursor->current)) return false;
+    cursor->next++;
+    api_map_packet(&cursor->current.message, cursor->current.ts_ms, out);
     return true;
 }
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e331918bb5c5a026164f6a5af2a4ed2080e4b5554b306f94d09ac1a87abc44e7 */
+/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -19,6 +19,15 @@ typedef struct ApiStatusFirmware {
 
 /** @brief How ApiStatusFirmware is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_firmware_codec;
+
+typedef struct ApiTaskStack {
+    char name[16];
+    /** @brief The least stack the task has had left, in bytes. */
+    int64_t min_free_stack;
+} ApiTaskStack;
+
+/** @brief How ApiTaskStack is encoded and decoded, field by field. */
+extern const ApiCodecType api_task_stack_codec;
 
 typedef enum ApiStatusSystemOtaState {
     API_STATUS_SYSTEM_OTA_STATE_NEW = 0,
@@ -49,6 +58,11 @@ typedef struct ApiStatusSystem {
     int64_t uptime_ms;
     int64_t free_heap;
     int64_t min_free_heap;
+    /** @brief The largest block of heap free in one piece, in bytes. */
+    int64_t largest_free_block;
+    /** @brief The gateway’s tasks with the least stack each has had left. */
+    ApiTaskStack tasks[16];
+    size_t tasks_count;
     const char *reset_reason;
     char partition[33];
     ApiStatusSystemOtaState ota_state;

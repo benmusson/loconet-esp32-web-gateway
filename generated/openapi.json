@@ -2287,6 +2287,23 @@
           }
         ]
       },
+      "TaskStack": {
+        "type": "object",
+        "required": [
+          "name",
+          "min_free_stack"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "min_free_stack": {
+            "description": "The least stack the task has had left, in bytes.",
+            "type": "integer"
+          }
+        }
+      },
       "Status": {
         "type": "object",
         "required": [
@@ -2325,6 +2342,8 @@
               "uptime_ms",
               "free_heap",
               "min_free_heap",
+              "largest_free_block",
+              "tasks",
               "reset_reason",
               "partition",
               "ota_state",
@@ -2343,6 +2362,18 @@
               },
               "min_free_heap": {
                 "type": "integer"
+              },
+              "largest_free_block": {
+                "description": "The largest block of heap free in one piece, in bytes.",
+                "type": "integer"
+              },
+              "tasks": {
+                "maxItems": 16,
+                "description": "The gateway’s tasks with the least stack each has had left.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskStack"
+                }
               },
               "reset_reason": {
                 "type": "string"

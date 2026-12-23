@@ -22,6 +22,7 @@ idf_component_register(
         "gateway_lights_link.c"
         "village_store.c"
         "json_store.c"
+        "status_tasks.c"
         "gateway_village.c"
         "api_reply.c"
         "api_status.c"

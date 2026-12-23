@@ -8,11 +8,13 @@
 #include "crash_dump.h"
 #include "device.h"
 #include "esp_app_desc.h"
+#include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "gateway.h"
 #include "layout.h"
 #include "network_time.h"
 #include "ota_update.h"
+#include "status_tasks.h"
 #include "wifi_manager.h"
 
 static ApiStatusSystemOtaState status_ota_state(const char *const name) {
@@ -47,11 +49,13 @@ static void status_read_system(ApiStatusSystem *const out) {
         .uptime_ms = device_uptime_ms(),
         .free_heap = esp_get_free_heap_size(),
         .min_free_heap = esp_get_minimum_free_heap_size(),
+        .largest_free_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
         .reset_reason = device_reset_reason(),
         .ota_state = status_ota_state(ota_update_state()),
         .crash_dump = crash_dump_present(),
     };
     strlcpy(out->partition, ota_update_partition(), sizeof(out->partition));
+    status_read_tasks(out);
     status_read_clock(&out->has_time, out->time, &out->clock);
 }
 

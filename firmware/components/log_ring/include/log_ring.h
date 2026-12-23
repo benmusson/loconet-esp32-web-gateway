@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define LOG_RING_SIZE (16 * 1024)
+#define LOG_RING_SIZE (8 * 1024)
 
 /** @brief Start copying log output. Call it first in app_main to keep the boot messages. */
 void log_ring_start(void);

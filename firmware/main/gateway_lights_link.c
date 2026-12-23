@@ -37,7 +37,7 @@ typedef struct LightsLink {
     char message[LIGHTS_MESSAGE_LIMIT + 1];
 } LightsLink;
 
-static LightsLink lights_link = {.socket = {.fd = -1, .random = esp_random}, .backoff_ms = LINK_FIRST_RETRY_MS};
+static LightsLink lights_link;
 
 static LightsTarget link_target(void) {
     const Lights *const lights = gateway_lights_lock();
@@ -179,6 +179,9 @@ static void link_task(void *const argument) {
 }
 
 esp_err_t gateway_lights_link_start(void) {
+    lights_link.socket.fd = -1;
+    lights_link.socket.random = esp_random;
+    lights_link.backoff_ms = LINK_FIRST_RETRY_MS;
     const BaseType_t created = xTaskCreate(link_task, "lights", LINK_TASK_STACK_SIZE, NULL, LINK_TASK_PRIORITY, NULL);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

@@ -23,7 +23,8 @@ const CLOCK_SOURCES: Record<ClockSource, string> = {
 }
 
 /**
- * Key figures, then firmware, memory, network and bus counters from the latest status.
+ * Key figures, then firmware, memory, network, the least stack each task has had left and bus counters from the latest
+ * status.
  */
 export default function StatusOverview() {
   const status = useGateway((state) => state.status)
@@ -57,7 +58,7 @@ export default function StatusOverview() {
           label="Free memory"
           icon="cpu"
           value={formatBytes(system.free_heap)}
-          detail={`Lowest ${formatBytes(system.min_free_heap)}`}
+          detail={`Lowest ${formatBytes(system.min_free_heap)} · largest block ${formatBytes(system.largest_free_block)}`}
         />
         <Stat
           label="Wi-Fi"
@@ -152,6 +153,14 @@ export default function StatusOverview() {
                   : 'Off',
               ],
             ]}
+          />
+        </Card>
+        <Card title="Task stacks">
+          <DescriptionList
+            items={system.tasks.map((task) => [
+              task.name,
+              `${formatBytes(task.min_free_stack)} left at least`,
+            ])}
           />
         </Card>
         <Card title="LocoNet">

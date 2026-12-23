@@ -16,14 +16,14 @@ typedef struct LogRing {
     char text[LOG_RING_SIZE];
     size_t head;
     bool wrapped;
-    portMUX_TYPE lock;
     vprintf_like_t forward;
 } LogRing;
 
-static LogRing log_ring = {.lock = portMUX_INITIALIZER_UNLOCKED};
+static LogRing log_ring;
+static portMUX_TYPE log_ring_lock = portMUX_INITIALIZER_UNLOCKED;
 
 static void log_ring_append(const char *const text, const size_t size) {
-    taskENTER_CRITICAL(&log_ring.lock);
+    taskENTER_CRITICAL(&log_ring_lock);
     for (size_t i = 0; i < size; i++) {
         log_ring.text[log_ring.head++] = text[i];
         if (log_ring.head == LOG_RING_SIZE) {
@@ -31,7 +31,7 @@ static void log_ring_append(const char *const text, const size_t size) {
             log_ring.wrapped = true;
         }
     }
-    taskEXIT_CRITICAL(&log_ring.lock);
+    taskEXIT_CRITICAL(&log_ring_lock);
 }
 
 static size_t log_ring_strip_colours(const char *const line, const size_t size, char *const out) {
@@ -70,7 +70,7 @@ static size_t log_ring_first_line(const char *const text, const size_t size) {
 }
 
 size_t log_ring_read(char *const out) {
-    taskENTER_CRITICAL(&log_ring.lock);
+    taskENTER_CRITICAL(&log_ring_lock);
     const bool wrapped = log_ring.wrapped;
     const size_t head = log_ring.head;
     const size_t older = LOG_RING_SIZE - head;
@@ -80,7 +80,7 @@ size_t log_ring_read(char *const out) {
     } else {
         memcpy(out, log_ring.text, head);
     }
-    taskEXIT_CRITICAL(&log_ring.lock);
+    taskEXIT_CRITICAL(&log_ring_lock);
     const size_t size = wrapped ? LOG_RING_SIZE : head;
     const size_t start = wrapped ? log_ring_first_line(out, size) : 0;
     memmove(out, out + start, size - start);

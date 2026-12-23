@@ -11,6 +11,7 @@
 typedef struct ApiMapPacketCursor {
     const Packets *packets;
     uint8_t next;
+    Packet current;
 } ApiMapPacketCursor;
 
 /** @brief @p bytes as hex pairs separated by spaces, such as "B0 0B 30", cut short to fit @p size. */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: e331918bb5c5a026164f6a5af2a4ed2080e4b5554b306f94d09ac1a87abc44e7 */
+/* Input sha256: c13de90c896cd00f510f4bef792e7e00ee05e044f24cc7aa8968fc6f8ebd47f2 */
 
 #include "api_types.h"
 
@@ -28,6 +28,25 @@ const ApiCodecType api_status_firmware_codec = {
     .size = sizeof(ApiStatusFirmware),
 };
 
+static const ApiCodecField api_task_stack_fields[] = {
+    {
+        .name = "name",
+        .kind = API_CODEC_TEXT,
+        API_CODEC_MEMBER(ApiTaskStack, name),
+    },
+    {
+        .name = "min_free_stack",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiTaskStack, min_free_stack),
+    },
+};
+
+const ApiCodecType api_task_stack_codec = {
+    .fields = api_task_stack_fields,
+    .field_count = sizeof(api_task_stack_fields) / sizeof(api_task_stack_fields[0]),
+    .size = sizeof(ApiTaskStack),
+};
+
 const char *const api_status_system_ota_state_names[API_STATUS_SYSTEM_OTA_STATE_COUNT] = {
     [API_STATUS_SYSTEM_OTA_STATE_NEW] = "new",
     [API_STATUS_SYSTEM_OTA_STATE_PENDING_VERIFY] = "pending_verify",
@@ -53,6 +72,13 @@ static const ApiCodecEnum api_clock_source_enum = {
     .count = API_CLOCK_SOURCE_COUNT,
 };
 
+static const ApiCodecArray api_status_system_tasks_array = {
+    .min_items = 0,
+    .max_items = 16,
+    .counted = true,
+    .count_offset = offsetof(ApiStatusSystem, tasks_count),
+};
+
 static const ApiCodecField api_status_system_fields[] = {
     {
         .name = "uptime_ms",
@@ -68,6 +94,18 @@ static const ApiCodecField api_status_system_fields[] = {
         .name = "min_free_heap",
         .kind = API_CODEC_SIGNED,
         API_CODEC_MEMBER(ApiStatusSystem, min_free_heap),
+    },
+    {
+        .name = "largest_free_block",
+        .kind = API_CODEC_SIGNED,
+        API_CODEC_MEMBER(ApiStatusSystem, largest_free_block),
+    },
+    {
+        .name = "tasks",
+        .kind = API_CODEC_OBJECT,
+        API_CODEC_ITEMS(ApiStatusSystem, tasks),
+        .array = &api_status_system_tasks_array,
+        .rule.type = &api_task_stack_codec,
     },
     {
         .name = "reset_reason",

@@ -175,10 +175,10 @@ static void gateway_emit_throttles(const ThrottleChanges changes) {
 
 static void gateway_handle_message(const GatewayInbound *const inbound) {
     GatewayState *const state = &gateway.state;
-    const Packet *const packet = packets_add(&state->packets, &inbound->message, inbound->ts_ms);
+    packets_add(&state->packets, &inbound->message, inbound->ts_ms);
     state->last_packet_ms = inbound->ts_ms;
     ApiEvent *const event = gateway_event_new(API_EVENT_PACKET);
-    if (event) api_map_packet(&packet->message, packet->ts_ms, &event->as.packet.packet);
+    if (event) api_map_packet(&inbound->message, inbound->ts_ms, &event->as.packet.packet);
     gateway_emit_new(event);
     const LayoutChanges layout = layout_apply(&state->layout, &inbound->message, inbound->ts_ms);
     gateway_emit_layout(&layout);
