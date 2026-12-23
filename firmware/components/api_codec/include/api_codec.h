@@ -251,6 +251,12 @@ ApiCodecObject api_codec_object_begin(ApiCodecWriter *writer);
 /** @brief Write the key of the object's next member; its value follows. */
 void api_codec_object_key(ApiCodecObject *object, const char *name);
 
+/** @brief Write a member holding a whole number. */
+void api_codec_object_number(ApiCodecObject *object, const char *name, int64_t value);
+
+/** @brief Write a member holding true or false. */
+void api_codec_object_bool(ApiCodecObject *object, const char *name, bool value);
+
 /** @brief Finish writing an object. */
 void api_codec_object_end(ApiCodecObject *object);
 

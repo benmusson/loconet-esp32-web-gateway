@@ -1,12 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdarg.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "lights.h"
 
-#define LIGHTS_ITEM_SIZE 192
 #define LIGHTS_FLASH_EFFECT "Blink"
 #define LIGHTS_FLASH_FALLBACK 1
 #define LIGHTS_FLASH_BRIGHTNESS 255
@@ -15,8 +12,6 @@
 #define LIGHTS_INTENSITY 128
 #define LIGHTS_SOLID 0
 #define LIGHTS_FULL 255
-
-#define LIGHTS_START_SIZE 32
 
 static const char lights_message_end[] = "]}";
 
@@ -34,6 +29,7 @@ typedef struct LightsText {
     size_t limit;
     bool items;
     uint8_t fade;
+    ApiCodecWriter *writer;
 } LightsText;
 
 static void lights_expire_finds(Lights *const lights, const int64_t now_ms) {
@@ -75,68 +71,68 @@ static bool lights_shown_on(const Lights *const lights, const uint8_t id) {
     return lights->finding[id] || (lights->village_on && lights->house_on[id]);
 }
 
-__attribute__((format(printf, 3, 4))) static size_t lights_append(
-    char *const item,
-    const size_t length,
-    const char *const format,
-    ...
-) {
-    if (length >= LIGHTS_ITEM_SIZE) return length;
-    va_list args;
-    va_start(args, format);
-    const int written = vsnprintf(item + length, LIGHTS_ITEM_SIZE - length, format, args);
-    va_end(args);
-    return written < 0 ? length : length + (size_t)written;
-}
-
-static size_t lights_color_text(char *const item, size_t length, const LightsLookText *const look) {
-    length = lights_append(item, length, ",\"col\":[[");
+static void lights_color(ApiCodecObject *const item, const LightsLookText *const look) {
+    api_codec_object_key(item, "col");
+    api_codec_write_raw(item->writer, "[[", 2);
     for (size_t i = 0; i < look->color_count; i++) {
-        length = lights_append(item, length, i == 0 ? "%u" : ",%u", look->color[i]);
+        if (i > 0) api_codec_write_raw(item->writer, ",", 1);
+        api_codec_write_number(item->writer, look->color[i]);
     }
-    return lights_append(item, length, "]]");
+    api_codec_write_raw(item->writer, "]]", 2);
 }
 
-static size_t lights_look_item(char *const item, size_t length, const LightsLookText *const look) {
-    length = lights_append(item, length, ",\"bri\":%u", look->brightness);
-    length = lights_color_text(item, length, look);
-    return lights_append(item, length, ",\"fx\":%d,\"sx\":%u,\"ix\":%u", look->effect, look->speed, LIGHTS_INTENSITY);
+static void lights_look_members(ApiCodecObject *const item, const LightsLookText *const look) {
+    api_codec_object_number(item, "bri", look->brightness);
+    lights_color(item, look);
+    api_codec_object_number(item, "fx", look->effect);
+    api_codec_object_number(item, "sx", look->speed);
+    api_codec_object_number(item, "ix", LIGHTS_INTENSITY);
 }
 
-static size_t lights_item(const Lights *const lights, const uint8_t id, char *const item) {
+static void lights_bounds_members(ApiCodecObject *const item, const ApiVillageLights *const house) {
+    api_codec_object_number(item, "start", house->first_led);
+    api_codec_object_number(item, "stop", house->first_led + house->led_count);
+    api_codec_object_number(item, "grp", 1);
+    api_codec_object_number(item, "spc", 0);
+    api_codec_object_number(item, "of", 0);
+}
+
+static void lights_item(const Lights *const lights, const uint8_t id, ApiCodecWriter *const writer) {
     const uint8_t pending = lights->pending[id];
-    if (pending & LIGHTS_PENDING_CLEAR) return lights_append(item, 0, "{\"id\":%u,\"stop\":0}", id);
-    size_t length = lights_append(item, 0, "{\"id\":%u", id);
-    if (pending & LIGHTS_PENDING_BOUNDS) {
-        const ApiVillageLights *const house = &lights->config.houses[id].lights;
-        const unsigned stop = (unsigned)house->first_led + house->led_count;
-        length = lights_append(item, length, ",\"start\":%u,\"stop\":%u", house->first_led, stop);
-        length = lights_append(item, length, ",\"grp\":1,\"spc\":0,\"of\":0");
+    ApiCodecObject item = api_codec_object_begin(writer);
+    api_codec_object_number(&item, "id", id);
+    if (pending & LIGHTS_PENDING_CLEAR) {
+        api_codec_object_number(&item, "stop", 0);
+        api_codec_object_end(&item);
+        return;
     }
-    if (pending & LIGHTS_PENDING_ON) {
-        length = lights_append(item, length, ",\"on\":%s", lights_shown_on(lights, id) ? "true" : "false");
-    }
+    if (pending & LIGHTS_PENDING_BOUNDS) lights_bounds_members(&item, &lights->config.houses[id].lights);
+    if (pending & LIGHTS_PENDING_ON) api_codec_object_bool(&item, "on", lights_shown_on(lights, id));
     if (pending & LIGHTS_PENDING_LOOK) {
         const LightsLookText look = lights_look_text(lights, id);
-        length = lights_look_item(item, length, &look);
+        lights_look_members(&item, &look);
     }
-    return lights_append(item, length, "}");
+    api_codec_object_end(&item);
 }
 
-static bool lights_add(LightsText *const text, const char *const item, const size_t item_length) {
-    const size_t comma = text->items ? 1 : 0;
-    if (text->length + comma + item_length + strlen(lights_message_end) > text->limit) return false;
-    if (comma) text->out[text->length++] = ',';
-    memcpy(text->out + text->length, item, item_length);
-    text->length += item_length;
-    text->items = true;
+static bool lights_take(void *const context, const char *const part, const size_t length) {
+    LightsText *const text = context;
+    if (text->length + length + strlen(lights_message_end) > text->limit) return false;
+    memcpy(text->out + text->length, part, length);
+    text->length += length;
     return true;
 }
 
 static bool lights_add_segment(Lights *const lights, LightsText *const text, const uint8_t id) {
-    char item[LIGHTS_ITEM_SIZE];
-    const size_t length = lights_item(lights, id, item);
-    if (!lights_add(text, item, length)) return false;
+    const size_t before = text->length;
+    api_codec_writer_init(text->writer, lights_take, text);
+    if (text->items) api_codec_write_raw(text->writer, ",", 1);
+    lights_item(lights, id, text->writer);
+    if (!api_codec_writer_end(text->writer)) {
+        text->length = before;
+        return false;
+    }
+    text->items = true;
     lights->pending[id] = 0;
     return true;
 }
@@ -163,17 +159,29 @@ static void lights_pack(Lights *const lights, LightsText *const text) {
     }
 }
 
+static bool lights_start(LightsText *const text) {
+    api_codec_writer_init(text->writer, lights_take, text);
+    ApiCodecObject message = api_codec_object_begin(text->writer);
+    api_codec_object_bool(&message, "on", true);
+    api_codec_object_number(&message, "tt", text->fade);
+    api_codec_object_key(&message, "seg");
+    api_codec_write_raw(text->writer, "[", 1);
+    return api_codec_writer_end(text->writer);
+}
+
 size_t lights_next_message(Lights *const lights, const int64_t now_ms, char *const out, const size_t size) {
     if (!lights->connected || size == 0) return 0;
     lights_expire_finds(lights, now_ms);
-    const size_t room = size - 1 < LIGHTS_MESSAGE_LIMIT ? size - 1 : LIGHTS_MESSAGE_LIMIT;
-    const uint8_t fade = lights_first_fade(lights);
-    char start_text[LIGHTS_START_SIZE];
-    const int written = snprintf(start_text, sizeof(start_text), "{\"on\":true,\"tt\":%u,\"seg\":[", fade);
-    const size_t start = written < 0 ? 0 : (size_t)written;
-    if (start == 0 || room < start + strlen(lights_message_end)) return 0;
-    memcpy(out, start_text, start);
-    LightsText text = {.out = out, .length = start, .limit = room, .items = false, .fade = fade};
+    ApiCodecWriter writer;
+    LightsText text = {
+        .out = out,
+        .length = 0,
+        .limit = size - 1 < LIGHTS_MESSAGE_LIMIT ? size - 1 : LIGHTS_MESSAGE_LIMIT,
+        .items = false,
+        .fade = lights_first_fade(lights),
+        .writer = &writer,
+    };
+    if (!lights_start(&text)) return 0;
     lights_pack(lights, &text);
     if (!text.items) return 0;
     memcpy(out + text.length, lights_message_end, sizeof(lights_message_end));

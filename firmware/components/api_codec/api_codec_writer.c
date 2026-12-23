@@ -119,6 +119,16 @@ void api_codec_object_key(ApiCodecObject *const object, const char *const name) 
     api_codec_write_raw(object->writer, ":", 1);
 }
 
+void api_codec_object_number(ApiCodecObject *const object, const char *const name, const int64_t value) {
+    api_codec_object_key(object, name);
+    api_codec_write_number(object->writer, value);
+}
+
+void api_codec_object_bool(ApiCodecObject *const object, const char *const name, const bool value) {
+    api_codec_object_key(object, name);
+    api_codec_write_bool(object->writer, value);
+}
+
 void api_codec_object_end(ApiCodecObject *const object) {
     api_codec_write_raw(object->writer, "}", 1);
 }

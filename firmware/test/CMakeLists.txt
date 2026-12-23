@@ -70,6 +70,7 @@ add_executable(gateway_tests
     unit/wled_effects.c
     unit/test_lights.c
     unit/test_lights_saved.c
+    unit/test_lights_message.c
     unit/test_lights_ws.c
     unit/test_lights_moments.c
     unit/test_village_saved.c
