@@ -6,6 +6,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "array_count.h"
 #include "api_types.h"
 #include "fuzz.h"
 #include "fuzz_chunks.h"
@@ -66,7 +67,7 @@ static double fuzz_seconds(const clock_t since) {
 void fuzz_large_inputs(void) {
     char *const text = malloc(FUZZ_LARGE_SIZE);
     FUZZ_REQUIRE(text != NULL);
-    for (size_t i = 0; i < sizeof(fuzz_larges) / sizeof(fuzz_larges[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(fuzz_larges); i++) {
         const FuzzLarge *const large = &fuzz_larges[i];
         large->fill(text, FUZZ_LARGE_SIZE);
         void *const out = calloc(1, large->type->size);

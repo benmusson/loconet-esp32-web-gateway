@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "lights_ws.h"
 #include "test.h"
 
@@ -90,7 +91,7 @@ static void a_big_first_frame_after_the_handshake_is_skipped(void) {
     const size_t end = lights_ws_head_end((const char *)ws_stream, length);
     TEST_ASSERT(end == head && lights_ws_head_accepted((const char *)ws_stream, end));
     const size_t pieces[] = {1, 7, 1428, WS_HUGE_FRAME};
-    for (size_t i = 0; i < sizeof(pieces) / sizeof(pieces[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(pieces); i++) {
         LightsWsReader reader;
         lights_ws_reader_init(&reader);
         TEST_ASSERT(ws_feed(&reader, ws_stream + end, length - end, pieces[i]) == LIGHTS_WS_READ_PING);

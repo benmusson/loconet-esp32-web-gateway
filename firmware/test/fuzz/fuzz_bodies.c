@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "api_types.h"
 #include "fuzz.h"
 #include "fuzz_chunks.h"
@@ -26,7 +27,7 @@ static const ApiCodecType *const fuzz_body_types[] = {
     &api_train_learn_codec,
 };
 
-#define FUZZ_BODY_TYPES (sizeof(fuzz_body_types) / sizeof(fuzz_body_types[0]))
+#define FUZZ_BODY_TYPES ARRAY_COUNT(fuzz_body_types)
 
 typedef struct FuzzDecoded {
     bool read;

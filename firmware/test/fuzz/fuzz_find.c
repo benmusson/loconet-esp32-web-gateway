@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "api_codec.h"
 #include "fuzz.h"
 #include "lights.h"
@@ -23,7 +24,7 @@ static const char *const fuzz_paths[] = {
     "18446744073709551616",
 };
 
-#define FUZZ_PATHS (sizeof(fuzz_paths) / sizeof(fuzz_paths[0]))
+#define FUZZ_PATHS ARRAY_COUNT(fuzz_paths)
 
 void fuzz_find(const uint8_t *const data, const size_t size) {
     if (size < 2) return;

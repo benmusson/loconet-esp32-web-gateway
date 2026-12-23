@@ -6,6 +6,8 @@
 
 #include "conformance.h"
 
+#include "array_count.h"
+
 #define CONFORMANCE_PATH_SIZE 1024
 
 typedef void (*ConformanceRun)(Conformance *run, const cJSON *vectors);
@@ -46,7 +48,7 @@ int main(const int argc, char **const argv) {
     const bool print = argc > 2 && strcmp(argv[2], "--print") == 0;
     int failures = 0;
     int checked = 0;
-    for (size_t i = 0; i < sizeof(conformance_files) / sizeof(conformance_files[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(conformance_files); i++) {
         char path[CONFORMANCE_PATH_SIZE];
         snprintf(path, sizeof(path), "%s/%s", argv[1], conformance_files[i].name);
         cJSON *const vectors = conformance_read(path);

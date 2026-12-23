@@ -2,6 +2,7 @@
 
 #include "fuzz_forms.h"
 
+#include "array_count.h"
 #include "lights_saved.h"
 #include "train_saved.h"
 #include "village_saved.h"
@@ -13,5 +14,5 @@ static const FuzzForm fuzz_forms[] = {
 };
 
 const FuzzForm *fuzz_form(const uint8_t choice) {
-    return &fuzz_forms[choice % (sizeof(fuzz_forms) / sizeof(fuzz_forms[0]))];
+    return &fuzz_forms[choice % ARRAY_COUNT(fuzz_forms)];
 }

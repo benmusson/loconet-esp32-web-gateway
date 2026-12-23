@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "fuzz.h"
 #include "fuzz_large.h"
 
@@ -63,7 +64,7 @@ int main(const int argc, char **const argv) {
         return 2;
     }
     size_t total = 0;
-    for (size_t i = 0; i < sizeof(fuzz_targets) / sizeof(fuzz_targets[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(fuzz_targets); i++) {
         size_t count = 0;
         for (int folder = 1; folder < argc; folder++) count += fuzz_replay(argv[folder], &fuzz_targets[i]);
         printf("fuzz %s: %zu inputs replayed\n", fuzz_targets[i].name, count);
