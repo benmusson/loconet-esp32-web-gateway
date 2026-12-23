@@ -1,11 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { rules } from '@loconet-web-gateway/api/rules'
 import { ErrorText, gateway, networkQuery } from '@loconet-web-gateway/common'
-import { Alert, Button, Card, Field, Input } from '@loconet-web-gateway/ui'
+import {
+  Alert,
+  Button,
+  Card,
+  Field,
+  Input,
+  schemaInputProps,
+} from '@loconet-web-gateway/ui'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 
-const HOSTNAME_PATTERN = '[a-z0-9][a-z0-9\\-]{0,31}'
+const {
+  ssid: SSID,
+  password: PASSWORD,
+  hostname: HOSTNAME,
+} = rules.NetworkUpdate.properties
 
 /**
  * A form to change the Wi-Fi network and hostname. Saving restarts the gateway.
@@ -47,9 +59,8 @@ export default function NetworkSettings() {
       <form className="settings-form" onSubmit={submit}>
         <Field label="Network name">
           <Input
+            {...schemaInputProps(SSID)}
             value={ssid}
-            required
-            maxLength={32}
             autoComplete="off"
             onChange={(event) => setSsid(event.target.value)}
           />
@@ -57,8 +68,8 @@ export default function NetworkSettings() {
         <Field label="Password" hint="Leave empty to keep the saved password.">
           <Input
             type="password"
+            {...schemaInputProps(PASSWORD)}
             value={password}
-            maxLength={64}
             autoComplete="new-password"
             onChange={(event) => setPassword(event.target.value)}
           />
@@ -68,8 +79,8 @@ export default function NetworkSettings() {
           hint={`The gateway answers at ${hostname || 'its hostname'}.local.`}
         >
           <Input
+            {...schemaInputProps(HOSTNAME)}
             value={hostname}
-            pattern={HOSTNAME_PATTERN}
             autoCapitalize="off"
             autoComplete="off"
             onChange={(event) => setHostname(event.target.value.toLowerCase())}

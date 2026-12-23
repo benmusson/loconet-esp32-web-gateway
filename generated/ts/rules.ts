@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 4aadaaa0394dd2e3f9b51492bfebc19e8fffe43f782f3f31ecb2f8f5605bcae5 */
+/* Input sha256: 51ad7a4b7e5a6c481b26adb71bb6f411161ea13e5d475f580f92c7b73b3535a2 */
 
 import { array, boolean, integer, literal, nullValue, object, string, union } from '@loconet-web-gateway/api-tools/rules'
 import type { LightsConfig, VillageLights } from '../../packages/api/src/schemas'
@@ -118,6 +118,10 @@ const r109 = array({"maxItems":160}, r108)
 const r110 = object({}, { "buildings": r84, "track": r99, "scenery": r109, "scenery_saved": r4 }, ["buildings","track","scenery","scenery_saved"])
 const r111 = string({"minLength":1,"maxLength":63,"pattern":"^[A-Za-z0-9.-]+$","default":"pool.ntp.org"})
 const r112 = object({}, { "network": r25, "server": r111 }, ["network","server"])
+const r113 = string({"minLength":1,"maxLength":32})
+const r114 = string({"maxLength":64})
+const r115 = string({"maxLength":32,"pattern":"^[a-z0-9][a-z0-9-]{0,31}$"})
+const r116 = object({}, { "ssid": r113, "password": r114, "hostname": r115 }, ["ssid"])
 
 /** The rules of the API schemas the apps check values against, by schema name. */
 export const rules = {
@@ -136,6 +140,7 @@ export const rules = {
   VillageBuilding: r83,
   VillageLights: r81,
   TimeSettings: r112,
+  NetworkUpdate: r116,
 }
 
 /** The default value of each schema the apps start new values from. */

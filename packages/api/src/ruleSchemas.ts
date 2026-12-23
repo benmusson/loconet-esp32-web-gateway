@@ -6,6 +6,7 @@ import {
   LightsLocation,
   LightsNightLife,
   LightsOut,
+  NetworkUpdate,
   TimeSettings,
   TrainConfig,
   TrainFunction,
@@ -34,6 +35,7 @@ export const checkedSchemas = {
   VillageBuilding,
   VillageLights,
   TimeSettings,
+  NetworkUpdate,
 }
 
 /** The schemas the web apps start new values from, their defaults worked out into generated/ts/rules.ts. */
