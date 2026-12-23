@@ -5,7 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import type { GatewayAction } from '../store'
 import parseMessage from '../utils/parseMessage'
-import { gatewayKeys } from './gatewayQueries'
+import { GATEWAY_KEY } from './gatewayQuery'
 
 const STATUS_EVERY_MS = 5_000
 const SILENCE_MS = STATUS_EVERY_MS + 3_000
@@ -36,7 +36,7 @@ export default function connectLive({
       dispatch({ type: 'message', message, receivedAt: Date.now() })
       if (message.type !== 'snapshot') return
       snapshots += 1
-      if (snapshots > 1) client.invalidateQueries({ queryKey: gatewayKeys.all })
+      if (snapshots > 1) client.invalidateQueries({ queryKey: GATEWAY_KEY })
     },
     onStateChange: (state) => dispatch({ type: 'connection', state }),
   })

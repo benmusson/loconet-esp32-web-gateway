@@ -4,8 +4,8 @@ import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import connectLive from '../../src/query/connectLive'
-import { gatewayKeys } from '../../src/query/gatewayQueries'
-import { snapshot } from '../fixtures'
+import { trainSettingsQuery } from '../../src/query/gatewayQueries'
+import { snapshot, trainConfig } from '../fixtures'
 
 const sockets = vi.hoisted(() => [] as LiveSocketOptions[])
 
@@ -45,12 +45,15 @@ describe('connectLive', () => {
 
   it('marks the fetched queries stale on every snapshot after the first', () => {
     const client = new QueryClient()
-    client.setQueryData(gatewayKeys.trainSettings, { saved: true })
+    client.setQueryData(trainSettingsQuery.queryKey, {
+      saved: true,
+      config: trainConfig(),
+    })
     client.setQueryData(['live'], { snapshots: 0 })
     connectLive({ client, dispatch: () => {} })
     const [socket] = sockets
     const stale = () =>
-      client.getQueryCache().find({ queryKey: gatewayKeys.trainSettings })
+      client.getQueryCache().find({ queryKey: trainSettingsQuery.queryKey })
         ?.state.isInvalidated
     socket.onMessage(JSON.stringify(snapshot()))
     expect(stale()).toBe(false)

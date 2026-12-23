@@ -13,7 +13,7 @@ import {
 } from '@loconet-web-gateway/common'
 
 import { dispatch, liveState } from './live'
-import { queryClient } from './queryClient'
+import { saveInto } from './saveInto'
 
 function receive(train: TrainStatus) {
   dispatch({
@@ -55,9 +55,7 @@ export async function driveTrain(drive: TrainDrive) {
 /**
  * Learn the track: the gateway drives the train round twice and times every section on the second lap.
  */
-export async function learnTrack() {
-  queryClient.setQueryData(trainLearnQuery.queryKey, await gateway.learnTrain())
-}
+export const learnTrack = saveInto(trainLearnQuery, () => gateway.learnTrain())
 
 /**
  * Drive the train forward at its regular speed with its lights on, for a lap that tests or learns
@@ -81,16 +79,11 @@ export function gatewayClock(): number {
   return gatewayNow(liveState().clockOffset) ?? 0
 }
 
-/**
- * Save the train configuration and keep what the gateway returns.
- * @param config The configuration to save.
- */
-export async function saveSettings(config: TrainConfig) {
-  queryClient.setQueryData(
-    trainSettingsQuery.queryKey,
-    await gateway.setTrainSettings(config)
-  )
-}
+/** Save the train configuration and keep what the gateway returns. */
+export const saveSettings = saveInto(
+  trainSettingsQuery,
+  (config: TrainConfig) => gateway.setTrainSettings(config)
+)
 
 /**
  * Switch the track power on, so the train can run.

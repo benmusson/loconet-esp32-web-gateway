@@ -9,9 +9,10 @@ import {
   SwitchRow,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { saveInto } from '../../../../store'
 import useGatewayClock from '../../hooks/useGatewayClock'
 import clockReading from '../../utils/clockReading'
 
@@ -25,10 +26,10 @@ const DEFAULT_SERVER = String(rules.TimeSettings.properties.server.default)
  */
 export default function ClockDetail() {
   const clock = useGatewayClock()
-  const client = useQueryClient()
   const action = useMutation({
-    mutationFn: (change: () => Promise<GatewayClock>) => change(),
-    onSuccess: (changed) => client.setQueryData(timeQuery.queryKey, changed),
+    mutationFn: saveInto(timeQuery, (change: () => Promise<GatewayClock>) =>
+      change()
+    ),
   })
   const [server, setServer] = useState<string | null>(null)
   if (!clock.data) return <ErrorText error={clock.error} />

@@ -3,7 +3,7 @@ import type { LightsConfig, LightsStatus } from '@loconet-web-gateway/api'
 import { gateway, lightsSettingsQuery } from '@loconet-web-gateway/common'
 
 import { dispatch } from './live'
-import { queryClient } from './queryClient'
+import { saveInto } from './saveInto'
 
 function receive(lights: LightsStatus) {
   dispatch({ type: 'lightsResponse', lights })
@@ -34,16 +34,11 @@ export async function findHouse(building: number) {
   receive(await gateway.findBuilding(building))
 }
 
-/**
- * Save the lights board, and keep what the gateway returns.
- * @param config The configuration to save.
- */
-export async function saveLightsSettings(config: LightsConfig) {
-  queryClient.setQueryData(
-    lightsSettingsQuery.queryKey,
-    await gateway.setLightsSettings(config)
-  )
-}
+/** Save the lights board, and keep what the gateway returns. */
+export const saveLightsSettings = saveInto(
+  lightsSettingsQuery,
+  (config: LightsConfig) => gateway.setLightsSettings(config)
+)
 
 /**
  * Start a house party in one building now.
