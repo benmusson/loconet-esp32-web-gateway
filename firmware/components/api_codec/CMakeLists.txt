@@ -6,6 +6,7 @@ idf_component_register(
         "api_codec_writer.c"
         "api_codec_write.c"
         "api_codec_find.c"
+        "api_codec_each.c"
         "api_codec_saved.c"
         "api_codec_integer.c"
         "api_codec_error.c"

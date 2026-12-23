@@ -306,6 +306,15 @@ char *api_codec_print_saved(const ApiCodecSaved *saved, const void *value);
  */
 bool api_codec_find(const char *text, const char *path, char *out, size_t size);
 
+/** @brief Called with each string of a JSON array, decoded. */
+typedef void (*ApiCodecEachString)(void *context, const char *item);
+
+/**
+ * @brief Hand @p each every string of the JSON array @p text in turn, decoded into @p buffer and cut to fit it, escapes
+ *        such as \uXXXX turned into UTF-8. False when @p text isn't an array of strings.
+ */
+bool api_codec_each_string(const char *text, char *buffer, size_t size, ApiCodecEachString each, void *context);
+
 /**
  * @brief Read the integer in the last segment of a request path, such as 12 in /api/slots/12?x=1.
  * @param name The parameter's name, for the error.

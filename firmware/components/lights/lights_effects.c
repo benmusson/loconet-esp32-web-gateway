@@ -6,75 +6,24 @@
 #include <string.h>
 
 #define LIGHTS_NAME_LENGTH (sizeof(((ApiLightsEffect *)0)->name) - 1)
-#define LIGHTS_UNICODE_DIGITS 4
 
-typedef struct LightsScanner {
-    const char *at;
-    LightsEffects *out;
-    size_t name_length;
-} LightsScanner;
-
-static void lights_skip_space(LightsScanner *const scanner) {
-    while (*scanner->at == ' ' || *scanner->at == '\n' || *scanner->at == '\r' || *scanner->at == '\t') scanner->at++;
-}
-
-static void lights_put(LightsScanner *const scanner, const char character) {
-    LightsEffects *const out = scanner->out;
-    if (scanner->name_length >= LIGHTS_NAME_LENGTH || out->size + 1 >= sizeof(out->names)) return;
-    out->names[out->size++] = character;
-    scanner->name_length++;
-}
-
-static bool lights_escape(LightsScanner *const scanner) {
-    const char escaped = *scanner->at++;
-    if (escaped == '\0') return false;
-    if (escaped != 'u') {
-        lights_put(scanner, escaped == 'n' || escaped == 't' ? ' ' : escaped);
-        return true;
+static void lights_effects_add(void *const context, const char *const name) {
+    LightsEffects *const out = context;
+    const size_t length = strlen(name) + 1;
+    if (out->size + length > sizeof(out->names)) {
+        out->size = sizeof(out->names);
+        return;
     }
-    for (int i = 0; i < LIGHTS_UNICODE_DIGITS; i++) {
-        if (*scanner->at++ == '\0') return false;
-    }
-    lights_put(scanner, '?');
-    return true;
-}
-
-static bool lights_scan_name(LightsScanner *const scanner) {
-    LightsEffects *const out = scanner->out;
-    const size_t start = out->size;
-    scanner->name_length = 0;
-    for (;;) {
-        const char character = *scanner->at++;
-        if (character == '\0') return false;
-        if (character == '"') break;
-        if (character != '\\') {
-            lights_put(scanner, character);
-        } else if (!lights_escape(scanner)) {
-            return false;
-        }
-    }
-    if (out->size >= sizeof(out->names)) {
-        out->size = start;
-        return true;
-    }
-    out->names[out->size++] = '\0';
+    memcpy(&out->names[out->size], name, length);
+    out->size += length;
     out->count++;
-    return true;
 }
 
 bool lights_effects_parse(const char *const text, LightsEffects *const out) {
     out->size = 0;
     out->count = 0;
-    LightsScanner scanner = {.at = text, .out = out};
-    lights_skip_space(&scanner);
-    if (*scanner.at++ != '[') return false;
-    for (;;) {
-        lights_skip_space(&scanner);
-        const char next = *scanner.at++;
-        if (next == ']') return true;
-        if (next == ',') continue;
-        if (next != '"' || !lights_scan_name(&scanner)) return false;
-    }
+    char name[LIGHTS_NAME_LENGTH + 1];
+    return api_codec_each_string(text, name, sizeof(name), lights_effects_add, out);
 }
 
 int lights_effect_id(const LightsEffects *const effects, const char *const name) {

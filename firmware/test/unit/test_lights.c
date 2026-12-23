@@ -62,6 +62,21 @@ static void the_effect_list_leaves_out_placeholders(void) {
     TEST_ASSERT(!lights_effects_parse("{\"Solid\"}", &effects) && !lights_effects_parse("[\"Solid", &effects));
 }
 
+static void an_effect_name_decodes_its_escapes_and_is_cut_whole(void) {
+    LightsEffects effects;
+    TEST_ASSERT(lights_effects_parse(
+        "[\"Caf\\u00e9 \\ud83c\\udf84\", "
+        "\"\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u"
+        "00e9\\u00e9\"]",
+        &effects
+    ));
+    TEST_ASSERT(effects.count == 2 && lights_effect_id(&effects, "Caf\xc3\xa9 \xf0\x9f\x8e\x84") == 0);
+    LightsEffectCursor cursor = {.offset = 0, .id = 0};
+    ApiLightsEffect effect;
+    TEST_ASSERT(lights_effects_next(&effects, &cursor, &effect) && lights_effects_next(&effects, &cursor, &effect));
+    TEST_ASSERT(effect.id == 1 && strlen(effect.name) % 2 == 0 && strlen(effect.name) < sizeof(effect.name));
+}
+
 static void the_board_reads_from_its_info(void) {
     ApiLightsBoard read;
     TEST_ASSERT(lights_board_parse("{\"ver\":\"0.14.0\",\"leds\":{\"count\":224,\"maxseg\":32,\"rgbw\":true}}", &read));
@@ -236,6 +251,8 @@ static void lit_buildings_become_houses_by_first_led(void) {
 static const Test tests[] = {
     {.name = "the effect list reads WLED 0.14", .run = the_effect_list_reads_wled_0_14},
     {.name = "the effect list leaves out placeholders", .run = the_effect_list_leaves_out_placeholders},
+    {.name = "an effect name decodes its escapes and is cut whole",
+     .run = an_effect_name_decodes_its_escapes_and_is_cut_whole},
     {.name = "the board reads from its info", .run = the_board_reads_from_its_info},
     {.name = "a configuration is checked", .run = a_configuration_is_checked},
     {.name = "connecting sets up each house then clears the rest",
