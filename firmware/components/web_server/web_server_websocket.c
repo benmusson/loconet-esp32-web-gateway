@@ -68,31 +68,18 @@ static void web_server_broadcast_work(void *const argument) {
     perf_free(broadcast);
 }
 
-static bool web_server_fill(void *const context, const char *const text, const size_t length) {
-    WebServerBroadcast *const broadcast = context;
-    memcpy(&broadcast->text[broadcast->size], text, length);
-    broadcast->size += length;
-    return true;
-}
-
 void web_server_websocket_broadcast(const httpd_handle_t server, const ApiCodecWrite write, const void *const value) {
     if (web_server_websocket_count(server) == 0) return;
     const int64_t started_us = perf_now_us();
-    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_EVENTS, sizeof(ApiCodecWriter));
-    if (!writer) return;
-    api_codec_writer_init(writer, NULL, NULL);
-    const bool counted = write(value, writer) && api_codec_writer_end(writer);
+    size_t size = 0;
+    const bool counted = api_codec_measure(write, value, PERF_TAG_EVENTS, &size);
     WebServerBroadcast *const broadcast =
-        counted ? perf_malloc(PERF_TAG_EVENTS, sizeof(WebServerBroadcast) + writer->total) : NULL;
-    if (broadcast) {
-        broadcast->server = server;
-        broadcast->size = 0;
-        api_codec_writer_init(writer, web_server_fill, broadcast);
-        write(value, writer);
-        api_codec_writer_end(writer);
+        counted ? perf_malloc(PERF_TAG_EVENTS, sizeof(WebServerBroadcast) + size) : NULL;
+    if (broadcast) *broadcast = (WebServerBroadcast){.server = server, .size = size};
+    const bool filled = broadcast && api_codec_fill(write, value, PERF_TAG_EVENTS, broadcast->text, size);
+    if (broadcast && (!filled || httpd_queue_work(server, web_server_broadcast_work, broadcast) != ESP_OK)) {
+        perf_free(broadcast);
     }
-    perf_free(writer);
-    if (broadcast && httpd_queue_work(server, web_server_broadcast_work, broadcast) != ESP_OK) perf_free(broadcast);
     perf_time(PERF_TIMER_EVENT_BROADCAST, started_us);
 }
 
@@ -115,13 +102,11 @@ static bool web_server_send_fragment(void *const context, const char *const text
 }
 
 esp_err_t web_server_websocket_send(httpd_req_t *const req, const ApiCodecWrite write, const void *const value) {
-    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_EVENTS, sizeof(ApiCodecWriter));
-    if (!writer) return ESP_ERR_NO_MEM;
     WebServerFragments fragments = {.req = req, .started = false};
-    api_codec_writer_init(writer, web_server_send_fragment, &fragments);
-    const bool sent = write(value, writer) && api_codec_writer_end(writer);
-    perf_free(writer);
-    if (!sent) return ESP_FAIL;
+    const ApiCodecStreamed sent =
+        api_codec_stream(write, value, web_server_send_fragment, &fragments, PERF_TAG_EVENTS, NULL);
+    if (sent == API_CODEC_STREAM_NO_MEMORY) return ESP_ERR_NO_MEM;
+    if (sent != API_CODEC_STREAMED) return ESP_FAIL;
     httpd_ws_frame_t last = {
         .final = true,
         .fragmented = true,

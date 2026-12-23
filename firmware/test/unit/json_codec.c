@@ -5,16 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct JsonTyped {
-    const ApiCodecType *type;
-    const void *value;
-} JsonTyped;
-
-static bool json_write_typed(const void *const value, ApiCodecWriter *const writer) {
-    const JsonTyped *const typed = value;
-    return api_codec_write(typed->type, typed->value, writer, NULL);
-}
-
 typedef struct JsonText {
     char *text;
     size_t length;
@@ -42,8 +32,8 @@ cJSON *json_written(const ApiCodecWrite write, const void *const value) {
 }
 
 cJSON *json_of(const ApiCodecType *const type, const void *const value) {
-    const JsonTyped typed = {.type = type, .value = value};
-    return json_written(json_write_typed, &typed);
+    const ApiCodecTyped typed = {.type = type, .value = value};
+    return json_written(api_codec_write_typed, &typed);
 }
 
 bool json_into(

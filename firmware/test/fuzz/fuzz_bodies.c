@@ -51,19 +51,9 @@ static FuzzDecoded fuzz_decode(
     return decoded;
 }
 
-typedef struct FuzzTyped {
-    const ApiCodecType *type;
-    const void *value;
-} FuzzTyped;
-
-static bool fuzz_write_typed(const void *const value, ApiCodecWriter *const writer) {
-    const FuzzTyped *const typed = value;
-    return api_codec_write(typed->type, typed->value, writer, NULL);
-}
-
 static char *fuzz_encode(const ApiCodecType *const type, const void *const value) {
-    const FuzzTyped typed = {.type = type, .value = value};
-    char *const text = api_codec_print(fuzz_write_typed, &typed);
+    const ApiCodecTyped typed = {.type = type, .value = value};
+    char *const text = api_codec_print(api_codec_write_typed, &typed);
     FUZZ_REQUIRE(text != NULL);
     FUZZ_REQUIRE(fuzz_json_valid(text));
     return text;

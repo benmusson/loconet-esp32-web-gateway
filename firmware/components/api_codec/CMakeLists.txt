@@ -6,6 +6,7 @@ idf_component_register(
         "api_codec_writer.c"
         "api_codec_write.c"
         "api_codec_find.c"
+        "api_codec_stream.c"
         "api_codec_list.c"
         "api_codec_each.c"
         "api_codec_saved.c"
@@ -14,5 +15,5 @@ idf_component_register(
         "api_codec_patterns.c"
         "api_codec_uri.c"
     INCLUDE_DIRS "include"
-    REQUIRES array_count
+    REQUIRES array_count perf
 )

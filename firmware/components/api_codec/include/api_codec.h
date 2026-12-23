@@ -15,6 +15,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "perf_counters.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -258,6 +260,41 @@ bool api_codec_write_members(const ApiCodecType *type, const void *value, ApiCod
 /** @brief What @p write writes, as one exactly sized text. The caller frees it; NULL when out of memory. */
 char *api_codec_print(ApiCodecWrite write, const void *value);
 
+/** @brief A struct and its type, to write with api_codec_write_typed() wherever an ApiCodecWrite is wanted. */
+typedef struct ApiCodecTyped {
+    const ApiCodecType *type;
+    const void *value;
+} ApiCodecTyped;
+
+/** @brief Write an ApiCodecTyped, as api_codec_write() does. */
+bool api_codec_write_typed(const void *typed, ApiCodecWriter *writer);
+
+/** @brief How writing to a flush went. */
+typedef enum ApiCodecStreamed {
+    API_CODEC_STREAMED = 0,
+    API_CODEC_STREAM_NO_MEMORY,
+    API_CODEC_STREAM_FAILED,
+} ApiCodecStreamed;
+
+/**
+ * @brief Write what @p write writes to @p flush a chunk at a time, with a writer on the heap counted against @p tag.
+ * @param total Receives how many bytes went, or may be NULL.
+ */
+ApiCodecStreamed api_codec_stream(
+    ApiCodecWrite write,
+    const void *value,
+    ApiCodecFlush flush,
+    void *context,
+    PerfTag tag,
+    size_t *total
+);
+
+/** @brief How many bytes @p write writes, counted without keeping them. False when writing fails or out of memory. */
+bool api_codec_measure(ApiCodecWrite write, const void *value, PerfTag tag, size_t *length);
+
+/** @brief Write what @p write writes into @p out, which holds exactly @p size bytes, as api_codec_measure() counted. */
+bool api_codec_fill(ApiCodecWrite write, const void *value, PerfTag tag, char *out, size_t size);
+
 /**
  * @brief Decode the JSON object @p reader gives into @p out, a struct described by @p type, checking every rule.
  * @param mode Strict starts from zeros; lenient starts from the type's defaults and keeps those of missing fields.
@@ -300,6 +337,16 @@ bool api_codec_parse_saved(const ApiCodecSaved *saved, const char *text, void *o
 
 /** @brief Write settings in their saved form: their members, then their version. */
 bool api_codec_write_saved(const ApiCodecSaved *saved, const void *value, ApiCodecWriter *writer);
+
+/** @brief Settings and their saved form, to write with api_codec_write_saved_value() wherever an ApiCodecWrite is
+ * wanted. */
+typedef struct ApiCodecSavedValue {
+    const ApiCodecSaved *saved;
+    const void *value;
+} ApiCodecSavedValue;
+
+/** @brief Write an ApiCodecSavedValue, as api_codec_write_saved() does. */
+bool api_codec_write_saved_value(const void *pair, ApiCodecWriter *writer);
 
 /** @brief Settings in their saved form as one exactly sized text. The caller frees it; NULL when out of memory. */
 char *api_codec_print_saved(const ApiCodecSaved *saved, const void *value);

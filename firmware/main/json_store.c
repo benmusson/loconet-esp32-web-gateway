@@ -183,12 +183,13 @@ static esp_err_t json_store_write(JsonStoreSave *const save, const JsonStore *co
     JsonStoreHead old;
     const bool had_head = json_store_head(save->handle, &old);
     save->set = had_head && old.set == JSON_STORE_SET_A ? JSON_STORE_SET_B : JSON_STORE_SET_A;
-    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_STORE, sizeof(ApiCodecWriter));
-    if (!writer) return ESP_ERR_NO_MEM;
-    api_codec_writer_init(writer, json_store_take, save);
-    const bool written = api_codec_write_saved(store->saved, value, writer) && api_codec_writer_end(writer);
-    const uint32_t length = (uint32_t)writer->total;
-    perf_free(writer);
+    const ApiCodecSavedValue saved = {.saved = store->saved, .value = value};
+    size_t total = 0;
+    const ApiCodecStreamed streamed =
+        api_codec_stream(api_codec_write_saved_value, &saved, json_store_take, save, PERF_TAG_STORE, &total);
+    if (streamed == API_CODEC_STREAM_NO_MEMORY) return ESP_ERR_NO_MEM;
+    const bool written = streamed == API_CODEC_STREAMED;
+    const uint32_t length = (uint32_t)total;
     json_store_write_part(save);
     if (save->result == ESP_OK && !written) save->result = ESP_FAIL;
     if (save->result != ESP_OK) return save->result;

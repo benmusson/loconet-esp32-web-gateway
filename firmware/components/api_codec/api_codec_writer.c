@@ -123,30 +123,15 @@ void api_codec_object_end(ApiCodecObject *const object) {
     api_codec_write_raw(object->writer, "}", 1);
 }
 
-typedef struct ApiCodecFill {
-    char *text;
-    size_t length;
-} ApiCodecFill;
-
-static bool api_codec_fill(void *const context, const char *const part, const size_t length) {
-    ApiCodecFill *const out = context;
-    memcpy(&out->text[out->length], part, length);
-    out->length += length;
-    return true;
-}
-
 char *api_codec_print(const ApiCodecWrite write, const void *const value) {
-    ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
-    if (!writer) return NULL;
-    api_codec_writer_init(writer, NULL, NULL);
-    ApiCodecFill out = {.text = NULL, .length = 0};
-    if (write(value, writer) && api_codec_writer_end(writer)) out.text = malloc(writer->total + 1);
-    if (out.text) {
-        api_codec_writer_init(writer, api_codec_fill, &out);
-        write(value, writer);
-        api_codec_writer_end(writer);
-        out.text[out.length] = '\0';
+    size_t length = 0;
+    if (!api_codec_measure(write, value, PERF_TAG_SYSTEM, &length)) return NULL;
+    char *const text = malloc(length + 1);
+    if (!text) return NULL;
+    if (!api_codec_fill(write, value, PERF_TAG_SYSTEM, text, length)) {
+        free(text);
+        return NULL;
     }
-    free(writer);
-    return out.text;
+    text[length] = '\0';
+    return text;
 }

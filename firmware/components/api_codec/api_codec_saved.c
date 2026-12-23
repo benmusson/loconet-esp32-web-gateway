@@ -60,12 +60,7 @@ bool api_codec_write_saved(const ApiCodecSaved *const saved, const void *const v
     return !writer->failed;
 }
 
-typedef struct ApiCodecSavedValue {
-    const ApiCodecSaved *saved;
-    const void *value;
-} ApiCodecSavedValue;
-
-static bool api_codec_write_saved_value(const void *const value, ApiCodecWriter *const writer) {
+bool api_codec_write_saved_value(const void *const value, ApiCodecWriter *const writer) {
     const ApiCodecSavedValue *const pair = value;
     return api_codec_write_saved(pair->saved, pair->value, writer);
 }

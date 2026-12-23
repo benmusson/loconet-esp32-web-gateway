@@ -68,23 +68,12 @@ esp_err_t web_server_send_with(
 ) {
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, "application/json");
-    ApiCodecWriter *const writer = perf_malloc(PERF_TAG_HTTP, sizeof(ApiCodecWriter));
-    if (!writer) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
-    api_codec_writer_init(writer, web_server_send_chunk, req);
-    const bool sent = write(value, writer) && api_codec_writer_end(writer);
-    perf_free(writer);
-    if (!sent) return ESP_FAIL;
+    const ApiCodecStreamed sent = api_codec_stream(write, value, web_server_send_chunk, req, PERF_TAG_HTTP, NULL);
+    if (sent == API_CODEC_STREAM_NO_MEMORY) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
+    }
+    if (sent != API_CODEC_STREAMED) return ESP_FAIL;
     return httpd_resp_send_chunk(req, NULL, 0);
-}
-
-typedef struct WebServerTyped {
-    const ApiCodecType *type;
-    const void *value;
-} WebServerTyped;
-
-static bool web_server_write_typed(const void *const value, ApiCodecWriter *const writer) {
-    const WebServerTyped *const typed = value;
-    return api_codec_write(typed->type, typed->value, writer, NULL);
 }
 
 esp_err_t web_server_send_codec(
@@ -93,6 +82,6 @@ esp_err_t web_server_send_codec(
     const ApiCodecType *const type,
     const void *const value
 ) {
-    const WebServerTyped typed = {.type = type, .value = value};
-    return web_server_send_with(req, status, web_server_write_typed, &typed);
+    const ApiCodecTyped typed = {.type = type, .value = value};
+    return web_server_send_with(req, status, api_codec_write_typed, &typed);
 }
