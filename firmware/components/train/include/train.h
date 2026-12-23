@@ -8,6 +8,7 @@
 
 #include "api_types.h"
 #include "loconet.h"
+#include "throttle.h"
 
 #define TRAIN_TIMETABLE_LENGTH API_TRAIN_TIMETABLE_LENGTH
 #define TRAIN_PERCENT_MAX 100
@@ -93,14 +94,8 @@ typedef struct TrainLink {
     bool power_off;
 } TrainLink;
 
-typedef struct TrainDriveRequest {
-    bool set_speed;
-    uint8_t speed;
-    bool set_direction;
-    LocoNetDirection direction;
-    uint32_t function_mask;
-    uint32_t functions;
-} TrainDriveRequest;
+/** @brief A drive request for the train: a throttle drive, whose emergency stop the train doesn't take. */
+typedef ThrottleDrive TrainDriveRequest;
 
 /** @brief What the gateway should do with the throttle after a call. */
 typedef struct TrainOutput {

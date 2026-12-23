@@ -69,11 +69,6 @@ static void api_map_zone(const uint8_t zone, bool *const has, uint8_t *const out
     *out = zone;
 }
 
-static void api_map_train_time(const int64_t ms, bool *const has, int64_t *const out) {
-    *has = ms != TRAIN_NO_TIME;
-    *out = *has ? ms : 0;
-}
-
 static void api_map_trip(const TrainTrip *const trip, const TrainTripTimes *const times, ApiTrainTrip *const out) {
     *out = (ApiTrainTrip){
         .to = trip->to,
@@ -82,8 +77,8 @@ static void api_map_trip(const TrainTrip *const trip, const TrainTripTimes *cons
         .laps = trip->laps,
     };
     api_map_zone(trip->from, &out->has_from, &out->from);
-    api_map_train_time(times->departs_in_ms, &out->has_departs_in_ms, &out->departs_in_ms);
-    api_map_train_time(times->arrives_in_ms, &out->has_arrives_in_ms, &out->arrives_in_ms);
+    api_map_optional(times->departs_in_ms, TRAIN_NO_TIME, &out->has_departs_in_ms, &out->departs_in_ms);
+    api_map_optional(times->arrives_in_ms, TRAIN_NO_TIME, &out->has_arrives_in_ms, &out->arrives_in_ms);
 }
 
 static void api_map_timetable(const Train *const train, const int64_t now_ms, ApiTrainStatus *const out) {
@@ -99,9 +94,9 @@ static void api_map_zone_stats(const Train *const train, ApiTrainStatus *const o
     for (uint8_t i = 0; i < train_zone_count(&train->config); i++) {
         const TrainZoneStats *const stats = &train->zone_stats[i];
         ApiTrainZoneStats *const zone = &out->zones[i];
-        api_map_train_time(stats->entered_ms, &zone->has_entered_ms, &zone->entered_ms);
-        api_map_train_time(stats->last_ms, &zone->has_last_ms, &zone->last_ms);
-        api_map_train_time(stats->average_ms, &zone->has_average_ms, &zone->average_ms);
+        api_map_optional(stats->entered_ms, TRAIN_NO_TIME, &zone->has_entered_ms, &zone->entered_ms);
+        api_map_optional(stats->last_ms, TRAIN_NO_TIME, &zone->has_last_ms, &zone->last_ms);
+        api_map_optional(stats->average_ms, TRAIN_NO_TIME, &zone->has_average_ms, &zone->average_ms);
     }
     out->zones_count = train_zone_count(&train->config);
 }
@@ -171,12 +166,12 @@ void api_map_train_learn(const TrainLearn *const learn, ApiTrainLearn *const out
         .seen = learn->seen,
         .sections_count = learn->count,
     };
-    api_map_train_time(learn->lap_ms, &out->has_lap_ms, &out->lap_ms);
+    api_map_optional(learn->lap_ms, TRAIN_NO_TIME, &out->has_lap_ms, &out->lap_ms);
     for (uint8_t i = 0; i < learn->count; i++) {
         const TrainLearnSection *const section = &learn->sections[i];
         ApiTrainLearnSection *const mapped = &out->sections[i];
         *mapped = (ApiTrainLearnSection){.address = section->address, .entered_ms = section->entered_ms};
-        api_map_train_time(section->cleared_ms, &mapped->has_cleared_ms, &mapped->cleared_ms);
+        api_map_optional(section->cleared_ms, TRAIN_NO_TIME, &mapped->has_cleared_ms, &mapped->cleared_ms);
     }
 }
 

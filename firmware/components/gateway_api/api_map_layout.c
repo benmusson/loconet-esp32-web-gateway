@@ -67,14 +67,14 @@ ApiSwitchDirection api_map_switch_direction(const LocoNetSwitchDirection directi
     return direction == LOCONET_SWITCH_DIRECTION_CLOSED ? API_SWITCH_DIRECTION_CLOSED : API_SWITCH_DIRECTION_THROWN;
 }
 
-static void api_map_time(const int64_t ms, bool *const has, int64_t *const out) {
-    *has = ms != LAYOUT_NEVER;
-    *out = *has ? ms : 0;
+void api_map_optional(const int64_t value, const int64_t none, bool *const has, int64_t *const out) {
+    *has = value != none;
+    *out = *has ? value : 0;
 }
 
 void api_map_power(const LayoutPower *const power, ApiPower *const out) {
     *out = (ApiPower){.state = api_map_power_states[power->state]};
-    api_map_time(power->updated_ms, &out->has_updated_ms, &out->updated_ms);
+    api_map_optional(power->updated_ms, LAYOUT_NEVER, &out->has_updated_ms, &out->updated_ms);
 }
 
 static void api_map_slot_functions(const LayoutSlot *const slot, ApiSlot *const out) {

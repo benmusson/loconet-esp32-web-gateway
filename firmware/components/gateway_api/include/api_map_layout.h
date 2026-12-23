@@ -16,6 +16,9 @@ typedef struct ApiMapLayoutCursor {
     size_t next;
 } ApiMapLayoutCursor;
 
+/** @brief A value the API sends as null when it is @p none, such as a time not known yet. */
+void api_map_optional(int64_t value, int64_t none, bool *has, int64_t *out);
+
 ApiDirection api_map_direction(LocoNetDirection direction);
 
 LocoNetDirection api_map_loconet_direction(ApiDirection direction);
