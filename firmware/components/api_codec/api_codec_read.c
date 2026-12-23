@@ -61,17 +61,32 @@ static bool api_codec_check_count(
     return true;
 }
 
+typedef struct ApiCodecArrayRead {
+    ApiCodecDecoder *decoder;
+    const ApiCodecField *field;
+    void *out;
+    size_t count;
+} ApiCodecArrayRead;
+
+static bool api_codec_read_next_item(void *const context) {
+    ApiCodecArrayRead *const read = context;
+    if (read->count >= read->field->array->max_items) {
+        return api_codec_check_count(read->decoder, read->field->array, read->count + 1);
+    }
+    return api_codec_read_item(read->decoder, read->field, read->out, read->count++);
+}
+
+static bool api_codec_ended(ApiCodecDecoder *const decoder, const ApiCodecEach each) {
+    if (each == API_CODEC_EACH_UNCLOSED) return api_codec_reject_syntax(decoder);
+    return each == API_CODEC_EACH_CLOSED;
+}
+
 static bool api_codec_read_array(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const out) {
     ApiCodecReader *const reader = decoder->reader;
     if (!api_codec_reader_expect(reader, '[')) return api_codec_mismatch(decoder, "must be an array");
-    size_t count = 0;
-    if (!api_codec_reader_expect(reader, ']')) {
-        do {
-            if (count >= field->array->max_items) return api_codec_check_count(decoder, field->array, count + 1);
-            if (!api_codec_read_item(decoder, field, out, count++)) return false;
-        } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, ']')) return api_codec_reject_syntax(decoder);
-    }
+    ApiCodecArrayRead read = {.decoder = decoder, .field = field, .out = out, .count = 0};
+    if (!api_codec_ended(decoder, api_codec_reader_each(reader, ']', api_codec_read_next_item, &read))) return false;
+    const size_t count = read.count;
     if (!api_codec_check_count(decoder, field->array, count)) return false;
     if (field->array->counted) memcpy((uint8_t *)out + field->array->count_offset, &count, sizeof(count));
     return true;
@@ -94,13 +109,6 @@ static bool api_codec_read_missing(ApiCodecDecoder *const decoder, const ApiCode
     }
     if (decoder->mode == API_CODEC_LENIENT && (field->flags & API_CODEC_DEFAULTED)) return true;
     return api_codec_reject(decoder, "is required");
-}
-
-static size_t api_codec_field_named(const ApiCodecType *const type, const char *const name) {
-    for (size_t i = 0; i < type->field_count && i < API_CODEC_FIELD_LIMIT; i++) {
-        if (strcmp(type->fields[i].name, name) == 0) return i;
-    }
-    return type->field_count;
 }
 
 static bool api_codec_read_field(
@@ -135,49 +143,52 @@ static bool api_codec_read_rest(
     return true;
 }
 
-static bool api_codec_read_entries(ApiCodecDecoder *const decoder, const ApiCodecType *const type, void *const out) {
-    ApiCodecReader *const reader = decoder->reader;
-    uint64_t seen = 0;
-    if (!api_codec_reader_expect(reader, '}')) {
-        do {
-            char key[API_CODEC_NAME_SIZE];
-            const ApiCodecString read = api_codec_reader_key(reader, key, sizeof(key));
-            if (read == API_CODEC_STRING_BROKEN) return api_codec_reject_syntax(decoder);
-            const size_t index = read == API_CODEC_STRING_OK ? api_codec_field_named(type, key) : type->field_count;
-            if (!api_codec_read_field(decoder, type, index, out, &seen)) return false;
-        } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, '}')) return api_codec_reject_syntax(decoder);
-    }
-    return api_codec_read_rest(decoder, type, out, seen);
+typedef struct ApiCodecObjectRead {
+    ApiCodecDecoder *decoder;
+    const ApiCodecType *type;
+    const ApiCodecOrder *order;
+    void *out;
+    uint64_t seen;
+    size_t at;
+} ApiCodecObjectRead;
+
+static bool api_codec_read_entry(void *const context) {
+    ApiCodecObjectRead *const object = context;
+    char key[API_CODEC_NAME_SIZE];
+    const ApiCodecString read = api_codec_reader_key(object->decoder->reader, key, sizeof(key));
+    if (read == API_CODEC_STRING_BROKEN) return api_codec_reject_syntax(object->decoder);
+    const size_t index =
+        read == API_CODEC_STRING_OK ? api_codec_field_index(object->type, key) : object->type->field_count;
+    return api_codec_read_field(object->decoder, object->type, index, object->out, &object->seen);
 }
 
-static bool api_codec_read_packed(
+static bool api_codec_read_packed_value(void *const context) {
+    ApiCodecObjectRead *const object = context;
+    const bool kept = object->at < object->order->count && api_codec_reader_peek(object->decoder->reader) != 'n';
+    const size_t index =
+        kept ? api_codec_field_index(object->type, object->order->names[object->at]) : object->type->field_count;
+    object->at++;
+    return api_codec_read_field(object->decoder, object->type, index, object->out, &object->seen);
+}
+
+static bool api_codec_read_members_of(
     ApiCodecDecoder *const decoder,
     const ApiCodecType *const type,
     const ApiCodecOrder *const order,
     void *const out
 ) {
-    ApiCodecReader *const reader = decoder->reader;
-    uint64_t seen = 0;
-    if (!api_codec_reader_expect(reader, ']')) {
-        size_t at = 0;
-        do {
-            const bool kept = at < order->count && api_codec_reader_peek(reader) != 'n';
-            const size_t index = kept ? api_codec_field_named(type, order->names[at]) : type->field_count;
-            at++;
-            if (!api_codec_read_field(decoder, type, index, out, &seen)) return false;
-        } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, ']')) return api_codec_reject_syntax(decoder);
-    }
-    return api_codec_read_rest(decoder, type, out, seen);
+    ApiCodecObjectRead object = {.decoder = decoder, .type = type, .order = order, .out = out, .seen = 0, .at = 0};
+    const ApiCodecEach each = order ? api_codec_reader_each(decoder->reader, ']', api_codec_read_packed_value, &object)
+                                    : api_codec_reader_each(decoder->reader, '}', api_codec_read_entry, &object);
+    return api_codec_ended(decoder, each) && api_codec_read_rest(decoder, type, out, object.seen);
 }
 
 bool api_codec_read_object(ApiCodecDecoder *const decoder, const ApiCodecType *const type, void *const out) {
     ApiCodecReader *const reader = decoder->reader;
     const ApiCodecOrder *const order = decoder->pack ? decoder->pack(type) : NULL;
-    if (order && api_codec_reader_expect(reader, '[')) return api_codec_read_packed(decoder, type, order, out);
+    if (order && api_codec_reader_expect(reader, '[')) return api_codec_read_members_of(decoder, type, order, out);
     if (!api_codec_reader_expect(reader, '{')) return api_codec_mismatch(decoder, "must be an object");
-    return api_codec_read_entries(decoder, type, out);
+    return api_codec_read_members_of(decoder, type, NULL, out);
 }
 
 bool api_codec_read(

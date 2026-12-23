@@ -185,13 +185,6 @@ bool api_codec_write_members(
     return !writer->failed;
 }
 
-static const ApiCodecField *api_codec_field_named(const ApiCodecType *const type, const char *const name) {
-    for (size_t i = 0; i < type->field_count; i++) {
-        if (strcmp(type->fields[i].name, name) == 0) return &type->fields[i];
-    }
-    return NULL;
-}
-
 static void api_codec_write_packed(
     ApiCodecWriter *const writer,
     const ApiCodecType *const type,
@@ -202,9 +195,9 @@ static void api_codec_write_packed(
     api_codec_write_raw(writer, "[", 1);
     for (size_t i = 0; i < order->count; i++) {
         if (i > 0) api_codec_write_raw(writer, ",", 1);
-        const ApiCodecField *const field = api_codec_field_named(type, order->names[i]);
-        if (field) {
-            api_codec_write_field(writer, field, value, pack);
+        const size_t index = api_codec_field_index(type, order->names[i]);
+        if (index < type->field_count) {
+            api_codec_write_field(writer, &type->fields[index], value, pack);
         } else {
             api_codec_write_text(writer, "null");
         }

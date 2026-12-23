@@ -237,21 +237,30 @@ bool api_codec_reader_number(ApiCodecReader *const reader, double *const out) {
 
 static bool api_codec_reader_skip_at(ApiCodecReader *reader, size_t depth);
 
+typedef struct ApiCodecSkip {
+    ApiCodecReader *reader;
+    size_t depth;
+} ApiCodecSkip;
+
+static bool api_codec_reader_skip_member(void *const context) {
+    const ApiCodecSkip *const skip = context;
+    if (api_codec_reader_key(skip->reader, NULL, 0) == API_CODEC_STRING_BROKEN) return false;
+    return api_codec_reader_skip_at(skip->reader, skip->depth + 1);
+}
+
+static bool api_codec_reader_skip_item(void *const context) {
+    const ApiCodecSkip *const skip = context;
+    return api_codec_reader_skip_at(skip->reader, skip->depth + 1);
+}
+
 static bool api_codec_reader_skip_object(ApiCodecReader *const reader, const size_t depth) {
-    if (api_codec_reader_expect(reader, '}')) return true;
-    do {
-        if (api_codec_reader_key(reader, NULL, 0) == API_CODEC_STRING_BROKEN) return false;
-        if (!api_codec_reader_skip_at(reader, depth + 1)) return false;
-    } while (api_codec_reader_expect(reader, ','));
-    return api_codec_reader_expect(reader, '}');
+    ApiCodecSkip skip = {.reader = reader, .depth = depth};
+    return api_codec_reader_each(reader, '}', api_codec_reader_skip_member, &skip) == API_CODEC_EACH_CLOSED;
 }
 
 static bool api_codec_reader_skip_array(ApiCodecReader *const reader, const size_t depth) {
-    if (api_codec_reader_expect(reader, ']')) return true;
-    do {
-        if (!api_codec_reader_skip_at(reader, depth + 1)) return false;
-    } while (api_codec_reader_expect(reader, ','));
-    return api_codec_reader_expect(reader, ']');
+    ApiCodecSkip skip = {.reader = reader, .depth = depth};
+    return api_codec_reader_each(reader, ']', api_codec_reader_skip_item, &skip) == API_CODEC_EACH_CLOSED;
 }
 
 static bool api_codec_reader_skip_at(ApiCodecReader *const reader, const size_t depth) {

@@ -148,17 +148,25 @@ static bool api_codec_read_flag(
     return true;
 }
 
+typedef struct ApiCodecFlagsRead {
+    ApiCodecDecoder *decoder;
+    const ApiCodecRange *range;
+    ApiFlags flags;
+} ApiCodecFlagsRead;
+
+static bool api_codec_read_next_flag(void *const context) {
+    ApiCodecFlagsRead *const read = context;
+    return api_codec_read_flag(read->decoder, read->range, &read->flags);
+}
+
 static bool api_codec_read_flags(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const member) {
     ApiCodecReader *const reader = decoder->reader;
     if (!api_codec_reader_expect(reader, '{')) return api_codec_mismatch(decoder, "must be an object");
-    ApiFlags flags = {.mask = 0, .values = 0};
-    if (!api_codec_reader_expect(reader, '}')) {
-        do {
-            if (!api_codec_read_flag(decoder, field->rule.range, &flags)) return false;
-        } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, '}')) return api_codec_reject_syntax(decoder);
-    }
-    memcpy(member, &flags, sizeof(flags));
+    ApiCodecFlagsRead read = {.decoder = decoder, .range = field->rule.range, .flags = {.mask = 0, .values = 0}};
+    const ApiCodecEach each = api_codec_reader_each(reader, '}', api_codec_read_next_flag, &read);
+    if (each == API_CODEC_EACH_UNCLOSED) return api_codec_reject_syntax(decoder);
+    if (each == API_CODEC_EACH_STOPPED) return false;
+    memcpy(member, &read.flags, sizeof(read.flags));
     return true;
 }
 

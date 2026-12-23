@@ -22,6 +22,25 @@ typedef struct ApiCodecDecoder {
     size_t length;
 } ApiCodecDecoder;
 
+/** @brief How a comma-separated list read with api_codec_reader_each() ended. */
+typedef enum ApiCodecEach {
+    API_CODEC_EACH_CLOSED = 0,
+    API_CODEC_EACH_STOPPED,
+    API_CODEC_EACH_UNCLOSED,
+} ApiCodecEach;
+
+/** @brief Read one item of a list; false to stop, with the reason recorded. */
+typedef bool (*ApiCodecItem)(void *context);
+
+/**
+ * @brief Read the items of a list whose opening bracket has been read, up to and with @p close: none, or each with
+ *        @p item, separated by commas.
+ */
+ApiCodecEach api_codec_reader_each(ApiCodecReader *reader, char close, ApiCodecItem item, void *context);
+
+/** @brief The index of @p type's field called @p name, or its field_count when it has none. */
+size_t api_codec_field_index(const ApiCodecType *type, const char *name);
+
 /** @brief How reading one string went. */
 typedef enum ApiCodecString {
     API_CODEC_STRING_OK = 0,

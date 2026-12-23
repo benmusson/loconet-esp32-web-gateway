@@ -19,6 +19,23 @@ static void api_codec_cut_whole(char *const text) {
     if (lead + api_codec_sequence_length((unsigned char)text[lead]) > length) text[lead] = '\0';
 }
 
+typedef struct ApiCodecStrings {
+    ApiCodecReader *reader;
+    char *buffer;
+    size_t size;
+    ApiCodecEachString each;
+    void *context;
+} ApiCodecStrings;
+
+static bool api_codec_next_string(void *const context) {
+    const ApiCodecStrings *const strings = context;
+    const ApiCodecString read = api_codec_reader_string(strings->reader, strings->buffer, strings->size, NULL);
+    if (read == API_CODEC_STRING_BROKEN) return false;
+    if (read == API_CODEC_STRING_LONG) api_codec_cut_whole(strings->buffer);
+    strings->each(strings->context, strings->buffer);
+    return true;
+}
+
 bool api_codec_each_string(
     const char *const text,
     char *const buffer,
@@ -30,12 +47,6 @@ bool api_codec_each_string(
     ApiCodecReader reader;
     api_codec_reader_text(&reader, &at);
     if (!api_codec_reader_expect(&reader, '[')) return false;
-    if (api_codec_reader_expect(&reader, ']')) return true;
-    do {
-        const ApiCodecString read = api_codec_reader_string(&reader, buffer, size, NULL);
-        if (read == API_CODEC_STRING_BROKEN) return false;
-        if (read == API_CODEC_STRING_LONG) api_codec_cut_whole(buffer);
-        each(context, buffer);
-    } while (api_codec_reader_expect(&reader, ','));
-    return api_codec_reader_expect(&reader, ']');
+    ApiCodecStrings strings = {.reader = &reader, .buffer = buffer, .size = size, .each = each, .context = context};
+    return api_codec_reader_each(&reader, ']', api_codec_next_string, &strings) == API_CODEC_EACH_CLOSED;
 }
