@@ -30,8 +30,8 @@ static LightsMomentsClock at(const int minute, const int64_t now_ms) {
     return (LightsMomentsClock){
         .now_ms = now_ms,
         .known = true,
-        .day = MOMENTS_DAY + minute / LIGHTS_MINUTES_PER_DAY,
-        .minute = (int16_t)(minute % LIGHTS_MINUTES_PER_DAY),
+        .day = MOMENTS_DAY + minute / CLOCK_MINUTES_PER_DAY,
+        .minute = (int16_t)(minute % CLOCK_MINUTES_PER_DAY),
         .sunset = MOMENTS_SUNSET,
         .cloud_cover = LIGHTS_MOMENTS_NO_CLOUD,
     };

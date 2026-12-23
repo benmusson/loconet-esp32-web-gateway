@@ -9,7 +9,6 @@
 #define LIGHTS_SEQUENCE_FADE 30
 #define LIGHTS_NIGHT_LIFE_FADE 20
 #define LIGHTS_PARTY_FALLBACK 9
-#define LIGHTS_MINUTES_PER_HOUR 60
 #define LIGHTS_PERCENT_LIMIT 100
 
 static const char *const lights_party_effects[] =
@@ -78,11 +77,6 @@ static void lights_apply_all(Lights *const lights, const LightsChanges *const ch
     for (size_t i = 0; i < changes->count; i++) lights_apply(lights, &changes->items[i]);
 }
 
-static void lights_clock_text(const int16_t minute, char out[6]) {
-    const unsigned of_day = (unsigned)minute % LIGHTS_MINUTES_PER_DAY;
-    snprintf(out, 6, "%02u:%02u", of_day / LIGHTS_MINUTES_PER_HOUR, of_day % LIGHTS_MINUTES_PER_HOUR);
-}
-
 void lights_sky(const Lights *const lights, ApiLightsSky *const out) {
     const LightsMomentsClock *const clock = &lights->clock;
     const ApiLightsMoments *const moments = &lights->config.settings.moments;
@@ -98,8 +92,8 @@ void lights_sky(const Lights *const lights, ApiLightsSky *const out) {
             moments->dusk.weather && clock->cloud_cover >= 0 && clock->cloud_cover <= LIGHTS_PERCENT_LIMIT,
         .cloud_cover = (uint8_t)(clock->cloud_cover < 0 ? 0 : clock->cloud_cover),
     };
-    if (out->has_sunset) lights_clock_text(clock->sunset, out->sunset);
-    if (out->has_dusk) lights_clock_text(dusk, out->dusk);
+    if (out->has_sunset) clock_text(clock->sunset, out->sunset);
+    if (out->has_dusk) clock_text(dusk, out->dusk);
 }
 
 static bool lights_sky_same(const ApiLightsSky *const a, const ApiLightsSky *const b) {

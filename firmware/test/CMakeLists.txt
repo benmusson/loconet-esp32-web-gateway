@@ -40,7 +40,7 @@ function(idf_component_register)
     set(COMPONENT_LIB ${name} PARENT_SCOPE)
 endfunction()
 
-foreach(component array_count perf api_codec settings api_types loconet_state train lights village gateway_state gateway_api)
+foreach(component array_count local_clock perf api_codec settings api_types loconet_state train lights village gateway_state gateway_api)
     add_subdirectory(${GATEWAY_COMPONENTS}/${component} ${component})
 endforeach()
 

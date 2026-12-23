@@ -27,7 +27,7 @@ static int gateway_train_minute(void) {
     struct tm local;
     if (!network_time_local(&local)) return TRAIN_MINUTE_UNKNOWN;
     const int day = (local.tm_wday + GATEWAY_TRAIN_SUNDAY_FROM_MONDAY) % TRAIN_DAYS_PER_WEEK;
-    return train_clock_week_minute(day, local.tm_hour * TRAIN_MINUTES_PER_HOUR + local.tm_min);
+    return train_clock_week_minute(day, local.tm_hour * CLOCK_MINUTES_PER_HOUR + local.tm_min);
 }
 
 static void gateway_train_acquire(GatewayState *const state, const int64_t now_ms) {

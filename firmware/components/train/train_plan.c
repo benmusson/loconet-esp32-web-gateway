@@ -4,23 +4,8 @@
 
 #include "train_route.h"
 
-#define TRAIN_RANDOM_FALLBACK_SEED 0x9E3779B9u
-
-uint32_t train_random_seed(const uint32_t seed) {
-    return seed == 0 ? TRAIN_RANDOM_FALLBACK_SEED : seed;
-}
-
-uint32_t train_random_next(uint32_t *const state) {
-    uint32_t value = *state;
-    value ^= value << 13;
-    value ^= value >> 17;
-    value ^= value << 5;
-    *state = value;
-    return value;
-}
-
 static uint32_t train_random_below(uint32_t *const state, const uint32_t bound) {
-    return bound == 0 ? 0 : train_random_next(state) % bound;
+    return bound == 0 ? 0 : xorshift_next(state) % bound;
 }
 
 static bool train_random_chance(uint32_t *const state, const uint8_t percent) {

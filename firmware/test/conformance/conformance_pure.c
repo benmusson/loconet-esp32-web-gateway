@@ -52,15 +52,10 @@ static void conformance_sunsets(Conformance *const run, const cJSON *const cases
 static void conformance_xorshift(Conformance *const run, const cJSON *const cases) {
     const cJSON *item;
     cJSON_ArrayForEach(item, cases) {
-        uint32_t state = train_random_seed((uint32_t)cJSON_GetObjectItem(item, "seed")->valuedouble);
+        uint32_t state = xorshift_seed((uint32_t)cJSON_GetObjectItem(item, "seed")->valuedouble);
         const cJSON *value;
         cJSON_ArrayForEach(value, cJSON_GetObjectItem(item, "values")) {
-            conformance_check(
-                run,
-                train_random_next(&state) == (uint32_t)value->valuedouble,
-                "xorshift",
-                "wrong value"
-            );
+            conformance_check(run, xorshift_next(&state) == (uint32_t)value->valuedouble, "xorshift", "wrong value");
         }
     }
 }
@@ -70,10 +65,10 @@ static void conformance_clock(Conformance *const run, const cJSON *const cases) 
     cJSON_ArrayForEach(item, cases) {
         const int minute = cJSON_GetObjectItem(item, "minute")->valueint;
         const char *const text = cJSON_GetObjectItem(item, "text")->valuestring;
-        char written[TRAIN_CLOCK_SIZE];
-        train_clock_text(minute, written);
+        char written[CLOCK_TEXT_SIZE];
+        clock_text(minute, written);
         conformance_check(run, strcmp(written, text) == 0, "clock text", written);
-        conformance_check(run, train_clock_minute(text) == minute % TRAIN_MINUTES_PER_DAY, "clock minute", text);
+        conformance_check(run, clock_minute(text) == minute % CLOCK_MINUTES_PER_DAY, "clock minute", text);
     }
 }
 

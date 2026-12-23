@@ -43,6 +43,7 @@ idf_component_register(
     REQUIRES
         loconet-esp32
         array_count
+        local_clock
         settings
         perf
         api_codec

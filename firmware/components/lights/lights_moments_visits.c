@@ -88,8 +88,8 @@ static void moments_chance(
 void moments_chances(MomentsStep *const step) {
     const ApiLightsMoments *const settings = &step->config->settings.moments;
     const int16_t minute = step->clock->minute;
-    const int16_t lights_out = moments_minute(settings->lights_out.time);
-    const bool night = moments_in_window(minute, lights_out, moments_minute(settings->night_life.until));
+    const int16_t lights_out = (int16_t)clock_minute(settings->lights_out.time);
+    const bool night = moments_in_window(minute, lights_out, (int16_t)clock_minute(settings->night_life.until));
     const bool evening = step->dusk != LIGHTS_MOMENTS_NO_TIME && moments_in_window(minute, step->dusk, lights_out);
     LightsMoments *const moments = step->moments;
     moments_chance(

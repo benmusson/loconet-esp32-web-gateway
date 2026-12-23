@@ -107,8 +107,8 @@ static void api_map_zone_stats(const Train *const train, ApiTrainStatus *const o
 }
 
 static void api_map_start(const int minute, ApiTrainStart *const out) {
-    out->day = (ApiWeekday)(minute / TRAIN_MINUTES_PER_DAY);
-    train_clock_text(minute, out->time);
+    out->day = (ApiWeekday)(minute / CLOCK_MINUTES_PER_DAY);
+    clock_text(minute, out->time);
 }
 
 static ApiTrainStatusSchedule api_map_schedule(const Train *const train) {
@@ -138,7 +138,7 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
         .schedule = api_map_schedule(train),
         .has_time = train->minute != TRAIN_MINUTE_UNKNOWN,
         .has_day = train->minute != TRAIN_MINUTE_UNKNOWN,
-        .day = (ApiWeekday)(train->minute / TRAIN_MINUTES_PER_DAY),
+        .day = (ApiWeekday)(train->minute / CLOCK_MINUTES_PER_DAY),
     };
     api_map_zone(train->zone, &out->has_zone, &out->zone);
     api_map_zone(train_next_zone(train, train->zone), &out->has_next_zone, &out->next_zone);
@@ -146,7 +146,7 @@ void api_map_train_status(const Train *const train, const int64_t now_ms, ApiTra
     api_map_timetable(train, now_ms, out);
     api_map_zone_stats(train, out);
     out->has_message = api_map_train_message(train, out->message, sizeof(out->message));
-    if (out->has_time) train_clock_text(train->minute, out->time);
+    if (out->has_time) clock_text(train->minute, out->time);
 }
 
 static const ApiTrainLearnState api_map_learn_states[] = {

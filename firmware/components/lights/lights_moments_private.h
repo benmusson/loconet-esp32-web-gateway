@@ -4,6 +4,7 @@
 #define LIGHTS_MOMENTS_PRIVATE_H
 
 #include "lights_moments.h"
+#include "lights_private.h"
 
 #define MOMENTS_MS_PER_MINUTE 60000
 
@@ -16,9 +17,6 @@ typedef struct MomentsStep {
     bool on[LIGHTS_HOUSE_LIMIT];
     LightsChanges *out;
 } MomentsStep;
-
-/** @brief The minute of the day of a time as HH:MM. */
-int16_t moments_minute(const char *text);
 
 bool moments_in_window(int16_t minute, int16_t start, int16_t stop);
 

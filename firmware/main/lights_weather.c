@@ -13,13 +13,13 @@
 #include "lights_fetch.h"
 #include "perf_counters.h"
 #include "task_stacks.h"
+#include "local_clock.h"
 
 #define WEATHER_TASK_PRIORITY 1
 #define WEATHER_BODY_SIZE 2048
 #define WEATHER_URL_SIZE 192
 #define WEATHER_AFTERNOON_MIN (13 * 60)
 #define WEATHER_BEFORE_DUSK_MIN 60
-#define WEATHER_MINUTES_PER_HOUR 60
 #define WEATHER_HUNDREDTHS 100
 #define WEATHER_FREE_HEAP 32000
 #define WEATHER_LARGEST_BLOCK 8000
@@ -114,7 +114,7 @@ static bool weather_start(const LightsWeatherAsk *const ask) {
     weather.read = (WeatherRead){
         .location = ask->location,
         .day = ask->day,
-        .hour = ask->dusk / WEATHER_MINUTES_PER_HOUR,
+        .hour = ask->dusk / CLOCK_MINUTES_PER_HOUR,
     };
     weather.reading = true;
     const BaseType_t created = xTaskCreate(

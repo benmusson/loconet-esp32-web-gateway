@@ -14,6 +14,6 @@ idf_component_register(
         "train_learn.c"
         "train_learning.c"
     INCLUDE_DIRS "include"
-    REQUIRES api_types api_codec loconet-esp32 array_count
+    REQUIRES api_types api_codec loconet-esp32 array_count local_clock
     PRIV_REQUIRES loconet_state
 )

@@ -13,11 +13,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "local_clock.h"
+
 #include "lights_config.h"
 
 #define LIGHTS_MOMENTS_NO_TIME (-1)
 #define LIGHTS_MOMENTS_NO_CLOUD (-1)
-#define LIGHTS_MINUTES_PER_DAY 1440
 #define LIGHTS_CHANGE_LIMIT (LIGHTS_HOUSE_LIMIT * 2)
 
 /** @brief The clocks and the sky for one step. */

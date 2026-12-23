@@ -7,9 +7,9 @@
 #include "device.h"
 #include "lights_sun.h"
 #include "network_time.h"
+#include "local_clock.h"
 
 #define CLOCK_TM_YEAR_BASE 1900
-#define CLOCK_MINUTES_PER_HOUR 60
 #define CLOCK_SECONDS_PER_MINUTE 60
 #define CLOCK_SECONDS_PER_DAY 86400
 

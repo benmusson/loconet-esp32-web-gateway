@@ -21,7 +21,7 @@ void train_init(Train *const train, const TrainConfig *const config, const uint3
         .mode = TRAIN_MODE_MANUAL,
         .direction = LOCONET_DIRECTION_FORWARD,
         .zone = TRAIN_NO_ZONE,
-        .random = train_random_seed(seed),
+        .random = xorshift_seed(seed),
         .problem = TRAIN_PROBLEM_NONE,
         .minute = TRAIN_MINUTE_UNKNOWN,
     };

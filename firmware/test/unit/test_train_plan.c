@@ -16,7 +16,7 @@
 static TrainTrip trips[TRIP_SAMPLES];
 
 static void generate_trips(const TrainConfig *const config, const uint32_t seed) {
-    uint32_t random = train_random_seed(seed);
+    uint32_t random = xorshift_seed(seed);
     const TrainTrip first = {.to = STATION_ONE, .direction = LOCONET_DIRECTION_FORWARD};
     TrainTrip previous = first;
     for (int i = 0; i < TRIP_SAMPLES; i++) {
@@ -59,9 +59,9 @@ static void a_seed_repeats_its_trips(void) {
 }
 
 static void a_zero_seed_still_varies(void) {
-    uint32_t random = train_random_seed(0);
-    const uint32_t first = train_random_next(&random);
-    TEST_ASSERT(random != 0 && train_random_next(&random) != first);
+    uint32_t random = xorshift_seed(0);
+    const uint32_t first = xorshift_next(&random);
+    TEST_ASSERT(random != 0 && xorshift_next(&random) != first);
 }
 
 static void trips_vary_within_the_timetable(void) {
