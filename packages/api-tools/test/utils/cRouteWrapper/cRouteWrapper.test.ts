@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import toCModel from '../../../src/toCModel'
 import cRouteWrappers, {
-  HEAP_BODY_LIMIT,
   isWrapped,
+  SCRATCH_BODY_LIMIT,
   wrapperName,
 } from '../../../src/utils/cRouteWrapper'
 import { testApi } from '../../testApi'
@@ -27,18 +27,24 @@ describe('cRouteWrapper', () => {
       'return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);'
     )
   })
-  it('decodes a long body on the heap and frees it after the handler', () => {
+  it('decodes a long body into the scratch area, never the heap', () => {
     const text = cRouteWrappers(
-      [{ ...createItem, bodyLimit: HEAP_BODY_LIMIT + 1 }],
+      [{ ...createItem, bodyLimit: SCRATCH_BODY_LIMIT + 1 }],
       model.errors
     ).join('\n')
-    expect(text).toContain('*const body = perf_malloc(PERF_TAG_HTTP, sizeof(')
-    expect(text).toContain('perf_free(body);\n    return result;')
+    expect(text).toContain(
+      'ApiItem *const body = web_server_scratch(sizeof(ApiItem));'
+    )
+    expect(text).toContain(
+      '_Static_assert(sizeof(ApiItem) <= WEB_SERVER_SCRATCH_SIZE, "ApiItem must fit the scratch area");'
+    )
+    expect(text).toContain('return api_create_item(req, body);')
+    expect(text).not.toContain('perf_')
     expect(text).toContain(
       'if (!body) return api_reply_error(req, API_ERROR_CODE_INTERNAL, "Out of memory");'
     )
     expect(cRouteWrappers([createItem], model.errors).join('\n')).not.toContain(
-      'malloc'
+      'scratch'
     )
   })
 })

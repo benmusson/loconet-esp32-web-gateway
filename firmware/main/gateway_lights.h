@@ -39,7 +39,7 @@ LightsHouseResult gateway_lights_find(uint16_t building, ApiLightsStatus *out);
 /** @brief Start a party in building @p building now. */
 LightsHouseResult gateway_lights_party(uint16_t building, ApiLightsStatus *out);
 
-/** @brief A copy of the board's effects. The caller frees it; NULL when out of memory. */
-LightsEffects *gateway_lights_effects(void);
+/** @brief Copy the board's effects into @p out. */
+void gateway_lights_effects(LightsEffects *out);
 
 #endif

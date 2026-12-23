@@ -53,8 +53,8 @@ static void events_read_status(ApiStatus *const out) {
     status_read(out, events_clients());
 }
 
-static void *events_allocate(const size_t size) {
-    return perf_malloc(PERF_TAG_EVENTS, size);
+static void events_release(void *const block) {
+    (void)block;
 }
 
 static esp_err_t events_send_snapshot(httpd_req_t *const req) {
@@ -64,8 +64,8 @@ static esp_err_t events_send_snapshot(httpd_req_t *const req) {
         .ts_ms = device_uptime_ms(),
         .status = events_read_status,
         .lights = gateway_lights_status,
-        .allocate = events_allocate,
-        .release = perf_free,
+        .allocate = web_server_scratch,
+        .release = events_release,
     };
     const esp_err_t result = web_server_websocket_send(req, api_map_snapshot_write, &source);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());

@@ -7,7 +7,7 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "perf_counters.h"
+#include "web_server.h"
 #include "task_stacks.h"
 
 #define PERFORMANCE_TASK_LIMIT 24
@@ -19,7 +19,7 @@ static int64_t performance_core(const TaskHandle_t task) {
 
 void performance_read_tasks(ApiPerformance *const out) {
     out->tasks_count = 0;
-    TaskStatus_t *const tasks = perf_calloc(PERF_TAG_SYSTEM, PERFORMANCE_TASK_LIMIT, sizeof(TaskStatus_t));
+    TaskStatus_t *const tasks = web_server_scratch(PERFORMANCE_TASK_LIMIT * sizeof(TaskStatus_t));
     if (!tasks) return;
     const UBaseType_t count = uxTaskGetSystemState(tasks, PERFORMANCE_TASK_LIMIT, NULL);
     const size_t limit = ARRAY_COUNT(out->tasks);
@@ -33,5 +33,4 @@ void performance_read_tasks(ApiPerformance *const out) {
         };
         strlcpy(task->name, tasks[i].pcTaskName, sizeof(task->name));
     }
-    perf_free(tasks);
 }

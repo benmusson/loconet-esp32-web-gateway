@@ -154,12 +154,9 @@ LightsHouseResult gateway_lights_party(const uint16_t building, ApiLightsStatus 
     return request.result;
 }
 
-LightsEffects *gateway_lights_effects(void) {
-    LightsEffects *const copy = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsEffects));
-    if (!copy) return NULL;
-    *copy = gateway_lights_lock()->effects;
+void gateway_lights_effects(LightsEffects *const out) {
+    *out = gateway_lights_lock()->effects;
     gateway_lights_unlock();
-    return copy;
 }
 
 esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {

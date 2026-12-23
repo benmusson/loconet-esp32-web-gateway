@@ -9,6 +9,7 @@
 #define CRASH_DUMP_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "esp_err.h"
 #include "esp_http_server.h"
@@ -19,8 +20,13 @@ extern "C" {
 
 bool crash_dump_present(void);
 
-/** @brief Send the core dump as an ELF download. ESP_ERR_NOT_FOUND when there is none. */
-esp_err_t crash_dump_send(httpd_req_t *req);
+#define CRASH_DUMP_CHUNK_SIZE 4096
+
+/**
+ * @brief Send the core dump as an ELF download, read through @p chunk, CRASH_DUMP_CHUNK_SIZE bytes the caller owns.
+ *        ESP_ERR_NOT_FOUND when there is none.
+ */
+esp_err_t crash_dump_send(httpd_req_t *req, uint8_t *chunk);
 
 esp_err_t crash_dump_erase(void);
 

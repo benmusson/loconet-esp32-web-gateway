@@ -86,6 +86,16 @@ bool web_server_read_codec(httpd_req_t *req, size_t max_size, const ApiCodecType
 /** @brief Send an empty 204 reply. */
 esp_err_t web_server_send_no_content(httpd_req_t *req);
 
+/** @brief The bytes of the server task's scratch area, which one request uses at a time. */
+#define WEB_SERVER_SCRATCH_SIZE 11264
+
+/**
+ * @brief @p size bytes of the server task's scratch area, for something a request needs while it is handled: a large
+ *        body, a reply or a buffer. Only the server's task may call it; what it gives lasts until the request ends.
+ *        NULL when the area has no room left.
+ */
+void *web_server_scratch(size_t size);
+
 /** @brief How many messages one broadcast slot holds, and how many slots wait for the server's task at once. */
 #define WEB_SERVER_BROADCAST_SIZE 2048
 #define WEB_SERVER_BROADCAST_SLOTS 4

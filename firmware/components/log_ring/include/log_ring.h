@@ -8,6 +8,7 @@
 #ifndef LOG_RING_H
 #define LOG_RING_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -22,12 +23,15 @@ extern "C" {
  */
 void log_ring_start(void);
 
+/** @brief Take @p size bytes of log output; false to stop. */
+typedef bool (*LogRingEmit)(void *context, const char *text, size_t size);
+
 /**
- * @brief Copy the kept output, starting at a whole line once older output has been dropped.
- * @param out  At least LOG_RING_SIZE bytes.
- * @return The number of bytes copied.
+ * @brief Hand the kept output to @p emit a small piece at a time, starting at a whole line once older output has been
+ *        dropped. Logging goes on meanwhile; output overwritten before it is reached is skipped. Returns false when
+ *        @p emit stopped.
  */
-size_t log_ring_read(char *out);
+bool log_ring_stream(LogRingEmit emit, void *context);
 
 #ifdef __cplusplus
 }

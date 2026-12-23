@@ -47,15 +47,18 @@ function paramLines(route: CRoute, reject: string): string[] {
   ])
 }
 
-/** Bodies that may be longer than this many bytes of JSON are decoded on the heap, off the server task's stack. */
-export const HEAP_BODY_LIMIT = 4096
+/**
+ * Bodies that may be longer than this many bytes of JSON are decoded into the server task's scratch area, off its
+ * stack.
+ */
+export const SCRATCH_BODY_LIMIT = 4096
 
 /**
- * Whether a route's body is decoded into memory from the heap.
+ * Whether a route's body is decoded into the server task's scratch area.
  * @param route The route.
  */
-export const isHeapBody = (route: CRoute) =>
-  route.body !== undefined && route.bodyLimit > HEAP_BODY_LIMIT
+export const isScratchBody = (route: CRoute) =>
+  route.body !== undefined && route.bodyLimit > SCRATCH_BODY_LIMIT
 
 const read = (route: CRoute, prefix: string, out: string) =>
   `web_server_read_codec(req, ${limitName(route)}, &${prefix}_codec, ${out}, &error)`
@@ -72,19 +75,17 @@ function stackBodyLines(
   ]
 }
 
-function heapBodyLines(
+function scratchBodyLines(
   route: CRoute,
   type: string,
   prefix: string,
   replies: Replies
 ) {
   return [
-    `    ${type} *const body = perf_malloc(PERF_TAG_HTTP, sizeof(${type}));`,
+    `    _Static_assert(sizeof(${type}) <= WEB_SERVER_SCRATCH_SIZE, "${type} must fit the scratch area");`,
+    `    ${type} *const body = web_server_scratch(sizeof(${type}));`,
     `    if (!body) ${replies.noMemory}`,
-    `    if (!${read(route, prefix, 'body')}) {`,
-    '        perf_free(body);',
-    `        ${replies.reject}`,
-    '    }',
+    ...cIf('    ', `!${read(route, prefix, 'body')}`, replies.reject),
   ]
 }
 
@@ -92,27 +93,20 @@ function bodyLines(route: CRoute, replies: Replies): string[] {
   if (!route.body) return []
   const type = typeName(route.body.id)
   const prefix = functionPrefix(route.body.id)
-  return isHeapBody(route)
-    ? heapBodyLines(route, type, prefix, replies)
+  return isScratchBody(route)
+    ? scratchBodyLines(route, type, prefix, replies)
     : stackBodyLines(route, type, prefix, replies)
 }
 
 function callLines(route: CRoute, values: string[]): string[] {
-  if (!isHeapBody(route)) {
-    return cList('    ', `return ${route.handler}`, values, ';')
-  }
-  return [
-    ...cList('    ', `const esp_err_t result = ${route.handler}`, values, ';'),
-    '    perf_free(body);',
-    '    return result;',
-  ]
+  return cList('    ', `return ${route.handler}`, values, ';')
 }
 
 function wrapper(route: CRoute, replies: Replies): string[] {
   const values = [
     'req',
     ...route.params.map((param) => `(${param.type})${param.name}`),
-    ...(route.body ? [isHeapBody(route) ? 'body' : '&body'] : []),
+    ...(route.body ? [isScratchBody(route) ? 'body' : '&body'] : []),
   ]
   return [
     `static esp_err_t ${wrapperName(route)}(httpd_req_t *const req) {`,

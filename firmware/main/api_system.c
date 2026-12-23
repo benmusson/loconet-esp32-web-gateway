@@ -12,7 +12,7 @@
 #include "ota_update.h"
 #include "status.h"
 #include "wifi_manager.h"
-#include "perf_counters.h"
+#include "web_server.h"
 
 #define API_RESTART_DELAY_MS 1000
 
@@ -67,8 +67,10 @@ esp_err_t api_set_time_settings(httpd_req_t *const req, const ApiTimeSettings *c
 }
 
 esp_err_t api_install_firmware(httpd_req_t *const req) {
+    uint8_t *const chunk = web_server_scratch(OTA_UPDATE_CHUNK_SIZE);
+    if (!chunk) return api_reply_no_memory(req);
     OtaUpdateWritten written;
-    const OtaUpdateResult result = ota_update_receive(req, &written);
+    const OtaUpdateResult result = ota_update_receive(req, chunk, &written);
     if (result != OTA_UPDATE_OK)
         return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, ota_update_result_message(result));
     device_restart_after(API_RESTART_DELAY_MS);
@@ -81,18 +83,20 @@ esp_err_t api_restart(httpd_req_t *const req) {
     return api_restart_accepted(req);
 }
 
+static bool api_log_send(void *const context, const char *const text, const size_t size) {
+    return httpd_resp_send_chunk(context, text, (ssize_t)size) == ESP_OK;
+}
+
 esp_err_t api_get_log(httpd_req_t *const req) {
-    char *const text = perf_malloc(PERF_TAG_SYSTEM, LOG_RING_SIZE);
-    if (!text) return api_reply_no_memory(req);
-    const size_t size = log_ring_read(text);
     httpd_resp_set_type(req, "text/plain; charset=utf-8");
-    const esp_err_t result = httpd_resp_send(req, text, (ssize_t)size);
-    perf_free(text);
-    return result;
+    if (!log_ring_stream(api_log_send, req)) return ESP_FAIL;
+    return httpd_resp_send_chunk(req, NULL, 0);
 }
 
 esp_err_t api_get_crash_dump(httpd_req_t *const req) {
-    const esp_err_t result = crash_dump_send(req);
+    uint8_t *const chunk = web_server_scratch(CRASH_DUMP_CHUNK_SIZE);
+    if (!chunk) return api_reply_no_memory(req);
+    const esp_err_t result = crash_dump_send(req, chunk);
     if (result == ESP_ERR_NOT_FOUND) return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, "No crash dump is stored");
     return result;
 }

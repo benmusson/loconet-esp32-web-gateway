@@ -12,12 +12,12 @@
 #include "freertos/task.h"
 
 #define LOG_RING_LINE_SIZE 256
+#define LOG_RING_CHUNK_SIZE 256
 #define LOG_RING_ESCAPE 0x1B
 
 typedef struct LogRing {
     char text[LOG_RING_SIZE];
-    size_t head;
-    bool wrapped;
+    uint64_t total;
     vprintf_like_t forward;
     SemaphoreHandle_t line_lock;
     char line[LOG_RING_LINE_SIZE];
@@ -28,13 +28,7 @@ static portMUX_TYPE log_ring_lock = portMUX_INITIALIZER_UNLOCKED;
 
 static void log_ring_append(const char *const text, const size_t size) {
     taskENTER_CRITICAL(&log_ring_lock);
-    for (size_t i = 0; i < size; i++) {
-        log_ring.text[log_ring.head++] = text[i];
-        if (log_ring.head == LOG_RING_SIZE) {
-            log_ring.head = 0;
-            log_ring.wrapped = true;
-        }
-    }
+    for (size_t i = 0; i < size; i++) log_ring.text[log_ring.total++ % LOG_RING_SIZE] = text[i];
     taskEXIT_CRITICAL(&log_ring_lock);
 }
 
@@ -77,25 +71,49 @@ void log_ring_start(void) {
     log_ring.forward = esp_log_set_vprintf(log_ring_vprintf);
 }
 
-static size_t log_ring_first_line(const char *const text, const size_t size) {
-    const char *const newline = memchr(text, '\n', size);
-    return newline ? (size_t)(newline - text) + 1 : 0;
+typedef struct LogRingChunk {
+    char text[LOG_RING_CHUNK_SIZE];
+    size_t size;
+} LogRingChunk;
+
+static uint64_t log_ring_total(void) {
+    taskENTER_CRITICAL(&log_ring_lock);
+    const uint64_t total = log_ring.total;
+    taskEXIT_CRITICAL(&log_ring_lock);
+    return total;
 }
 
-size_t log_ring_read(char *const out) {
+static uint64_t log_ring_oldest(const uint64_t total) {
+    return total > LOG_RING_SIZE ? total - LOG_RING_SIZE : 0;
+}
+
+static uint64_t log_ring_copy(uint64_t at, const uint64_t end, LogRingChunk *const out) {
     taskENTER_CRITICAL(&log_ring_lock);
-    const bool wrapped = log_ring.wrapped;
-    const size_t head = log_ring.head;
-    const size_t older = LOG_RING_SIZE - head;
-    if (wrapped) {
-        memcpy(out, log_ring.text + head, older);
-        memcpy(out + older, log_ring.text, head);
-    } else {
-        memcpy(out, log_ring.text, head);
-    }
+    const uint64_t oldest = log_ring_oldest(log_ring.total);
+    if (at < oldest) at = oldest;
+    const uint64_t left = end > at ? end - at : 0;
+    out->size = left < sizeof(out->text) ? (size_t)left : sizeof(out->text);
+    for (size_t i = 0; i < out->size; i++) out->text[i] = log_ring.text[(at + i) % LOG_RING_SIZE];
     taskEXIT_CRITICAL(&log_ring_lock);
-    const size_t size = wrapped ? LOG_RING_SIZE : head;
-    const size_t start = wrapped ? log_ring_first_line(out, size) : 0;
-    memmove(out, out + start, size - start);
-    return size - start;
+    return at;
+}
+
+static size_t log_ring_line_start(const LogRingChunk *const chunk) {
+    const char *const newline = memchr(chunk->text, '\n', chunk->size);
+    return newline ? (size_t)(newline - chunk->text) + 1 : chunk->size;
+}
+
+bool log_ring_stream(const LogRingEmit emit, void *const context) {
+    const uint64_t end = log_ring_total();
+    uint64_t at = log_ring_oldest(end);
+    bool aligned = at == 0;
+    LogRingChunk chunk;
+    while (at < end) {
+        at = log_ring_copy(at, end, &chunk);
+        const size_t skip = aligned ? 0 : log_ring_line_start(&chunk);
+        aligned = aligned || skip < chunk.size;
+        if (chunk.size > skip && !emit(context, chunk.text + skip, chunk.size - skip)) return false;
+        at += chunk.size;
+    }
+    return true;
 }

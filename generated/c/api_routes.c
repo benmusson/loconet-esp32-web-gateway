@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 51ad7a4b7e5a6c481b26adb71bb6f411161ea13e5d475f580f92c7b73b3535a2 */
+/* Input sha256: d8acb607d1750248b115875ba3c5712d5dd9fb4bc854545c5fe1ddab28b33e04 */
 
 #include "api_routes.h"
 
-#include "perf_counters.h"
 #include "web_server.h"
 
 static const char *const api_error_statuses[] = {
@@ -126,15 +125,13 @@ static esp_err_t api_route_drive_train(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_train_settings(httpd_req_t *const req) {
     ApiError error;
-    ApiTrainConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiTrainConfig));
+    _Static_assert(sizeof(ApiTrainConfig) <= WEB_SERVER_SCRATCH_SIZE, "ApiTrainConfig must fit the scratch area");
+    ApiTrainConfig *const body = web_server_scratch(sizeof(ApiTrainConfig));
     if (!body) return api_reply_error(req, API_ERROR_CODE_INTERNAL, "Out of memory");
     if (!web_server_read_codec(req, API_SET_TRAIN_SETTINGS_BODY_LIMIT, &api_train_config_codec, body, &error)) {
-        perf_free(body);
         return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
-    const esp_err_t result = api_set_train_settings(req, body);
-    perf_free(body);
-    return result;
+    return api_set_train_settings(req, body);
 }
 
 static esp_err_t api_route_switch_lights(httpd_req_t *const req) {
@@ -188,15 +185,13 @@ static esp_err_t api_route_set_lights_settings(httpd_req_t *const req) {
 
 static esp_err_t api_route_set_village(httpd_req_t *const req) {
     ApiError error;
-    ApiVillageConfig *const body = perf_malloc(PERF_TAG_HTTP, sizeof(ApiVillageConfig));
+    _Static_assert(sizeof(ApiVillageConfig) <= WEB_SERVER_SCRATCH_SIZE, "ApiVillageConfig must fit the scratch area");
+    ApiVillageConfig *const body = web_server_scratch(sizeof(ApiVillageConfig));
     if (!body) return api_reply_error(req, API_ERROR_CODE_INTERNAL, "Out of memory");
     if (!web_server_read_codec(req, API_SET_VILLAGE_BODY_LIMIT, &api_village_config_codec, body, &error)) {
-        perf_free(body);
         return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);
     }
-    const esp_err_t result = api_set_village(req, body);
-    perf_free(body);
-    return result;
+    return api_set_village(req, body);
 }
 
 static esp_err_t api_route_set_network(httpd_req_t *const req) {

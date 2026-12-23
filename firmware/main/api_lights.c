@@ -1,14 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdlib.h>
-
 #include "api_reply.h"
 #include "api_routes.h"
 #include "api_settings.h"
 #include "gateway_lights.h"
 #include "lights_discover.h"
 #include "lights_settings.h"
-#include "perf_counters.h"
+#include "web_server.h"
 
 #define API_LIGHTS_NO_HOUSE "No building with lights has that id"
 #define API_LIGHTS_NOT_CONNECTED "The lights board isn't connected"
@@ -47,19 +45,13 @@ static esp_err_t api_lights_house(
     const ApiLightsHouseAction action,
     const ApiLightsHouseReply reply
 ) {
-    ApiLightsStatus *const status = perf_malloc(PERF_TAG_LIGHTS, sizeof(ApiLightsStatus));
-    if (!status) return api_reply_no_memory(req);
-    const LightsHouseResult result = action(building, status);
-    esp_err_t sent;
-    if (result == LIGHTS_HOUSE_MISSING) {
-        sent = api_reply_error(req, API_ERROR_CODE_NOT_FOUND, API_LIGHTS_NO_HOUSE);
-    } else if (result == LIGHTS_HOUSE_NOT_CONNECTED) {
-        sent = api_reply_error(req, API_ERROR_CODE_CONFLICT, API_LIGHTS_NOT_CONNECTED);
-    } else {
-        sent = reply(req, status);
+    ApiLightsStatus status;
+    const LightsHouseResult result = action(building, &status);
+    if (result == LIGHTS_HOUSE_MISSING) return api_reply_error(req, API_ERROR_CODE_NOT_FOUND, API_LIGHTS_NO_HOUSE);
+    if (result == LIGHTS_HOUSE_NOT_CONNECTED) {
+        return api_reply_error(req, API_ERROR_CODE_CONFLICT, API_LIGHTS_NOT_CONNECTED);
     }
-    perf_free(status);
-    return sent;
+    return reply(req, &status);
 }
 
 esp_err_t api_find_building(httpd_req_t *const req, const uint16_t building) {
@@ -76,13 +68,12 @@ static bool api_lights_next_effect(void *const context, ApiLightsEffect *const o
 }
 
 esp_err_t api_list_lights_effects(httpd_req_t *const req) {
-    LightsEffects *const effects = gateway_lights_effects();
+    LightsEffects *const effects = web_server_scratch(sizeof(LightsEffects));
     if (!effects) return api_reply_no_memory(req);
+    gateway_lights_effects(effects);
     ApiLightsEffectWalk walk = {.effects = effects, .cursor = {.offset = 0, .id = 0}};
     const ApiLightsEffectList list = {.context = &walk, .next = api_lights_next_effect};
-    const esp_err_t result = api_list_lights_effects_ok(req, &list);
-    perf_free(effects);
-    return result;
+    return api_list_lights_effects_ok(req, &list);
 }
 
 typedef struct ApiLightsFound {
@@ -99,13 +90,12 @@ static bool api_lights_next_controller(void *const context, ApiLightsController 
 }
 
 esp_err_t api_discover_lights(httpd_req_t *const req) {
-    ApiLightsFound *const found = perf_calloc(PERF_TAG_LIGHTS, 1, sizeof(ApiLightsFound));
+    ApiLightsFound *const found = web_server_scratch(sizeof(ApiLightsFound));
     if (!found) return api_reply_no_memory(req);
     found->count = lights_discover(found->controllers, LIGHTS_DISCOVER_LIMIT);
+    found->next = 0;
     const ApiLightsControllerList list = {.context = found, .next = api_lights_next_controller};
-    const esp_err_t result = api_discover_lights_ok(req, &list);
-    perf_free(found);
-    return result;
+    return api_discover_lights_ok(req, &list);
 }
 
 static esp_err_t api_lights_settings_got(httpd_req_t *const req, const void *const reply) {

@@ -149,7 +149,6 @@ function source(routes: CRoute[], errors: CErrors, start: string[]): string {
     '',
     '#include "api_routes.h"',
     '',
-    '#include "perf_counters.h"',
     '#include "web_server.h"',
     '',
     ...cErrors(errors),
