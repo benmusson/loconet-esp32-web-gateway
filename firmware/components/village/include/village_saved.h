@@ -15,11 +15,8 @@
  */
 #define VILLAGE_SAVED_VERSION 5
 
-/** @brief How the layout is saved: packed by village_pack(). */
+/** @brief How the layout is saved: packed by village_pack(), and checked by village_config_problem(). */
 extern const ApiCodecSaved village_saved;
-
-/** @brief Whether a read layout can be used; @p error says why not. */
-bool village_saved_check(const VillageConfig *config, ApiError *error);
 
 /**
  * @brief The most room one saved layout may take. The village's NVS partition holds 15 pages of 126 entries of 32 bytes
@@ -27,12 +24,5 @@ bool village_saved_check(const VillageConfig *config, ApiError *error);
  *        headers must fit at once.
  */
 #define VILLAGE_SAVED_MOST 24576
-
-/** @brief Read a layout saved as one text, its version in the text; 1 when it has none. */
-bool village_saved_parse(const char *text, VillageConfig *out, ApiError *error);
-
-/** @brief The layout as one JSON text, each item of its lists packed, with its version last. The caller frees it;
- * NULL when out of memory. */
-char *village_saved_print(const VillageConfig *config);
 
 #endif

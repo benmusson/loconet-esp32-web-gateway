@@ -80,7 +80,7 @@ static void fuzz_store_round_trip(const JsonStore *const store, const void *cons
 void fuzz_store(const uint8_t *const data, const size_t size) {
     FuzzBytes bytes = {.data = data, .size = size, .at = 0};
     const FuzzForm *const form = fuzz_form(fuzz_byte(&bytes));
-    const JsonStore store = {.partition = "nvs", .name = form->name, .saved = form->saved, .check = form->check};
+    const JsonStore store = {.partition = "nvs", .name = form->name, .saved = form->saved};
     const uint8_t flags = fuzz_byte(&bytes);
     fake_nvs_clear();
     uint8_t set = 'a';

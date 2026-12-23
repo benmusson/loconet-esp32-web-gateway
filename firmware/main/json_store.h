@@ -9,12 +9,11 @@
 #include "esp_err.h"
 #include "nvs.h"
 
-/** @brief Settings kept in NVS in their saved JSON form: where, in which form, and whether what is read can be used. */
+/** @brief Settings kept in NVS in their saved JSON form: where, and in which form, which also says what can be used. */
 typedef struct JsonStore {
     const char *partition;
     const char *name;
     const ApiCodecSaved *saved;
-    bool (*check)(const void *value, ApiError *error);
 } JsonStore;
 
 /**

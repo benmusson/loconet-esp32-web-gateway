@@ -35,16 +35,11 @@ esp_err_t village_store_start(void) {
     return result;
 }
 
-static bool village_store_check(const void *const value, ApiError *const error) {
-    return village_saved_check(value, error);
-}
-
 bool village_store_load(VillageConfig *const out) {
     const JsonStore store = {
         .partition = village_store_partition,
         .name = VILLAGE_STORE_NAMESPACE,
         .saved = &village_saved,
-        .check = village_store_check,
     };
     const bool loaded = json_store_load(&store, out);
     if (!loaded) village_default_config(out);
@@ -56,7 +51,6 @@ esp_err_t village_store_save(const VillageConfig *const config) {
         .partition = village_store_partition,
         .name = VILLAGE_STORE_NAMESPACE,
         .saved = &village_saved,
-        .check = village_store_check,
     };
     return json_store_save(&store, config);
 }

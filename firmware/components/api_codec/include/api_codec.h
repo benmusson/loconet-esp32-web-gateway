@@ -282,7 +282,12 @@ typedef struct ApiCodecSaved {
     const ApiCodecType *type;
     int version;
     ApiCodecPack pack;
+    /** @brief What stops read settings being used, beyond the schema's rules, or NULL; may be NULL itself. */
+    const char *(*problem)(const void *value);
 } ApiCodecSaved;
+
+/** @brief Whether @p value, settings of @p saved's form, can be used; @p error says why not. */
+bool api_codec_saved_check(const ApiCodecSaved *saved, const void *value, ApiError *error);
 
 /**
  * @brief Read settings saved by this or an older version from @p reader, a missing value taking its default.

@@ -38,7 +38,7 @@ void fuzz_saved(const uint8_t *const data, const size_t size) {
     text[size - 2] = '\0';
     void *const whole = fuzz_blank(form->saved);
     ApiError error = {.message = ""};
-    if (api_codec_parse_saved(form->saved, text, whole, &error) && form->check(whole, &error)) {
+    if (api_codec_parse_saved(form->saved, text, whole, &error)) {
         fuzz_saved_round_trip(form, whole);
     }
     FUZZ_REQUIRE(memchr(error.message, '\0', sizeof(error.message)) != NULL);
@@ -47,7 +47,7 @@ void fuzz_saved(const uint8_t *const data, const size_t size) {
     FuzzChunks chunks;
     fuzz_chunks_reader(&reader, &chunks, text, size - 2, (FuzzSplit)(data[1] / 8 % FUZZ_SPLIT_COUNT));
     error = (ApiError){.message = ""};
-    if (api_codec_read_saved(form->saved, &reader, version, chunked, &error)) form->check(chunked, &error);
+    api_codec_read_saved(form->saved, &reader, version, chunked, &error);
     FUZZ_REQUIRE(memchr(error.message, '\0', sizeof(error.message)) != NULL);
     free(chunked);
     free(whole);

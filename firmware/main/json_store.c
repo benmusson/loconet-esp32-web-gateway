@@ -124,7 +124,7 @@ bool json_store_load(const JsonStore *const store, void *const out) {
     ApiError error = {.message = ""};
     bool read = false;
     if (nvs_open_from_partition(store->partition, store->name, NVS_READONLY, &handle) == ESP_OK) {
-        read = json_store_read(store, handle, out, &error) && store->check(out, &error);
+        read = json_store_read(store, handle, out, &error);
         nvs_close(handle);
     }
     if (!read && error.message[0] != '\0') {

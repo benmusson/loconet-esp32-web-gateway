@@ -7,6 +7,13 @@
 
 #define API_CODEC_VERSION_SIZE 24
 
+bool api_codec_saved_check(const ApiCodecSaved *const saved, const void *const value, ApiError *const error) {
+    const char *const problem = saved->problem ? saved->problem(value) : NULL;
+    if (!problem) return true;
+    snprintf(error->message, sizeof(error->message), "%s", problem);
+    return false;
+}
+
 bool api_codec_read_saved(
     const ApiCodecSaved *const saved,
     ApiCodecReader *const reader,
@@ -18,7 +25,9 @@ bool api_codec_read_saved(
         snprintf(error->message, sizeof(error->message), "version %d is unknown to this firmware", version);
         return false;
     }
-    if (api_codec_read(saved->type, reader, out, API_CODEC_LENIENT, error, saved->pack)) return true;
+    if (api_codec_read(saved->type, reader, out, API_CODEC_LENIENT, error, saved->pack)) {
+        return api_codec_saved_check(saved, out, error);
+    }
     if (reader->broken) snprintf(error->message, sizeof(error->message), "not JSON");
     return false;
 }

@@ -15,10 +15,10 @@ static void saved_settings_come_back_the_same(void) {
     config.has_location = true;
     config.location = (ApiLightsLocation){.name = "Rochester", .latitude = 4316, .longitude = -7761};
     config.moments.house_party.enabled = true;
-    char *const text = lights_saved_print(&config);
+    char *const text = api_codec_print_saved(&lights_saved, &config);
     TEST_ASSERT(strstr(text, "\"version\":2") != NULL);
     ApiLightsConfig read;
-    TEST_ASSERT(lights_saved_parse(text, &read, &error));
+    TEST_ASSERT(api_codec_parse_saved(&lights_saved, text, &read, &error));
     free(text);
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "wled-village.local:8080") == 0);
     TEST_ASSERT(read.has_location && read.location.latitude == 4316 && read.location.longitude == -7761);
@@ -27,25 +27,30 @@ static void saved_settings_come_back_the_same(void) {
 
 static void missing_values_take_the_defaults(void) {
     ApiLightsConfig read;
-    TEST_ASSERT(lights_saved_parse("{\"version\":1}", &read, &error));
+    TEST_ASSERT(api_codec_parse_saved(&lights_saved, "{\"version\":1}", &read, &error));
     TEST_ASSERT(!read.wled.enabled && read.wled.address[0] == '\0');
     TEST_ASSERT(!read.has_location && read.moments.dusk.enabled && read.moments.dusk.gap_s == 30);
     TEST_ASSERT(strcmp(read.moments.lights_out.time, "23:00") == 0 && !read.moments.house_party.enabled);
-    TEST_ASSERT(lights_saved_parse("{\"wled\":{\"enabled\":true,\"address\":\"10.0.0.5\"}}", &read, &error));
+    TEST_ASSERT(
+        api_codec_parse_saved(&lights_saved, "{\"wled\":{\"enabled\":true,\"address\":\"10.0.0.5\"}}", &read, &error)
+    );
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "10.0.0.5") == 0);
 }
 
 static void unknown_or_broken_settings_are_refused(void) {
     ApiLightsConfig read;
-    TEST_ASSERT(!lights_saved_parse("{\"version\":3}", &read, &error));
+    TEST_ASSERT(!api_codec_parse_saved(&lights_saved, "{\"version\":3}", &read, &error));
     TEST_ASSERT(strstr(error.message, "version 3") != NULL);
-    TEST_ASSERT(!lights_saved_parse("[1]", &read, &error) && !lights_saved_parse("{", &read, &error));
-    TEST_ASSERT(!lights_saved_parse("{\"wled\":{\"enabled\":true,\"address\":\"\"}}", &read, &error));
+    TEST_ASSERT(
+        !api_codec_parse_saved(&lights_saved, "[1]", &read, &error)
+        && !api_codec_parse_saved(&lights_saved, "{", &read, &error)
+    );
+    TEST_ASSERT(!api_codec_parse_saved(&lights_saved, "{\"wled\":{\"enabled\":true,\"address\":\"\"}}", &read, &error));
 }
 
 static void the_boards_settings_still_load(void) {
     ApiLightsConfig read;
-    TEST_ASSERT(lights_saved_parse(board_lights_settings, &read, &error));
+    TEST_ASSERT(api_codec_parse_saved(&lights_saved, board_lights_settings, &read, &error));
     TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "wled-sim.local:5501") == 0);
     TEST_ASSERT(read.has_location && read.location.latitude == 3948 && read.location.longitude == -8446);
     TEST_ASSERT(read.moments.lights_out.enabled && read.moments.lights_out.gap_s == 45);

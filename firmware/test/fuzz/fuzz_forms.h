@@ -8,11 +8,10 @@
 
 #include "api_codec.h"
 
-/** @brief A saved settings form and the check its store makes before using what it read. */
+/** @brief A saved settings form, with the check its store makes before using what it read, and the store's name. */
 typedef struct FuzzForm {
     const char *name;
     const ApiCodecSaved *saved;
-    bool (*check)(const void *value, ApiError *error);
 } FuzzForm;
 
 /** @brief The train, lights or village form, picked by @p choice. */

@@ -5,15 +5,10 @@
 #include "json_store.h"
 #include "train_saved.h"
 
-static bool train_store_check(const void *const value, ApiError *const error) {
-    return train_saved_check(value, error);
-}
-
 static const JsonStore train_store = {
     .partition = NVS_DEFAULT_PART_NAME,
     .name = "train",
     .saved = &train_saved,
-    .check = train_store_check,
 };
 
 bool train_store_load(TrainConfig *const out) {
