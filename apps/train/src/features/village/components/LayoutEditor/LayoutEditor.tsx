@@ -1,19 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { TrainZone } from '@loconet-web-gateway/api'
-import {
-  useElementSize,
-  useMediaQuery,
-  useSafeArea,
-} from '@loconet-web-gateway/ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMediaQuery, useSafeArea } from '@loconet-web-gateway/ui'
+import { useEffect, useReducer, useRef } from 'react'
 
-import type { MapPoint } from '../../../../utils/geometry'
 import TrackLayer from '../../../track/components/TrackLayer'
 import useLearnTool from '../../../track/hooks/useLearnTool'
 import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import useTrackPieces from '../../../track/hooks/useTrackPieces'
 import useAddItem from '../../hooks/useAddItem'
 import useEditorCamera from '../../hooks/useEditorCamera'
+import useEditorFrame from '../../hooks/useEditorFrame'
 import useEditorNotice from '../../hooks/useEditorNotice'
 import useLayoutDrag from '../../hooks/useLayoutDrag'
 import useLayoutHistory from '../../hooks/useLayoutHistory'
@@ -22,14 +18,17 @@ import usePickedSheet from '../../hooks/usePickedSheet'
 import useSceneryEditor from '../../hooks/useSceneryEditor'
 import useVillageDraft from '../../hooks/useVillageDraft'
 import useVillageEditor from '../../hooks/useVillageEditor'
-import type { AddSection } from '../../utils/addChoices'
 import { toWorld } from '../../utils/editorCamera'
+import editorReducer, {
+  openEditor,
+  SHEET_SMALL,
+} from '../../utils/editorReducer'
 import layoutHit, { type LayoutPick, samePick } from '../../utils/layoutHit'
 import trackOverlay from '../../utils/trackOverlay'
 import villageEditorBars from '../../utils/villageEditorBars'
 import EditorMap from '../EditorMap'
 import EditorNotice from '../EditorNotice'
-import EditorToolbar, { type EditorTool } from '../EditorToolbar'
+import EditorToolbar from '../EditorToolbar'
 import { MapPanel } from '../MapSheet'
 import ToolSheet from '../ToolSheet'
 import ZoomButtons from '../ZoomButtons'
@@ -43,8 +42,6 @@ export interface LayoutEditorProps {
   onZones: (zones: TrainZone[]) => void
 }
 
-const SMALL = 0
-const MIDDLE = 1
 const SNAP_PX = 24
 const WIDE = '(min-width: 900px)'
 
@@ -64,27 +61,11 @@ export default function LayoutEditor({
   const history = useLayoutHistory(useVillageDraft())
   const wide = useMediaQuery(WIDE)
   const safe = useSafeArea()
-  const [root, setRoot] = useState<HTMLDivElement | null>(null)
-  const [panel, setPanel] = useState<HTMLElement | null>(null)
-  const target = useRef<HTMLDivElement | null>(null)
-  const [measure, size] = useElementSize<HTMLDivElement>()
-  const frame = useCallback(
-    (element: HTMLDivElement | null) => {
-      target.current = element
-      measure(element)
-    },
-    [measure]
-  )
+  const { root, setRoot, panel, setPanel, target, frame, size } =
+    useEditorFrame()
   const opened = typeof open === 'number' ? open : null
-  const [picked, setPicked] = useState<LayoutPick | null>(
-    opened === null ? null : { kind: 'building', id: opened }
-  )
-  const [named, setNamed] = useState<number | null>(null)
-  const [tool, setTool] = useState<EditorTool | null>(null)
-  const [section, setSection] = useState<AddSection>('piece')
-  const [wholeTrack, setWholeTrack] = useState(false)
-  const [detent, setDetent] = useState(opened === null ? SMALL : MIDDLE)
-  const [stroke, setStroke] = useState<MapPoint[] | null>(null)
+  const [state, dispatch] = useReducer(editorReducer, opened, openEditor)
+  const { picked, named, tool, section, wholeTrack, detent, stroke } = state
   const { notice, say } = useEditorNotice()
   const bars = villageEditorBars(safe, size.height)
   const focus = history.value?.buildings.find(({ id }) => id === opened)
@@ -105,15 +86,12 @@ export default function LayoutEditor({
     detents: bars.sheet,
     detent,
     container: root,
-    onDetentChange: setDetent,
+    onDetentChange: (next: number) =>
+      dispatch({ type: 'detent', detent: next }),
   }
-  const pick = (next: LayoutPick | null) => {
-    if (next && !picked) setDetent(SMALL)
-    setPicked(next)
-    setNamed(null)
-    setWholeTrack(false)
-    if (next) setTool(null)
-  }
+  const pick = (next: LayoutPick | null) =>
+    dispatch({ type: 'pick', picked: next })
+  const closeTool = () => dispatch({ type: 'tool', tool: null })
   const add = useAddItem({
     track,
     buildings,
@@ -121,7 +99,7 @@ export default function LayoutEditor({
     reach,
     onPick: pick,
     onBuilding: (id) => {
-      setNamed(id)
+      dispatch({ type: 'named', id })
       onAdded(id)
     },
     say,
@@ -129,7 +107,7 @@ export default function LayoutEditor({
   const middle = () =>
     toWorld(view, {
       x: size.width / 2,
-      y: (size.height - (wide ? 0 : bars.sheet[SMALL])) / 2,
+      y: (size.height - (wide ? 0 : bars.sheet[SHEET_SMALL])) / 2,
     })
   const learn = useLearnTool({
     geometry,
@@ -137,7 +115,7 @@ export default function LayoutEditor({
     sheet: { detents: bars.sheet, container: root },
     onSave: track.learn,
     onZones,
-    onDone: () => setTool(null),
+    onDone: closeTool,
   })
   const picking = tool === 'learn' && learn.picking
 
@@ -167,9 +145,8 @@ export default function LayoutEditor({
       drag.move(hit, from, to, last, geometry)
     },
     onStroke: (points, last) => {
-      if (!last) return setStroke([...points])
-      setStroke(null)
-      setTool(null)
+      if (!last) return dispatch({ type: 'stroke', stroke: [...points] })
+      dispatch({ type: 'drawn' })
       say(
         drag.drawn(points, geometry)
           ? 'Tap a piece to change it.'
@@ -188,7 +165,7 @@ export default function LayoutEditor({
     wholeTrack,
     sheet,
     onPick: pick,
-    onWholeTrack: setWholeTrack,
+    onWholeTrack: (next) => dispatch({ type: 'wholeTrack', wholeTrack: next }),
     say,
   })
   const toolSheet = history.value && (
@@ -199,7 +176,7 @@ export default function LayoutEditor({
       learn={learn.sheet}
       section={section}
       sheet={sheet}
-      onSection={setSection}
+      onSection={(next) => dispatch({ type: 'section', section: next })}
       onAdd={(item) => add(item, middle())}
       onCarry={(item, point, last) =>
         drag.carry(item, point, last, target.current, view, add)
@@ -209,8 +186,8 @@ export default function LayoutEditor({
         pick(null)
         say('Layout applied.')
       }}
-      onJson={() => setTool('json')}
-      onClose={() => setTool(null)}
+      onJson={() => dispatch({ type: 'tool', tool: 'json' })}
+      onClose={closeTool}
     />
   )
   const shownSheet = pickedSheet ?? toolSheet
@@ -224,8 +201,7 @@ export default function LayoutEditor({
         canRedo={history.canRedo}
         showFit={!wide}
         onTool={(next) => {
-          setTool(next)
-          setPicked(null)
+          dispatch({ type: 'toolbar', tool: next })
           if (next === 'draw') say('Draw the loop all the way round.')
         }}
         onUndo={history.undo}
