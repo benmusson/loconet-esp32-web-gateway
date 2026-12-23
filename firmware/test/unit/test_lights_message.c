@@ -18,6 +18,7 @@ static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .seg
 
 static Lights lights;
 static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static ApiCodecWriter writer;
 
 static void connect(const uint8_t count) {
     LightsConfig config = {.settings = {.wled = {.enabled = true, .address = "wled.local"}}, .houses_count = count};
@@ -28,12 +29,12 @@ static void connect(const uint8_t count) {
     lights_init(&lights, &config, 1);
     lights_effects_parse(wled_effects_0_14, &lights.effects);
     lights_connected(&lights, &board);
-    while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
+    while (lights_next_message(&lights, 0, &writer, message, sizeof(message)) > 0) continue;
 }
 
 static bool sends(const uint8_t id, const uint8_t pending, const char *const expected) {
     lights.pending[id] = pending;
-    const size_t length = lights_next_message(&lights, 0, message, sizeof(message));
+    const size_t length = lights_next_message(&lights, 0, &writer, message, sizeof(message));
     return length == strlen(expected) && strcmp(message, expected) == 0;
 }
 
@@ -68,7 +69,7 @@ static void a_full_item_sets_bounds_switch_and_look(void) {
 static void finding_flashes_white(void) {
     connect(2);
     TEST_ASSERT(lights_find(&lights, 1, 0) == LIGHTS_HOUSE_STARTED);
-    const size_t length = lights_next_message(&lights, 0, message, sizeof(message));
+    const size_t length = lights_next_message(&lights, 0, &writer, message, sizeof(message));
     const char *const expected = MESSAGE_START
         "{\"id\":0,\"on\":true,\"bri\":255,\"col\":[[255,255,255,255]],\"fx\":1,\"sx\":255,\"ix\":128}" MESSAGE_END;
     TEST_ASSERT(length == strlen(expected) && strcmp(message, expected) == 0);
@@ -109,11 +110,11 @@ static void a_full_message_spills_into_the_next(void) {
     uint8_t next = 0;
     const size_t first_length = expected_from(0, expected, &next);
     TEST_ASSERT(next > 0 && next < LIGHTS_HOUSE_LIMIT);
-    TEST_ASSERT(lights_next_message(&lights, 0, message, sizeof(message)) == first_length);
+    TEST_ASSERT(lights_next_message(&lights, 0, &writer, message, sizeof(message)) == first_length);
     TEST_ASSERT(strcmp(message, expected) == 0);
     const uint8_t spilled = next;
     const size_t second_length = expected_from(spilled, expected, &next);
-    TEST_ASSERT(lights_next_message(&lights, 0, message, sizeof(message)) == second_length);
+    TEST_ASSERT(lights_next_message(&lights, 0, &writer, message, sizeof(message)) == second_length);
     TEST_ASSERT(strcmp(message, expected) == 0);
 }
 
@@ -144,7 +145,7 @@ static void a_refused_item_leaves_the_message_and_its_flags(void) {
     const size_t first_length = setup_item(0, first);
     const char start[] = MESSAGE_START;
     const size_t fits_one = strlen(start) + first_length + strlen(MESSAGE_END);
-    const size_t length = lights_next_message(&lights, 0, message, fits_one + 1);
+    const size_t length = lights_next_message(&lights, 0, &writer, message, fits_one + 1);
     char expected[LIGHTS_MESSAGE_LIMIT + 1];
     snprintf(expected, sizeof(expected), "%s%s%s", start, first, MESSAGE_END);
     TEST_ASSERT(length == fits_one && strcmp(message, expected) == 0);
