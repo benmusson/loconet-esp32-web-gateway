@@ -54,7 +54,7 @@ idf_component_register(
         lights
         village
         gateway_state
-        gateway_api
+        api_map
         web_server
         wifi_manager
         ota_update

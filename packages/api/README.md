@@ -16,7 +16,7 @@ OpenAPI document, the firmware's C types, codecs and routes, and the operations 
    and checked; a request that breaks a rule gets a 400 that names the field and the rule, such as
    `speed: must be at most 126`.
 4. Where the gateway keeps its own structs, such as layout state in loconet-c's types, convert them in
-   `firmware/components/gateway_api/api_map_*.c` so the compiler checks every field. Data that exists for the
+   `firmware/components/api_map/api_map_*.c` so the compiler checks every field. Data that exists for the
    API uses the generated type itself: `TrainConfig` is `ApiTrainConfig` and `Status` is `ApiStatus`, so a new
    setting or status field needs C only where it is used.
 5. Commit the changes in `generated/` with the source.
