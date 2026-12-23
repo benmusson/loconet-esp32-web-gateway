@@ -11,9 +11,6 @@ void performance_read_heap(ApiPerformance *out);
 /** @brief The gateway's own heap by holder. */
 void performance_read_holders(ApiPerformance *out);
 
-/** @brief Every task with its core, stack and run time. */
-void performance_read_tasks(ApiPerformance *out);
-
 /** @brief The timed work, its longest runs read and started again. */
 void performance_read_timings(ApiPerformance *out);
 

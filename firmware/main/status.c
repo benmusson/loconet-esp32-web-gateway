@@ -14,7 +14,7 @@
 #include "layout.h"
 #include "network_time.h"
 #include "ota_update.h"
-#include "status_tasks.h"
+#include "task_report.h"
 #include "wifi_manager.h"
 
 static ApiStatusSystemOtaState status_ota_state(const char *const name) {
@@ -55,7 +55,7 @@ static void status_read_system(ApiStatusSystem *const out) {
         .crash_dump = crash_dump_present(),
     };
     strlcpy(out->partition, ota_update_partition(), sizeof(out->partition));
-    status_read_tasks(out);
+    task_report_status(out);
     status_read_clock(&out->has_time, out->time, &out->clock);
 }
 

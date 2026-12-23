@@ -7,6 +7,7 @@
 #include "esp_timer.h"
 #include "web_server.h"
 #include "performance.h"
+#include "task_report.h"
 
 esp_err_t api_get_performance(httpd_req_t *const req) {
     ApiPerformance *const performance = web_server_scratch(sizeof(ApiPerformance));
@@ -15,7 +16,7 @@ esp_err_t api_get_performance(httpd_req_t *const req) {
     performance->uptime_us = esp_timer_get_time();
     performance_read_heap(performance);
     performance_read_holders(performance);
-    performance_read_tasks(performance);
+    task_report_performance(performance);
     performance_read_timings(performance);
     performance_read_flash(performance);
     return api_get_performance_ok(req, performance);
