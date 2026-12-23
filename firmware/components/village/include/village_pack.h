@@ -13,4 +13,15 @@
  */
 const ApiCodecOrder *village_pack(const ApiCodecType *type);
 
+/** @brief A part of the layout that is packed, and the order of its values. */
+typedef struct VillagePackType {
+    const ApiCodecType *type;
+    ApiCodecOrder order;
+} VillagePackType;
+
+/** @brief Every packed part, for checking that each name in an order is one of its type's fields. */
+extern const VillagePackType village_pack_types[];
+
+extern const size_t village_pack_type_count;
+
 #endif
