@@ -20,6 +20,9 @@ export const clockStart =
 /** The cloud cover the stand-in weather reports, from `CLOUD_COVER` or 70. */
 export const cloudCover = Number(process.env.CLOUD_COVER ?? 70)
 
+/** Whether the simulator was started with a flag, such as `fresh` for `--fresh`. */
+export type Flags = (name: string) => boolean
+
 /**
  * Whether the simulator was started with a flag such as `--fresh`.
  * @param name The flag without its dashes.

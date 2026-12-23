@@ -6,7 +6,7 @@ import {
   localIsoTime,
   localMinute,
   localWeekMinute,
-} from '../../src/train/timeZone.ts'
+} from '../../src/time/timeZone.ts'
 
 const at = (iso: string) => new Date(iso)
 const minute = (hours: number, minutes = 0) => hours * 60 + minutes

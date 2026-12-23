@@ -3,8 +3,8 @@
 import { counters, packets } from './bus.ts'
 import { now } from './clock.ts'
 import { THROTTLE_ID } from './throttleId.ts'
+import { localIsoTime } from './time/timeZone.ts'
 import { trainWorld } from './train/index.ts'
-import { localIsoTime } from './train/timeZone.ts'
 import { wallClock } from './wallClock.ts'
 import { clientCount } from './webSocket.ts'
 

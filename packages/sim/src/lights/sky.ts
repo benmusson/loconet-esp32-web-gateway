@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { localIsoTime, localMinute } from '../train/timeZone.ts'
+import { localIsoTime, localMinute } from '../time/timeZone.ts'
 import type { LightsSetup, MomentsClock } from './core/index.ts'
 import { sunDay, sunset } from './core/index.ts'
 

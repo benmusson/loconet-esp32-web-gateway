@@ -8,7 +8,7 @@ import type {
   VillageConfig,
 } from '@loconet-web-gateway/api'
 
-import type { Flags } from '../train/settings.ts'
+import type { Flags } from '../options.ts'
 import { readBoard } from './board.ts'
 import {
   composeLights,

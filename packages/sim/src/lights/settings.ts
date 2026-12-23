@@ -3,7 +3,7 @@
 import { LightsConfig } from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
 
-import type { Flags } from '../train/settings.ts'
+import type { Flags } from '../options.ts'
 
 const STAND_IN_TOWN = { name: 'New York', latitude: 4071, longitude: -7401 }
 

@@ -8,7 +8,8 @@ import type {
   TrainSettings,
   TrainStatus,
 } from '@loconet-web-gateway/api'
-
+import type { Flags } from '../options.ts'
+import { localWeekMinute } from '../time/timeZone.ts'
 import {
   configure,
   createLearn,
@@ -33,8 +34,7 @@ import {
 import { acquireLink, type Link, linkView, updateLink } from './link.ts'
 import { trainSlot, trainThrottle } from './loco.ts'
 import { advancePhysics, createPhysics, sectionAddress } from './physics.ts'
-import { createSettings, type Flags } from './settings.ts'
-import { localWeekMinute } from './timeZone.ts'
+import { createSettings } from './settings.ts'
 
 const MS_PER_SECTION = 7000
 const FAST_MS_PER_SECTION = 2000
