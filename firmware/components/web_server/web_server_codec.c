@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "web_server.h"
+#include "web_server_sessions.h"
 #include "perf_counters.h"
 
 typedef struct WebServerBody {
@@ -68,11 +69,7 @@ esp_err_t web_server_send_with(
 ) {
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, "application/json");
-    const ApiCodecStreamed sent = api_codec_stream(write, value, web_server_send_chunk, req, PERF_TAG_HTTP, NULL);
-    if (sent == API_CODEC_STREAM_NO_MEMORY) {
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
-    }
-    if (sent != API_CODEC_STREAMED) return ESP_FAIL;
+    if (!api_codec_stream(web_server_writer(), write, value, web_server_send_chunk, req)) return ESP_FAIL;
     return httpd_resp_send_chunk(req, NULL, 0);
 }
 

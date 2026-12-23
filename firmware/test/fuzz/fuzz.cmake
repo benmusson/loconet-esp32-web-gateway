@@ -11,9 +11,10 @@ add_library(fuzz_harness STATIC
     fuzz/fuzz_find.c
     fuzz/fuzz_large.c
     fuzz/fakes/fake_nvs.c
+    unit/codec_print.c
     ${GATEWAY_MAIN}/json_store.c
 )
-target_include_directories(fuzz_harness PUBLIC fuzz fuzz/fakes ${GATEWAY_MAIN})
+target_include_directories(fuzz_harness PUBLIC fuzz fuzz/fakes unit ${GATEWAY_MAIN})
 target_link_libraries(fuzz_harness PUBLIC api_codec api_types train lights village perf)
 gateway_host_target(fuzz_harness)
 

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "test.h"
 #include "village_board_v5.h"
 #include "village_saved.h"

@@ -18,7 +18,8 @@ typedef struct JsonStore {
 
 /**
  * @brief Load saved settings into @p out a 2 KB blob at a time, or as the one string or blob older firmware saved them
- *        in. Returns whether they were saved and can be used; @p out is then incomplete and wants its defaults.
+ *        in. Returns whether they were saved and can be used; @p out is then incomplete and wants its defaults. Loads
+ *        and saves share one static work area: loads run while the gateway boots, saves only on the web server's task.
  */
 bool json_store_load(const JsonStore *store, void *out);
 

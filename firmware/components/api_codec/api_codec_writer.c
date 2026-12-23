@@ -132,16 +132,3 @@ void api_codec_object_bool(ApiCodecObject *const object, const char *const name,
 void api_codec_object_end(ApiCodecObject *const object) {
     api_codec_write_raw(object->writer, "}", 1);
 }
-
-char *api_codec_print(const ApiCodecWrite write, const void *const value) {
-    size_t length = 0;
-    if (!api_codec_measure(write, value, PERF_TAG_SYSTEM, &length)) return NULL;
-    char *const text = malloc(length + 1);
-    if (!text) return NULL;
-    if (!api_codec_fill(write, value, PERF_TAG_SYSTEM, text, length)) {
-        free(text);
-        return NULL;
-    }
-    text[length] = '\0';
-    return text;
-}

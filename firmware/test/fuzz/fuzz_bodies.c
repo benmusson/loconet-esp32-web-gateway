@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "array_count.h"
 #include "api_types.h"
 #include "fuzz.h"

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "fuzz.h"
 #include "fuzz_forms.h"
 #include "json_store.h"

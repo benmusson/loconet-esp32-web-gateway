@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "api_types.h"
 #include "fuzz_forms.h"
 

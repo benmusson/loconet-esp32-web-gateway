@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "fuzz.h"
 #include "fuzz_chunks.h"
 #include "fuzz_json.h"

@@ -15,25 +15,15 @@ bool api_codec_write_typed(const void *const typed, ApiCodecWriter *const writer
     return api_codec_write(pair->type, pair->value, writer, NULL);
 }
 
-ApiCodecStreamed api_codec_stream(
+bool api_codec_stream(
+    ApiCodecWriter *const writer,
     const ApiCodecWrite write,
     const void *const value,
     const ApiCodecFlush flush,
-    void *const context,
-    const PerfTag tag,
-    size_t *const total
+    void *const context
 ) {
-    ApiCodecWriter *const writer = perf_malloc(tag, sizeof(ApiCodecWriter));
-    if (!writer) return API_CODEC_STREAM_NO_MEMORY;
     api_codec_writer_init(writer, flush, context);
-    const bool written = write(value, writer) && api_codec_writer_end(writer);
-    if (total) *total = writer->total;
-    perf_free(writer);
-    return written ? API_CODEC_STREAMED : API_CODEC_STREAM_FAILED;
-}
-
-bool api_codec_measure(const ApiCodecWrite write, const void *const value, const PerfTag tag, size_t *const length) {
-    return api_codec_stream(write, value, NULL, NULL, tag, length) == API_CODEC_STREAMED;
+    return write(value, writer) && api_codec_writer_end(writer);
 }
 
 static bool api_codec_into(void *const context, const char *const part, const size_t length) {
@@ -45,13 +35,15 @@ static bool api_codec_into(void *const context, const char *const part, const si
 }
 
 bool api_codec_fill(
+    ApiCodecWriter *const writer,
     const ApiCodecWrite write,
     const void *const value,
-    const PerfTag tag,
     char *const out,
-    const size_t size
+    const size_t size,
+    size_t *const length
 ) {
     ApiCodecSpan span = {.text = out, .size = size, .length = 0};
-    return api_codec_stream(write, value, api_codec_into, &span, tag, NULL) == API_CODEC_STREAMED
-        && span.length == size;
+    const bool filled = api_codec_stream(writer, write, value, api_codec_into, &span);
+    *length = span.length;
+    return filled;
 }

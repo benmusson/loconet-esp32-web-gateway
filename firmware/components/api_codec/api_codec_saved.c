@@ -64,8 +64,3 @@ bool api_codec_write_saved_value(const void *const value, ApiCodecWriter *const 
     const ApiCodecSavedValue *const pair = value;
     return api_codec_write_saved(pair->saved, pair->value, writer);
 }
-
-char *api_codec_print_saved(const ApiCodecSaved *const saved, const void *const value) {
-    const ApiCodecSavedValue pair = {.saved = saved, .value = value};
-    return api_codec_print(api_codec_write_saved_value, &pair);
-}

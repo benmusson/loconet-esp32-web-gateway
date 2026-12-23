@@ -15,8 +15,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "perf_counters.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -272,9 +270,6 @@ void api_codec_write_value(ApiCodecWriter *writer, const ApiCodecField *field, c
 /** @brief Write the members of @p value as api_codec_write() does, without the braces round them. */
 bool api_codec_write_members(const ApiCodecType *type, const void *value, ApiCodecWriter *writer, ApiCodecPack pack);
 
-/** @brief What @p write writes, as one exactly sized text. The caller frees it; NULL when out of memory. */
-char *api_codec_print(ApiCodecWrite write, const void *value);
-
 /** @brief A struct and its type, to write with api_codec_write_typed() wherever an ApiCodecWrite is wanted. */
 typedef struct ApiCodecTyped {
     const ApiCodecType *type;
@@ -284,31 +279,27 @@ typedef struct ApiCodecTyped {
 /** @brief Write an ApiCodecTyped, as api_codec_write() does. */
 bool api_codec_write_typed(const void *typed, ApiCodecWriter *writer);
 
-/** @brief How writing to a flush went. */
-typedef enum ApiCodecStreamed {
-    API_CODEC_STREAMED = 0,
-    API_CODEC_STREAM_NO_MEMORY,
-    API_CODEC_STREAM_FAILED,
-} ApiCodecStreamed;
-
 /**
- * @brief Write what @p write writes to @p flush a chunk at a time, with a writer on the heap counted against @p tag.
- * @param total Receives how many bytes went, or may be NULL.
+ * @brief Write what @p write writes to @p flush a chunk at a time through @p writer, which the caller owns. Afterwards
+ *        the writer's total says how many bytes went.
  */
-ApiCodecStreamed api_codec_stream(
+bool api_codec_stream(
+    ApiCodecWriter *writer,
     ApiCodecWrite write,
     const void *value,
     ApiCodecFlush flush,
-    void *context,
-    PerfTag tag,
-    size_t *total
+    void *context
 );
 
-/** @brief How many bytes @p write writes, counted without keeping them. False when writing fails or out of memory. */
-bool api_codec_measure(ApiCodecWrite write, const void *value, PerfTag tag, size_t *length);
-
-/** @brief Write what @p write writes into @p out, which holds exactly @p size bytes, as api_codec_measure() counted. */
-bool api_codec_fill(ApiCodecWrite write, const void *value, PerfTag tag, char *out, size_t size);
+/** @brief Write what @p write writes into @p out, at most @p size bytes; false when it doesn't fit. */
+bool api_codec_fill(
+    ApiCodecWriter *writer,
+    ApiCodecWrite write,
+    const void *value,
+    char *out,
+    size_t size,
+    size_t *length
+);
 
 /**
  * @brief Decode the JSON object @p reader gives into @p out, a struct described by @p type, checking every rule.
@@ -362,9 +353,6 @@ typedef struct ApiCodecSavedValue {
 
 /** @brief Write an ApiCodecSavedValue, as api_codec_write_saved() does. */
 bool api_codec_write_saved_value(const void *pair, ApiCodecWriter *writer);
-
-/** @brief Settings in their saved form as one exactly sized text. The caller frees it; NULL when out of memory. */
-char *api_codec_print_saved(const ApiCodecSaved *saved, const void *value);
 
 /**
  * @brief Copy the text of the value at @p path in the JSON @p text, such as "leds.count" or "hourly.cloud_cover.5",

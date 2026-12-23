@@ -78,6 +78,7 @@ add_executable(gateway_tests
     unit/village_worst.c
     unit/village_board_v5.c
     unit/json_codec.c
+    unit/codec_print.c
     unit/board_settings.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)

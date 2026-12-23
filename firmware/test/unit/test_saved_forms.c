@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "array_count.h"
 #include "lights_saved.h"
 #include "test.h"

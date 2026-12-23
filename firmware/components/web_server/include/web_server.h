@@ -86,12 +86,23 @@ bool web_server_read_codec(httpd_req_t *req, size_t max_size, const ApiCodecType
 /** @brief Send an empty 204 reply. */
 esp_err_t web_server_send_no_content(httpd_req_t *req);
 
+/** @brief How many messages one broadcast slot holds, and how many slots wait for the server's task at once. */
+#define WEB_SERVER_BROADCAST_SIZE 2048
+#define WEB_SERVER_BROADCAST_SLOTS 4
+
+/**
+ * @brief How many broadcasts didn't fit: every slot was waiting, the message was larger than a slot, or the server
+ *        couldn't queue it. After one, the server closes every WebSocket session so each client reconnects and
+ *        starts again from a fresh snapshot.
+ */
+uint32_t web_server_broadcast_drops(void);
+
 /** @brief The number of open WebSocket sessions. */
 size_t web_server_websocket_count(httpd_handle_t server);
 
 /**
- * @brief Queue what @p write writes of @p value to every WebSocket session, written once straight into the frame they
- *        share. Returns at once; the server's task sends it.
+ * @brief Queue what @p write writes of @p value to every WebSocket session, written once into a free broadcast slot.
+ *        Returns at once; the server's task sends it.
  */
 void web_server_websocket_broadcast(httpd_handle_t server, ApiCodecWrite write, const void *value);
 

@@ -43,6 +43,12 @@ static PerfTimer web_server_timer(const char *const uri) {
     return PERF_TIMER_HTTP_LAYOUT;
 }
 
+static ApiCodecWriter web_server_task_writer;
+
+ApiCodecWriter *web_server_writer(void) {
+    return &web_server_task_writer;
+}
+
 static esp_err_t web_server_route_handler(httpd_req_t *const req) {
     const int64_t started_us = perf_now_us();
     const WebServerHandler handler = (WebServerHandler)req->user_ctx;
@@ -67,6 +73,7 @@ static esp_err_t web_server_send_without_delay(const httpd_handle_t server, cons
 }
 
 esp_err_t web_server_start(httpd_handle_t *const out, const size_t routes) {
+    web_server_broadcasts_init();
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.lru_purge_enable = true;

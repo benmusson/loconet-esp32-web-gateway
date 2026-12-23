@@ -37,6 +37,25 @@ typedef struct JsonStoreParts {
     char part[JSON_STORE_PART_SIZE];
 } JsonStoreParts;
 
+typedef struct JsonStoreSave {
+    nvs_handle_t handle;
+    uint8_t set;
+    uint8_t index;
+    size_t length;
+    esp_err_t result;
+    char part[JSON_STORE_PART_SIZE];
+} JsonStoreSave;
+
+typedef struct JsonStoreWork {
+    union {
+        JsonStoreParts parts;
+        JsonStoreSave save;
+    } as;
+    ApiCodecWriter writer;
+} JsonStoreWork;
+
+static JsonStoreWork json_store_work;
+
 static void json_store_key(char *const out, const uint8_t set, const uint8_t index) {
     snprintf(out, JSON_STORE_KEY_SIZE, "%c%02u", set, (unsigned)index);
 }
@@ -75,18 +94,12 @@ static bool json_store_read_parts(
     void *const out,
     ApiError *const error
 ) {
-    JsonStoreParts *const parts = perf_malloc(PERF_TAG_STORE, sizeof(JsonStoreParts));
-    if (!parts) return false;
+    JsonStoreParts *const parts = &json_store_work.as.parts;
     *parts = (JsonStoreParts){.handle = handle, .index = 0, .length = 0, .at = 0, .failed = false};
-    if (!json_store_head(handle, &parts->head)) {
-        perf_free(parts);
-        return false;
-    }
+    if (!json_store_head(handle, &parts->head)) return false;
     ApiCodecReader reader;
     api_codec_reader_init(&reader, json_store_read_part, parts);
-    const bool read = api_codec_read_saved(store->saved, &reader, parts->head.version, out, error) && !parts->failed;
-    perf_free(parts);
-    return read;
+    return api_codec_read_saved(store->saved, &reader, parts->head.version, out, error) && !parts->failed;
 }
 
 static char *json_store_read_whole(const nvs_handle_t handle) {
@@ -133,15 +146,6 @@ bool json_store_load(const JsonStore *const store, void *const out) {
     return read;
 }
 
-typedef struct JsonStoreSave {
-    nvs_handle_t handle;
-    uint8_t set;
-    uint8_t index;
-    size_t length;
-    esp_err_t result;
-    char part[JSON_STORE_PART_SIZE];
-} JsonStoreSave;
-
 static void json_store_write_part(JsonStoreSave *const save) {
     if (save->length == 0 || save->result != ESP_OK) return;
     if (save->index >= JSON_STORE_PART_LIMIT) {
@@ -184,12 +188,9 @@ static esp_err_t json_store_write(JsonStoreSave *const save, const JsonStore *co
     const bool had_head = json_store_head(save->handle, &old);
     save->set = had_head && old.set == JSON_STORE_SET_A ? JSON_STORE_SET_B : JSON_STORE_SET_A;
     const ApiCodecSavedValue saved = {.saved = store->saved, .value = value};
-    size_t total = 0;
-    const ApiCodecStreamed streamed =
-        api_codec_stream(api_codec_write_saved_value, &saved, json_store_take, save, PERF_TAG_STORE, &total);
-    if (streamed == API_CODEC_STREAM_NO_MEMORY) return ESP_ERR_NO_MEM;
-    const bool written = streamed == API_CODEC_STREAMED;
-    const uint32_t length = (uint32_t)total;
+    const bool written =
+        api_codec_stream(&json_store_work.writer, api_codec_write_saved_value, &saved, json_store_take, save);
+    const uint32_t length = (uint32_t)json_store_work.writer.total;
     json_store_write_part(save);
     if (save->result == ESP_OK && !written) save->result = ESP_FAIL;
     if (save->result != ESP_OK) return save->result;
@@ -207,8 +208,7 @@ static esp_err_t json_store_write(JsonStoreSave *const save, const JsonStore *co
 }
 
 esp_err_t json_store_save(const JsonStore *const store, const void *const value) {
-    JsonStoreSave *const save = perf_malloc(PERF_TAG_STORE, sizeof(JsonStoreSave));
-    if (!save) return ESP_ERR_NO_MEM;
+    JsonStoreSave *const save = &json_store_work.as.save;
     *save = (JsonStoreSave){.index = 0, .length = 0, .result = ESP_OK};
     esp_err_t result = nvs_open_from_partition(store->partition, store->name, NVS_READWRITE, &save->handle);
     if (result == ESP_OK) {
@@ -216,6 +216,5 @@ esp_err_t json_store_save(const JsonStore *const store, const void *const value)
         nvs_close(save->handle);
     }
     if (result != ESP_OK) ESP_LOGE(TAG, "Saving the %s settings failed: %s", store->name, esp_err_to_name(result));
-    perf_free(save);
     return result;
 }

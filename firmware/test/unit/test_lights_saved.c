@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "codec_print.h"
 #include "lights_saved.h"
 #include "board_settings.h"
 #include "test.h"
