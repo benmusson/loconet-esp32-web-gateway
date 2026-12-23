@@ -32,12 +32,14 @@ void api_map_packet(const LocoNetMessageRaw *const message, const int64_t ts_ms,
     api_map_hex(message->data, message->size, out->bytes, sizeof(out->bytes));
 }
 
+static bool api_map_packet_at(void *const context, void *const out) {
+    ApiMapPacketCursor *const cursor = context;
+    return packets_at(cursor->packets, cursor->next, out);
+}
+
 static bool api_map_next_packet(void *const context, ApiPacket *const out) {
     ApiMapPacketCursor *const cursor = context;
-    api_map_take(cursor->lock);
-    const bool found = packets_at(cursor->packets, cursor->next, &cursor->current);
-    api_map_give(cursor->lock);
-    if (!found) return false;
+    if (!api_map_locked(cursor->lock, api_map_packet_at, cursor, &cursor->current)) return false;
     cursor->next++;
     api_map_packet(&cursor->current.message, cursor->current.ts_ms, out);
     return true;

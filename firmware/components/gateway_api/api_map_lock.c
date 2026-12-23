@@ -11,3 +11,10 @@ void api_map_take(const ApiMapLock *const lock) {
 void api_map_give(const ApiMapLock *const lock) {
     if (lock) lock->give();
 }
+
+bool api_map_locked(const ApiMapLock *const lock, const ApiMapAt at, void *const cursor, void *const out) {
+    api_map_take(lock);
+    const bool found = at(cursor, out);
+    api_map_give(lock);
+    return found;
+}
