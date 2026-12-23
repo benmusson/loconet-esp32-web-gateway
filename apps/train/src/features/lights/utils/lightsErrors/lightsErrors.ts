@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsBoard, LightsConfig } from '@loconet-web-gateway/api'
-import { rules, schemaErrors } from '@loconet-web-gateway/api/rules'
+import { rules } from '@loconet-web-gateway/api/rules'
 
-import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
-import lightsRules, { type LightsErrors } from '../lightsRules'
+import formErrors, { type FormErrors } from '../../../../utils/formErrors'
+import trimStrings from '../../../../utils/trimStrings'
+import lightsRules from '../lightsRules'
 
-function trimmed(config: LightsConfig): LightsConfig {
-  return {
-    ...config,
-    wled: { ...config.wled, address: config.wled.address.trim() },
-  }
+const WORDS = {
+  'wled.address': {
+    pattern: 'Use letters, digits, dots and dashes, and a colon before a port.',
+  },
 }
 
 /**
@@ -21,16 +21,18 @@ function trimmed(config: LightsConfig): LightsConfig {
 export default function lightsErrors(
   config: LightsConfig,
   board: LightsBoard | null
-): LightsErrors {
-  const errors = lightsRules(config, board)
-  for (const error of schemaErrors(rules.LightsConfig, trimmed(config))) {
-    errors[schemaPath(error)] = schemaMessage(error, 'items')
-  }
-  return errors
+): FormErrors {
+  return formErrors({
+    rule: rules.LightsConfig,
+    value: config,
+    extra: lightsRules(config, board),
+    words: WORDS,
+  })
 }
 
 /**
- * The lights settings as they are saved: the address without the spaces round it.
+ * The lights settings as they are saved: their texts without the spaces round them.
  * @param config The lights settings.
  */
-export const lightsToSave = trimmed
+export const lightsToSave = (config: LightsConfig) =>
+  trimStrings(rules.LightsConfig, config)

@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { List, NavigationRow } from '@loconet-web-gateway/ui'
-
 import AddRow from '../../../../components/AddRow'
+import type { FormErrors } from '../../../../utils/formErrors'
 import buildingName from '../../../village/utils/buildingName'
 import villagePath from '../../../village/utils/villagePath'
 import ledSpan from '../../utils/ledSpan'
-import type { LightsErrors } from '../../utils/lightsRules'
 
 export interface HousesGroupProps {
   buildings: VillageBuilding[]
-  errors: LightsErrors
+  errors: FormErrors
   onAssign: () => void
 }
 

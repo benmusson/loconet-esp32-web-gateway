@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainLoco } from '@loconet-web-gateway/api'
 import { List } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
-
 import AddRow from '../../../../components/AddRow'
 import StepperRow from '../../../../components/StepperRow'
 import {
@@ -10,14 +10,14 @@ import {
   FUNCTION_NUMBERS,
   RANGES,
 } from '../../../../utils/configLimits'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
+import type { FormErrors } from '../../../../utils/formErrors'
 import lightsAt from '../../utils/lightsAt'
 import settingsPath from '../../utils/settingsPath'
 import ButtonRow from '../ButtonRow'
 
 export interface TrainGroupProps {
   train: TrainLoco
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (train: TrainLoco) => void
 }
 

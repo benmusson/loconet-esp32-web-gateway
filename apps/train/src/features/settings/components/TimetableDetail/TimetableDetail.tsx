@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainTimetable } from '@loconet-web-gateway/api'
 import { List } from '@loconet-web-gateway/ui'
-
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES, type Range } from '../../../../utils/configLimits'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
+import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface TimetableDetailProps {
   timetable: TrainTimetable
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (timetable: TrainTimetable) => void
 }
 

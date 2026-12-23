@@ -4,6 +4,14 @@ import {
   SchemaErrorType,
 } from '@loconet-web-gateway/api/rules'
 
+/** The words a field uses in place of the usual ones, such as what its list holds. */
+export interface SchemaWords {
+  items?: string
+  fewest?: string
+  empty?: string
+  pattern?: string
+}
+
 interface Limits {
   minimum?: number
   maximum?: number
@@ -11,14 +19,16 @@ interface Limits {
   maxItems?: number
 }
 
+const CHECK = 'Check this setting.'
+
 /**
  * What a value that breaks the API schema needs, in words to show beside its field.
  * @param error The schema's complaint.
- * @param items What a list holds, such as `buildings`, for a list that is too long.
+ * @param words The field's own words: what its list holds, what an empty text or list or one in the wrong form needs.
  */
 export default function schemaMessage(
   error: SchemaError,
-  items: string
+  words: SchemaWords = {}
 ): string {
   const limits: Limits = error.schema
   switch (error.type) {
@@ -28,15 +38,17 @@ export default function schemaMessage(
     case SchemaErrorType.Number:
       return `Enter a whole number from ${limits.minimum} to ${limits.maximum}.`
     case SchemaErrorType.StringMinLength:
-      return 'Enter a name.'
+      return words.empty ?? 'Enter a name.'
+    case SchemaErrorType.StringPattern:
+      return words.pattern ?? CHECK
     case SchemaErrorType.StringMaxLength:
       return `Use ${limits.maxLength} characters or fewer.`
-    case SchemaErrorType.StringPattern:
-      return 'Use letters, digits, dots and dashes, and a colon before a port.'
+    case SchemaErrorType.ArrayMinItems:
+      return words.fewest ?? CHECK
     case SchemaErrorType.ArrayMaxItems:
-      return `Use ${limits.maxItems} ${items} or fewer.`
+      return `Use ${limits.maxItems} ${words.items ?? 'items'} or fewer.`
     default:
-      return 'Check this setting.'
+      return CHECK
   }
 }
 

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainZone } from '@loconet-web-gateway/api'
 import {
   ActionRow,
@@ -6,15 +7,14 @@ import {
   SwitchRow,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-
 import StepperRow from '../../../../components/StepperRow'
 import { RANGES, ZONE_NAME_LENGTH } from '../../../../utils/configLimits'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
+import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface PlaceDetailProps {
   zone: TrainZone
   number: number
-  errors: ConfigErrors
+  errors: FormErrors
   removable: boolean
   onChange: (zone: TrainZone) => void
   onRemove: () => void

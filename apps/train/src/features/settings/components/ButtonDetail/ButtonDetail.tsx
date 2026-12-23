@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainFunction } from '@loconet-web-gateway/api'
 import {
   ActionRow,
@@ -6,15 +7,14 @@ import {
   SwitchRow,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-
 import StepperRow from '../../../../components/StepperRow'
 import { BUTTON_LABEL_LENGTH, RANGES } from '../../../../utils/configLimits'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
+import type { FormErrors } from '../../../../utils/formErrors'
 
 export interface ButtonDetailProps {
   button: TrainFunction
   index: number
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (button: TrainFunction) => void
   onLightsChange: (lights: boolean) => void
   onRemove: () => void

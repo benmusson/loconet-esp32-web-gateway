@@ -2,17 +2,17 @@
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import schemaErrors from '../../../src/utils/schemaErrors'
+import validateConfig from '../../../src/utils/validateConfig'
 
-describe('schemaErrors', () => {
+describe('validateConfig words', () => {
   it('finds nothing wrong with a good configuration', () => {
-    expect(schemaErrors(trainConfig())).toEqual({})
+    expect(validateConfig(trainConfig())).toEqual({})
   })
   it('says the range of a number from the schema', () => {
     const config = trainConfig()
     config.zones[0].timeout_s = 2
     config.train.address = Number.NaN
-    expect(schemaErrors(config)).toEqual({
+    expect(validateConfig(config)).toEqual({
       'zones.0.timeout_s': 'Enter a whole number from 5 to 600.',
       'train.address': 'Enter a whole number from 0 to 9999.',
     })
@@ -21,7 +21,7 @@ describe('schemaErrors', () => {
     const config = trainConfig()
     config.zones[0].name = '   '
     config.train.functions[0].label = 'Far too long a label'
-    expect(schemaErrors(config)).toEqual({
+    expect(validateConfig(config)).toEqual({
       'zones.0.name': 'Enter a name.',
       'train.functions.0.label': 'Use 15 characters or fewer.',
     })
@@ -30,7 +30,7 @@ describe('schemaErrors', () => {
     const config = trainConfig()
     config.schedule.days[0].start = '25:00'
     config.schedule.time_zone = ' '
-    expect(schemaErrors(config)).toEqual({
+    expect(validateConfig(config)).toEqual({
       'schedule.days.0.start': 'Pick a time.',
       'schedule.time_zone': 'Pick a time zone.',
     })
@@ -43,7 +43,7 @@ describe('schemaErrors', () => {
       momentary: false,
       lights: false,
     }))
-    expect(schemaErrors(config)).toEqual({
+    expect(validateConfig(config)).toEqual({
       zones: 'Add at least one place.',
       'train.functions': 'Use 8 buttons or fewer.',
     })

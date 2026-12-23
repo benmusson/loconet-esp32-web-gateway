@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainConfig } from '@loconet-web-gateway/api'
 import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
+import type { FormErrors } from '../../../../utils/formErrors'
 
-import type { ConfigErrors } from '../../../../utils/validateConfig'
 import settingsPath from '../settingsPath'
 
 /** One thing to fix before the settings can be saved, and where to fix it. */
@@ -108,7 +109,7 @@ function itemProblem(
  * @param config The settings being edited.
  */
 export default function settingsProblems(
-  errors: ConfigErrors,
+  errors: FormErrors,
   config: TrainConfig
 ): SettingsProblem[] {
   return Object.entries(errors).map(

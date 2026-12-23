@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainZone } from '@loconet-web-gateway/api'
 import { List, NavigationRow } from '@loconet-web-gateway/ui'
 import { useNavigate } from 'react-router'
-
 import AddRow from '../../../../components/AddRow'
 import PlaceBadge from '../../../../components/PlaceBadge'
 import { ZONE_LIMIT } from '../../../../utils/configLimits'
+import type { FormErrors } from '../../../../utils/formErrors'
 import numberedZones from '../../../../utils/numberedZones'
-import type { ConfigErrors } from '../../../../utils/validateConfig'
 import newZone from '../../utils/newZone'
 import settingsPath from '../../utils/settingsPath'
 
 export interface PlacesGroupProps {
   zones: TrainZone[]
-  errors: ConfigErrors
+  errors: FormErrors
   onChange: (zones: TrainZone[]) => void
 }
 

@@ -23,7 +23,7 @@ const MOST_ERRORS = 8
 const GENERAL = 'Check this setting.'
 
 function message(error: SchemaError): string {
-  const words = schemaMessage(error, 'items')
+  const words = schemaMessage(error)
   return words === GENERAL ? `${error.message}.` : words
 }
 

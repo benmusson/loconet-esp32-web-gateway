@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainConfig } from '@loconet-web-gateway/api'
 import { useOutletContext } from 'react-router'
-
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
-import type { ConfigErrors } from '../../utils/validateConfig'
+import type { FormErrors } from '../../utils/formErrors'
 
 /**
  * What the settings layout gives each settings page: the train settings, saved as they change, and a way for a page to
@@ -12,7 +12,7 @@ import type { ConfigErrors } from '../../utils/validateConfig'
 export interface SettingsContext {
   draft: TrainConfig
   saved: TrainConfig
-  errors: ConfigErrors
+  errors: FormErrors
   problems: SettingsProblem[]
   onChange: (config: TrainConfig) => void
   onRestored: () => void

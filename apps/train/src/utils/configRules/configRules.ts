@@ -5,7 +5,7 @@ import {
   trainConfigProblems,
 } from '@loconet-web-gateway/api'
 
-import type { ConfigErrors } from '../schemaErrors'
+import type { FormErrors } from '../formErrors'
 
 const WORDS: Record<TrainConfigRule, string> = {
   sensorShared: 'Another place uses this track spot.',
@@ -23,8 +23,8 @@ const WORDS: Record<TrainConfigRule, string> = {
  * show beside the field. The rules are the gateway's own, from trainConfigProblems; only the words are the app's.
  * @param config The configuration to check.
  */
-export default function configRules(config: TrainConfig): ConfigErrors {
-  const errors: ConfigErrors = {}
+export default function configRules(config: TrainConfig): FormErrors {
+  const errors: FormErrors = {}
   for (const { path, rule } of trainConfigProblems(config)) {
     errors[path] ??= WORDS[rule]
   }
