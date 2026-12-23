@@ -4,23 +4,19 @@
 
 #include <stdio.h>
 
-bool train_saved_parse(const char *const text, TrainConfig *const out, ApiError *const error) {
-    cJSON *const json = cJSON_Parse(text);
-    if (!json) {
-        snprintf(error->message, sizeof(error->message), "not JSON");
-        return false;
-    }
-    const bool read = train_saved_migrate(json, error) && api_train_config_from_json_lenient(json, out, error);
-    cJSON_Delete(json);
-    if (!read) return false;
-    const char *const problem = train_config_problem(out);
+const ApiCodecSaved train_saved = {.type = &api_train_config_codec, .version = TRAIN_SAVED_VERSION, .pack = NULL};
+
+bool train_saved_check(const TrainConfig *const config, ApiError *const error) {
+    const char *const problem = train_config_problem(config);
     if (!problem) return true;
     snprintf(error->message, sizeof(error->message), "%s", problem);
     return false;
 }
 
+bool train_saved_parse(const char *const text, TrainConfig *const out, ApiError *const error) {
+    return api_codec_parse_saved(&train_saved, text, out, error) && train_saved_check(out, error);
+}
+
 char *train_saved_print(const TrainConfig *const config) {
-    cJSON *const json = api_train_config_to_json(config);
-    cJSON_AddNumberToObject(json, "version", TRAIN_SAVED_VERSION);
-    return api_codec_print(json);
+    return api_codec_print_saved(&train_saved, config);
 }

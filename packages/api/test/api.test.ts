@@ -80,7 +80,8 @@ describe('api', () => {
       expect(files['api_routes.h']).toContain(handler)
     }
     expect(files['api_types.h']).toContain(
-      'bool api_train_config_from_json_lenient('
+      'extern const ApiCodecType api_train_config_codec;'
     )
+    expect(files['api_types.h']).not.toContain('cJSON')
   })
 })

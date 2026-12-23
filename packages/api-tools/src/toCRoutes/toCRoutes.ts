@@ -72,11 +72,15 @@ function routeDeclarations(route: CRoute): string[] {
 
 function replyBody(reply: CReply): string[] {
   if (reply.body && reply.body.kind !== 'struct') {
-    const encode = `${functionPrefix(reply.body.id)}_to_json(body)`
     return cList(
       '    ',
-      'return web_server_send_json',
-      ['req', cString(reply.statusLine), encode],
+      'return web_server_send_with',
+      [
+        'req',
+        cString(reply.statusLine),
+        `${functionPrefix(reply.body.id)}_write`,
+        'body',
+      ],
       ';'
     )
   }

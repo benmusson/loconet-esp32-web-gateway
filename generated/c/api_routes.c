@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: b4d6433e2639638af9f2c894894ae2b7e0d675dfbcc36ab147b382c83ab0adba */
+/* Input sha256: e331918bb5c5a026164f6a5af2a4ed2080e4b5554b306f94d09ac1a87abc44e7 */
 
 #include "api_routes.h"
 
@@ -219,7 +219,7 @@ esp_err_t api_set_power_accepted(httpd_req_t *const req, const ApiPower *const b
 }
 
 esp_err_t api_list_slots_ok(httpd_req_t *const req, const ApiSlotList *const body) {
-    return web_server_send_json(req, "200 OK", api_slot_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_slot_list_write, body);
 }
 
 esp_err_t api_scan_slots_accepted(httpd_req_t *const req, const ApiScanSlotsResponse *const body) {
@@ -231,7 +231,7 @@ esp_err_t api_get_slot_ok(httpd_req_t *const req, const ApiSlot *const body) {
 }
 
 esp_err_t api_list_switches_ok(httpd_req_t *const req, const ApiSwitchList *const body) {
-    return web_server_send_json(req, "200 OK", api_switch_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_switch_list_write, body);
 }
 
 esp_err_t api_get_switch_ok(httpd_req_t *const req, const ApiSwitch *const body) {
@@ -243,11 +243,11 @@ esp_err_t api_set_switch_accepted(httpd_req_t *const req, const ApiSetSwitchResp
 }
 
 esp_err_t api_list_sensors_ok(httpd_req_t *const req, const ApiSensorList *const body) {
-    return web_server_send_json(req, "200 OK", api_sensor_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_sensor_list_write, body);
 }
 
 esp_err_t api_list_throttles_ok(httpd_req_t *const req, const ApiThrottleList *const body) {
-    return web_server_send_json(req, "200 OK", api_throttle_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_throttle_list_write, body);
 }
 
 esp_err_t api_acquire_throttle_ok(httpd_req_t *const req, const ApiThrottle *const body) {
@@ -327,11 +327,11 @@ esp_err_t api_start_house_party_accepted(httpd_req_t *const req, const ApiLights
 }
 
 esp_err_t api_list_lights_effects_ok(httpd_req_t *const req, const ApiLightsEffectList *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_effect_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_lights_effect_list_write, body);
 }
 
 esp_err_t api_discover_lights_ok(httpd_req_t *const req, const ApiLightsControllerList *const body) {
-    return web_server_send_json(req, "200 OK", api_lights_controller_list_to_json(body));
+    return web_server_send_with(req, "200 OK", api_lights_controller_list_write, body);
 }
 
 esp_err_t api_get_lights_settings_ok(httpd_req_t *const req, const ApiLightsSettings *const body) {

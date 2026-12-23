@@ -6,8 +6,6 @@
 #include <stdbool.h>
 
 #include "api_codec.h"
-#include "api_codec_stream.h"
-#include "cJSON.h"
 #include "village.h"
 
 /**
@@ -17,8 +15,11 @@
  */
 #define VILLAGE_SAVED_VERSION 5
 
-/** @brief The first version that saves a layout. */
-#define VILLAGE_SAVED_FIRST_VERSION 1
+/** @brief How the layout is saved: packed by village_pack(). */
+extern const ApiCodecSaved village_saved;
+
+/** @brief Whether a read layout can be used; @p error says why not. */
+bool village_saved_check(const VillageConfig *config, ApiError *error);
 
 /**
  * @brief The most room one saved layout may take. The village's NVS partition holds 15 pages of 126 entries of 32 bytes

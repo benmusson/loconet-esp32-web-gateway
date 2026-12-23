@@ -9,7 +9,6 @@ set(LOCONET_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(loconet cjson)
 add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
 target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
-add_library(json ALIAS cjson)
 add_library(loconet-esp32 ALIAS loconet)
 
 get_filename_component(GATEWAY_COMPONENTS "${CMAKE_CURRENT_SOURCE_DIR}/../components" ABSOLUTE)
@@ -66,14 +65,17 @@ add_executable(gateway_tests
     unit/test_village_saved.c
     unit/village_worst.c
     unit/village_board_v5.c
-    unit/json_heap.c
+    unit/json_codec.c
+    unit/board_settings.c
 )
 target_include_directories(gateway_tests PRIVATE ${GATEWAY_COMPONENTS}/loconet_state ${GATEWAY_COMPONENTS}/train)
-target_link_libraries(gateway_tests PRIVATE loconet_state train lights village gateway_api)
+target_link_libraries(gateway_tests PRIVATE loconet_state train lights village gateway_api cjson)
 gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 
-add_executable(contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c unit/train_harness.c)
+add_executable(
+    contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c unit/train_harness.c unit/json_codec.c
+)
 target_include_directories(contract_fixtures PRIVATE unit)
-target_link_libraries(contract_fixtures PRIVATE gateway_api lights village)
+target_link_libraries(contract_fixtures PRIVATE gateway_api lights village cjson)
 gateway_host_target(contract_fixtures)

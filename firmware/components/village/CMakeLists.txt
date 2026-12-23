@@ -4,5 +4,5 @@ idf_component_register(
         "village_saved.c"
         "village_pack.c"
     INCLUDE_DIRS "include"
-    REQUIRES api_types api_codec json
+    REQUIRES api_types api_codec
 )

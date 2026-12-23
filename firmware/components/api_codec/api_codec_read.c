@@ -1,147 +1,183 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "api_codec_private.h"
-#include "api_codec_reader.h"
 
-#define API_CODEC_KEY_LIMIT 48
-#define API_CODEC_VALUE_LIMIT 1024
 #define API_CODEC_FIELD_LIMIT 64
 
-typedef struct ApiCodecStream {
-    ApiCodecDecoder decoder;
-    ApiCodecReader *reader;
-    ApiCodecItemHook hook;
-    char value[API_CODEC_VALUE_LIMIT];
-} ApiCodecStream;
+bool *api_codec_has(const ApiCodecField *const field, void *const out, const size_t index) {
+    return (bool *)((uint8_t *)out + field->has_offset) + index;
+}
 
-static bool api_codec_read_object(ApiCodecStream *stream, const ApiCodecType *type, void *out);
-
-static cJSON *api_codec_read_json(ApiCodecStream *const stream) {
-    const ApiCodecTake take = api_codec_reader_take(stream->reader, stream->value, sizeof(stream->value));
-    if (take == API_CODEC_TAKE_LONG) {
-        api_codec_reject(&stream->decoder, "is longer than %u bytes", (unsigned)(API_CODEC_VALUE_LIMIT - 1));
-        return NULL;
+static void api_codec_start(const ApiCodecType *const type, void *const out, const ApiCodecMode mode) {
+    if (mode == API_CODEC_LENIENT && type->defaults) {
+        memcpy(out, type->defaults, type->size);
+    } else {
+        memset(out, 0, type->size);
     }
-    cJSON *const json = take == API_CODEC_TAKE_OK ? cJSON_Parse(stream->value) : NULL;
-    if (!json) api_codec_reject(&stream->decoder, "is not valid JSON");
-    return json;
+}
+
+static void api_codec_start_item(const ApiCodecField *const field, void *const item, const ApiCodecMode mode) {
+    if (field->kind == API_CODEC_OBJECT) api_codec_start(field->rule.type, item, mode);
+}
+
+static bool api_codec_null_here(ApiCodecDecoder *const decoder, const ApiCodecField *const field) {
+    return (field->flags & API_CODEC_NULLABLE) && api_codec_reader_peek(decoder->reader) == 'n';
+}
+
+static bool api_codec_read_null(ApiCodecDecoder *const decoder) {
+    return api_codec_reader_word(decoder->reader, "null") || api_codec_reject_syntax(decoder);
 }
 
 static bool api_codec_read_item(
-    ApiCodecStream *const stream,
+    ApiCodecDecoder *const decoder,
     const ApiCodecField *const field,
     void *const out,
     const size_t index
 ) {
-    cJSON *json = api_codec_read_json(stream);
-    if (!json) return false;
-    if (stream->hook) json = stream->hook(field, json);
-    const bool decoded = api_codec_decode_item(&stream->decoder, field, json, out, index);
-    cJSON_Delete(json);
+    void *const item = (uint8_t *)out + field->offset + index * field->size;
+    const size_t path = api_codec_enter_item(decoder, index);
+    const bool is_null = api_codec_null_here(decoder, field);
+    if (field->flags & API_CODEC_NULLABLE) *api_codec_has(field, out, index) = !is_null;
+    api_codec_start_item(field, item, decoder->mode);
+    const bool decoded = is_null ? api_codec_read_null(decoder) : api_codec_read_value(decoder, field, item);
+    if (decoded) api_codec_leave(decoder, path);
     return decoded;
 }
 
-static bool api_codec_read_array(ApiCodecStream *const stream, const ApiCodecField *const field, void *const out) {
-    ApiCodecReader *const reader = stream->reader;
-    if (!api_codec_reader_expect(reader, '[')) return api_codec_reject(&stream->decoder, "must be an array");
+static bool api_codec_check_count(
+    ApiCodecDecoder *const decoder,
+    const ApiCodecArray *const array,
+    const size_t count
+) {
+    if (count < array->min_items) {
+        if (array->min_items == 1) return api_codec_reject(decoder, "must not be empty");
+        return api_codec_reject(decoder, "must have at least %u items", (unsigned)array->min_items);
+    }
+    if (count > array->max_items) {
+        return api_codec_reject(decoder, "must have at most %u items", (unsigned)array->max_items);
+    }
+    return true;
+}
+
+static bool api_codec_read_array(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const out) {
+    ApiCodecReader *const reader = decoder->reader;
+    if (!api_codec_reader_expect(reader, '[')) return api_codec_mismatch(decoder, "must be an array");
     size_t count = 0;
     if (!api_codec_reader_expect(reader, ']')) {
         do {
-            if (count >= field->array->max_items)
-                return api_codec_check_count(&stream->decoder, field->array, count + 1);
-            if (!api_codec_read_item(stream, field, out, count++)) return false;
+            if (count >= field->array->max_items) return api_codec_check_count(decoder, field->array, count + 1);
+            if (!api_codec_read_item(decoder, field, out, count++)) return false;
         } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, ']')) return api_codec_reject(&stream->decoder, "is not valid JSON");
+        if (!api_codec_reader_expect(reader, ']')) return api_codec_reject_syntax(decoder);
     }
-    if (!api_codec_check_count(&stream->decoder, field->array, count)) return false;
+    if (!api_codec_check_count(decoder, field->array, count)) return false;
     if (field->array->counted) memcpy((uint8_t *)out + field->array->count_offset, &count, sizeof(count));
     return true;
 }
 
-static bool api_codec_read_value(ApiCodecStream *const stream, const ApiCodecField *const field, void *const out) {
-    cJSON *const json = api_codec_read_json(stream);
-    if (!json) return false;
-    const bool decoded = api_codec_decode_present(&stream->decoder, field, json, out);
-    cJSON_Delete(json);
-    return decoded;
-}
-
-static bool api_codec_read_member(ApiCodecStream *const stream, const ApiCodecField *const field, void *const out) {
-    if (field->array) return api_codec_read_array(stream, field, out);
-    const bool nested = field->kind == API_CODEC_OBJECT && api_codec_reader_peek(stream->reader) == '{';
-    if (!nested) return api_codec_read_value(stream, field, out);
-    if (field->flags & (API_CODEC_OPTIONAL | API_CODEC_NULLABLE)) *api_codec_has(field, out, 0) = true;
+static bool api_codec_read_member(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const out) {
+    if (field->array) return api_codec_read_array(decoder, field, out);
+    const bool is_null = api_codec_null_here(decoder, field);
+    if (field->flags & (API_CODEC_OPTIONAL | API_CODEC_NULLABLE)) *api_codec_has(field, out, 0) = !is_null;
+    if (is_null) return api_codec_read_null(decoder);
     void *const value = (uint8_t *)out + field->offset;
-    if (field->flags & API_CODEC_NULLABLE) api_codec_start_item(field, value, stream->decoder.mode);
-    return api_codec_read_object(stream, field->rule.type, value);
+    if (field->flags & API_CODEC_NULLABLE) api_codec_start_item(field, value, decoder->mode);
+    return api_codec_read_value(decoder, field, value);
 }
 
-static const ApiCodecField *api_codec_field_named(
-    const ApiCodecType *const type,
-    const char *const name,
-    size_t *const index
-) {
-    for (size_t i = 0; i < type->field_count && i < API_CODEC_FIELD_LIMIT; i++) {
-        if (strcmp(type->fields[i].name, name) == 0) {
-            *index = i;
-            return &type->fields[i];
-        }
+static bool api_codec_read_missing(ApiCodecDecoder *const decoder, const ApiCodecField *const field, void *const out) {
+    if (field->flags & API_CODEC_OPTIONAL) {
+        *api_codec_has(field, out, 0) = false;
+        return true;
     }
-    return NULL;
+    if (decoder->mode == API_CODEC_LENIENT && (field->flags & API_CODEC_DEFAULTED)) return true;
+    return api_codec_reject(decoder, "is required");
 }
 
-static bool api_codec_read_entry(
-    ApiCodecStream *const stream,
+static size_t api_codec_field_named(const ApiCodecType *const type, const char *const name) {
+    for (size_t i = 0; i < type->field_count && i < API_CODEC_FIELD_LIMIT; i++) {
+        if (strcmp(type->fields[i].name, name) == 0) return i;
+    }
+    return type->field_count;
+}
+
+static bool api_codec_read_field(
+    ApiCodecDecoder *const decoder,
     const ApiCodecType *const type,
+    const size_t index,
     void *const out,
     uint64_t *const seen
 ) {
-    char key[API_CODEC_KEY_LIMIT];
-    if (!api_codec_reader_key(stream->reader, key, sizeof(key))) {
-        return api_codec_reject(&stream->decoder, "is not valid JSON");
-    }
-    size_t index = 0;
-    const ApiCodecField *const field = api_codec_field_named(type, key, &index);
-    if (!field || (*seen & (1ull << index))) {
-        return api_codec_reader_skip(stream->reader) || api_codec_reject(&stream->decoder, "is not valid JSON");
+    if (index >= type->field_count || index >= API_CODEC_FIELD_LIMIT || (*seen & (1ull << index))) {
+        return api_codec_reader_skip(decoder->reader) || api_codec_reject_syntax(decoder);
     }
     *seen |= 1ull << index;
-    const size_t path = api_codec_enter(&stream->decoder, field->name);
-    const bool decoded = api_codec_read_member(stream, field, out);
-    if (decoded) api_codec_leave(&stream->decoder, path);
+    const size_t path = api_codec_enter(decoder, type->fields[index].name);
+    const bool decoded = api_codec_read_member(decoder, &type->fields[index], out);
+    if (decoded) api_codec_leave(decoder, path);
     return decoded;
 }
 
-static bool api_codec_read_missing(
-    ApiCodecStream *const stream,
+static bool api_codec_read_rest(
+    ApiCodecDecoder *const decoder,
     const ApiCodecType *const type,
     void *const out,
     const uint64_t seen
 ) {
     for (size_t i = 0; i < type->field_count && i < API_CODEC_FIELD_LIMIT; i++) {
         if (seen & (1ull << i)) continue;
-        const size_t path = api_codec_enter(&stream->decoder, type->fields[i].name);
-        if (!api_codec_decode_missing(&stream->decoder, &type->fields[i], out)) return false;
-        api_codec_leave(&stream->decoder, path);
+        const size_t path = api_codec_enter(decoder, type->fields[i].name);
+        if (!api_codec_read_missing(decoder, &type->fields[i], out)) return false;
+        api_codec_leave(decoder, path);
     }
     return true;
 }
 
-static bool api_codec_read_object(ApiCodecStream *const stream, const ApiCodecType *const type, void *const out) {
-    ApiCodecReader *const reader = stream->reader;
-    if (!api_codec_reader_expect(reader, '{')) return api_codec_reject(&stream->decoder, "must be an object");
+static bool api_codec_read_entries(ApiCodecDecoder *const decoder, const ApiCodecType *const type, void *const out) {
+    ApiCodecReader *const reader = decoder->reader;
     uint64_t seen = 0;
     if (!api_codec_reader_expect(reader, '}')) {
         do {
-            if (!api_codec_read_entry(stream, type, out, &seen)) return false;
+            char key[API_CODEC_NAME_SIZE];
+            const ApiCodecString read = api_codec_reader_key(reader, key, sizeof(key));
+            if (read == API_CODEC_STRING_BROKEN) return api_codec_reject_syntax(decoder);
+            const size_t index = read == API_CODEC_STRING_OK ? api_codec_field_named(type, key) : type->field_count;
+            if (!api_codec_read_field(decoder, type, index, out, &seen)) return false;
         } while (api_codec_reader_expect(reader, ','));
-        if (!api_codec_reader_expect(reader, '}')) return api_codec_reject(&stream->decoder, "is not valid JSON");
+        if (!api_codec_reader_expect(reader, '}')) return api_codec_reject_syntax(decoder);
     }
-    return api_codec_read_missing(stream, type, out, seen);
+    return api_codec_read_rest(decoder, type, out, seen);
+}
+
+static bool api_codec_read_packed(
+    ApiCodecDecoder *const decoder,
+    const ApiCodecType *const type,
+    const ApiCodecOrder *const order,
+    void *const out
+) {
+    ApiCodecReader *const reader = decoder->reader;
+    uint64_t seen = 0;
+    if (!api_codec_reader_expect(reader, ']')) {
+        size_t at = 0;
+        do {
+            const bool kept = at < order->count && api_codec_reader_peek(reader) != 'n';
+            const size_t index = kept ? api_codec_field_named(type, order->names[at]) : type->field_count;
+            at++;
+            if (!api_codec_read_field(decoder, type, index, out, &seen)) return false;
+        } while (api_codec_reader_expect(reader, ','));
+        if (!api_codec_reader_expect(reader, ']')) return api_codec_reject_syntax(decoder);
+    }
+    return api_codec_read_rest(decoder, type, out, seen);
+}
+
+bool api_codec_read_object(ApiCodecDecoder *const decoder, const ApiCodecType *const type, void *const out) {
+    ApiCodecReader *const reader = decoder->reader;
+    const ApiCodecOrder *const order = decoder->pack ? decoder->pack(type) : NULL;
+    if (order && api_codec_reader_expect(reader, '[')) return api_codec_read_packed(decoder, type, order, out);
+    if (!api_codec_reader_expect(reader, '{')) return api_codec_mismatch(decoder, "must be an object");
+    return api_codec_read_entries(decoder, type, out);
 }
 
 bool api_codec_read(
@@ -150,39 +186,22 @@ bool api_codec_read(
     void *const out,
     const ApiCodecMode mode,
     ApiError *const error,
-    const ApiCodecItemHook hook
+    const ApiCodecPack pack
 ) {
-    ApiCodecStream *const stream = malloc(sizeof(ApiCodecStream));
-    if (!stream) {
-        snprintf(error->message, sizeof(error->message), "out of memory");
-        return false;
-    }
-    stream->decoder = (ApiCodecDecoder){.mode = mode, .error = error, .path = "", .length = 0};
-    stream->reader = reader;
-    stream->hook = hook;
+    ApiCodecDecoder decoder = {.mode = mode, .error = error, .reader = reader, .pack = pack, .path = "", .length = 0};
     api_codec_start(type, out, mode);
-    const bool read = api_codec_read_object(stream, type, out);
-    free(stream);
-    return read;
+    return api_codec_read_object(&decoder, type, out);
 }
 
-bool api_codec_find_number(const char *const text, const char *const name, double *const out) {
+bool api_codec_read_text(
+    const ApiCodecType *const type,
+    const char *const text,
+    void *const out,
+    const ApiCodecMode mode,
+    ApiError *const error
+) {
     const char *at = text;
     ApiCodecReader reader;
     api_codec_reader_text(&reader, &at);
-    if (!api_codec_reader_expect(&reader, '{') || api_codec_reader_expect(&reader, '}')) return false;
-    do {
-        char key[API_CODEC_KEY_LIMIT];
-        char value[API_CODEC_KEY_LIMIT];
-        if (!api_codec_reader_key(&reader, key, sizeof(key))) return false;
-        if (strcmp(key, name) != 0) {
-            if (!api_codec_reader_skip(&reader)) return false;
-            continue;
-        }
-        if (api_codec_reader_take(&reader, value, sizeof(value)) != API_CODEC_TAKE_OK) return false;
-        char *end = NULL;
-        *out = strtod(value, &end);
-        return end != value && *end == '\0';
-    } while (api_codec_reader_expect(&reader, ','));
-    return false;
+    return api_codec_read(type, &reader, out, mode, error, NULL);
 }

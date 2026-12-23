@@ -52,3 +52,21 @@ bool api_codec_reject(ApiCodecDecoder *const decoder, const char *const format, 
     va_end(arguments);
     return false;
 }
+
+bool api_codec_reject_syntax(ApiCodecDecoder *const decoder) {
+    decoder->reader->broken = true;
+    return api_codec_reject(decoder, "is not valid JSON");
+}
+
+bool api_codec_mismatch(ApiCodecDecoder *const decoder, const char *const problem) {
+    const int each = api_codec_reader_peek(decoder->reader);
+    const bool starts = each == '{'
+                     || each == '['
+                     || each == '"'
+                     || each == 't'
+                     || each == 'f'
+                     || each == 'n'
+                     || each == '-'
+                     || (each >= '0' && each <= '9');
+    return starts ? api_codec_reject(decoder, "%s", problem) : api_codec_reject_syntax(decoder);
+}

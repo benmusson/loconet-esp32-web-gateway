@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "lights_saved.h"
+#include "board_settings.h"
 #include "test.h"
 
 static ApiError error;
@@ -42,7 +43,16 @@ static void unknown_or_broken_settings_are_refused(void) {
     TEST_ASSERT(!lights_saved_parse("{\"wled\":{\"enabled\":true,\"address\":\"\"}}", &read, &error));
 }
 
+static void the_boards_settings_still_load(void) {
+    ApiLightsConfig read;
+    TEST_ASSERT(lights_saved_parse(board_lights_settings, &read, &error));
+    TEST_ASSERT(read.wled.enabled && strcmp(read.wled.address, "wled-sim.local:5501") == 0);
+    TEST_ASSERT(read.has_location && read.location.latitude == 3948 && read.location.longitude == -8446);
+    TEST_ASSERT(read.moments.lights_out.enabled && read.moments.lights_out.gap_s == 45);
+}
+
 static const Test tests[] = {
+    {.name = "the board's settings still load", .run = the_boards_settings_still_load},
     {.name = "saved settings come back the same", .run = saved_settings_come_back_the_same},
     {.name = "missing values take the defaults", .run = missing_values_take_the_defaults},
     {.name = "unknown or broken settings are refused", .run = unknown_or_broken_settings_are_refused},

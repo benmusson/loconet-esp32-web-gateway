@@ -3,12 +3,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "api_codec_stream.h"
 #include "api_types.h"
 #include "test.h"
 
 static ApiVillageConfig whole;
 static ApiVillageConfig streamed;
+
+static const char sample[] =
+    "{ \"buildings\": [ {\"id\":1,\"style\":\"inn\",\"x\":5,\"y\":90,\"name\":\"The \\\"Red\\\" Lion "
+    "\\u00e9\\ud83c\\udf84\","
+    "\"mirror\":true,\"lights\":{\"first_led\":2,\"led_count\":3,\"look\":{\"color\":[1,2,3],\"brightness\":9,"
+    "\"effect\":\"Solid\"},\"schedule\":{\"on\":\"18:00\",\"off\":null}}}, "
+    "{\"id\":2,\"style\":\"shop\",\"x\":6,\"y\":91,"
+    "\"name\":\"\",\"mirror\":false,\"lights\":null} ], \"track\": {\"pieces\": [], \"zones\": "
+    "[{\"sensor\":3,\"start\":10}]},"
+    "\"scenery\": [], \"scenery_saved\": true, \"unknown\": {\"deep\": [1, {\"x\": \"]\"}], \"n\": -1.5e3} }";
 
 static size_t one_byte(void *const context, char *const buffer, const size_t size) {
     const char **const text = context;
@@ -18,84 +27,65 @@ static size_t one_byte(void *const context, char *const buffer, const size_t siz
     return 1;
 }
 
-static bool decode_both(const char *const text, ApiError *const whole_error, ApiError *const streamed_error) {
-    cJSON *const json = cJSON_Parse(text);
-    const bool by_tree =
-        json && api_codec_decode(&api_village_config_codec, json, &whole, API_CODEC_STRICT, whole_error);
-    cJSON_Delete(json);
+static bool read_slowly(const char *const text, ApiVillageConfig *const out, ApiError *const error) {
     const char *at = text;
     ApiCodecReader reader;
     api_codec_reader_init(&reader, one_byte, &at);
-    const bool by_stream =
-        api_codec_read(&api_village_config_codec, &reader, &streamed, API_CODEC_STRICT, streamed_error, NULL);
-    TEST_ASSERT(by_tree == by_stream);
-    return by_tree;
+    return api_codec_read(&api_village_config_codec, &reader, out, API_CODEC_STRICT, error, NULL);
 }
 
-static void a_stream_decodes_as_the_tree_does(void) {
-    ApiError a;
-    ApiError b;
-    TEST_ASSERT(decode_both(
-        "{ \"buildings\": [ {\"id\":1,\"style\":\"inn\",\"x\":5,\"y\":90,\"name\":\"The \\\"Red\\\" "
-        "Lion\",\"mirror\":true,"
-        "\"lights\":{\"first_led\":2,\"led_count\":3,\"look\":{\"color\":[1,2,3],\"brightness\":9,\"effect\":\"Solid\"}"
-        ","
-        "\"schedule\":{\"on\":\"18:00\",\"off\":null}}}, {\"id\":2,\"style\":\"shop\",\"x\":6,\"y\":91,\"name\":\"\","
-        "\"mirror\":false,\"lights\":null} ], \"track\": {\"pieces\": [], \"zones\": [{\"sensor\":3,\"start\":10}]},"
-        "\"scenery\": [], \"scenery_saved\": true, \"unknown\": {\"deep\": [1, {\"x\": \"]\"}]} }",
-        &a,
-        &b
-    ));
+static bool village_write(const void *const value, ApiCodecWriter *const writer) {
+    return api_codec_write(&api_village_config_codec, value, writer, NULL);
+}
+
+static void a_byte_at_a_time_reads_as_a_chunk_at_a_time(void) {
+    ApiError error;
+    TEST_ASSERT(api_codec_read_text(&api_village_config_codec, sample, &whole, API_CODEC_STRICT, &error));
+    TEST_ASSERT(read_slowly(sample, &streamed, &error));
     TEST_ASSERT(memcmp(&whole, &streamed, sizeof(whole)) == 0);
-    TEST_ASSERT(strcmp(streamed.buildings[0].name, "The \"Red\" Lion") == 0 && streamed.buildings[0].has_lights);
+    TEST_ASSERT(strcmp(streamed.buildings[0].name, "The \"Red\" Lion \xc3\xa9\xf0\x9f\x8e\x84") == 0);
+    TEST_ASSERT(streamed.buildings[0].has_lights && !streamed.buildings[1].has_lights);
+    TEST_ASSERT(streamed.buildings[0].lights.schedule.has_on && !streamed.buildings[0].lights.schedule.has_off);
 }
 
-static void a_stream_refuses_as_the_tree_does(void) {
-    static const char *const broken[] = {
-        "{\"buildings\":[],\"scenery\":[],\"scenery_saved\":true}",
-        "{\"buildings\":[{\"id\":1}],\"track\":{\"pieces\":[],\"zones\":[]},\"scenery\":[],\"scenery_saved\":true}",
-        "{\"buildings\":[],\"track\":{\"pieces\":[],\"zones\":[]},\"scenery\":[{\"kind\":\"tree\",\"x\":5,\"y\":99,"
-        "\"size\":300,\"tint\":0,\"mirror\":false}],\"scenery_saved\":true}",
-        "{\"buildings\":7,\"track\":{\"pieces\":[],\"zones\":[]},\"scenery\":[],\"scenery_saved\":true}",
-    };
-    for (size_t i = 0; i < sizeof(broken) / sizeof(broken[0]); i++) {
-        ApiError a = {.message = ""};
-        ApiError b = {.message = ""};
-        TEST_ASSERT(!decode_both(broken[i], &a, &b));
-        TEST_ASSERT(strcmp(a.message, b.message) == 0);
-    }
-}
-
-static void a_stream_refuses_broken_json(void) {
+static void broken_json_is_refused_and_marked(void) {
     const char *at = "{\"buildings\":[{\"id\":1,";
     ApiCodecReader reader;
     api_codec_reader_init(&reader, one_byte, &at);
     ApiError error;
     TEST_ASSERT(!api_codec_read(&api_village_config_codec, &reader, &streamed, API_CODEC_STRICT, &error, NULL));
-    TEST_ASSERT(strcmp(error.message, "buildings: is not valid JSON") == 0);
+    TEST_ASSERT(reader.broken);
+    TEST_ASSERT(!api_codec_read_text(&api_village_config_codec, "{\"scenery_saved\":tru}", &streamed, 0, &error));
+    TEST_ASSERT(!api_codec_read_text(&api_village_config_codec, "{\"scenery_saved\" true}", &streamed, 0, &error));
 }
 
-static void a_stream_writes_as_the_tree_prints(void) {
+static void what_is_written_reads_back_the_same(void) {
     ApiError error;
-    TEST_ASSERT(decode_both(
-        "{\"buildings\":[{\"id\":1,\"style\":\"inn\",\"x\":5,\"y\":90,\"name\":\"\\u00e9\",\"mirror\":true,\"lights\":"
-        "null}],"
-        "\"track\":{\"pieces\":[],\"zones\":[]},\"scenery\":[],\"scenery_saved\":true}",
-        &error,
-        &error
-    ));
-    char *const printed = api_codec_print(api_village_config_to_json(&whole));
-    ApiCodecWriter writer;
-    api_codec_writer_init(&writer, NULL, NULL);
-    TEST_ASSERT(api_codec_write(&api_village_config_codec, &whole, &writer, NULL) && writer.total == strlen(printed));
-    free(printed);
+    TEST_ASSERT(api_codec_read_text(&api_village_config_codec, sample, &whole, API_CODEC_STRICT, &error));
+    char *const text = api_codec_print(village_write, &whole);
+    TEST_ASSERT(text && strstr(text, "\"name\":\"The \\\"Red\\\" Lion \xc3\xa9\xf0\x9f\x8e\x84\"") != NULL);
+    TEST_ASSERT(api_codec_read_text(&api_village_config_codec, text, &streamed, API_CODEC_STRICT, &error));
+    TEST_ASSERT(memcmp(&whole, &streamed, sizeof(whole)) == 0);
+    char *const again = api_codec_print(village_write, &streamed);
+    TEST_ASSERT(strcmp(text, again) == 0);
+    free(again);
+    free(text);
+}
+
+static void a_value_is_found_by_its_path(void) {
+    char found[32];
+    TEST_ASSERT(api_codec_find(sample, "track.zones.0.sensor", found, sizeof(found)) && strcmp(found, "3") == 0);
+    TEST_ASSERT(api_codec_find(sample, "buildings.1.style", found, sizeof(found)) && strcmp(found, "shop") == 0);
+    TEST_ASSERT(api_codec_find(sample, "unknown.n", found, sizeof(found)) && strcmp(found, "-1.5e3") == 0);
+    TEST_ASSERT(!api_codec_find(sample, "track.zones.1", found, sizeof(found)));
+    TEST_ASSERT(!api_codec_find(sample, "nothing", found, sizeof(found)));
 }
 
 static const Test tests[] = {
-    {.name = "a stream decodes as the tree does", .run = a_stream_decodes_as_the_tree_does},
-    {.name = "a stream refuses as the tree does", .run = a_stream_refuses_as_the_tree_does},
-    {.name = "a stream refuses broken JSON", .run = a_stream_refuses_broken_json},
-    {.name = "a stream writes as the tree prints", .run = a_stream_writes_as_the_tree_prints},
+    {.name = "a byte at a time reads as a chunk at a time", .run = a_byte_at_a_time_reads_as_a_chunk_at_a_time},
+    {.name = "broken JSON is refused and marked", .run = broken_json_is_refused_and_marked},
+    {.name = "what is written reads back the same", .run = what_is_written_reads_back_the_same},
+    {.name = "a value is found by its path", .run = a_value_is_found_by_its_path},
 };
 
 const TestSuite api_codec_stream_tests = {.name = "api codec stream", .tests = tests, .count = TEST_COUNT(tests)};

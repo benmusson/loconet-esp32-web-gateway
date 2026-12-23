@@ -3,7 +3,9 @@
 /**
  * @file api_codec.h
  * @brief JSON encoding and decoding of C structs, driven by the field tables api-tools generates from an API's
- *        TypeBox schemas. Decoding checks every rule the schema states and reports the first value that breaks one.
+ *        TypeBox schemas. Both stream: JSON comes in and goes out a chunk at a time, so neither a whole text nor a
+ *        tree of it is ever held. Decoding checks every rule the schema states and reports the first value that
+ *        breaks one.
  */
 
 #ifndef API_CODEC_H
@@ -13,13 +15,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "cJSON.h"
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define API_ERROR_SIZE 128
+
+/** @brief How many bytes a reader takes from its source at a time. */
+#define API_CODEC_READ_CHUNK 256
+
+/** @brief How many bytes a writer gathers before handing them on. */
+#define API_CODEC_WRITE_CHUNK 512
 
 /** @brief The offset and size of a struct member, for an ApiCodecField. */
 #define API_CODEC_MEMBER(type, member) .offset = offsetof(type, member), .size = sizeof(((type *)0)->member)
@@ -68,7 +74,7 @@ typedef enum ApiCodecKind {
     API_CODEC_FLAGS,
     /** @brief An ApiJson member. Encode only. */
     API_CODEC_JSON,
-    /** @brief A member encoded by the field's own function, such as a list. Encode only. */
+    /** @brief A member written by the field's own function, such as a list. Encode only. */
     API_CODEC_CUSTOM,
 } ApiCodecKind;
 
@@ -104,9 +110,21 @@ typedef struct ApiCodecArray {
     size_t count_offset;
 } ApiCodecArray;
 
-/** @brief A JSON value built while encoding, for a free-form schema. A NULL @c encode gives an empty object. */
+/** @brief JSON text going out a chunk at a time, and how much has gone. */
+typedef struct ApiCodecWriter ApiCodecWriter;
+
+/** @brief Write @p value as JSON; false when the writer failed. */
+typedef bool (*ApiCodecWrite)(const void *value, ApiCodecWriter *writer);
+
+/** @brief Fill @p buffer with up to @p size bytes; 0 at the end. */
+typedef size_t (*ApiCodecRead)(void *context, char *buffer, size_t size);
+
+/** @brief Hand on @p length bytes of text; false when they can't be taken. */
+typedef bool (*ApiCodecFlush)(void *context, const char *text, size_t length);
+
+/** @brief A JSON value written while encoding, for a free-form schema. A NULL @c write gives an empty object. */
 typedef struct ApiJson {
-    cJSON *(*encode)(const void *context);
+    ApiCodecWrite write;
     const void *context;
 } ApiJson;
 
@@ -117,8 +135,6 @@ typedef struct ApiFlags {
     /** @brief Their values. */
     uint32_t values;
 } ApiFlags;
-
-typedef cJSON *(*ApiCodecEncode)(const void *member);
 
 typedef struct ApiCodecType ApiCodecType;
 
@@ -134,7 +150,7 @@ typedef struct ApiCodecField {
         const ApiCodecEnum *enumeration;
         const ApiCodecType *type;
         const char *literal;
-        ApiCodecEncode encode;
+        ApiCodecWrite write;
     } rule;
     uint16_t offset;
     /** @brief The member's size, or one item's for an array. */
@@ -155,19 +171,140 @@ struct ApiCodecType {
     const void *defaults;
 };
 
-/** @brief The JSON for @p value, a struct described by @p type. The caller frees it. */
-cJSON *api_codec_encode(const ApiCodecType *type, const void *value);
-
-/** @brief @p json as unformatted text, freeing @p json. The caller frees the text; NULL when out of memory. */
-char *api_codec_print(cJSON *json);
+/** @brief The names of an object's fields in the order a packed form keeps their values in an array. */
+typedef struct ApiCodecOrder {
+    const char *const *names;
+    size_t count;
+} ApiCodecOrder;
 
 /**
- * @brief Decode @p json into @p out, a struct described by @p type, checking every rule.
+ * @brief Which objects a packed form keeps as arrays of their values, to save room: the order of @p type's values,
+ *        or NULL to keep it an object.
+ */
+typedef const ApiCodecOrder *(*ApiCodecPack)(const ApiCodecType *type);
+
+/** @brief JSON text coming in from a source a chunk at a time. */
+typedef struct ApiCodecReader {
+    ApiCodecRead read;
+    void *context;
+    char chunk[API_CODEC_READ_CHUNK];
+    size_t length;
+    size_t at;
+    bool ended;
+    /** @brief Set when the text isn't valid JSON. */
+    bool broken;
+} ApiCodecReader;
+
+struct ApiCodecWriter {
+    ApiCodecFlush flush;
+    void *context;
+    char chunk[API_CODEC_WRITE_CHUNK];
+    size_t length;
+    size_t total;
+    bool failed;
+};
+
+/** @brief An object being written member by member. */
+typedef struct ApiCodecObject {
+    ApiCodecWriter *writer;
+    bool first;
+} ApiCodecObject;
+
+/** @brief A reader of @p read and @p context. */
+void api_codec_reader_init(ApiCodecReader *reader, ApiCodecRead read, void *context);
+
+/** @brief A reader of NUL-terminated @p text, which the caller keeps alive and which moves on as it is read. */
+void api_codec_reader_text(ApiCodecReader *reader, const char **text);
+
+/** @brief A writer to @p flush and @p context; a NULL @p flush only counts. */
+void api_codec_writer_init(ApiCodecWriter *writer, ApiCodecFlush flush, void *context);
+
+/** @brief Write @p length bytes of @p text as they are. */
+void api_codec_write_raw(ApiCodecWriter *writer, const char *text, size_t length);
+
+/** @brief Write NUL-terminated @p text as it is. */
+void api_codec_write_text(ApiCodecWriter *writer, const char *text);
+
+/** @brief Write @p text as a JSON string, escaped. */
+void api_codec_write_string(ApiCodecWriter *writer, const char *text);
+
+/** @brief Write a whole number as JSON prints it. */
+void api_codec_write_number(ApiCodecWriter *writer, int64_t value);
+
+/** @brief Write true or false. */
+void api_codec_write_bool(ApiCodecWriter *writer, bool value);
+
+/** @brief Hand on what is gathered. False when anything written failed. */
+bool api_codec_writer_end(ApiCodecWriter *writer);
+
+/** @brief Start writing an object. */
+ApiCodecObject api_codec_object_begin(ApiCodecWriter *writer);
+
+/** @brief Write the key of the object's next member; its value follows. */
+void api_codec_object_key(ApiCodecObject *object, const char *name);
+
+/** @brief Finish writing an object. */
+void api_codec_object_end(ApiCodecObject *object);
+
+/**
+ * @brief Write @p value, a struct described by @p type, as unformatted JSON.
+ * @param pack Which objects to write packed; NULL for none.
+ */
+bool api_codec_write(const ApiCodecType *type, const void *value, ApiCodecWriter *writer, ApiCodecPack pack);
+
+/** @brief Write the members of @p value as api_codec_write() does, without the braces round them. */
+bool api_codec_write_members(const ApiCodecType *type, const void *value, ApiCodecWriter *writer, ApiCodecPack pack);
+
+/** @brief What @p write writes, as one exactly sized text. The caller frees it; NULL when out of memory. */
+char *api_codec_print(ApiCodecWrite write, const void *value);
+
+/**
+ * @brief Decode the JSON object @p reader gives into @p out, a struct described by @p type, checking every rule.
  * @param mode Strict starts from zeros; lenient starts from the type's defaults and keeps those of missing fields.
  * @param error Receives the first problem found.
- * @return false when @p json breaks a rule. @p out is then incomplete.
+ * @param pack Which objects may come packed; NULL for none.
+ * @return false when the JSON breaks a rule or isn't valid. @p out is then incomplete.
  */
-bool api_codec_decode(const ApiCodecType *type, const cJSON *json, void *out, ApiCodecMode mode, ApiError *error);
+bool api_codec_read(
+    const ApiCodecType *type,
+    ApiCodecReader *reader,
+    void *out,
+    ApiCodecMode mode,
+    ApiError *error,
+    ApiCodecPack pack
+);
+
+/** @brief Decode NUL-terminated JSON @p text as api_codec_read() does. */
+bool api_codec_read_text(const ApiCodecType *type, const char *text, void *out, ApiCodecMode mode, ApiError *error);
+
+/** @brief A form settings are saved in: their type, the newest version and which objects it packs. */
+typedef struct ApiCodecSaved {
+    const ApiCodecType *type;
+    int version;
+    ApiCodecPack pack;
+} ApiCodecSaved;
+
+/**
+ * @brief Read settings saved by this or an older version from @p reader, a missing value taking its default.
+ * @param version The version they were saved by, from 1.
+ */
+bool api_codec_read_saved(const ApiCodecSaved *saved, ApiCodecReader *reader, int version, void *out, ApiError *error);
+
+/** @brief Read settings saved as one text, their version in the text; 1 when it has none. */
+bool api_codec_parse_saved(const ApiCodecSaved *saved, const char *text, void *out, ApiError *error);
+
+/** @brief Write settings in their saved form: their members, then their version. */
+bool api_codec_write_saved(const ApiCodecSaved *saved, const void *value, ApiCodecWriter *writer);
+
+/** @brief Settings in their saved form as one exactly sized text. The caller frees it; NULL when out of memory. */
+char *api_codec_print_saved(const ApiCodecSaved *saved, const void *value);
+
+/**
+ * @brief Copy the text of the value at @p path in the JSON @p text, such as "leds.count" or "hourly.cloud_cover.5",
+ *        a number segment picking an array item, skipping every other value without keeping it. A string comes
+ *        without its quotes and with its escapes as they are. False when there is none or it doesn't fit in @p out.
+ */
+bool api_codec_find(const char *text, const char *path, char *out, size_t size);
 
 /**
  * @brief Read the integer in the last segment of a request path, such as 12 in /api/slots/12?x=1.

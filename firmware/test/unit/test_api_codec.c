@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "api_types.h"
+#include "json_codec.h"
 #include "test.h"
 
 #define LONG_PASSWORD "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -11,7 +12,7 @@ static ApiError error;
 
 static bool decode_drive(const char *const text, ApiDriveThrottleBody *const out) {
     cJSON *const json = cJSON_Parse(text);
-    const bool decoded = api_drive_throttle_body_from_json(json, out, &error);
+    const bool decoded = json_into(&api_drive_throttle_body_codec, json, out, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return decoded;
 }
@@ -23,29 +24,30 @@ static bool drive_rejected(const char *const text, const char *const message) {
 
 static bool decode_config(const char *const text, const ApiCodecMode mode, ApiTrainConfig *const out) {
     cJSON *const json = cJSON_Parse(text);
-    const bool decoded = mode == API_CODEC_LENIENT ? api_train_config_from_json_lenient(json, out, &error)
-                                                   : api_train_config_from_json(json, out, &error);
+    const bool decoded = mode == API_CODEC_LENIENT
+                           ? json_into(&api_train_config_codec, json, out, API_CODEC_LENIENT, &error)
+                           : json_into(&api_train_config_codec, json, out, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return decoded;
 }
 
 static bool config_rejected(const char *const object, const char *const name, cJSON *const value) {
-    cJSON *const json = api_train_config_to_json(&api_train_config_default);
+    cJSON *const json = json_of(&api_train_config_codec, &api_train_config_default);
     cJSON *const parent = object ? cJSON_GetObjectItemCaseSensitive(json, object) : json;
     cJSON_ReplaceItemInObjectCaseSensitive(parent, name, value);
     ApiTrainConfig config;
-    const bool decoded = api_train_config_from_json(json, &config, &error);
+    const bool decoded = json_into(&api_train_config_codec, json, &config, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return !decoded;
 }
 
 static bool day_rejected(const char *const name, cJSON *const value) {
-    cJSON *const json = api_train_config_to_json(&api_train_config_default);
+    cJSON *const json = json_of(&api_train_config_codec, &api_train_config_default);
     cJSON *const schedule = cJSON_GetObjectItemCaseSensitive(json, "schedule");
     cJSON *const day = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(schedule, "days"), 2);
     cJSON_ReplaceItemInObjectCaseSensitive(day, name, value);
     ApiTrainConfig config;
-    const bool decoded = api_train_config_from_json(json, &config, &error);
+    const bool decoded = json_into(&api_train_config_codec, json, &config, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return !decoded;
 }
@@ -53,7 +55,7 @@ static bool day_rejected(const char *const name, cJSON *const value) {
 static bool time_settings_rejected(const char *const text) {
     cJSON *const json = cJSON_Parse(text);
     ApiTimeSettings body;
-    const bool decoded = api_time_settings_from_json(json, &body, &error);
+    const bool decoded = json_into(&api_time_settings_codec, json, &body, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return !decoded;
 }
@@ -61,7 +63,7 @@ static bool time_settings_rejected(const char *const text) {
 static bool network_rejected(const char *const text, const char *const message) {
     cJSON *const json = cJSON_Parse(text);
     ApiSetNetworkBody body;
-    const bool decoded = api_set_network_body_from_json(json, &body, &error);
+    const bool decoded = json_into(&api_set_network_body_codec, json, &body, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return !decoded && strcmp(error.message, message) == 0;
 }
@@ -89,11 +91,13 @@ static void a_drive_request_names_the_value_it_rejects(void) {
 static void a_required_field_must_be_there(void) {
     cJSON *json = cJSON_Parse("{\"address\":9999,\"steal\":true}");
     ApiAcquireThrottleBody body;
-    TEST_ASSERT(api_acquire_throttle_body_from_json(json, &body, &error) && body.address == 9999);
+    TEST_ASSERT(
+        json_into(&api_acquire_throttle_body_codec, json, &body, API_CODEC_STRICT, &error) && body.address == 9999
+    );
     TEST_ASSERT(body.has_steal && body.steal);
     cJSON_Delete(json);
     json = cJSON_Parse("{\"steal\":true}");
-    TEST_ASSERT(!api_acquire_throttle_body_from_json(json, &body, &error));
+    TEST_ASSERT(!json_into(&api_acquire_throttle_body_codec, json, &body, API_CODEC_STRICT, &error));
     TEST_ASSERT(strcmp(error.message, "address: is required") == 0);
     cJSON_Delete(json);
 }
@@ -101,17 +105,17 @@ static void a_required_field_must_be_there(void) {
 static void an_enum_lists_its_values(void) {
     cJSON *const json = cJSON_Parse("{\"state\":\"unknown\"}");
     ApiSetPowerBody body;
-    TEST_ASSERT(!api_set_power_body_from_json(json, &body, &error));
+    TEST_ASSERT(!json_into(&api_set_power_body_codec, json, &body, API_CODEC_STRICT, &error));
     TEST_ASSERT(strcmp(error.message, "state: must be on, off or emergency_stop") == 0);
     cJSON_Delete(json);
 }
 
 static void a_nested_error_names_its_path(void) {
-    cJSON *const json = api_train_config_to_json(&api_train_config_default);
+    cJSON *const json = json_of(&api_train_config_codec, &api_train_config_default);
     cJSON *const zone = cJSON_GetArrayItem(cJSON_GetObjectItemCaseSensitive(json, "zones"), 1);
     cJSON_ReplaceItemInObjectCaseSensitive(zone, "name", cJSON_CreateString(""));
     ApiTrainConfig config;
-    TEST_ASSERT(!api_train_config_from_json(json, &config, &error));
+    TEST_ASSERT(!json_into(&api_train_config_codec, json, &config, API_CODEC_STRICT, &error));
     TEST_ASSERT(strcmp(error.message, "zones[1].name: must not be empty") == 0);
     cJSON_Delete(json);
 }
@@ -181,7 +185,7 @@ static void a_path_parameter_is_a_bounded_integer(void) {
 
 static void null_and_missing_values_encode_as_the_schema_says(void) {
     const ApiThrottle throttle = {.address = 3, .has_slot = false, .has_error = true};
-    cJSON *const json = api_throttle_to_json(&throttle);
+    cJSON *const json = json_of(&api_throttle_codec, &throttle);
     TEST_ASSERT(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(json, "slot")));
     TEST_ASSERT(strcmp(cJSON_GetObjectItemCaseSensitive(json, "error")->valuestring, "no_free_slot") == 0);
     TEST_ASSERT(cJSON_GetArraySize(cJSON_GetObjectItemCaseSensitive(json, "functions")) == 29);

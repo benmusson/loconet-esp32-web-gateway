@@ -25,7 +25,7 @@ describe('toCRoutes', () => {
       'esp_err_t api_create_item_created(httpd_req_t *req, const ApiItemList *body);'
     )
     expect(source).toContain(
-      'return web_server_send_json(req, "201 Created", api_item_list_to_json(body));'
+      'return web_server_send_with(req, "201 Created", api_item_list_write, body);'
     )
   })
   it('parses parameters and streams bodies before the handler runs', () => {

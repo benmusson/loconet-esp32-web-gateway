@@ -6,7 +6,6 @@ idf_component_register(
         "lights_effects.c"
         "lights_board.c"
         "lights_saved.c"
-        "lights_saved_migrate.c"
         "lights_tick.c"
         "lights_moments.c"
         "lights_moments_visits.c"
@@ -14,7 +13,7 @@ idf_component_register(
         "lights_ws.c"
         "lights_ws_reader.c"
     INCLUDE_DIRS "include"
-    REQUIRES api_types api_codec json
+    REQUIRES api_types api_codec
 )
 
 if(NOT ESP_PLATFORM)

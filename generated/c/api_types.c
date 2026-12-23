@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: b4d6433e2639638af9f2c894894ae2b7e0d675dfbcc36ab147b382c83ab0adba */
+/* Input sha256: e331918bb5c5a026164f6a5af2a4ed2080e4b5554b306f94d09ac1a87abc44e7 */
 
 #include "api_types.h"
 
@@ -27,10 +27,6 @@ const ApiCodecType api_status_firmware_codec = {
     .field_count = sizeof(api_status_firmware_fields) / sizeof(api_status_firmware_fields[0]),
     .size = sizeof(ApiStatusFirmware),
 };
-
-cJSON *api_status_firmware_to_json(const ApiStatusFirmware *const value) {
-    return api_codec_encode(&api_status_firmware_codec, value);
-}
 
 const char *const api_status_system_ota_state_names[API_STATUS_SYSTEM_OTA_STATE_COUNT] = {
     [API_STATUS_SYSTEM_OTA_STATE_NEW] = "new",
@@ -115,10 +111,6 @@ const ApiCodecType api_status_system_codec = {
     .size = sizeof(ApiStatusSystem),
 };
 
-cJSON *api_status_system_to_json(const ApiStatusSystem *const value) {
-    return api_codec_encode(&api_status_system_codec, value);
-}
-
 static const ApiCodecField api_status_network_station_fields[] = {
     {
         .name = "configured",
@@ -153,10 +145,6 @@ const ApiCodecType api_status_network_station_codec = {
     .size = sizeof(ApiStatusNetworkStation),
 };
 
-cJSON *api_status_network_station_to_json(const ApiStatusNetworkStation *const value) {
-    return api_codec_encode(&api_status_network_station_codec, value);
-}
-
 static const ApiCodecField api_status_network_access_point_fields[] = {
     {
         .name = "active",
@@ -180,10 +168,6 @@ const ApiCodecType api_status_network_access_point_codec = {
     .field_count = sizeof(api_status_network_access_point_fields) / sizeof(api_status_network_access_point_fields[0]),
     .size = sizeof(ApiStatusNetworkAccessPoint),
 };
-
-cJSON *api_status_network_access_point_to_json(const ApiStatusNetworkAccessPoint *const value) {
-    return api_codec_encode(&api_status_network_access_point_codec, value);
-}
 
 static const ApiCodecField api_status_network_fields[] = {
     {
@@ -210,10 +194,6 @@ const ApiCodecType api_status_network_codec = {
     .field_count = sizeof(api_status_network_fields) / sizeof(api_status_network_fields[0]),
     .size = sizeof(ApiStatusNetwork),
 };
-
-cJSON *api_status_network_to_json(const ApiStatusNetwork *const value) {
-    return api_codec_encode(&api_status_network_codec, value);
-}
 
 static const ApiCodecField api_status_loconet_fields[] = {
     {
@@ -266,10 +246,6 @@ const ApiCodecType api_status_loconet_codec = {
     .size = sizeof(ApiStatusLoconet),
 };
 
-cJSON *api_status_loconet_to_json(const ApiStatusLoconet *const value) {
-    return api_codec_encode(&api_status_loconet_codec, value);
-}
-
 static const ApiCodecField api_status_fields[] = {
     {
         .name = "firmware",
@@ -308,10 +284,6 @@ const ApiCodecType api_status_codec = {
     .size = sizeof(ApiStatus),
 };
 
-cJSON *api_status_to_json(const ApiStatus *const value) {
-    return api_codec_encode(&api_status_codec, value);
-}
-
 const char *const api_power_state_names[API_POWER_STATE_COUNT] = {
     [API_POWER_STATE_ON] = "on",
     [API_POWER_STATE_OFF] = "off",
@@ -346,10 +318,6 @@ const ApiCodecType api_power_codec = {
     .size = sizeof(ApiPower),
 };
 
-cJSON *api_power_to_json(const ApiPower *const value) {
-    return api_codec_encode(&api_power_codec, value);
-}
-
 const char *const api_set_power_body_state_names[API_SET_POWER_BODY_STATE_COUNT] = {
     [API_SET_POWER_BODY_STATE_ON] = "on",
     [API_SET_POWER_BODY_STATE_OFF] = "off",
@@ -375,10 +343,6 @@ const ApiCodecType api_set_power_body_codec = {
     .field_count = sizeof(api_set_power_body_fields) / sizeof(api_set_power_body_fields[0]),
     .size = sizeof(ApiSetPowerBody),
 };
-
-bool api_set_power_body_from_json(const cJSON *const json, ApiSetPowerBody *const out, ApiError *const error) {
-    return api_codec_decode(&api_set_power_body_codec, json, out, API_CODEC_STRICT, error);
-}
 
 const char *const api_slot_status_activity_names[API_SLOT_STATUS_ACTIVITY_COUNT] = {
     [API_SLOT_STATUS_ACTIVITY_FREE] = "free",
@@ -448,10 +412,6 @@ const ApiCodecType api_slot_status_codec = {
     .size = sizeof(ApiSlotStatus),
 };
 
-cJSON *api_slot_status_to_json(const ApiSlotStatus *const value) {
-    return api_codec_encode(&api_slot_status_codec, value);
-}
-
 const char *const api_direction_names[API_DIRECTION_COUNT] = {
     [API_DIRECTION_FORWARD] = "forward",
     [API_DIRECTION_REVERSE] = "reverse",
@@ -490,10 +450,6 @@ const ApiCodecType api_slot_track_codec = {
     .field_count = sizeof(api_slot_track_fields) / sizeof(api_slot_track_fields[0]),
     .size = sizeof(ApiSlotTrack),
 };
-
-cJSON *api_slot_track_to_json(const ApiSlotTrack *const value) {
-    return api_codec_encode(&api_slot_track_codec, value);
-}
 
 static const ApiCodecArray api_slot_functions_array = {
     .min_items = 13,
@@ -560,21 +516,18 @@ const ApiCodecType api_slot_codec = {
     .size = sizeof(ApiSlot),
 };
 
-cJSON *api_slot_to_json(const ApiSlot *const value) {
-    return api_codec_encode(&api_slot_codec, value);
-}
-
-cJSON *api_slot_list_to_json(const ApiSlotList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_slot_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiSlotList *const list = value;
     ApiSlot item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_slot_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_slot_codec, &item, writer, NULL);
     }
-    return array;
-}
-
-static cJSON *api_slot_list_member(const void *const member) {
-    return api_slot_list_to_json(member);
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecField api_scan_slots_response_fields[] = {
@@ -590,10 +543,6 @@ const ApiCodecType api_scan_slots_response_codec = {
     .field_count = sizeof(api_scan_slots_response_fields) / sizeof(api_scan_slots_response_fields[0]),
     .size = sizeof(ApiScanSlotsResponse),
 };
-
-cJSON *api_scan_slots_response_to_json(const ApiScanSlotsResponse *const value) {
-    return api_codec_encode(&api_scan_slots_response_codec, value);
-}
 
 const char *const api_switch_direction_names[API_SWITCH_DIRECTION_COUNT] = {
     [API_SWITCH_DIRECTION_CLOSED] = "closed",
@@ -630,21 +579,18 @@ const ApiCodecType api_switch_codec = {
     .size = sizeof(ApiSwitch),
 };
 
-cJSON *api_switch_to_json(const ApiSwitch *const value) {
-    return api_codec_encode(&api_switch_codec, value);
-}
-
-cJSON *api_switch_list_to_json(const ApiSwitchList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_switch_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiSwitchList *const list = value;
     ApiSwitch item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_switch_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_switch_codec, &item, writer, NULL);
     }
-    return array;
-}
-
-static cJSON *api_switch_list_member(const void *const member) {
-    return api_switch_list_to_json(member);
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecField api_set_switch_body_fields[] = {
@@ -661,10 +607,6 @@ const ApiCodecType api_set_switch_body_codec = {
     .field_count = sizeof(api_set_switch_body_fields) / sizeof(api_set_switch_body_fields[0]),
     .size = sizeof(ApiSetSwitchBody),
 };
-
-bool api_set_switch_body_from_json(const cJSON *const json, ApiSetSwitchBody *const out, ApiError *const error) {
-    return api_codec_decode(&api_set_switch_body_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecField api_set_switch_response_fields[] = {
     {
@@ -685,10 +627,6 @@ const ApiCodecType api_set_switch_response_codec = {
     .field_count = sizeof(api_set_switch_response_fields) / sizeof(api_set_switch_response_fields[0]),
     .size = sizeof(ApiSetSwitchResponse),
 };
-
-cJSON *api_set_switch_response_to_json(const ApiSetSwitchResponse *const value) {
-    return api_codec_encode(&api_set_switch_response_codec, value);
-}
 
 const char *const api_sensor_source_names[API_SENSOR_SOURCE_COUNT] = {
     [API_SENSOR_SOURCE_AUX] = "aux",
@@ -741,21 +679,18 @@ const ApiCodecType api_sensor_codec = {
     .size = sizeof(ApiSensor),
 };
 
-cJSON *api_sensor_to_json(const ApiSensor *const value) {
-    return api_codec_encode(&api_sensor_codec, value);
-}
-
-cJSON *api_sensor_list_to_json(const ApiSensorList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_sensor_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiSensorList *const list = value;
     ApiSensor item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_sensor_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_sensor_codec, &item, writer, NULL);
     }
-    return array;
-}
-
-static cJSON *api_sensor_list_member(const void *const member) {
-    return api_sensor_list_to_json(member);
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 const char *const api_throttle_state_names[API_THROTTLE_STATE_COUNT] = {
@@ -853,21 +788,18 @@ const ApiCodecType api_throttle_codec = {
     .size = sizeof(ApiThrottle),
 };
 
-cJSON *api_throttle_to_json(const ApiThrottle *const value) {
-    return api_codec_encode(&api_throttle_codec, value);
-}
-
-cJSON *api_throttle_list_to_json(const ApiThrottleList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_throttle_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiThrottleList *const list = value;
     ApiThrottle item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_throttle_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_throttle_codec, &item, writer, NULL);
     }
-    return array;
-}
-
-static cJSON *api_throttle_list_member(const void *const member) {
-    return api_throttle_list_to_json(member);
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecRange api_range_0_9999 = {.minimum = 0, .maximum = 9999};
@@ -899,14 +831,6 @@ const ApiCodecType api_acquire_throttle_body_codec = {
     .size = sizeof(ApiAcquireThrottleBody),
     .defaults = &api_acquire_throttle_body_default,
 };
-
-bool api_acquire_throttle_body_from_json(
-    const cJSON *const json,
-    ApiAcquireThrottleBody *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_acquire_throttle_body_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecRange api_range_0_126 = {.minimum = 0, .maximum = 126};
 
@@ -950,14 +874,6 @@ const ApiCodecType api_drive_throttle_body_codec = {
     .field_count = sizeof(api_drive_throttle_body_fields) / sizeof(api_drive_throttle_body_fields[0]),
     .size = sizeof(ApiDriveThrottleBody),
 };
-
-bool api_drive_throttle_body_from_json(
-    const cJSON *const json,
-    ApiDriveThrottleBody *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_drive_throttle_body_codec, json, out, API_CODEC_STRICT, error);
-}
 
 const char *const api_train_status_state_names[API_TRAIN_STATUS_STATE_COUNT] = {
     [API_TRAIN_STATUS_STATE_STOPPED] = "stopped",
@@ -1047,10 +963,6 @@ const ApiCodecType api_train_trip_codec = {
     .size = sizeof(ApiTrainTrip),
 };
 
-cJSON *api_train_trip_to_json(const ApiTrainTrip *const value) {
-    return api_codec_encode(&api_train_trip_codec, value);
-}
-
 const char *const api_train_status_problem_names[API_TRAIN_STATUS_PROBLEM_COUNT] = {
     [API_TRAIN_STATUS_PROBLEM_STALLED] = "stalled",
     [API_TRAIN_STATUS_PROBLEM_NOT_FOUND] = "not_found",
@@ -1095,10 +1007,6 @@ const ApiCodecType api_train_zone_stats_codec = {
     .size = sizeof(ApiTrainZoneStats),
 };
 
-cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *const value) {
-    return api_codec_encode(&api_train_zone_stats_codec, value);
-}
-
 const char *const api_weekday_names[API_WEEKDAY_COUNT] = {
     [API_WEEKDAY_MONDAY] = "monday",
     [API_WEEKDAY_TUESDAY] = "tuesday",
@@ -1134,10 +1042,6 @@ const ApiCodecType api_train_start_codec = {
     .size = sizeof(ApiTrainStart),
 };
 
-cJSON *api_train_start_to_json(const ApiTrainStart *const value) {
-    return api_codec_encode(&api_train_start_codec, value);
-}
-
 static const ApiCodecField api_train_status_schedule_fields[] = {
     {
         .name = "enabled",
@@ -1171,10 +1075,6 @@ const ApiCodecType api_train_status_schedule_codec = {
     .field_count = sizeof(api_train_status_schedule_fields) / sizeof(api_train_status_schedule_fields[0]),
     .size = sizeof(ApiTrainStatusSchedule),
 };
-
-cJSON *api_train_status_schedule_to_json(const ApiTrainStatusSchedule *const value) {
-    return api_codec_encode(&api_train_status_schedule_codec, value);
-}
 
 static const ApiCodecArray api_train_status_functions_array = {
     .min_items = 29,
@@ -1312,10 +1212,6 @@ const ApiCodecType api_train_status_codec = {
     .size = sizeof(ApiTrainStatus),
 };
 
-cJSON *api_train_status_to_json(const ApiTrainStatus *const value) {
-    return api_codec_encode(&api_train_status_codec, value);
-}
-
 static const ApiCodecField api_train_drive_fields[] = {
     {
         .name = "speed",
@@ -1348,14 +1244,6 @@ const ApiCodecType api_train_drive_codec = {
     .field_count = sizeof(api_train_drive_fields) / sizeof(api_train_drive_fields[0]),
     .size = sizeof(ApiTrainDrive),
 };
-
-cJSON *api_train_drive_to_json(const ApiTrainDrive *const value) {
-    return api_codec_encode(&api_train_drive_codec, value);
-}
-
-bool api_train_drive_from_json(const cJSON *const json, ApiTrainDrive *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_drive_codec, json, out, API_CODEC_STRICT, error);
-}
 
 const char *const api_train_learn_state_names[API_TRAIN_LEARN_STATE_COUNT] = {
     [API_TRAIN_LEARN_STATE_IDLE] = "idle",
@@ -1407,10 +1295,6 @@ const ApiCodecType api_train_learn_section_codec = {
     .size = sizeof(ApiTrainLearnSection),
 };
 
-cJSON *api_train_learn_section_to_json(const ApiTrainLearnSection *const value) {
-    return api_codec_encode(&api_train_learn_section_codec, value);
-}
-
 static const ApiCodecArray api_train_learn_sections_array = {
     .min_items = 0,
     .max_items = 32,
@@ -1460,10 +1344,6 @@ const ApiCodecType api_train_learn_codec = {
     .size = sizeof(ApiTrainLearn),
 };
 
-cJSON *api_train_learn_to_json(const ApiTrainLearn *const value) {
-    return api_codec_encode(&api_train_learn_codec, value);
-}
-
 static const ApiCodecText api_text_1 = {.min_length = 1};
 
 static const ApiCodecField api_train_function_fields[] = {
@@ -1504,14 +1384,6 @@ const ApiCodecType api_train_function_codec = {
     .size = sizeof(ApiTrainFunction),
     .defaults = &api_train_function_default,
 };
-
-cJSON *api_train_function_to_json(const ApiTrainFunction *const value) {
-    return api_codec_encode(&api_train_function_codec, value);
-}
-
-bool api_train_function_from_json(const cJSON *const json, ApiTrainFunction *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_function_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecArray api_train_loco_functions_array = {
     .min_items = 0,
@@ -1566,18 +1438,6 @@ const ApiCodecType api_train_loco_codec = {
     .size = sizeof(ApiTrainLoco),
     .defaults = &api_train_loco_default,
 };
-
-cJSON *api_train_loco_to_json(const ApiTrainLoco *const value) {
-    return api_codec_encode(&api_train_loco_codec, value);
-}
-
-bool api_train_loco_from_json(const cJSON *const json, ApiTrainLoco *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_loco_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_train_loco_from_json_lenient(const cJSON *const json, ApiTrainLoco *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_loco_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecRange api_range_1_2048 = {.minimum = 1, .maximum = 2048};
 
@@ -1640,14 +1500,6 @@ const ApiCodecType api_train_zone_codec = {
     .size = sizeof(ApiTrainZone),
     .defaults = &api_train_zone_default,
 };
-
-cJSON *api_train_zone_to_json(const ApiTrainZone *const value) {
-    return api_codec_encode(&api_train_zone_codec, value);
-}
-
-bool api_train_zone_from_json(const cJSON *const json, ApiTrainZone *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_zone_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecRange api_range_1_126 = {.minimum = 1, .maximum = 126};
 
@@ -1742,22 +1594,6 @@ const ApiCodecType api_train_timetable_codec = {
     .defaults = &api_train_timetable_default,
 };
 
-cJSON *api_train_timetable_to_json(const ApiTrainTimetable *const value) {
-    return api_codec_encode(&api_train_timetable_codec, value);
-}
-
-bool api_train_timetable_from_json(const cJSON *const json, ApiTrainTimetable *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_timetable_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_train_timetable_from_json_lenient(
-    const cJSON *const json,
-    ApiTrainTimetable *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_train_timetable_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecText api_text_5_clock_time = {.min_length = 5, .pattern = &api_codec_clock_time};
 
 static const ApiCodecField api_train_day_fields[] = {
@@ -1795,18 +1631,6 @@ const ApiCodecType api_train_day_codec = {
     .size = sizeof(ApiTrainDay),
     .defaults = &api_train_day_default,
 };
-
-cJSON *api_train_day_to_json(const ApiTrainDay *const value) {
-    return api_codec_encode(&api_train_day_codec, value);
-}
-
-bool api_train_day_from_json(const cJSON *const json, ApiTrainDay *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_day_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_train_day_from_json_lenient(const cJSON *const json, ApiTrainDay *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_day_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecArray api_train_schedule_days_array = {
     .min_items = 7,
@@ -1886,18 +1710,6 @@ const ApiCodecType api_train_schedule_codec = {
     .size = sizeof(ApiTrainSchedule),
     .defaults = &api_train_schedule_default,
 };
-
-cJSON *api_train_schedule_to_json(const ApiTrainSchedule *const value) {
-    return api_codec_encode(&api_train_schedule_codec, value);
-}
-
-bool api_train_schedule_from_json(const cJSON *const json, ApiTrainSchedule *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_schedule_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_train_schedule_from_json_lenient(const cJSON *const json, ApiTrainSchedule *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_schedule_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecArray api_train_config_zones_array = {
     .min_items = 1,
@@ -2037,18 +1849,6 @@ const ApiCodecType api_train_config_codec = {
     .defaults = &api_train_config_default,
 };
 
-cJSON *api_train_config_to_json(const ApiTrainConfig *const value) {
-    return api_codec_encode(&api_train_config_codec, value);
-}
-
-bool api_train_config_from_json(const cJSON *const json, ApiTrainConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_config_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_train_config_from_json_lenient(const cJSON *const json, ApiTrainConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_train_config_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_train_settings_fields[] = {
     {
         .name = "saved",
@@ -2070,10 +1870,6 @@ const ApiCodecType api_train_settings_codec = {
     .size = sizeof(ApiTrainSettings),
 };
 
-cJSON *api_train_settings_to_json(const ApiTrainSettings *const value) {
-    return api_codec_encode(&api_train_settings_codec, value);
-}
-
 static const ApiCodecField api_lights_status_houses_item_fields[] = {
     {
         .name = "building",
@@ -2092,10 +1888,6 @@ const ApiCodecType api_lights_status_houses_item_codec = {
     .field_count = sizeof(api_lights_status_houses_item_fields) / sizeof(api_lights_status_houses_item_fields[0]),
     .size = sizeof(ApiLightsStatusHousesItem),
 };
-
-cJSON *api_lights_status_houses_item_to_json(const ApiLightsStatusHousesItem *const value) {
-    return api_codec_encode(&api_lights_status_houses_item_codec, value);
-}
 
 static const ApiCodecField api_lights_board_fields[] = {
     {
@@ -2120,10 +1912,6 @@ const ApiCodecType api_lights_board_codec = {
     .field_count = sizeof(api_lights_board_fields) / sizeof(api_lights_board_fields[0]),
     .size = sizeof(ApiLightsBoard),
 };
-
-cJSON *api_lights_board_to_json(const ApiLightsBoard *const value) {
-    return api_codec_encode(&api_lights_board_codec, value);
-}
 
 const char *const api_lights_moment_names[API_LIGHTS_MOMENT_COUNT] = {
     [API_LIGHTS_MOMENT_DUSK] = "dusk",
@@ -2175,10 +1963,6 @@ const ApiCodecType api_lights_sky_codec = {
     .size = sizeof(ApiLightsSky),
 };
 
-cJSON *api_lights_sky_to_json(const ApiLightsSky *const value) {
-    return api_codec_encode(&api_lights_sky_codec, value);
-}
-
 static const ApiCodecArray api_lights_status_houses_array = {
     .min_items = 0,
     .max_items = 32,
@@ -2226,10 +2010,6 @@ const ApiCodecType api_lights_status_codec = {
     .size = sizeof(ApiLightsStatus),
 };
 
-cJSON *api_lights_status_to_json(const ApiLightsStatus *const value) {
-    return api_codec_encode(&api_lights_status_codec, value);
-}
-
 static const ApiCodecField api_lights_switch_fields[] = {
     {
         .name = "on",
@@ -2243,14 +2023,6 @@ const ApiCodecType api_lights_switch_codec = {
     .field_count = sizeof(api_lights_switch_fields) / sizeof(api_lights_switch_fields[0]),
     .size = sizeof(ApiLightsSwitch),
 };
-
-cJSON *api_lights_switch_to_json(const ApiLightsSwitch *const value) {
-    return api_codec_encode(&api_lights_switch_codec, value);
-}
-
-bool api_lights_switch_from_json(const cJSON *const json, ApiLightsSwitch *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_switch_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecField api_lights_effect_fields[] = {
     {
@@ -2271,17 +2043,18 @@ const ApiCodecType api_lights_effect_codec = {
     .size = sizeof(ApiLightsEffect),
 };
 
-cJSON *api_lights_effect_to_json(const ApiLightsEffect *const value) {
-    return api_codec_encode(&api_lights_effect_codec, value);
-}
-
-cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_lights_effect_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiLightsEffectList *const list = value;
     ApiLightsEffect item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_lights_effect_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_lights_effect_codec, &item, writer, NULL);
     }
-    return array;
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecField api_lights_controller_fields[] = {
@@ -2313,17 +2086,18 @@ const ApiCodecType api_lights_controller_codec = {
     .size = sizeof(ApiLightsController),
 };
 
-cJSON *api_lights_controller_to_json(const ApiLightsController *const value) {
-    return api_codec_encode(&api_lights_controller_codec, value);
-}
-
-cJSON *api_lights_controller_list_to_json(const ApiLightsControllerList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_lights_controller_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiLightsControllerList *const list = value;
     ApiLightsController item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_lights_controller_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_lights_controller_codec, &item, writer, NULL);
     }
-    return array;
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecText api_text_0_device_address = {.min_length = 0, .pattern = &api_codec_device_address};
@@ -2355,18 +2129,6 @@ const ApiCodecType api_lights_wled_codec = {
     .size = sizeof(ApiLightsWled),
     .defaults = &api_lights_wled_default,
 };
-
-cJSON *api_lights_wled_to_json(const ApiLightsWled *const value) {
-    return api_codec_encode(&api_lights_wled_codec, value);
-}
-
-bool api_lights_wled_from_json(const cJSON *const json, ApiLightsWled *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_wled_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_wled_from_json_lenient(const cJSON *const json, ApiLightsWled *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_wled_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecText api_text_0 = {.min_length = 0};
 
@@ -2406,14 +2168,6 @@ const ApiCodecType api_lights_location_codec = {
     .size = sizeof(ApiLightsLocation),
     .defaults = &api_lights_location_default,
 };
-
-cJSON *api_lights_location_to_json(const ApiLightsLocation *const value) {
-    return api_codec_encode(&api_lights_location_codec, value);
-}
-
-bool api_lights_location_from_json(const cJSON *const json, ApiLightsLocation *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_location_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecRange api_range_0_120 = {.minimum = 0, .maximum = 120};
 
@@ -2462,18 +2216,6 @@ const ApiCodecType api_lights_dusk_codec = {
     .defaults = &api_lights_dusk_default,
 };
 
-cJSON *api_lights_dusk_to_json(const ApiLightsDusk *const value) {
-    return api_codec_encode(&api_lights_dusk_codec, value);
-}
-
-bool api_lights_dusk_from_json(const cJSON *const json, ApiLightsDusk *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_dusk_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_dusk_from_json_lenient(const cJSON *const json, ApiLightsDusk *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_dusk_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_lights_out_fields[] = {
     {
         .name = "enabled",
@@ -2509,18 +2251,6 @@ const ApiCodecType api_lights_out_codec = {
     .size = sizeof(ApiLightsOut),
     .defaults = &api_lights_out_default,
 };
-
-cJSON *api_lights_out_to_json(const ApiLightsOut *const value) {
-    return api_codec_encode(&api_lights_out_codec, value);
-}
-
-bool api_lights_out_from_json(const cJSON *const json, ApiLightsOut *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_out_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_out_from_json_lenient(const cJSON *const json, ApiLightsOut *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_out_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecRange api_range_5_240 = {.minimum = 5, .maximum = 240};
 
@@ -2570,22 +2300,6 @@ const ApiCodecType api_lights_night_life_codec = {
     .defaults = &api_lights_night_life_default,
 };
 
-cJSON *api_lights_night_life_to_json(const ApiLightsNightLife *const value) {
-    return api_codec_encode(&api_lights_night_life_codec, value);
-}
-
-bool api_lights_night_life_from_json(const cJSON *const json, ApiLightsNightLife *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_night_life_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_night_life_from_json_lenient(
-    const cJSON *const json,
-    ApiLightsNightLife *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_lights_night_life_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecRange api_range_10_480 = {.minimum = 10, .maximum = 480};
 
 static const ApiCodecField api_lights_house_party_fields[] = {
@@ -2623,22 +2337,6 @@ const ApiCodecType api_lights_house_party_codec = {
     .size = sizeof(ApiLightsHouseParty),
     .defaults = &api_lights_house_party_default,
 };
-
-cJSON *api_lights_house_party_to_json(const ApiLightsHouseParty *const value) {
-    return api_codec_encode(&api_lights_house_party_codec, value);
-}
-
-bool api_lights_house_party_from_json(const cJSON *const json, ApiLightsHouseParty *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_house_party_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_house_party_from_json_lenient(
-    const cJSON *const json,
-    ApiLightsHouseParty *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_lights_house_party_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecField api_lights_moments_fields[] = {
     {
@@ -2705,18 +2403,6 @@ const ApiCodecType api_lights_moments_codec = {
     .size = sizeof(ApiLightsMoments),
     .defaults = &api_lights_moments_default,
 };
-
-cJSON *api_lights_moments_to_json(const ApiLightsMoments *const value) {
-    return api_codec_encode(&api_lights_moments_codec, value);
-}
-
-bool api_lights_moments_from_json(const cJSON *const json, ApiLightsMoments *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_moments_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_moments_from_json_lenient(const cJSON *const json, ApiLightsMoments *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_moments_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecField api_lights_config_fields[] = {
     {
@@ -2785,18 +2471,6 @@ const ApiCodecType api_lights_config_codec = {
     .defaults = &api_lights_config_default,
 };
 
-cJSON *api_lights_config_to_json(const ApiLightsConfig *const value) {
-    return api_codec_encode(&api_lights_config_codec, value);
-}
-
-bool api_lights_config_from_json(const cJSON *const json, ApiLightsConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_config_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_config_from_json_lenient(const cJSON *const json, ApiLightsConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_config_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_lights_settings_fields[] = {
     {
         .name = "saved",
@@ -2817,10 +2491,6 @@ const ApiCodecType api_lights_settings_codec = {
     .field_count = sizeof(api_lights_settings_fields) / sizeof(api_lights_settings_fields[0]),
     .size = sizeof(ApiLightsSettings),
 };
-
-cJSON *api_lights_settings_to_json(const ApiLightsSettings *const value) {
-    return api_codec_encode(&api_lights_settings_codec, value);
-}
 
 const char *const api_village_style_names[API_VILLAGE_STYLE_COUNT] = {
     [API_VILLAGE_STYLE_SHOP] = "shop",
@@ -2890,18 +2560,6 @@ const ApiCodecType api_lights_look_codec = {
     .defaults = &api_lights_look_default,
 };
 
-cJSON *api_lights_look_to_json(const ApiLightsLook *const value) {
-    return api_codec_encode(&api_lights_look_codec, value);
-}
-
-bool api_lights_look_from_json(const cJSON *const json, ApiLightsLook *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_look_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_lights_look_from_json_lenient(const cJSON *const json, ApiLightsLook *const out, ApiError *const error) {
-    return api_codec_decode(&api_lights_look_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_village_schedule_fields[] = {
     {
         .name = "on",
@@ -2929,22 +2587,6 @@ const ApiCodecType api_village_schedule_codec = {
     .size = sizeof(ApiVillageSchedule),
     .defaults = &api_village_schedule_default,
 };
-
-cJSON *api_village_schedule_to_json(const ApiVillageSchedule *const value) {
-    return api_codec_encode(&api_village_schedule_codec, value);
-}
-
-bool api_village_schedule_from_json(const cJSON *const json, ApiVillageSchedule *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_schedule_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_village_schedule_from_json_lenient(
-    const cJSON *const json,
-    ApiVillageSchedule *const out,
-    ApiError *const error
-) {
-    return api_codec_decode(&api_village_schedule_codec, json, out, API_CODEC_LENIENT, error);
-}
 
 static const ApiCodecRange api_range_0_1499 = {.minimum = 0, .maximum = 1499};
 
@@ -2996,14 +2638,6 @@ const ApiCodecType api_village_lights_codec = {
     .size = sizeof(ApiVillageLights),
     .defaults = &api_village_lights_default,
 };
-
-cJSON *api_village_lights_to_json(const ApiVillageLights *const value) {
-    return api_codec_encode(&api_village_lights_codec, value);
-}
-
-bool api_village_lights_from_json(const cJSON *const json, ApiVillageLights *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_lights_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecRange api_range_1_65535 = {.minimum = 1, .maximum = 65535};
 
@@ -3070,14 +2704,6 @@ const ApiCodecType api_village_building_codec = {
     .size = sizeof(ApiVillageBuilding),
     .defaults = &api_village_building_default,
 };
-
-cJSON *api_village_building_to_json(const ApiVillageBuilding *const value) {
-    return api_codec_encode(&api_village_building_codec, value);
-}
-
-bool api_village_building_from_json(const cJSON *const json, ApiVillageBuilding *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_building_codec, json, out, API_CODEC_STRICT, error);
-}
 
 const char *const api_track_piece_kind_names[API_TRACK_PIECE_KIND_COUNT] = {
     [API_TRACK_PIECE_KIND_STRAIGHT] = "straight",
@@ -3203,14 +2829,6 @@ const ApiCodecType api_track_piece_codec = {
     .defaults = &api_track_piece_default,
 };
 
-cJSON *api_track_piece_to_json(const ApiTrackPiece *const value) {
-    return api_codec_encode(&api_track_piece_codec, value);
-}
-
-bool api_track_piece_from_json(const cJSON *const json, ApiTrackPiece *const out, ApiError *const error) {
-    return api_codec_decode(&api_track_piece_codec, json, out, API_CODEC_STRICT, error);
-}
-
 static const ApiCodecField api_track_zone_fields[] = {
     {
         .name = "sensor",
@@ -3231,14 +2849,6 @@ const ApiCodecType api_track_zone_codec = {
     .field_count = sizeof(api_track_zone_fields) / sizeof(api_track_zone_fields[0]),
     .size = sizeof(ApiTrackZone),
 };
-
-cJSON *api_track_zone_to_json(const ApiTrackZone *const value) {
-    return api_codec_encode(&api_track_zone_codec, value);
-}
-
-bool api_track_zone_from_json(const cJSON *const json, ApiTrackZone *const out, ApiError *const error) {
-    return api_codec_decode(&api_track_zone_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecArray api_village_track_pieces_array = {
     .min_items = 0,
@@ -3484,18 +3094,6 @@ const ApiCodecType api_village_track_codec = {
     .defaults = &api_village_track_default,
 };
 
-cJSON *api_village_track_to_json(const ApiVillageTrack *const value) {
-    return api_codec_encode(&api_village_track_codec, value);
-}
-
-bool api_village_track_from_json(const cJSON *const json, ApiVillageTrack *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_track_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_village_track_from_json_lenient(const cJSON *const json, ApiVillageTrack *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_track_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 const char *const api_village_scenery_kind_names[API_VILLAGE_SCENERY_KIND_COUNT] = {
     [API_VILLAGE_SCENERY_KIND_TREE] = "tree",
     [API_VILLAGE_SCENERY_KIND_LAMP] = "lamp",
@@ -3566,14 +3164,6 @@ const ApiCodecType api_village_scenery_codec = {
     .size = sizeof(ApiVillageScenery),
     .defaults = &api_village_scenery_default,
 };
-
-cJSON *api_village_scenery_to_json(const ApiVillageScenery *const value) {
-    return api_codec_encode(&api_village_scenery_codec, value);
-}
-
-bool api_village_scenery_from_json(const cJSON *const json, ApiVillageScenery *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_scenery_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecArray api_village_config_buildings_array = {
     .min_items = 0,
@@ -3838,18 +3428,6 @@ const ApiCodecType api_village_config_codec = {
     .defaults = &api_village_config_default,
 };
 
-cJSON *api_village_config_to_json(const ApiVillageConfig *const value) {
-    return api_codec_encode(&api_village_config_codec, value);
-}
-
-bool api_village_config_from_json(const cJSON *const json, ApiVillageConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_config_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_village_config_from_json_lenient(const cJSON *const json, ApiVillageConfig *const out, ApiError *const error) {
-    return api_codec_decode(&api_village_config_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_village_settings_fields[] = {
     {
         .name = "saved",
@@ -3870,10 +3448,6 @@ const ApiCodecType api_village_settings_codec = {
     .field_count = sizeof(api_village_settings_fields) / sizeof(api_village_settings_fields[0]),
     .size = sizeof(ApiVillageSettings),
 };
-
-cJSON *api_village_settings_to_json(const ApiVillageSettings *const value) {
-    return api_codec_encode(&api_village_settings_codec, value);
-}
 
 static const ApiCodecField api_packet_fields[] = {
     {
@@ -3909,21 +3483,18 @@ const ApiCodecType api_packet_codec = {
     .size = sizeof(ApiPacket),
 };
 
-cJSON *api_packet_to_json(const ApiPacket *const value) {
-    return api_codec_encode(&api_packet_codec, value);
-}
-
-cJSON *api_packet_list_to_json(const ApiPacketList *const value) {
-    cJSON *const array = cJSON_CreateArray();
+bool api_packet_list_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiPacketList *const list = value;
     ApiPacket item;
-    while (value->next && value->next(value->context, &item)) {
-        cJSON_AddItemToArray(array, api_packet_to_json(&item));
+    bool first = true;
+    api_codec_write_raw(writer, "[", 1);
+    while (list->next && list->next(list->context, &item)) {
+        if (!first) api_codec_write_raw(writer, ",", 1);
+        first = false;
+        api_codec_write(&api_packet_codec, &item, writer, NULL);
     }
-    return array;
-}
-
-static cJSON *api_packet_list_member(const void *const member) {
-    return api_packet_list_to_json(member);
+    api_codec_write_raw(writer, "]", 1);
+    return !writer->failed;
 }
 
 static const ApiCodecField api_snapshot_fields[] = {
@@ -3953,25 +3524,25 @@ static const ApiCodecField api_snapshot_fields[] = {
         .name = "slots",
         .kind = API_CODEC_CUSTOM,
         API_CODEC_MEMBER(ApiSnapshot, slots),
-        .rule.encode = api_slot_list_member,
+        .rule.write = api_slot_list_write,
     },
     {
         .name = "switches",
         .kind = API_CODEC_CUSTOM,
         API_CODEC_MEMBER(ApiSnapshot, switches),
-        .rule.encode = api_switch_list_member,
+        .rule.write = api_switch_list_write,
     },
     {
         .name = "sensors",
         .kind = API_CODEC_CUSTOM,
         API_CODEC_MEMBER(ApiSnapshot, sensors),
-        .rule.encode = api_sensor_list_member,
+        .rule.write = api_sensor_list_write,
     },
     {
         .name = "throttles",
         .kind = API_CODEC_CUSTOM,
         API_CODEC_MEMBER(ApiSnapshot, throttles),
-        .rule.encode = api_throttle_list_member,
+        .rule.write = api_throttle_list_write,
     },
     {
         .name = "train",
@@ -3989,7 +3560,7 @@ static const ApiCodecField api_snapshot_fields[] = {
         .name = "packets",
         .kind = API_CODEC_CUSTOM,
         API_CODEC_MEMBER(ApiSnapshot, packets),
-        .rule.encode = api_packet_list_member,
+        .rule.write = api_packet_list_write,
     },
 };
 
@@ -3998,10 +3569,6 @@ const ApiCodecType api_snapshot_codec = {
     .field_count = sizeof(api_snapshot_fields) / sizeof(api_snapshot_fields[0]),
     .size = sizeof(ApiSnapshot),
 };
-
-cJSON *api_snapshot_to_json(const ApiSnapshot *const value) {
-    return api_codec_encode(&api_snapshot_codec, value);
-}
 
 static const ApiCodecField api_packet_event_fields[] = {
     {
@@ -4022,10 +3589,6 @@ const ApiCodecType api_packet_event_codec = {
     .field_count = sizeof(api_packet_event_fields) / sizeof(api_packet_event_fields[0]),
     .size = sizeof(ApiPacketEvent),
 };
-
-cJSON *api_packet_event_to_json(const ApiPacketEvent *const value) {
-    return api_codec_encode(&api_packet_event_codec, value);
-}
 
 const char *const api_transmit_event_result_names[API_TRANSMIT_EVENT_RESULT_COUNT] = {
     [API_TRANSMIT_EVENT_RESULT_OK] = "ok",
@@ -4071,10 +3634,6 @@ const ApiCodecType api_transmit_event_codec = {
     .size = sizeof(ApiTransmitEvent),
 };
 
-cJSON *api_transmit_event_to_json(const ApiTransmitEvent *const value) {
-    return api_codec_encode(&api_transmit_event_codec, value);
-}
-
 static const ApiCodecField api_power_event_fields[] = {
     {
         .name = "type",
@@ -4094,10 +3653,6 @@ const ApiCodecType api_power_event_codec = {
     .field_count = sizeof(api_power_event_fields) / sizeof(api_power_event_fields[0]),
     .size = sizeof(ApiPowerEvent),
 };
-
-cJSON *api_power_event_to_json(const ApiPowerEvent *const value) {
-    return api_codec_encode(&api_power_event_codec, value);
-}
 
 static const ApiCodecField api_slot_event_fields[] = {
     {
@@ -4119,10 +3674,6 @@ const ApiCodecType api_slot_event_codec = {
     .size = sizeof(ApiSlotEvent),
 };
 
-cJSON *api_slot_event_to_json(const ApiSlotEvent *const value) {
-    return api_codec_encode(&api_slot_event_codec, value);
-}
-
 static const ApiCodecField api_switch_event_fields[] = {
     {
         .name = "type",
@@ -4142,10 +3693,6 @@ const ApiCodecType api_switch_event_codec = {
     .field_count = sizeof(api_switch_event_fields) / sizeof(api_switch_event_fields[0]),
     .size = sizeof(ApiSwitchEvent),
 };
-
-cJSON *api_switch_event_to_json(const ApiSwitchEvent *const value) {
-    return api_codec_encode(&api_switch_event_codec, value);
-}
 
 static const ApiCodecField api_sensor_event_fields[] = {
     {
@@ -4167,10 +3714,6 @@ const ApiCodecType api_sensor_event_codec = {
     .size = sizeof(ApiSensorEvent),
 };
 
-cJSON *api_sensor_event_to_json(const ApiSensorEvent *const value) {
-    return api_codec_encode(&api_sensor_event_codec, value);
-}
-
 static const ApiCodecField api_throttle_event_fields[] = {
     {
         .name = "type",
@@ -4190,10 +3733,6 @@ const ApiCodecType api_throttle_event_codec = {
     .field_count = sizeof(api_throttle_event_fields) / sizeof(api_throttle_event_fields[0]),
     .size = sizeof(ApiThrottleEvent),
 };
-
-cJSON *api_throttle_event_to_json(const ApiThrottleEvent *const value) {
-    return api_codec_encode(&api_throttle_event_codec, value);
-}
 
 static const ApiCodecField api_train_event_fields[] = {
     {
@@ -4215,10 +3754,6 @@ const ApiCodecType api_train_event_codec = {
     .size = sizeof(ApiTrainEvent),
 };
 
-cJSON *api_train_event_to_json(const ApiTrainEvent *const value) {
-    return api_codec_encode(&api_train_event_codec, value);
-}
-
 static const ApiCodecField api_lights_event_fields[] = {
     {
         .name = "type",
@@ -4238,10 +3773,6 @@ const ApiCodecType api_lights_event_codec = {
     .field_count = sizeof(api_lights_event_fields) / sizeof(api_lights_event_fields[0]),
     .size = sizeof(ApiLightsEvent),
 };
-
-cJSON *api_lights_event_to_json(const ApiLightsEvent *const value) {
-    return api_codec_encode(&api_lights_event_codec, value);
-}
 
 static const ApiCodecField api_status_event_fields[] = {
     {
@@ -4263,36 +3794,34 @@ const ApiCodecType api_status_event_codec = {
     .size = sizeof(ApiStatusEvent),
 };
 
-cJSON *api_status_event_to_json(const ApiStatusEvent *const value) {
-    return api_codec_encode(&api_status_event_codec, value);
-}
-
-cJSON *api_message_to_json(const ApiMessage *const value) {
-    switch (value->type) {
+bool api_message_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiMessage *const union_value = value;
+    switch (union_value->type) {
     case API_MESSAGE_SNAPSHOT:
-        return api_snapshot_to_json(&value->as.snapshot);
+        return api_codec_write(&api_snapshot_codec, &union_value->as.snapshot, writer, NULL);
     case API_MESSAGE_PACKET:
-        return api_packet_event_to_json(&value->as.packet);
+        return api_codec_write(&api_packet_event_codec, &union_value->as.packet, writer, NULL);
     case API_MESSAGE_TRANSMIT:
-        return api_transmit_event_to_json(&value->as.transmit);
+        return api_codec_write(&api_transmit_event_codec, &union_value->as.transmit, writer, NULL);
     case API_MESSAGE_POWER:
-        return api_power_event_to_json(&value->as.power);
+        return api_codec_write(&api_power_event_codec, &union_value->as.power, writer, NULL);
     case API_MESSAGE_SLOT:
-        return api_slot_event_to_json(&value->as.slot);
+        return api_codec_write(&api_slot_event_codec, &union_value->as.slot, writer, NULL);
     case API_MESSAGE_SWITCH:
-        return api_switch_event_to_json(&value->as.switch_);
+        return api_codec_write(&api_switch_event_codec, &union_value->as.switch_, writer, NULL);
     case API_MESSAGE_SENSOR:
-        return api_sensor_event_to_json(&value->as.sensor);
+        return api_codec_write(&api_sensor_event_codec, &union_value->as.sensor, writer, NULL);
     case API_MESSAGE_THROTTLE:
-        return api_throttle_event_to_json(&value->as.throttle);
+        return api_codec_write(&api_throttle_event_codec, &union_value->as.throttle, writer, NULL);
     case API_MESSAGE_TRAIN:
-        return api_train_event_to_json(&value->as.train);
+        return api_codec_write(&api_train_event_codec, &union_value->as.train, writer, NULL);
     case API_MESSAGE_LIGHTS:
-        return api_lights_event_to_json(&value->as.lights);
+        return api_codec_write(&api_lights_event_codec, &union_value->as.lights, writer, NULL);
     case API_MESSAGE_STATUS:
-        return api_status_event_to_json(&value->as.status);
+        return api_codec_write(&api_status_event_codec, &union_value->as.status, writer, NULL);
     default:
-        return cJSON_CreateNull();
+        api_codec_write_text(writer, "null");
+        return !writer->failed;
     }
 }
 
@@ -4314,10 +3843,6 @@ const ApiCodecType api_network_settings_codec = {
     .field_count = sizeof(api_network_settings_fields) / sizeof(api_network_settings_fields[0]),
     .size = sizeof(ApiNetworkSettings),
 };
-
-cJSON *api_network_settings_to_json(const ApiNetworkSettings *const value) {
-    return api_codec_encode(&api_network_settings_codec, value);
-}
 
 static const ApiCodecText api_text_0_hostname = {.min_length = 0, .pattern = &api_codec_hostname};
 
@@ -4352,10 +3877,6 @@ const ApiCodecType api_set_network_body_codec = {
     .size = sizeof(ApiSetNetworkBody),
 };
 
-bool api_set_network_body_from_json(const cJSON *const json, ApiSetNetworkBody *const out, ApiError *const error) {
-    return api_codec_decode(&api_set_network_body_codec, json, out, API_CODEC_STRICT, error);
-}
-
 static const ApiCodecText api_text_1_server_name = {.min_length = 1, .pattern = &api_codec_server_name};
 
 static const ApiCodecField api_time_settings_fields[] = {
@@ -4386,18 +3907,6 @@ const ApiCodecType api_time_settings_codec = {
     .defaults = &api_time_settings_default,
 };
 
-cJSON *api_time_settings_to_json(const ApiTimeSettings *const value) {
-    return api_codec_encode(&api_time_settings_codec, value);
-}
-
-bool api_time_settings_from_json(const cJSON *const json, ApiTimeSettings *const out, ApiError *const error) {
-    return api_codec_decode(&api_time_settings_codec, json, out, API_CODEC_STRICT, error);
-}
-
-bool api_time_settings_from_json_lenient(const cJSON *const json, ApiTimeSettings *const out, ApiError *const error) {
-    return api_codec_decode(&api_time_settings_codec, json, out, API_CODEC_LENIENT, error);
-}
-
 static const ApiCodecField api_gateway_clock_fields[] = {
     {
         .name = "time",
@@ -4427,10 +3936,6 @@ const ApiCodecType api_gateway_clock_codec = {
     .size = sizeof(ApiGatewayClock),
 };
 
-cJSON *api_gateway_clock_to_json(const ApiGatewayClock *const value) {
-    return api_codec_encode(&api_gateway_clock_codec, value);
-}
-
 static const ApiCodecRange api_range_1704067200000_max = {.minimum = 1704067200000, .maximum = INT64_MAX};
 
 static const ApiCodecField api_clock_set_fields[] = {
@@ -4447,14 +3952,6 @@ const ApiCodecType api_clock_set_codec = {
     .field_count = sizeof(api_clock_set_fields) / sizeof(api_clock_set_fields[0]),
     .size = sizeof(ApiClockSet),
 };
-
-cJSON *api_clock_set_to_json(const ApiClockSet *const value) {
-    return api_codec_encode(&api_clock_set_codec, value);
-}
-
-bool api_clock_set_from_json(const cJSON *const json, ApiClockSet *const out, ApiError *const error) {
-    return api_codec_decode(&api_clock_set_codec, json, out, API_CODEC_STRICT, error);
-}
 
 static const ApiCodecField api_install_firmware_response_fields[] = {
     {
@@ -4475,33 +3972,31 @@ const ApiCodecType api_install_firmware_response_codec = {
     .size = sizeof(ApiInstallFirmwareResponse),
 };
 
-cJSON *api_install_firmware_response_to_json(const ApiInstallFirmwareResponse *const value) {
-    return api_codec_encode(&api_install_firmware_response_codec, value);
-}
-
-cJSON *api_event_to_json(const ApiEvent *const value) {
-    switch (value->type) {
+bool api_event_write(const void *const value, ApiCodecWriter *const writer) {
+    const ApiEvent *const union_value = value;
+    switch (union_value->type) {
     case API_EVENT_PACKET:
-        return api_packet_event_to_json(&value->as.packet);
+        return api_codec_write(&api_packet_event_codec, &union_value->as.packet, writer, NULL);
     case API_EVENT_TRANSMIT:
-        return api_transmit_event_to_json(&value->as.transmit);
+        return api_codec_write(&api_transmit_event_codec, &union_value->as.transmit, writer, NULL);
     case API_EVENT_POWER:
-        return api_power_event_to_json(&value->as.power);
+        return api_codec_write(&api_power_event_codec, &union_value->as.power, writer, NULL);
     case API_EVENT_SLOT:
-        return api_slot_event_to_json(&value->as.slot);
+        return api_codec_write(&api_slot_event_codec, &union_value->as.slot, writer, NULL);
     case API_EVENT_SWITCH:
-        return api_switch_event_to_json(&value->as.switch_);
+        return api_codec_write(&api_switch_event_codec, &union_value->as.switch_, writer, NULL);
     case API_EVENT_SENSOR:
-        return api_sensor_event_to_json(&value->as.sensor);
+        return api_codec_write(&api_sensor_event_codec, &union_value->as.sensor, writer, NULL);
     case API_EVENT_THROTTLE:
-        return api_throttle_event_to_json(&value->as.throttle);
+        return api_codec_write(&api_throttle_event_codec, &union_value->as.throttle, writer, NULL);
     case API_EVENT_TRAIN:
-        return api_train_event_to_json(&value->as.train);
+        return api_codec_write(&api_train_event_codec, &union_value->as.train, writer, NULL);
     case API_EVENT_LIGHTS:
-        return api_lights_event_to_json(&value->as.lights);
+        return api_codec_write(&api_lights_event_codec, &union_value->as.lights, writer, NULL);
     case API_EVENT_STATUS:
-        return api_status_event_to_json(&value->as.status);
+        return api_codec_write(&api_status_event_codec, &union_value->as.status, writer, NULL);
     default:
-        return cJSON_CreateNull();
+        api_codec_write_text(writer, "null");
+        return !writer->failed;
     }
 }

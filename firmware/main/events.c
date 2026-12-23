@@ -26,9 +26,7 @@ uint32_t events_clients(void) {
 
 void events_publish(const ApiEvent *const event) {
     if (events_clients() == 0) return;
-    char *const text = api_codec_print(api_event_to_json(event));
-    if (text) web_server_websocket_broadcast(events_server, text);
-    free(text);
+    web_server_websocket_broadcast(events_server, api_event_write, event);
 }
 
 static void events_publish_status(void *const argument) {
@@ -50,25 +48,29 @@ esp_err_t events_start(const httpd_handle_t server) {
     return created == ESP_OK ? esp_timer_start_periodic(timer, EVENTS_STATUS_INTERVAL_US) : created;
 }
 
-static char *events_snapshot_text(const Status *const status) {
-    GatewayState *const state = gateway_copy();
-    if (!state) return NULL;
-    ApiMapSnapshotCursors cursors;
-    ApiSnapshot snapshot;
-    api_map_snapshot(state, status, device_uptime_ms(), &cursors, &snapshot);
-    gateway_lights_status(&snapshot.lights);
-    char *const text = api_codec_print(api_snapshot_to_json(&snapshot));
-    free(state);
-    return text;
+static bool events_write_snapshot(const void *const value, ApiCodecWriter *const writer) {
+    return api_codec_write(&api_snapshot_codec, value, writer, NULL);
 }
 
-static esp_err_t events_send_snapshot(httpd_req_t *const req) {
+typedef struct EventsSnapshot {
     Status status;
-    status_read(&status, events_clients());
-    char *const text = events_snapshot_text(&status);
-    if (!text) return ESP_ERR_NO_MEM;
-    const esp_err_t result = web_server_websocket_send(req, text);
-    free(text);
+    ApiMapSnapshotCursors cursors;
+    ApiSnapshot snapshot;
+} EventsSnapshot;
+
+static esp_err_t events_send_snapshot(httpd_req_t *const req) {
+    EventsSnapshot *const parts = malloc(sizeof(EventsSnapshot));
+    GatewayState *const state = parts ? gateway_copy() : NULL;
+    if (!state) {
+        free(parts);
+        return ESP_ERR_NO_MEM;
+    }
+    status_read(&parts->status, events_clients());
+    api_map_snapshot(state, &parts->status, device_uptime_ms(), &parts->cursors, &parts->snapshot);
+    gateway_lights_status(&parts->snapshot.lights);
+    const esp_err_t result = web_server_websocket_send(req, events_write_snapshot, &parts->snapshot);
+    free(state);
+    free(parts);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());
     return result;
 }

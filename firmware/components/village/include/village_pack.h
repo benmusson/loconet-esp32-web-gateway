@@ -3,17 +3,14 @@
 #ifndef VILLAGE_PACK_H
 #define VILLAGE_PACK_H
 
-#include "cJSON.h"
+#include "api_types.h"
 
 /**
- * @brief One item of a layout's list as the array of its values in a fixed order, to save room: a building, piece of
- *        scenery, piece of track or zone. An item of any other list, or one that isn't an object, stays as it is.
- * @param list The list's name, such as "buildings".
- * @param item The item, which this takes.
+ * @brief Which parts of a saved layout are kept as arrays of their values in a fixed order, to save room: each
+ *        building with its lights, look and schedule, piece of scenery, piece of track and zone.
+ * @param type The part's type.
+ * @return The order of its values, or NULL to keep it an object.
  */
-cJSON *village_pack_item(const char *list, cJSON *item);
-
-/** @brief The object village_pack_item() made an array of. A null value is left out, so it takes its default. */
-cJSON *village_unpack_item(const char *list, cJSON *item);
+const ApiCodecOrder *village_pack(const ApiCodecType *type);
 
 #endif

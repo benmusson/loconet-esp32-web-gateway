@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include <stdlib.h>
 #include <string.h>
 
-#include "api_codec_reader.h"
+#include "api_codec_private.h"
 
 #define API_CODEC_DEEPEST 32
+#define API_CODEC_NUMBER_SIZE 64
 
-static size_t api_codec_read_text(void *const context, char *const buffer, const size_t size) {
+static size_t api_codec_source_text(void *const context, char *const buffer, const size_t size) {
     const char **const text = context;
     size_t length = 0;
     while (length < size && (*text)[length] != '\0') length++;
@@ -16,11 +18,16 @@ static size_t api_codec_read_text(void *const context, char *const buffer, const
 }
 
 void api_codec_reader_init(ApiCodecReader *const reader, const ApiCodecRead read, void *const context) {
-    *reader = (ApiCodecReader){.read = read, .context = context, .length = 0, .at = 0, .ended = false};
+    reader->read = read;
+    reader->context = context;
+    reader->length = 0;
+    reader->at = 0;
+    reader->ended = false;
+    reader->broken = false;
 }
 
 void api_codec_reader_text(ApiCodecReader *const reader, const char **const text) {
-    api_codec_reader_init(reader, api_codec_read_text, text);
+    api_codec_reader_init(reader, api_codec_source_text, text);
 }
 
 static bool api_codec_reader_fill(ApiCodecReader *const reader) {
@@ -36,89 +43,200 @@ int api_codec_reader_next(ApiCodecReader *const reader) {
     return api_codec_reader_fill(reader) ? (unsigned char)reader->chunk[reader->at++] : -1;
 }
 
+static int api_codec_reader_look(ApiCodecReader *const reader) {
+    return api_codec_reader_fill(reader) ? (unsigned char)reader->chunk[reader->at] : -1;
+}
+
 int api_codec_reader_peek(ApiCodecReader *const reader) {
-    while (api_codec_reader_fill(reader)) {
-        const char each = reader->chunk[reader->at];
-        if (each != ' ' && each != '\t' && each != '\n' && each != '\r') return (unsigned char)each;
+    for (;;) {
+        const int each = api_codec_reader_look(reader);
+        if (each != ' ' && each != '\t' && each != '\n' && each != '\r') return each;
         reader->at++;
     }
-    return -1;
 }
 
 bool api_codec_reader_expect(ApiCodecReader *const reader, const char wanted) {
-    if (api_codec_reader_peek(reader) != wanted) return false;
+    if (api_codec_reader_peek(reader) != (unsigned char)wanted) return false;
     reader->at++;
     return true;
 }
 
-typedef struct ApiCodecCopy {
+bool api_codec_reader_word(ApiCodecReader *const reader, const char *const word) {
+    if (api_codec_reader_peek(reader) != (unsigned char)word[0]) return false;
+    for (const char *each = word; *each != '\0'; each++) {
+        if (api_codec_reader_next(reader) != (unsigned char)*each) return false;
+    }
+    return true;
+}
+
+typedef struct ApiCodecPut {
     char *out;
     size_t size;
     size_t length;
-    bool fits;
-} ApiCodecCopy;
+} ApiCodecPut;
 
-static void api_codec_copy(ApiCodecCopy *const copy, const int each) {
-    if (!copy->out) return;
-    if (copy->length + 1 >= copy->size) {
-        copy->fits = false;
-        return;
-    }
-    copy->out[copy->length++] = (char)each;
+static void api_codec_put(ApiCodecPut *const put, const unsigned char byte) {
+    if (put->out && put->length + 1 < put->size) put->out[put->length] = (char)byte;
+    put->length++;
 }
 
-static bool api_codec_reader_string(ApiCodecReader *const reader, ApiCodecCopy *const copy) {
+static int api_codec_hex(ApiCodecReader *const reader) {
+    int value = 0;
+    for (int i = 0; i < 4; i++) {
+        const int each = api_codec_reader_next(reader);
+        const int digit = each >= '0' && each <= '9' ? each - '0'
+                        : each >= 'a' && each <= 'f' ? each - 'a' + 10
+                        : each >= 'A' && each <= 'F' ? each - 'A' + 10
+                                                     : -1;
+        if (digit < 0) return -1;
+        value = value * 16 + digit;
+    }
+    return value;
+}
+
+static long api_codec_code_point(ApiCodecReader *const reader) {
+    const int first = api_codec_hex(reader);
+    if (first < 0 || (first >= 0xDC00 && first <= 0xDFFF)) return -1;
+    if (first < 0xD800 || first > 0xDBFF) return first;
+    if (api_codec_reader_next(reader) != '\\' || api_codec_reader_next(reader) != 'u') return -1;
+    const int second = api_codec_hex(reader);
+    if (second < 0xDC00 || second > 0xDFFF) return -1;
+    return 0x10000 + (((long)first - 0xD800) << 10) + (second - 0xDC00);
+}
+
+static void api_codec_put_utf8(ApiCodecPut *const put, const long point) {
+    if (point < 0x80) {
+        api_codec_put(put, (unsigned char)point);
+    } else if (point < 0x800) {
+        api_codec_put(put, (unsigned char)(0xC0 | (point >> 6)));
+        api_codec_put(put, (unsigned char)(0x80 | (point & 0x3F)));
+    } else if (point < 0x10000) {
+        api_codec_put(put, (unsigned char)(0xE0 | (point >> 12)));
+        api_codec_put(put, (unsigned char)(0x80 | ((point >> 6) & 0x3F)));
+        api_codec_put(put, (unsigned char)(0x80 | (point & 0x3F)));
+    } else {
+        api_codec_put(put, (unsigned char)(0xF0 | (point >> 18)));
+        api_codec_put(put, (unsigned char)(0x80 | ((point >> 12) & 0x3F)));
+        api_codec_put(put, (unsigned char)(0x80 | ((point >> 6) & 0x3F)));
+        api_codec_put(put, (unsigned char)(0x80 | (point & 0x3F)));
+    }
+}
+
+static bool api_codec_escape(ApiCodecReader *const reader, ApiCodecPut *const put) {
+    const int each = api_codec_reader_next(reader);
+    static const char plain[] = "\"\\/bfnrt";
+    static const char meant[] = "\"\\/\b\f\n\r\t";
+    const char *const found = each > 0 ? strchr(plain, each) : NULL;
+    if (found && each != 'u') {
+        api_codec_put(put, (unsigned char)meant[found - plain]);
+        return true;
+    }
+    if (each != 'u') return false;
+    const long point = api_codec_code_point(reader);
+    if (point < 0) return false;
+    api_codec_put_utf8(put, point);
+    return true;
+}
+
+ApiCodecString api_codec_reader_string(
+    ApiCodecReader *const reader,
+    char *const out,
+    const size_t size,
+    size_t *const length
+) {
+    if (!api_codec_reader_expect(reader, '"')) return API_CODEC_STRING_BROKEN;
+    ApiCodecPut put = {.out = out, .size = size, .length = 0};
     for (;;) {
         const int each = api_codec_reader_next(reader);
-        if (each < 0) return false;
-        api_codec_copy(copy, each);
-        if (each == '"') return true;
-        if (each == '\\') {
-            const int escaped = api_codec_reader_next(reader);
-            if (escaped < 0) return false;
-            api_codec_copy(copy, escaped);
+        if (each < 0) return API_CODEC_STRING_BROKEN;
+        if (each == '"') break;
+        if (each != '\\') {
+            api_codec_put(&put, (unsigned char)each);
+        } else if (!api_codec_escape(reader, &put)) {
+            return API_CODEC_STRING_BROKEN;
         }
     }
+    if (out && size > 0) out[put.length < size ? put.length : size - 1] = '\0';
+    if (length) *length = put.length;
+    return out && put.length >= size ? API_CODEC_STRING_LONG : API_CODEC_STRING_OK;
 }
 
-static bool api_codec_reader_value(ApiCodecReader *const reader, ApiCodecCopy *const copy) {
-    if (api_codec_reader_peek(reader) < 0) return false;
-    size_t depth = 0;
-    for (;;) {
-        const int each = api_codec_reader_peek(reader);
-        if (each < 0) return depth == 0;
-        if (depth == 0 && (each == ',' || each == '}' || each == ']')) return true;
-        reader->at++;
-        api_codec_copy(copy, each);
-        if (each == '"') {
-            if (!api_codec_reader_string(reader, copy)) return false;
-        } else if (each == '{' || each == '[') {
-            if (++depth > API_CODEC_DEEPEST) return false;
-        } else if (each == '}' || each == ']') {
-            depth--;
-        }
-        if (depth == 0 && (each == '"' || each == '}' || each == ']')) return true;
+static bool api_codec_is_number_character(const int each) {
+    return (each >= '0' && each <= '9') || each == '-' || each == '+' || each == '.' || each == 'e' || each == 'E';
+}
+
+static size_t api_codec_reader_token(ApiCodecReader *const reader, char *const out, const size_t size) {
+    api_codec_reader_peek(reader);
+    size_t length = 0;
+    while (api_codec_is_number_character(api_codec_reader_look(reader)) && length + 1 < size) {
+        out[length++] = (char)api_codec_reader_next(reader);
     }
+    out[length] = '\0';
+    return length;
 }
 
-ApiCodecTake api_codec_reader_take(ApiCodecReader *const reader, char *const out, const size_t size) {
-    ApiCodecCopy copy = {.out = out, .size = size, .length = 0, .fits = true};
-    const bool read = api_codec_reader_value(reader, &copy);
-    out[copy.length] = '\0';
-    if (!read) return API_CODEC_TAKE_BROKEN;
-    return copy.fits ? API_CODEC_TAKE_OK : API_CODEC_TAKE_LONG;
+bool api_codec_reader_number(ApiCodecReader *const reader, double *const out) {
+    char token[API_CODEC_NUMBER_SIZE];
+    const size_t length = api_codec_reader_token(reader, token, sizeof(token));
+    if (length == 0) return false;
+    char *end = NULL;
+    *out = strtod(token, &end);
+    return end == &token[length];
+}
+
+static bool api_codec_reader_skip_at(ApiCodecReader *reader, size_t depth);
+
+static bool api_codec_reader_skip_object(ApiCodecReader *const reader, const size_t depth) {
+    if (api_codec_reader_expect(reader, '}')) return true;
+    do {
+        if (api_codec_reader_key(reader, NULL, 0) == API_CODEC_STRING_BROKEN) return false;
+        if (!api_codec_reader_skip_at(reader, depth + 1)) return false;
+    } while (api_codec_reader_expect(reader, ','));
+    return api_codec_reader_expect(reader, '}');
+}
+
+static bool api_codec_reader_skip_array(ApiCodecReader *const reader, const size_t depth) {
+    if (api_codec_reader_expect(reader, ']')) return true;
+    do {
+        if (!api_codec_reader_skip_at(reader, depth + 1)) return false;
+    } while (api_codec_reader_expect(reader, ','));
+    return api_codec_reader_expect(reader, ']');
+}
+
+static bool api_codec_reader_skip_at(ApiCodecReader *const reader, const size_t depth) {
+    if (depth > API_CODEC_DEEPEST) return false;
+    const int each = api_codec_reader_peek(reader);
+    if (each == '{') return api_codec_reader_expect(reader, '{') && api_codec_reader_skip_object(reader, depth);
+    if (each == '[') return api_codec_reader_expect(reader, '[') && api_codec_reader_skip_array(reader, depth);
+    if (each == '"') return api_codec_reader_string(reader, NULL, 0, NULL) == API_CODEC_STRING_OK;
+    if (each == 't') return api_codec_reader_word(reader, "true");
+    if (each == 'f') return api_codec_reader_word(reader, "false");
+    if (each == 'n') return api_codec_reader_word(reader, "null");
+    double number;
+    return api_codec_reader_number(reader, &number);
 }
 
 bool api_codec_reader_skip(ApiCodecReader *const reader) {
-    ApiCodecCopy copy = {.out = NULL, .size = 0, .length = 0, .fits = true};
-    return api_codec_reader_value(reader, &copy);
+    return api_codec_reader_skip_at(reader, 0);
 }
 
-bool api_codec_reader_key(ApiCodecReader *const reader, char *const out, const size_t size) {
-    if (!api_codec_reader_expect(reader, '"')) return false;
-    ApiCodecCopy copy = {.out = out, .size = size, .length = 0, .fits = true};
-    if (!api_codec_reader_string(reader, &copy)) return false;
-    out[copy.length > 0 ? copy.length - 1 : 0] = '\0';
-    if (!copy.fits) out[0] = '\0';
-    return api_codec_reader_expect(reader, ':');
+bool api_codec_reader_take(ApiCodecReader *const reader, char *const out, const size_t size) {
+    const int each = api_codec_reader_peek(reader);
+    if (each == '"') return api_codec_reader_string(reader, out, size, NULL) == API_CODEC_STRING_OK;
+    if (each == '{' || each == '[') return false;
+    static const char *const words[] = {"true", "false", "null"};
+    for (size_t i = 0; i < sizeof(words) / sizeof(words[0]); i++) {
+        if (each != words[i][0]) continue;
+        if (!api_codec_reader_word(reader, words[i]) || strlen(words[i]) >= size) return false;
+        strcpy(out, words[i]);
+        return true;
+    }
+    const size_t length = api_codec_reader_token(reader, out, size);
+    return length > 0 && !api_codec_is_number_character(api_codec_reader_look(reader));
+}
+
+ApiCodecString api_codec_reader_key(ApiCodecReader *const reader, char *const out, const size_t size) {
+    const ApiCodecString key = api_codec_reader_string(reader, out, size, NULL);
+    if (key == API_CODEC_STRING_BROKEN || !api_codec_reader_expect(reader, ':')) return API_CODEC_STRING_BROKEN;
+    return key;
 }

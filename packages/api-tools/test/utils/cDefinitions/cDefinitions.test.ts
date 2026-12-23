@@ -14,17 +14,16 @@ describe('cDefinitions', () => {
       '    [API_COLOR_DARK_GREEN] = "dark_green",'
     )
   })
-  it('defines defaults, the codec and both decoders of a struct', () => {
+  it('defines the defaults and the codec of a struct', () => {
     const lines = structDefinitions(point).join('\n')
     expect(lines).toContain('const ApiPoint api_point_default = {\n    .x = 1,')
     expect(lines).toContain('    .defaults = &api_point_default,')
-    expect(lines).toContain('bool api_point_from_json_lenient(')
   })
   it('zeroes defaults that are all null', () => {
     const lines = structDefinitions({ ...point, defaults: { x: null } })
     expect(lines).toContain('const ApiPoint api_point_default = {0};')
   })
-  it('encodes a union by its tag', () => {
+  it('writes a union by its tag', () => {
     const union: CUnion = {
       kind: 'union',
       id: 'Event',
@@ -36,7 +35,7 @@ describe('cDefinitions', () => {
     const lines = unionDefinitions(union)
     expect(lines).toContain('    case API_EVENT_SWITCH:')
     expect(lines).toContain(
-      '        return api_point_to_json(&value->as.switch_);'
+      '        return api_codec_write(&api_point_codec, &union_value->as.switch_, writer, NULL);'
     )
   })
 })

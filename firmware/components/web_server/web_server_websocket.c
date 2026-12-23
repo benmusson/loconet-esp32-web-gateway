@@ -67,20 +67,65 @@ static void web_server_broadcast_work(void *const argument) {
     free(broadcast);
 }
 
-void web_server_websocket_broadcast(const httpd_handle_t server, const char *const text) {
-    if (web_server_websocket_count(server) == 0) return;
-    const size_t size = strlen(text);
-    WebServerBroadcast *const broadcast = malloc(sizeof(WebServerBroadcast) + size);
-    if (!broadcast) return;
-    broadcast->server = server;
-    broadcast->size = size;
-    memcpy(broadcast->text, text, size);
-    if (httpd_queue_work(server, web_server_broadcast_work, broadcast) != ESP_OK) free(broadcast);
+static bool web_server_fill(void *const context, const char *const text, const size_t length) {
+    WebServerBroadcast *const broadcast = context;
+    memcpy(&broadcast->text[broadcast->size], text, length);
+    broadcast->size += length;
+    return true;
 }
 
-esp_err_t web_server_websocket_send(httpd_req_t *const req, const char *const text) {
-    httpd_ws_frame_t frame = web_server_text_frame(text, strlen(text));
-    return httpd_ws_send_frame(req, &frame);
+void web_server_websocket_broadcast(const httpd_handle_t server, const ApiCodecWrite write, const void *const value) {
+    if (web_server_websocket_count(server) == 0) return;
+    ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
+    if (!writer) return;
+    api_codec_writer_init(writer, NULL, NULL);
+    const bool counted = write(value, writer) && api_codec_writer_end(writer);
+    WebServerBroadcast *const broadcast = counted ? malloc(sizeof(WebServerBroadcast) + writer->total) : NULL;
+    if (broadcast) {
+        broadcast->server = server;
+        broadcast->size = 0;
+        api_codec_writer_init(writer, web_server_fill, broadcast);
+        write(value, writer);
+        api_codec_writer_end(writer);
+    }
+    free(writer);
+    if (broadcast && httpd_queue_work(server, web_server_broadcast_work, broadcast) != ESP_OK) free(broadcast);
+}
+
+typedef struct WebServerFragments {
+    httpd_req_t *req;
+    bool started;
+} WebServerFragments;
+
+static bool web_server_send_fragment(void *const context, const char *const text, const size_t length) {
+    WebServerFragments *const fragments = context;
+    httpd_ws_frame_t frame = {
+        .final = false,
+        .fragmented = true,
+        .type = fragments->started ? HTTPD_WS_TYPE_CONTINUE : HTTPD_WS_TYPE_TEXT,
+        .payload = (uint8_t *)text,
+        .len = length,
+    };
+    fragments->started = true;
+    return httpd_ws_send_frame(fragments->req, &frame) == ESP_OK;
+}
+
+esp_err_t web_server_websocket_send(httpd_req_t *const req, const ApiCodecWrite write, const void *const value) {
+    ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
+    if (!writer) return ESP_ERR_NO_MEM;
+    WebServerFragments fragments = {.req = req, .started = false};
+    api_codec_writer_init(writer, web_server_send_fragment, &fragments);
+    const bool sent = write(value, writer) && api_codec_writer_end(writer);
+    free(writer);
+    if (!sent) return ESP_FAIL;
+    httpd_ws_frame_t last = {
+        .final = true,
+        .fragmented = true,
+        .type = fragments.started ? HTTPD_WS_TYPE_CONTINUE : HTTPD_WS_TYPE_TEXT,
+        .payload = NULL,
+        .len = 0,
+    };
+    return httpd_ws_send_frame(req, &last);
 }
 
 esp_err_t web_server_websocket_discard(httpd_req_t *const req) {

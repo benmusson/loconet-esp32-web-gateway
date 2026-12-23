@@ -10,11 +10,10 @@ idf_component_register(
         "train_tick.c"
         "train_estimate.c"
         "train_saved.c"
-        "train_saved_migrate.c"
         "train_clock.c"
         "train_learn.c"
         "train_learning.c"
     INCLUDE_DIRS "include"
-    REQUIRES api_types api_codec json loconet-esp32
+    REQUIRES api_types api_codec loconet-esp32
     PRIV_REQUIRES loconet_state
 )

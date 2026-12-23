@@ -14,7 +14,6 @@
 #include <stdint.h>
 
 #include "api_codec.h"
-#include "cJSON.h"
 #include "esp_err.h"
 #include "esp_http_server.h"
 
@@ -55,8 +54,8 @@ esp_err_t web_server_register(httpd_handle_t server, const httpd_uri_t *routes, 
  */
 esp_err_t web_server_register_assets(httpd_handle_t server, const WebServerAsset *assets, size_t count);
 
-/** @brief Send @p body as JSON with @p status, such as "200 OK". Takes ownership of @p body. */
-esp_err_t web_server_send_json(httpd_req_t *req, const char *status, cJSON *body);
+/** @brief Send what @p write writes of @p value as JSON with @p status, such as "200 OK", a chunk at a time. */
+esp_err_t web_server_send_with(httpd_req_t *req, const char *status, ApiCodecWrite write, const void *value);
 
 /**
  * @brief Send @p value, a struct described by @p type, as JSON with @p status, a chunk at a time as it is encoded,
@@ -81,11 +80,14 @@ esp_err_t web_server_send_no_content(httpd_req_t *req);
 /** @brief The number of open WebSocket sessions. */
 size_t web_server_websocket_count(httpd_handle_t server);
 
-/** @brief Queue @p text to every WebSocket session. Returns at once; the server's task sends it. */
-void web_server_websocket_broadcast(httpd_handle_t server, const char *text);
+/**
+ * @brief Queue what @p write writes of @p value to every WebSocket session, written once straight into the frame they
+ *        share. Returns at once; the server's task sends it.
+ */
+void web_server_websocket_broadcast(httpd_handle_t server, ApiCodecWrite write, const void *value);
 
-/** @brief Send @p text to the WebSocket session of @p req, from its handler. */
-esp_err_t web_server_websocket_send(httpd_req_t *req, const char *text);
+/** @brief Send what @p write writes of @p value to the WebSocket session of @p req, a fragment at a time. */
+esp_err_t web_server_websocket_send(httpd_req_t *req, ApiCodecWrite write, const void *value);
 
 /** @brief Read and discard one frame a client sent, so the session stays open. */
 esp_err_t web_server_websocket_discard(httpd_req_t *req);

@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "api_codec_stream.h"
 #include "web_server.h"
 
 typedef struct WebServerBody {
@@ -60,10 +59,10 @@ static bool web_server_send_chunk(void *const context, const char *const text, c
     return httpd_resp_send_chunk(context, text, (ssize_t)length) == ESP_OK;
 }
 
-esp_err_t web_server_send_codec(
+esp_err_t web_server_send_with(
     httpd_req_t *const req,
     const char *const status,
-    const ApiCodecType *const type,
+    const ApiCodecWrite write,
     const void *const value
 ) {
     httpd_resp_set_status(req, status);
@@ -71,9 +70,28 @@ esp_err_t web_server_send_codec(
     ApiCodecWriter *const writer = malloc(sizeof(ApiCodecWriter));
     if (!writer) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
     api_codec_writer_init(writer, web_server_send_chunk, req);
-    api_codec_write(type, value, writer, NULL);
-    const bool sent = api_codec_writer_end(writer);
+    const bool sent = write(value, writer) && api_codec_writer_end(writer);
     free(writer);
     if (!sent) return ESP_FAIL;
     return httpd_resp_send_chunk(req, NULL, 0);
+}
+
+typedef struct WebServerTyped {
+    const ApiCodecType *type;
+    const void *value;
+} WebServerTyped;
+
+static bool web_server_write_typed(const void *const value, ApiCodecWriter *const writer) {
+    const WebServerTyped *const typed = value;
+    return api_codec_write(typed->type, typed->value, writer, NULL);
+}
+
+esp_err_t web_server_send_codec(
+    httpd_req_t *const req,
+    const char *const status,
+    const ApiCodecType *const type,
+    const void *const value
+) {
+    const WebServerTyped typed = {.type = type, .value = value};
+    return web_server_send_with(req, status, web_server_write_typed, &typed);
 }

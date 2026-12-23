@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { CEnum, CField, CList, CNamed, CStruct, CUnion } from '../../types'
-import { cList } from '../cLayout'
 import { memberName } from '../cNames'
 import {
   constantName,
@@ -8,7 +7,6 @@ import {
   functionPrefix,
   hasDefaults,
   hasFlag,
-  hasLenientDecoder,
   hasMember,
   memberType,
   typeName,
@@ -112,46 +110,24 @@ function unionDeclaration(type: CUnion): string[] {
 function functionDeclarations(type: CStruct | CList | CUnion): string[] {
   const name = typeName(type.id)
   const prefix = functionPrefix(type.id)
-  const lenient = type.kind === 'struct' && hasLenientDecoder(type)
-  const hasDefault = type.kind === 'struct' && hasDefaults(type)
-  const decodeParameters = [
-    'const cJSON *json',
-    `${name} *out`,
-    'ApiError *error',
-  ]
+  if (type.kind !== 'struct') {
+    return [
+      `/** @brief Write a ${name} as JSON. */`,
+      `bool ${prefix}_write(const void *value, ApiCodecWriter *writer);`,
+      '',
+    ]
+  }
   return [
-    ...(hasDefault
+    ...(hasDefaults(type)
       ? [
           `/** @brief The defaults the schema gives; zero for fields with none. */`,
           `extern const ${name} ${prefix}_default;`,
           '',
         ]
       : []),
-    ...(type.kind === 'struct'
-      ? [
-          `/** @brief How ${name} is encoded and decoded, field by field, for streaming. */`,
-          `extern const ApiCodecType ${prefix}_codec;`,
-          '',
-        ]
-      : []),
-    ...(type.encode
-      ? [`cJSON *${prefix}_to_json(const ${name} *value);`, '']
-      : []),
-    ...(type.decode
-      ? [...cList('', `bool ${prefix}_from_json`, decodeParameters, ';'), '']
-      : []),
-    ...(lenient
-      ? [
-          '/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */',
-          ...cList(
-            '',
-            `bool ${prefix}_from_json_lenient`,
-            decodeParameters,
-            ';'
-          ),
-          '',
-        ]
-      : []),
+    `/** @brief How ${name} is encoded and decoded, field by field. */`,
+    `extern const ApiCodecType ${prefix}_codec;`,
+    '',
   ]
 }
 

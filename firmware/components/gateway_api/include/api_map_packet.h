@@ -30,6 +30,6 @@ void api_map_transmit(
 );
 
 /** @brief The fields loconet-c decodes from @p message, as a free-form object. */
-cJSON *api_map_packet_fields(const void *message);
+bool api_map_packet_fields(const void *message, ApiCodecWriter *writer);
 
 #endif

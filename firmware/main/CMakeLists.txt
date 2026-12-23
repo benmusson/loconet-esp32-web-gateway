@@ -21,6 +21,7 @@ idf_component_register(
         "gateway_lights.c"
         "gateway_lights_link.c"
         "village_store.c"
+        "json_store.c"
         "gateway_village.c"
         "api_reply.c"
         "api_status.c"
@@ -49,7 +50,6 @@ idf_component_register(
         crash_dump
         device
         network_time
-        json
         esp_driver_gpio
         esp_timer
         esp_app_format

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: b4d6433e2639638af9f2c894894ae2b7e0d675dfbcc36ab147b382c83ab0adba */
+/* Input sha256: e331918bb5c5a026164f6a5af2a4ed2080e4b5554b306f94d09ac1a87abc44e7 */
 
 #ifndef API_TYPES_H
 #define API_TYPES_H
@@ -10,7 +10,6 @@
 #include <stdint.h>
 
 #include "api_codec.h"
-#include "cJSON.h"
 
 typedef struct ApiStatusFirmware {
     char version[33];
@@ -18,10 +17,8 @@ typedef struct ApiStatusFirmware {
     char built[33];
 } ApiStatusFirmware;
 
-/** @brief How ApiStatusFirmware is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusFirmware is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_firmware_codec;
-
-cJSON *api_status_firmware_to_json(const ApiStatusFirmware *value);
 
 typedef enum ApiStatusSystemOtaState {
     API_STATUS_SYSTEM_OTA_STATE_NEW = 0,
@@ -62,10 +59,8 @@ typedef struct ApiStatusSystem {
     ApiClockSource clock;
 } ApiStatusSystem;
 
-/** @brief How ApiStatusSystem is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusSystem is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_system_codec;
-
-cJSON *api_status_system_to_json(const ApiStatusSystem *value);
 
 typedef struct ApiStatusNetworkStation {
     bool configured;
@@ -75,10 +70,8 @@ typedef struct ApiStatusNetworkStation {
     int64_t rssi;
 } ApiStatusNetworkStation;
 
-/** @brief How ApiStatusNetworkStation is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusNetworkStation is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_network_station_codec;
-
-cJSON *api_status_network_station_to_json(const ApiStatusNetworkStation *value);
 
 typedef struct ApiStatusNetworkAccessPoint {
     bool active;
@@ -86,10 +79,8 @@ typedef struct ApiStatusNetworkAccessPoint {
     char ip[16];
 } ApiStatusNetworkAccessPoint;
 
-/** @brief How ApiStatusNetworkAccessPoint is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusNetworkAccessPoint is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_network_access_point_codec;
-
-cJSON *api_status_network_access_point_to_json(const ApiStatusNetworkAccessPoint *value);
 
 typedef struct ApiStatusNetwork {
     char hostname[33];
@@ -97,10 +88,8 @@ typedef struct ApiStatusNetwork {
     ApiStatusNetworkAccessPoint access_point;
 } ApiStatusNetwork;
 
-/** @brief How ApiStatusNetwork is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusNetwork is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_network_codec;
-
-cJSON *api_status_network_to_json(const ApiStatusNetwork *value);
 
 typedef struct ApiStatusLoconet {
     int64_t received;
@@ -114,10 +103,8 @@ typedef struct ApiStatusLoconet {
     int64_t last_packet_ms;
 } ApiStatusLoconet;
 
-/** @brief How ApiStatusLoconet is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusLoconet is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_loconet_codec;
-
-cJSON *api_status_loconet_to_json(const ApiStatusLoconet *value);
 
 typedef struct ApiStatus {
     ApiStatusFirmware firmware;
@@ -128,10 +115,8 @@ typedef struct ApiStatus {
     int64_t clients;
 } ApiStatus;
 
-/** @brief How ApiStatus is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatus is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_codec;
-
-cJSON *api_status_to_json(const ApiStatus *value);
 
 typedef enum ApiPowerState {
     API_POWER_STATE_ON = 0,
@@ -150,10 +135,8 @@ typedef struct ApiPower {
     int64_t updated_ms;
 } ApiPower;
 
-/** @brief How ApiPower is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiPower is encoded and decoded, field by field. */
 extern const ApiCodecType api_power_codec;
-
-cJSON *api_power_to_json(const ApiPower *value);
 
 typedef enum ApiSetPowerBodyState {
     API_SET_POWER_BODY_STATE_ON = 0,
@@ -169,10 +152,8 @@ typedef struct ApiSetPowerBody {
     ApiSetPowerBodyState state;
 } ApiSetPowerBody;
 
-/** @brief How ApiSetPowerBody is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSetPowerBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_set_power_body_codec;
-
-bool api_set_power_body_from_json(const cJSON *json, ApiSetPowerBody *out, ApiError *error);
 
 typedef enum ApiSlotStatusActivity {
     API_SLOT_STATUS_ACTIVITY_FREE = 0,
@@ -214,10 +195,8 @@ typedef struct ApiSlotStatus {
     bool advanced_consisting;
 } ApiSlotStatus;
 
-/** @brief How ApiSlotStatus is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSlotStatus is encoded and decoded, field by field. */
 extern const ApiCodecType api_slot_status_codec;
-
-cJSON *api_slot_status_to_json(const ApiSlotStatus *value);
 
 typedef enum ApiDirection {
     API_DIRECTION_FORWARD = 0,
@@ -235,10 +214,8 @@ typedef struct ApiSlotTrack {
     bool programming_busy;
 } ApiSlotTrack;
 
-/** @brief How ApiSlotTrack is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSlotTrack is encoded and decoded, field by field. */
 extern const ApiCodecType api_slot_track_codec;
-
-cJSON *api_slot_track_to_json(const ApiSlotTrack *value);
 
 typedef struct ApiSlot {
     uint8_t slot;
@@ -256,10 +233,8 @@ typedef struct ApiSlot {
     int64_t updated_ms;
 } ApiSlot;
 
-/** @brief How ApiSlot is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSlot is encoded and decoded, field by field. */
 extern const ApiCodecType api_slot_codec;
-
-cJSON *api_slot_to_json(const ApiSlot *value);
 
 /** @brief ApiSlot items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiSlotList {
@@ -267,16 +242,15 @@ typedef struct ApiSlotList {
     bool (*next)(void *context, ApiSlot *out);
 } ApiSlotList;
 
-cJSON *api_slot_list_to_json(const ApiSlotList *value);
+/** @brief Write a ApiSlotList as JSON. */
+bool api_slot_list_write(const void *value, ApiCodecWriter *writer);
 
 typedef struct ApiScanSlotsResponse {
     int64_t slots;
 } ApiScanSlotsResponse;
 
-/** @brief How ApiScanSlotsResponse is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiScanSlotsResponse is encoded and decoded, field by field. */
 extern const ApiCodecType api_scan_slots_response_codec;
-
-cJSON *api_scan_slots_response_to_json(const ApiScanSlotsResponse *value);
 
 typedef enum ApiSwitchDirection {
     API_SWITCH_DIRECTION_CLOSED = 0,
@@ -294,10 +268,8 @@ typedef struct ApiSwitch {
     int64_t updated_ms;
 } ApiSwitch;
 
-/** @brief How ApiSwitch is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSwitch is encoded and decoded, field by field. */
 extern const ApiCodecType api_switch_codec;
-
-cJSON *api_switch_to_json(const ApiSwitch *value);
 
 /** @brief ApiSwitch items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiSwitchList {
@@ -305,26 +277,23 @@ typedef struct ApiSwitchList {
     bool (*next)(void *context, ApiSwitch *out);
 } ApiSwitchList;
 
-cJSON *api_switch_list_to_json(const ApiSwitchList *value);
+/** @brief Write a ApiSwitchList as JSON. */
+bool api_switch_list_write(const void *value, ApiCodecWriter *writer);
 
 typedef struct ApiSetSwitchBody {
     ApiSwitchDirection direction;
 } ApiSetSwitchBody;
 
-/** @brief How ApiSetSwitchBody is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSetSwitchBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_set_switch_body_codec;
-
-bool api_set_switch_body_from_json(const cJSON *json, ApiSetSwitchBody *out, ApiError *error);
 
 typedef struct ApiSetSwitchResponse {
     uint16_t address;
     ApiSwitchDirection direction;
 } ApiSetSwitchResponse;
 
-/** @brief How ApiSetSwitchResponse is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSetSwitchResponse is encoded and decoded, field by field. */
 extern const ApiCodecType api_set_switch_response_codec;
-
-cJSON *api_set_switch_response_to_json(const ApiSetSwitchResponse *value);
 
 /** @brief The I bit: which DS54 input reported. */
 typedef enum ApiSensorSource {
@@ -354,10 +323,8 @@ typedef struct ApiSensor {
     int64_t updated_ms;
 } ApiSensor;
 
-/** @brief How ApiSensor is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSensor is encoded and decoded, field by field. */
 extern const ApiCodecType api_sensor_codec;
-
-cJSON *api_sensor_to_json(const ApiSensor *value);
 
 /** @brief ApiSensor items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiSensorList {
@@ -365,7 +332,8 @@ typedef struct ApiSensorList {
     bool (*next)(void *context, ApiSensor *out);
 } ApiSensorList;
 
-cJSON *api_sensor_list_to_json(const ApiSensorList *value);
+/** @brief Write a ApiSensorList as JSON. */
+bool api_sensor_list_write(const void *value, ApiCodecWriter *writer);
 
 typedef enum ApiThrottleState {
     API_THROTTLE_STATE_REQUESTING = 0,
@@ -408,10 +376,8 @@ typedef struct ApiThrottle {
     ApiSpeedSteps speed_steps;
 } ApiThrottle;
 
-/** @brief How ApiThrottle is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiThrottle is encoded and decoded, field by field. */
 extern const ApiCodecType api_throttle_codec;
-
-cJSON *api_throttle_to_json(const ApiThrottle *value);
 
 /** @brief ApiThrottle items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiThrottleList {
@@ -419,7 +385,8 @@ typedef struct ApiThrottleList {
     bool (*next)(void *context, ApiThrottle *out);
 } ApiThrottleList;
 
-cJSON *api_throttle_list_to_json(const ApiThrottleList *value);
+/** @brief Write a ApiThrottleList as JSON. */
+bool api_throttle_list_write(const void *value, ApiCodecWriter *writer);
 
 typedef struct ApiAcquireThrottleBody {
     /** @brief Loco address. 0 is the analog loco. */
@@ -431,10 +398,8 @@ typedef struct ApiAcquireThrottleBody {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiAcquireThrottleBody api_acquire_throttle_body_default;
 
-/** @brief How ApiAcquireThrottleBody is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiAcquireThrottleBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_acquire_throttle_body_codec;
-
-bool api_acquire_throttle_body_from_json(const cJSON *json, ApiAcquireThrottleBody *out, ApiError *error);
 
 typedef struct ApiDriveThrottleBody {
     bool has_speed;
@@ -447,10 +412,8 @@ typedef struct ApiDriveThrottleBody {
     ApiFlags functions;
 } ApiDriveThrottleBody;
 
-/** @brief How ApiDriveThrottleBody is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiDriveThrottleBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_drive_throttle_body_codec;
-
-bool api_drive_throttle_body_from_json(const cJSON *json, ApiDriveThrottleBody *out, ApiError *error);
 
 /**
  * @brief arriving: slowing in the zone before a station or stopping in it. boarding: stopped at a station until the
@@ -507,10 +470,8 @@ typedef struct ApiTrainTrip {
     int64_t arrives_in_ms;
 } ApiTrainTrip;
 
-/** @brief How ApiTrainTrip is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainTrip is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_trip_codec;
-
-cJSON *api_train_trip_to_json(const ApiTrainTrip *value);
 
 /**
  * @brief Why the train stopped or what went wrong, for apps to word in their own way. power_off: track power went off
@@ -541,10 +502,8 @@ typedef struct ApiTrainZoneStats {
     int64_t average_ms;
 } ApiTrainZoneStats;
 
-/** @brief How ApiTrainZoneStats is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainZoneStats is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_zone_stats_codec;
-
-cJSON *api_train_zone_stats_to_json(const ApiTrainZoneStats *value);
 
 typedef enum ApiWeekday {
     API_WEEKDAY_MONDAY = 0,
@@ -566,10 +525,8 @@ typedef struct ApiTrainStart {
     char time[6];
 } ApiTrainStart;
 
-/** @brief How ApiTrainStart is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainStart is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_start_codec;
-
-cJSON *api_train_start_to_json(const ApiTrainStart *value);
 
 typedef struct ApiTrainStatusSchedule {
     /** @brief The schedule is on and the gateway knows the time. */
@@ -586,10 +543,8 @@ typedef struct ApiTrainStatusSchedule {
     char stops[6];
 } ApiTrainStatusSchedule;
 
-/** @brief How ApiTrainStatusSchedule is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainStatusSchedule is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_status_schedule_codec;
-
-cJSON *api_train_status_schedule_to_json(const ApiTrainStatusSchedule *value);
 
 typedef struct ApiTrainStatus {
     /**
@@ -639,10 +594,8 @@ typedef struct ApiTrainStatus {
     ApiWeekday day;
 } ApiTrainStatus;
 
-/** @brief How ApiTrainStatus is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainStatus is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_status_codec;
-
-cJSON *api_train_status_to_json(const ApiTrainStatus *value);
 
 typedef struct ApiTrainDrive {
     bool has_speed;
@@ -654,12 +607,8 @@ typedef struct ApiTrainDrive {
     ApiFlags functions;
 } ApiTrainDrive;
 
-/** @brief How ApiTrainDrive is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainDrive is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_drive_codec;
-
-cJSON *api_train_drive_to_json(const ApiTrainDrive *value);
-
-bool api_train_drive_from_json(const cJSON *json, ApiTrainDrive *out, ApiError *error);
 
 /**
  * @brief warming: the first lap, until the first section reports again. measuring: the second lap, recorded. done: back
@@ -703,10 +652,8 @@ typedef struct ApiTrainLearnSection {
     int64_t cleared_ms;
 } ApiTrainLearnSection;
 
-/** @brief How ApiTrainLearnSection is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainLearnSection is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_learn_section_codec;
-
-cJSON *api_train_learn_section_to_json(const ApiTrainLearnSection *value);
 
 /**
  * @brief Learning the track: the gateway runs the train forward at regular speed for two laps, the first to warm up,
@@ -730,10 +677,8 @@ typedef struct ApiTrainLearn {
     size_t sections_count;
 } ApiTrainLearn;
 
-/** @brief How ApiTrainLearn is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainLearn is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_learn_codec;
-
-cJSON *api_train_learn_to_json(const ApiTrainLearn *value);
 
 typedef struct ApiTrainFunction {
     uint8_t number;
@@ -750,12 +695,8 @@ typedef struct ApiTrainFunction {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainFunction api_train_function_default;
 
-/** @brief How ApiTrainFunction is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainFunction is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_function_codec;
-
-cJSON *api_train_function_to_json(const ApiTrainFunction *value);
-
-bool api_train_function_from_json(const cJSON *json, ApiTrainFunction *out, ApiError *error);
 
 /** @brief The loco that runs as the train, and its function buttons. */
 typedef struct ApiTrainLoco {
@@ -770,15 +711,8 @@ typedef struct ApiTrainLoco {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainLoco api_train_loco_default;
 
-/** @brief How ApiTrainLoco is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainLoco is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_loco_codec;
-
-cJSON *api_train_loco_to_json(const ApiTrainLoco *value);
-
-bool api_train_loco_from_json(const cJSON *json, ApiTrainLoco *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_loco_from_json_lenient(const cJSON *json, ApiTrainLoco *out, ApiError *error);
 
 typedef struct ApiTrainZone {
     char name[24];
@@ -802,12 +736,8 @@ typedef struct ApiTrainZone {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainZone api_train_zone_default;
 
-/** @brief How ApiTrainZone is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainZone is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_zone_codec;
-
-cJSON *api_train_zone_to_json(const ApiTrainZone *value);
-
-bool api_train_zone_from_json(const cJSON *json, ApiTrainZone *out, ApiError *error);
 
 typedef struct ApiTrainTimetable {
     uint8_t regular_speed;
@@ -829,15 +759,8 @@ typedef struct ApiTrainTimetable {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainTimetable api_train_timetable_default;
 
-/** @brief How ApiTrainTimetable is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainTimetable is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_timetable_codec;
-
-cJSON *api_train_timetable_to_json(const ApiTrainTimetable *value);
-
-bool api_train_timetable_from_json(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_timetable_from_json_lenient(const cJSON *json, ApiTrainTimetable *out, ApiError *error);
 
 /**
  * @brief One day’s schedule. A stop time at or before the start time is after midnight, in the next day’s early hours.
@@ -853,15 +776,8 @@ typedef struct ApiTrainDay {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainDay api_train_day_default;
 
-/** @brief How ApiTrainDay is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainDay is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_day_codec;
-
-cJSON *api_train_day_to_json(const ApiTrainDay *value);
-
-bool api_train_day_from_json(const cJSON *json, ApiTrainDay *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_day_from_json_lenient(const cJSON *json, ApiTrainDay *out, ApiError *error);
 
 /**
  * @brief On each enabled day, the timetable starts at the start time and finishes at the next station at the stop time.
@@ -878,15 +794,8 @@ typedef struct ApiTrainSchedule {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainSchedule api_train_schedule_default;
 
-/** @brief How ApiTrainSchedule is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainSchedule is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_schedule_codec;
-
-cJSON *api_train_schedule_to_json(const ApiTrainSchedule *value);
-
-bool api_train_schedule_from_json(const cJSON *json, ApiTrainSchedule *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_schedule_from_json_lenient(const cJSON *json, ApiTrainSchedule *out, ApiError *error);
 
 typedef struct ApiTrainConfig {
     ApiTrainLoco train;
@@ -900,15 +809,8 @@ typedef struct ApiTrainConfig {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrainConfig api_train_config_default;
 
-/** @brief How ApiTrainConfig is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainConfig is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_config_codec;
-
-cJSON *api_train_config_to_json(const ApiTrainConfig *value);
-
-bool api_train_config_from_json(const cJSON *json, ApiTrainConfig *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_train_config_from_json_lenient(const cJSON *json, ApiTrainConfig *out, ApiError *error);
 
 typedef struct ApiTrainSettings {
     /** @brief False until a configuration has been saved: the defaults are in use. */
@@ -916,10 +818,8 @@ typedef struct ApiTrainSettings {
     ApiTrainConfig config;
 } ApiTrainSettings;
 
-/** @brief How ApiTrainSettings is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainSettings is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_settings_codec;
-
-cJSON *api_train_settings_to_json(const ApiTrainSettings *value);
 
 typedef struct ApiLightsStatusHousesItem {
     /** @brief The id of the building in the village layout. */
@@ -927,10 +827,8 @@ typedef struct ApiLightsStatusHousesItem {
     bool on;
 } ApiLightsStatusHousesItem;
 
-/** @brief How ApiLightsStatusHousesItem is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsStatusHousesItem is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_status_houses_item_codec;
-
-cJSON *api_lights_status_houses_item_to_json(const ApiLightsStatusHousesItem *value);
 
 /** @brief What the WLED board reported. */
 typedef struct ApiLightsBoard {
@@ -940,10 +838,8 @@ typedef struct ApiLightsBoard {
     int64_t segment_limit;
 } ApiLightsBoard;
 
-/** @brief How ApiLightsBoard is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsBoard is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_board_codec;
-
-cJSON *api_lights_board_to_json(const ApiLightsBoard *value);
 
 /**
  * @brief A time when the gateway changes buildings by itself. Each building goes back to its normal look afterwards.
@@ -978,10 +874,8 @@ typedef struct ApiLightsSky {
     uint8_t cloud_cover;
 } ApiLightsSky;
 
-/** @brief How ApiLightsSky is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsSky is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_sky_codec;
-
-cJSON *api_lights_sky_to_json(const ApiLightsSky *value);
 
 typedef struct ApiLightsStatus {
     /** @brief The gateway is connected to the WLED board. */
@@ -997,21 +891,15 @@ typedef struct ApiLightsStatus {
     ApiLightsSky sky;
 } ApiLightsStatus;
 
-/** @brief How ApiLightsStatus is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsStatus is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_status_codec;
-
-cJSON *api_lights_status_to_json(const ApiLightsStatus *value);
 
 typedef struct ApiLightsSwitch {
     bool on;
 } ApiLightsSwitch;
 
-/** @brief How ApiLightsSwitch is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsSwitch is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_switch_codec;
-
-cJSON *api_lights_switch_to_json(const ApiLightsSwitch *value);
-
-bool api_lights_switch_from_json(const cJSON *json, ApiLightsSwitch *out, ApiError *error);
 
 typedef struct ApiLightsEffect {
     /** @brief WLED’s number for it. */
@@ -1019,10 +907,8 @@ typedef struct ApiLightsEffect {
     char name[32];
 } ApiLightsEffect;
 
-/** @brief How ApiLightsEffect is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsEffect is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_effect_codec;
-
-cJSON *api_lights_effect_to_json(const ApiLightsEffect *value);
 
 /** @brief ApiLightsEffect items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiLightsEffectList {
@@ -1030,7 +916,8 @@ typedef struct ApiLightsEffectList {
     bool (*next)(void *context, ApiLightsEffect *out);
 } ApiLightsEffectList;
 
-cJSON *api_lights_effect_list_to_json(const ApiLightsEffectList *value);
+/** @brief Write a ApiLightsEffectList as JSON. */
+bool api_lights_effect_list_write(const void *value, ApiCodecWriter *writer);
 
 /** @brief A WLED controller found on the network. */
 typedef struct ApiLightsController {
@@ -1043,10 +930,8 @@ typedef struct ApiLightsController {
     uint16_t port;
 } ApiLightsController;
 
-/** @brief How ApiLightsController is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsController is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_controller_codec;
-
-cJSON *api_lights_controller_to_json(const ApiLightsController *value);
 
 /** @brief ApiLightsController items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiLightsControllerList {
@@ -1054,7 +939,8 @@ typedef struct ApiLightsControllerList {
     bool (*next)(void *context, ApiLightsController *out);
 } ApiLightsControllerList;
 
-cJSON *api_lights_controller_list_to_json(const ApiLightsControllerList *value);
+/** @brief Write a ApiLightsControllerList as JSON. */
+bool api_lights_controller_list_write(const void *value, ApiCodecWriter *writer);
 
 /** @brief The WLED board that drives the LEDs. */
 typedef struct ApiLightsWled {
@@ -1070,15 +956,8 @@ typedef struct ApiLightsWled {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsWled api_lights_wled_default;
 
-/** @brief How ApiLightsWled is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsWled is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_wled_codec;
-
-cJSON *api_lights_wled_to_json(const ApiLightsWled *value);
-
-bool api_lights_wled_from_json(const cJSON *json, ApiLightsWled *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_wled_from_json_lenient(const cJSON *json, ApiLightsWled *out, ApiError *error);
 
 /** @brief Where the village is, for its sunset and weather. A town is close enough. */
 typedef struct ApiLightsLocation {
@@ -1093,12 +972,8 @@ typedef struct ApiLightsLocation {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsLocation api_lights_location_default;
 
-/** @brief How ApiLightsLocation is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsLocation is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_location_codec;
-
-cJSON *api_lights_location_to_json(const ApiLightsLocation *value);
-
-bool api_lights_location_from_json(const cJSON *json, ApiLightsLocation *out, ApiError *error);
 
 /** @brief Before sunset the buildings light one at a time, in a random order. Needs the village’s location. */
 typedef struct ApiLightsDusk {
@@ -1117,15 +992,8 @@ typedef struct ApiLightsDusk {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsDusk api_lights_dusk_default;
 
-/** @brief How ApiLightsDusk is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsDusk is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_dusk_codec;
-
-cJSON *api_lights_dusk_to_json(const ApiLightsDusk *value);
-
-bool api_lights_dusk_from_json(const cJSON *json, ApiLightsDusk *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_dusk_from_json_lenient(const cJSON *json, ApiLightsDusk *out, ApiError *error);
 
 /** @brief At a set time the lit buildings go dark one at a time, in a random order. */
 typedef struct ApiLightsOut {
@@ -1139,15 +1007,8 @@ typedef struct ApiLightsOut {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsOut api_lights_out_default;
 
-/** @brief How ApiLightsOut is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsOut is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_out_codec;
-
-cJSON *api_lights_out_to_json(const ApiLightsOut *value);
-
-bool api_lights_out_from_json(const cJSON *json, ApiLightsOut *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_out_from_json_lenient(const cJSON *json, ApiLightsOut *out, ApiError *error);
 
 /**
  * @brief Between Lights out and morning, now and then one dark building lights for a few minutes, as if someone got up.
@@ -1165,15 +1026,8 @@ typedef struct ApiLightsNightLife {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsNightLife api_lights_night_life_default;
 
-/** @brief How ApiLightsNightLife is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsNightLife is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_night_life_codec;
-
-cJSON *api_lights_night_life_to_json(const ApiLightsNightLife *value);
-
-bool api_lights_night_life_from_json(const cJSON *json, ApiLightsNightLife *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_night_life_from_json_lenient(const cJSON *json, ApiLightsNightLife *out, ApiError *error);
 
 /** @brief Between Dusk and Lights out, now and then one lit building plays a colourful effect for a few minutes. */
 typedef struct ApiLightsHouseParty {
@@ -1187,15 +1041,8 @@ typedef struct ApiLightsHouseParty {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsHouseParty api_lights_house_party_default;
 
-/** @brief How ApiLightsHouseParty is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsHouseParty is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_house_party_codec;
-
-cJSON *api_lights_house_party_to_json(const ApiLightsHouseParty *value);
-
-bool api_lights_house_party_from_json(const cJSON *json, ApiLightsHouseParty *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_house_party_from_json_lenient(const cJSON *json, ApiLightsHouseParty *out, ApiError *error);
 
 /** @brief Switching the village or a building by hand wins until the next moment changes that building. */
 typedef struct ApiLightsMoments {
@@ -1208,15 +1055,8 @@ typedef struct ApiLightsMoments {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsMoments api_lights_moments_default;
 
-/** @brief How ApiLightsMoments is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsMoments is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_moments_codec;
-
-cJSON *api_lights_moments_to_json(const ApiLightsMoments *value);
-
-bool api_lights_moments_from_json(const cJSON *json, ApiLightsMoments *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_moments_from_json_lenient(const cJSON *json, ApiLightsMoments *out, ApiError *error);
 
 /**
  * @brief The board, the village’s location and its moments. The buildings of the village layout that have lights are
@@ -1233,15 +1073,8 @@ typedef struct ApiLightsConfig {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsConfig api_lights_config_default;
 
-/** @brief How ApiLightsConfig is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsConfig is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_config_codec;
-
-cJSON *api_lights_config_to_json(const ApiLightsConfig *value);
-
-bool api_lights_config_from_json(const cJSON *json, ApiLightsConfig *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_config_from_json_lenient(const cJSON *json, ApiLightsConfig *out, ApiError *error);
 
 typedef struct ApiLightsSettings {
     /** @brief False until a configuration has been saved: the defaults are in use. */
@@ -1249,10 +1082,8 @@ typedef struct ApiLightsSettings {
     ApiLightsConfig config;
 } ApiLightsSettings;
 
-/** @brief How ApiLightsSettings is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsSettings is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_settings_codec;
-
-cJSON *api_lights_settings_to_json(const ApiLightsSettings *value);
 
 /** @brief How the app draws a building. */
 typedef enum ApiVillageStyle {
@@ -1287,15 +1118,8 @@ typedef struct ApiLightsLook {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiLightsLook api_lights_look_default;
 
-/** @brief How ApiLightsLook is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsLook is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_look_codec;
-
-cJSON *api_lights_look_to_json(const ApiLightsLook *value);
-
-bool api_lights_look_from_json(const cJSON *json, ApiLightsLook *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_lights_look_from_json_lenient(const cJSON *json, ApiLightsLook *out, ApiError *error);
 
 /**
  * @brief A building’s own times, such as a shop that closes at 21:00. Switching by hand wins until the next of them.
@@ -1312,15 +1136,8 @@ typedef struct ApiVillageSchedule {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageSchedule api_village_schedule_default;
 
-/** @brief How ApiVillageSchedule is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageSchedule is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_schedule_codec;
-
-cJSON *api_village_schedule_to_json(const ApiVillageSchedule *value);
-
-bool api_village_schedule_from_json(const cJSON *json, ApiVillageSchedule *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_village_schedule_from_json_lenient(const cJSON *json, ApiVillageSchedule *out, ApiError *error);
 
 /** @brief A building’s own LEDs on the WLED board, which become one segment. No two buildings share an LED. */
 typedef struct ApiVillageLights {
@@ -1334,12 +1151,8 @@ typedef struct ApiVillageLights {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageLights api_village_lights_default;
 
-/** @brief How ApiVillageLights is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageLights is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_lights_codec;
-
-cJSON *api_village_lights_to_json(const ApiVillageLights *value);
-
-bool api_village_lights_from_json(const cJSON *json, ApiVillageLights *out, ApiError *error);
 
 typedef struct ApiVillageBuilding {
     /** @brief Stays the same while the building exists, wherever it moves in the list. */
@@ -1360,12 +1173,8 @@ typedef struct ApiVillageBuilding {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageBuilding api_village_building_default;
 
-/** @brief How ApiVillageBuilding is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageBuilding is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_building_codec;
-
-cJSON *api_village_building_to_json(const ApiVillageBuilding *value);
-
-bool api_village_building_from_json(const cJSON *json, ApiVillageBuilding *out, ApiError *error);
 
 typedef enum ApiTrackPieceKind {
     API_TRACK_PIECE_KIND_STRAIGHT = 0,
@@ -1410,12 +1219,8 @@ typedef struct ApiTrackPiece {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTrackPiece api_track_piece_default;
 
-/** @brief How ApiTrackPiece is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrackPiece is encoded and decoded, field by field. */
 extern const ApiCodecType api_track_piece_codec;
-
-cJSON *api_track_piece_to_json(const ApiTrackPiece *value);
-
-bool api_track_piece_from_json(const cJSON *json, ApiTrackPiece *out, ApiError *error);
 
 typedef struct ApiTrackZone {
     /** @brief The zone’s sensor address, which ties it to its zone. */
@@ -1424,12 +1229,8 @@ typedef struct ApiTrackZone {
     uint16_t start;
 } ApiTrackZone;
 
-/** @brief How ApiTrackZone is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrackZone is encoded and decoded, field by field. */
 extern const ApiCodecType api_track_zone_codec;
-
-cJSON *api_track_zone_to_json(const ApiTrackZone *value);
-
-bool api_track_zone_from_json(const cJSON *json, ApiTrackZone *out, ApiError *error);
 
 /** @brief The single loop of track the train runs on, as the map draws it. */
 typedef struct ApiVillageTrack {
@@ -1451,15 +1252,8 @@ typedef struct ApiVillageTrack {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageTrack api_village_track_default;
 
-/** @brief How ApiVillageTrack is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageTrack is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_track_codec;
-
-cJSON *api_village_track_to_json(const ApiVillageTrack *value);
-
-bool api_village_track_from_json(const cJSON *json, ApiVillageTrack *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_village_track_from_json_lenient(const cJSON *json, ApiVillageTrack *out, ApiError *error);
 
 /** @brief What a piece of scenery is. */
 typedef enum ApiVillageSceneryKind {
@@ -1492,12 +1286,8 @@ typedef struct ApiVillageScenery {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageScenery api_village_scenery_default;
 
-/** @brief How ApiVillageScenery is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageScenery is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_scenery_codec;
-
-cJSON *api_village_scenery_to_json(const ApiVillageScenery *value);
-
-bool api_village_scenery_from_json(const cJSON *json, ApiVillageScenery *out, ApiError *error);
 
 typedef struct ApiVillageConfig {
     /**
@@ -1522,15 +1312,8 @@ typedef struct ApiVillageConfig {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiVillageConfig api_village_config_default;
 
-/** @brief How ApiVillageConfig is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageConfig is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_config_codec;
-
-cJSON *api_village_config_to_json(const ApiVillageConfig *value);
-
-bool api_village_config_from_json(const cJSON *json, ApiVillageConfig *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_village_config_from_json_lenient(const cJSON *json, ApiVillageConfig *out, ApiError *error);
 
 typedef struct ApiVillageSettings {
     /** @brief False until a layout has been saved. Until then the app draws its own village on the default track. */
@@ -1538,10 +1321,8 @@ typedef struct ApiVillageSettings {
     ApiVillageConfig config;
 } ApiVillageSettings;
 
-/** @brief How ApiVillageSettings is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiVillageSettings is encoded and decoded, field by field. */
 extern const ApiCodecType api_village_settings_codec;
-
-cJSON *api_village_settings_to_json(const ApiVillageSettings *value);
 
 typedef struct ApiPacket {
     /** @brief Milliseconds since the gateway started. */
@@ -1555,10 +1336,8 @@ typedef struct ApiPacket {
     ApiJson fields;
 } ApiPacket;
 
-/** @brief How ApiPacket is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiPacket is encoded and decoded, field by field. */
 extern const ApiCodecType api_packet_codec;
-
-cJSON *api_packet_to_json(const ApiPacket *value);
 
 /** @brief ApiPacket items, encoded one at a time: @c next fills in each and returns false after the last. */
 typedef struct ApiPacketList {
@@ -1566,7 +1345,8 @@ typedef struct ApiPacketList {
     bool (*next)(void *context, ApiPacket *out);
 } ApiPacketList;
 
-cJSON *api_packet_list_to_json(const ApiPacketList *value);
+/** @brief Write a ApiPacketList as JSON. */
+bool api_packet_list_write(const void *value, ApiCodecWriter *writer);
 
 typedef struct ApiSnapshot {
     /** @brief Milliseconds since the gateway started. */
@@ -1583,19 +1363,15 @@ typedef struct ApiSnapshot {
     ApiPacketList packets;
 } ApiSnapshot;
 
-/** @brief How ApiSnapshot is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSnapshot is encoded and decoded, field by field. */
 extern const ApiCodecType api_snapshot_codec;
-
-cJSON *api_snapshot_to_json(const ApiSnapshot *value);
 
 typedef struct ApiPacketEvent {
     ApiPacket packet;
 } ApiPacketEvent;
 
-/** @brief How ApiPacketEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiPacketEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_packet_event_codec;
-
-cJSON *api_packet_event_to_json(const ApiPacketEvent *value);
 
 typedef enum ApiTransmitEventResult {
     API_TRANSMIT_EVENT_RESULT_OK = 0,
@@ -1617,84 +1393,66 @@ typedef struct ApiTransmitEvent {
     ApiPacket packet;
 } ApiTransmitEvent;
 
-/** @brief How ApiTransmitEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTransmitEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_transmit_event_codec;
-
-cJSON *api_transmit_event_to_json(const ApiTransmitEvent *value);
 
 typedef struct ApiPowerEvent {
     ApiPower power;
 } ApiPowerEvent;
 
-/** @brief How ApiPowerEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiPowerEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_power_event_codec;
-
-cJSON *api_power_event_to_json(const ApiPowerEvent *value);
 
 typedef struct ApiSlotEvent {
     ApiSlot slot;
 } ApiSlotEvent;
 
-/** @brief How ApiSlotEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSlotEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_slot_event_codec;
-
-cJSON *api_slot_event_to_json(const ApiSlotEvent *value);
 
 typedef struct ApiSwitchEvent {
     ApiSwitch switch_;
 } ApiSwitchEvent;
 
-/** @brief How ApiSwitchEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSwitchEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_switch_event_codec;
-
-cJSON *api_switch_event_to_json(const ApiSwitchEvent *value);
 
 typedef struct ApiSensorEvent {
     ApiSensor sensor;
 } ApiSensorEvent;
 
-/** @brief How ApiSensorEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSensorEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_sensor_event_codec;
-
-cJSON *api_sensor_event_to_json(const ApiSensorEvent *value);
 
 /** @brief A throttle changed. State `released` means it was removed. */
 typedef struct ApiThrottleEvent {
     ApiThrottle throttle;
 } ApiThrottleEvent;
 
-/** @brief How ApiThrottleEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiThrottleEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_throttle_event_codec;
-
-cJSON *api_throttle_event_to_json(const ApiThrottleEvent *value);
 
 typedef struct ApiTrainEvent {
     ApiTrainStatus train;
 } ApiTrainEvent;
 
-/** @brief How ApiTrainEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTrainEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_train_event_codec;
-
-cJSON *api_train_event_to_json(const ApiTrainEvent *value);
 
 typedef struct ApiLightsEvent {
     ApiLightsStatus lights;
 } ApiLightsEvent;
 
-/** @brief How ApiLightsEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiLightsEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_lights_event_codec;
-
-cJSON *api_lights_event_to_json(const ApiLightsEvent *value);
 
 /** @brief Sent every 5 s. */
 typedef struct ApiStatusEvent {
     ApiStatus status;
 } ApiStatusEvent;
 
-/** @brief How ApiStatusEvent is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiStatusEvent is encoded and decoded, field by field. */
 extern const ApiCodecType api_status_event_codec;
-
-cJSON *api_status_event_to_json(const ApiStatusEvent *value);
 
 typedef enum ApiMessageType {
     API_MESSAGE_SNAPSHOT = 0,
@@ -1727,17 +1485,16 @@ typedef struct ApiMessage {
     } as;
 } ApiMessage;
 
-cJSON *api_message_to_json(const ApiMessage *value);
+/** @brief Write a ApiMessage as JSON. */
+bool api_message_write(const void *value, ApiCodecWriter *writer);
 
 typedef struct ApiNetworkSettings {
     const char *ssid;
     const char *hostname;
 } ApiNetworkSettings;
 
-/** @brief How ApiNetworkSettings is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiNetworkSettings is encoded and decoded, field by field. */
 extern const ApiCodecType api_network_settings_codec;
-
-cJSON *api_network_settings_to_json(const ApiNetworkSettings *value);
 
 typedef struct ApiSetNetworkBody {
     char ssid[33];
@@ -1748,10 +1505,8 @@ typedef struct ApiSetNetworkBody {
     char hostname[33];
 } ApiSetNetworkBody;
 
-/** @brief How ApiSetNetworkBody is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiSetNetworkBody is encoded and decoded, field by field. */
 extern const ApiCodecType api_set_network_body_codec;
-
-bool api_set_network_body_from_json(const cJSON *json, ApiSetNetworkBody *out, ApiError *error);
 
 typedef struct ApiTimeSettings {
     /** @brief Set the clock from a network time server. */
@@ -1763,15 +1518,8 @@ typedef struct ApiTimeSettings {
 /** @brief The defaults the schema gives; zero for fields with none. */
 extern const ApiTimeSettings api_time_settings_default;
 
-/** @brief How ApiTimeSettings is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiTimeSettings is encoded and decoded, field by field. */
 extern const ApiCodecType api_time_settings_codec;
-
-cJSON *api_time_settings_to_json(const ApiTimeSettings *value);
-
-bool api_time_settings_from_json(const cJSON *json, ApiTimeSettings *out, ApiError *error);
-
-/** @brief Like the strict decoder, but a missing field with a default keeps it. For stored data. */
-bool api_time_settings_from_json_lenient(const cJSON *json, ApiTimeSettings *out, ApiError *error);
 
 typedef struct ApiGatewayClock {
     bool has_time;
@@ -1781,32 +1529,24 @@ typedef struct ApiGatewayClock {
     ApiTimeSettings settings;
 } ApiGatewayClock;
 
-/** @brief How ApiGatewayClock is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiGatewayClock is encoded and decoded, field by field. */
 extern const ApiCodecType api_gateway_clock_codec;
-
-cJSON *api_gateway_clock_to_json(const ApiGatewayClock *value);
 
 typedef struct ApiClockSet {
     /** @brief Milliseconds since 1970-01-01 UTC. 2024 or later. */
     int64_t unix_ms;
 } ApiClockSet;
 
-/** @brief How ApiClockSet is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiClockSet is encoded and decoded, field by field. */
 extern const ApiCodecType api_clock_set_codec;
-
-cJSON *api_clock_set_to_json(const ApiClockSet *value);
-
-bool api_clock_set_from_json(const cJSON *json, ApiClockSet *out, ApiError *error);
 
 typedef struct ApiInstallFirmwareResponse {
     int64_t bytes;
     const char *partition;
 } ApiInstallFirmwareResponse;
 
-/** @brief How ApiInstallFirmwareResponse is encoded and decoded, field by field, for streaming. */
+/** @brief How ApiInstallFirmwareResponse is encoded and decoded, field by field. */
 extern const ApiCodecType api_install_firmware_response_codec;
-
-cJSON *api_install_firmware_response_to_json(const ApiInstallFirmwareResponse *value);
 
 typedef enum ApiEventType {
     API_EVENT_PACKET = 0,
@@ -1837,6 +1577,7 @@ typedef struct ApiEvent {
     } as;
 } ApiEvent;
 
-cJSON *api_event_to_json(const ApiEvent *value);
+/** @brief Write a ApiEvent as JSON. */
+bool api_event_write(const void *value, ApiCodecWriter *writer);
 
 #endif

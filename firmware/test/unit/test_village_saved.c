@@ -4,7 +4,6 @@
 #include <string.h>
 
 #include "test.h"
-#include "json_heap.h"
 #include "village_board_v5.h"
 #include "village_saved.h"
 #include "village_worst.h"
@@ -162,25 +161,7 @@ static void a_board_saved_before_free_pieces_keeps_its_village_on_the_default_tr
     TEST_ASSERT(memcmp(read.track.pieces, api_village_track_default.pieces, sizeof(read.track.pieces)) == 0);
 }
 
-static void the_largest_village_saves_and_reads_an_item_at_a_time(void) {
-    village_worst(&config);
-    char *const text = village_saved_print(&config);
-    TEST_ASSERT(text != NULL);
-    json_heap_watch();
-    ApiCodecWriter writer;
-    api_codec_writer_init(&writer, NULL, NULL);
-    TEST_ASSERT(village_saved_write(&config, &writer) && writer.total == strlen(text));
-    TEST_ASSERT(json_heap_peak() < JSON_HEAP_ITEM_MOST && json_heap_live() == 0);
-    json_heap_watch();
-    TEST_ASSERT(village_saved_parse(text, &read, &error));
-    TEST_ASSERT(json_heap_peak() < JSON_HEAP_ITEM_MOST && json_heap_live() == 0);
-    json_heap_stop();
-    free(text);
-}
-
 static const Test tests[] = {
-    {.name = "the largest village saves and reads an item at a time",
-     .run = the_largest_village_saves_and_reads_an_item_at_a_time},
     {.name = "a board saved before free pieces keeps its village on the default track",
      .run = a_board_saved_before_free_pieces_keeps_its_village_on_the_default_track},
     {.name = "the largest village saves twice over", .run = the_largest_village_saves_twice_over},

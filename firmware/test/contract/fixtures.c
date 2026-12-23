@@ -6,6 +6,7 @@
 
 #include "api_map_snapshot.h"
 #include "api_map_train.h"
+#include "json_codec.h"
 #include "lights.h"
 #include "messages.h"
 #include "train_harness.h"
@@ -131,34 +132,34 @@ static cJSON *one(cJSON *const item) {
 static cJSON *power_json(const LayoutPower *const power) {
     ApiPower wire;
     api_map_power(power, &wire);
-    return api_power_to_json(&wire);
+    return json_of(&api_power_codec, &wire);
 }
 
 static cJSON *switch_json(const LayoutSwitch *const switch_) {
     ApiSwitch wire;
     api_map_switch(switch_, &wire);
-    return api_switch_to_json(&wire);
+    return json_of(&api_switch_codec, &wire);
 }
 
 static cJSON *sensor_json(const LayoutSensor *const sensor) {
     ApiSensor wire;
     api_map_sensor(sensor, &wire);
-    return api_sensor_to_json(&wire);
+    return json_of(&api_sensor_codec, &wire);
 }
 
 static cJSON *train_json(const Train *const train, const int64_t now_ms) {
     ApiTrainStatus wire;
     api_map_train_status(train, now_ms, &wire);
-    return api_train_status_to_json(&wire);
+    return json_of(&api_train_status_codec, &wire);
 }
 
 static cJSON *settings_json(const bool saved, const TrainConfig *const config) {
     const ApiTrainSettings settings = {.saved = saved, .config = *config};
-    return api_train_settings_to_json(&settings);
+    return json_of(&api_train_settings_codec, &settings);
 }
 
 static void add_event(cJSON *const array, const ApiEvent *const event) {
-    cJSON_AddItemToArray(array, api_event_to_json(event));
+    cJSON_AddItemToArray(array, json_written(api_event_write, event));
 }
 
 static void add_layout_events(cJSON *const array) {
@@ -203,16 +204,16 @@ static void add_lists(cJSON *const fixtures) {
     const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout);
     const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles);
     const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets);
-    cJSON_AddItemToObject(fixtures, "Slot", api_slot_list_to_json(&slots));
-    cJSON_AddItemToObject(fixtures, "Throttle", api_throttle_list_to_json(&throttles));
-    cJSON_AddItemToObject(fixtures, "Packet", api_packet_list_to_json(&packets));
+    cJSON_AddItemToObject(fixtures, "Slot", json_written(api_slot_list_write, &slots));
+    cJSON_AddItemToObject(fixtures, "Throttle", json_written(api_throttle_list_write, &throttles));
+    cJSON_AddItemToObject(fixtures, "Packet", json_written(api_packet_list_write, &packets));
 }
 
 static cJSON *snapshot_json(const ApiStatus *const status) {
     ApiMapSnapshotCursors cursors;
     ApiSnapshot snapshot;
     api_map_snapshot(&state, status, 70, &cursors, &snapshot);
-    return api_snapshot_to_json(&snapshot);
+    return json_of(&api_snapshot_codec, &snapshot);
 }
 
 #define FIXTURE_MINUTE (4 * 24 * 60 + 17 * 60 + 5)
@@ -296,7 +297,7 @@ static cJSON *train_statuses(void) {
 static cJSON *learn_json(const TrainLearn *const learn) {
     ApiTrainLearn wire;
     api_map_train_learn(learn, &wire);
-    return api_train_learn_to_json(&wire);
+    return json_of(&api_train_learn_codec, &wire);
 }
 
 static cJSON *train_learns(void) {
@@ -352,7 +353,7 @@ static cJSON *clock_json(void) {
         .source = API_CLOCK_SOURCE_MANUAL,
         .settings = api_time_settings_default,
     };
-    return api_gateway_clock_to_json(&clock);
+    return json_of(&api_gateway_clock_codec, &clock);
 }
 
 static const ApiLightsBoard fixture_board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
@@ -420,17 +421,17 @@ static void build_village(void) {
 static cJSON *village_settings(void) {
     cJSON *const array = cJSON_CreateArray();
     const ApiVillageSettings fresh = {.saved = false, .config = api_village_config_default};
-    cJSON_AddItemToArray(array, api_village_settings_to_json(&fresh));
-    cJSON_AddItemToArray(array, api_village_settings_to_json(&fixture_village));
+    cJSON_AddItemToArray(array, json_of(&api_village_settings_codec, &fresh));
+    cJSON_AddItemToArray(array, json_of(&api_village_settings_codec, &fixture_village));
     return array;
 }
 
 static cJSON *lights_settings(void) {
     cJSON *const array = cJSON_CreateArray();
     const ApiLightsSettings fresh = {.saved = false, .config = api_lights_config_default};
-    cJSON_AddItemToArray(array, api_lights_settings_to_json(&fresh));
+    cJSON_AddItemToArray(array, json_of(&api_lights_settings_codec, &fresh));
     const ApiLightsSettings saved = {.saved = true, .config = fixture_lights_config()};
-    cJSON_AddItemToArray(array, api_lights_settings_to_json(&saved));
+    cJSON_AddItemToArray(array, json_of(&api_lights_settings_codec, &saved));
     return array;
 }
 
@@ -439,7 +440,7 @@ static Lights fixture_lights;
 static cJSON *lights_status_json(void) {
     ApiLightsStatus status;
     lights_status(&fixture_lights, &status);
-    return api_lights_status_to_json(&status);
+    return json_of(&api_lights_status_codec, &status);
 }
 
 static cJSON *lights_statuses(void) {
@@ -472,7 +473,8 @@ static cJSON *lights_effects(void) {
     LightsEffectCursor cursor = {.offset = 0, .id = 0};
     ApiLightsEffect effect;
     while (lights_effects_next(&fixture_lights.effects, &cursor, &effect)) {
-        if (effect.id % 40 == 0 || effect.id == 102) cJSON_AddItemToArray(array, api_lights_effect_to_json(&effect));
+        if (effect.id % 40 == 0 || effect.id == 102)
+            cJSON_AddItemToArray(array, json_of(&api_lights_effect_codec, &effect));
     }
     return array;
 }
@@ -492,7 +494,7 @@ int main(void) {
     cJSON_AddItemToObject(fixtures, "Switch", one(switch_json(&state.layout.switches[0])));
     cJSON_AddItemToObject(fixtures, "Sensor", one(sensor_json(&state.layout.sensors[0])));
     add_lists(fixtures);
-    cJSON_AddItemToObject(fixtures, "Status", one(api_status_to_json(&status)));
+    cJSON_AddItemToObject(fixtures, "Status", one(json_of(&api_status_codec, &status)));
     cJSON_AddItemToObject(fixtures, "TrainStatus", train_statuses());
     cJSON_AddItemToObject(fixtures, "TrainSettings", train_settings());
     cJSON_AddItemToObject(fixtures, "TrainLearn", train_learns());

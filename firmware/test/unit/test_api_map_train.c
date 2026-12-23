@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "api_map_train.h"
+#include "json_codec.h"
 #include "test.h"
 #include "train_harness.h"
 #include "train_clock.h"
@@ -16,9 +17,9 @@ static const char *text_of(const cJSON *const object, const char *const name) {
 }
 
 static bool round_trips(const TrainConfig *const config, TrainConfig *const out) {
-    cJSON *const json = api_train_config_to_json(config);
+    cJSON *const json = json_of(&api_train_config_codec, config);
     ApiError error;
-    const bool decoded = api_train_config_from_json(json, out, &error);
+    const bool decoded = json_into(&api_train_config_codec, json, out, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return decoded;
 }
@@ -26,7 +27,7 @@ static bool round_trips(const TrainConfig *const config, TrainConfig *const out)
 static cJSON *status_json(const Train *const train, const int64_t now_ms) {
     ApiTrainStatus status;
     api_map_train_status(train, now_ms, &status);
-    return api_train_status_to_json(&status);
+    return json_of(&api_train_status_codec, &status);
 }
 
 static void the_defaults_come_from_the_schema(void) {
@@ -69,7 +70,7 @@ static void the_lights_are_one_of_the_functions(void) {
     loop_zones(&config);
     config.train.functions[1] = (ApiTrainFunction){.number = 3, .label = "Bell", .momentary = true};
     config.train.functions_count = 2;
-    cJSON *const json = api_train_config_to_json(&config);
+    cJSON *const json = json_of(&api_train_config_codec, &config);
     const cJSON *const functions = member(member(json, "train"), "functions");
     TEST_ASSERT(cJSON_IsTrue(member(cJSON_GetArrayItem(functions, 0), "lights")));
     TEST_ASSERT(cJSON_IsFalse(member(cJSON_GetArrayItem(functions, 1), "lights")));

@@ -6,7 +6,6 @@
 #include <stdbool.h>
 
 #include "api_codec.h"
-#include "cJSON.h"
 #include "train.h"
 
 /**
@@ -16,18 +15,20 @@
  */
 #define TRAIN_SAVED_VERSION 4
 
+/** @brief How the settings are saved. */
+extern const ApiCodecSaved train_saved;
+
+/** @brief Whether read settings can be used; @p error says why not. */
+bool train_saved_check(const TrainConfig *config, ApiError *error);
+
 /**
- * @brief Read saved settings written by this or an older version. Older shapes are migrated, and a missing value
- *        takes the default the API schema gives it.
+ * @brief Read saved settings written by this or an older version. A missing value takes the default the API schema
+ *        gives it; a value an older shape kept elsewhere is left at its default.
  * @param error Receives why the settings can't be used.
  */
 bool train_saved_parse(const char *text, TrainConfig *out, ApiError *error);
 
 /** @brief The settings as JSON text, with their version. The caller frees it; NULL when out of memory. */
 char *train_saved_print(const TrainConfig *config);
-
-/** @brief Bring saved settings of any known version to the current shape. False for a version this firmware doesn't
- * know. */
-bool train_saved_migrate(cJSON *json, ApiError *error);
 
 #endif

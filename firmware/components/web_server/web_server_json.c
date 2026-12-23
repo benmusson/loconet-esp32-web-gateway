@@ -1,18 +1,24 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdlib.h>
-
 #include "web_server.h"
 
-esp_err_t web_server_send_json(httpd_req_t *const req, const char *const status, cJSON *const body) {
-    char *const text = cJSON_PrintUnformatted(body);
-    cJSON_Delete(body);
-    if (!text) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
-    httpd_resp_set_status(req, status);
-    httpd_resp_set_type(req, "application/json");
-    const esp_err_t result = httpd_resp_sendstr(req, text);
-    free(text);
-    return result;
+typedef struct WebServerError {
+    const char *code;
+    const char *message;
+} WebServerError;
+
+static bool web_server_write_error(const void *const value, ApiCodecWriter *const writer) {
+    const WebServerError *const error = value;
+    ApiCodecObject body = api_codec_object_begin(writer);
+    api_codec_object_key(&body, "error");
+    ApiCodecObject inner = api_codec_object_begin(writer);
+    api_codec_object_key(&inner, "code");
+    api_codec_write_string(writer, error->code);
+    api_codec_object_key(&inner, "message");
+    api_codec_write_string(writer, error->message);
+    api_codec_object_end(&inner);
+    api_codec_object_end(&body);
+    return !writer->failed;
 }
 
 esp_err_t web_server_send_error(
@@ -21,12 +27,8 @@ esp_err_t web_server_send_error(
     const char *const code,
     const char *const message
 ) {
-    cJSON *const error = cJSON_CreateObject();
-    cJSON_AddStringToObject(error, "code", code);
-    cJSON_AddStringToObject(error, "message", message);
-    cJSON *const body = cJSON_CreateObject();
-    cJSON_AddItemToObject(body, "error", error);
-    return web_server_send_json(req, status, body);
+    const WebServerError error = {.code = code, .message = message};
+    return web_server_send_with(req, status, web_server_write_error, &error);
 }
 
 esp_err_t web_server_send_no_content(httpd_req_t *const req) {

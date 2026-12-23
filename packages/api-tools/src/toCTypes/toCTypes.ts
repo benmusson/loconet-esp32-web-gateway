@@ -10,17 +10,6 @@ import {
 import cFieldTable from '../utils/cFieldTable'
 import type { CFile } from '../utils/cText'
 
-function listsInFields(types: CNamed[]): Set<string> {
-  const ids = types.flatMap((type) =>
-    type.kind === 'struct'
-      ? type.fields.flatMap((field) =>
-          field.value.kind === 'list' ? [field.value.list.id] : []
-        )
-      : []
-  )
-  return new Set(ids)
-}
-
 function structSource(type: CStruct, defined: Set<string>): string[] {
   const table = cFieldTable(type)
   const rules = table.rules.filter((rule) => {
@@ -36,26 +25,22 @@ function structSource(type: CStruct, defined: Set<string>): string[] {
   ]
 }
 
-function typeSource(
-  type: CNamed,
-  defined: Set<string>,
-  fieldLists: Set<string>
-): string[] {
+function typeSource(type: CNamed, defined: Set<string>): string[] {
   switch (type.kind) {
     case 'enum':
       return enumDefinitions(type)
     case 'struct':
       return structSource(type, defined)
     case 'list':
-      return listDefinitions(type, fieldLists.has(type.id))
+      return listDefinitions(type)
     case 'union':
       return unionDefinitions(type)
   }
 }
 
 /**
- * Generate `api_types.h` and `api_types.c`: one struct or enum per type, with functions that encode it to cJSON
- * and decode and check it, built on the api_codec component.
+ * Generate `api_types.h` and `api_types.c`: one struct or enum per type, with the field tables that stream it to and
+ * from JSON and check it, and writers for lists and unions, built on the api_codec component.
  * @param model The types, from toCModel.
  * @param start The comment lines both files start with.
  * @returns The header and the source file.
@@ -72,23 +57,18 @@ export default function toCTypes(model: CModel, start: string[]): CFile {
     '#include <stdint.h>',
     '',
     '#include "api_codec.h"',
-    '#include "cJSON.h"',
     '',
     ...model.types.flatMap(cDeclarations),
     '#endif',
     '',
   ]
   const defined = new Set<string>()
-  const fieldLists = listsInFields(model.types)
   const source = [
     ...start,
     '',
     '#include "api_types.h"',
     '',
-    ...model.types.flatMap((type) => [
-      ...typeSource(type, defined, fieldLists),
-      '',
-    ]),
+    ...model.types.flatMap((type) => [...typeSource(type, defined), '']),
   ]
   return { header: header.join('\n'), source: source.join('\n') }
 }

@@ -8,7 +8,6 @@ import {
   constantPrefix,
   functionPrefix,
   hasDefaults,
-  hasLenientDecoder,
   typeName,
 } from '../cSymbols'
 import { cString } from '../cText'
@@ -47,53 +46,58 @@ export function enumDefinitions(type: CEnum): string[] {
   ]
 }
 
+const writeParameters = [
+  'const void *const value',
+  'ApiCodecWriter *const writer',
+]
+
 /**
- * The encoder of a list, and the field encoder for structs that hold one.
+ * The writer of a list, which writes each item as the iterator gives it, also used for a struct's field holding one.
  * @param type The list.
- * @param isField Whether a struct holds the list, which needs the field encoder.
  * @returns The lines.
  */
-export function listDefinitions(type: CList, isField: boolean): string[] {
-  const prefix = functionPrefix(type.id)
+export function listDefinitions(type: CList): string[] {
+  const name = typeName(type.id)
   const item = typeName(type.item.id)
-  const encoder = functionBody(
-    `cJSON *${prefix}_to_json`,
-    [`const ${typeName(type.id)} *const value`],
+  return functionBody(
+    `bool ${functionPrefix(type.id)}_write`,
+    writeParameters,
     [
-      'cJSON *const array = cJSON_CreateArray();',
+      `const ${name} *const list = value;`,
       `${item} item;`,
-      'while (value->next && value->next(value->context, &item)) {',
-      `    cJSON_AddItemToArray(array, ${functionPrefix(type.item.id)}_to_json(&item));`,
+      'bool first = true;',
+      'api_codec_write_raw(writer, "[", 1);',
+      'while (list->next && list->next(list->context, &item)) {',
+      '    if (!first) api_codec_write_raw(writer, ",", 1);',
+      '    first = false;',
+      `    api_codec_write(&${functionPrefix(type.item.id)}_codec, &item, writer, NULL);`,
       '}',
-      'return array;',
+      'api_codec_write_raw(writer, "]", 1);',
+      'return !writer->failed;',
     ]
   )
-  const member = functionBody(
-    `static cJSON *${prefix}_member`,
-    ['const void *const member'],
-    [`return ${prefix}_to_json(member);`]
-  )
-  return [...encoder, ...(isField ? ['', ...member] : [])]
 }
 
 /**
- * The encoder of a union, which encodes the member its tag names.
+ * The writer of a union, which writes the member its tag names.
  * @param type The union.
  * @returns The lines.
  */
 export function unionDefinitions(type: CUnion): string[] {
   const cases = type.members.flatMap((member) => [
     `case ${constantName(type.id, member.value)}:`,
-    `    return ${functionPrefix(member.struct.id)}_to_json(&value->as.${memberName(member.value)});`,
+    `    return api_codec_write(&${functionPrefix(member.struct.id)}_codec, &union_value->as.${memberName(member.value)}, writer, NULL);`,
   ])
   return functionBody(
-    `cJSON *${functionPrefix(type.id)}_to_json`,
-    [`const ${typeName(type.id)} *const value`],
+    `bool ${functionPrefix(type.id)}_write`,
+    writeParameters,
     [
-      `switch (value->${type.tag}) {`,
+      `const ${typeName(type.id)} *const union_value = value;`,
+      `switch (union_value->${type.tag}) {`,
       ...cases,
       'default:',
-      '    return cJSON_CreateNull();',
+      '    api_codec_write_text(writer, "null");',
+      '    return !writer->failed;',
       '}',
     ]
   )
@@ -119,46 +123,11 @@ function codecDefinition(type: CStruct): string[] {
   ]
 }
 
-function decoder(type: CStruct, suffix: string, mode: string): string[] {
-  const prefix = functionPrefix(type.id)
-  const parameters = [
-    'const cJSON *const json',
-    `${typeName(type.id)} *const out`,
-    'ApiError *const error',
-  ]
-  const call = `return api_codec_decode(&${prefix}_codec, json, out, ${mode}, error);`
-  return [
-    '',
-    ...functionBody(`bool ${prefix}_from_json${suffix}`, parameters, [call]),
-  ]
-}
-
-function wrappers(type: CStruct): string[] {
-  const prefix = functionPrefix(type.id)
-  const encoder = functionBody(
-    `cJSON *${prefix}_to_json`,
-    [`const ${typeName(type.id)} *const value`],
-    [`return api_codec_encode(&${prefix}_codec, value);`]
-  )
-  return [
-    ...(type.encode ? ['', ...encoder] : []),
-    ...(type.decode ? decoder(type, '', 'API_CODEC_STRICT') : []),
-    ...(hasLenientDecoder(type)
-      ? decoder(type, '_lenient', 'API_CODEC_LENIENT')
-      : []),
-  ]
-}
-
 /**
- * A struct's defaults, its api_codec description and its encode and decode functions. The field table comes
- * before it.
+ * A struct's defaults and its api_codec description, which encode and decode it. The field table comes before it.
  * @param type The struct.
  * @returns The lines.
  */
 export function structDefinitions(type: CStruct): string[] {
-  return [
-    ...defaultsDefinition(type),
-    ...codecDefinition(type),
-    ...wrappers(type),
-  ]
+  return [...defaultsDefinition(type), ...codecDefinition(type)]
 }

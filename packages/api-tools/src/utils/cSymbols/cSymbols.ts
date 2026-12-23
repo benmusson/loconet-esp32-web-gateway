@@ -127,12 +127,3 @@ export function hasFlag(field: CField): boolean {
 export function hasDefaults(type: CStruct): boolean {
   return type.decode && type.defaults !== undefined
 }
-
-/**
- * Whether a struct gets a lenient decoder: it is decoded and every required field has a default.
- * @param type The struct.
- * @returns Whether it has one.
- */
-export function hasLenientDecoder(type: CStruct): boolean {
-  return type.decode && type.complete && type.defaults !== undefined
-}

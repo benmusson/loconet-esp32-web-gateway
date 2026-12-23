@@ -27,7 +27,7 @@ void api_map_packet(const LocoNetMessageRaw *const message, const int64_t ts_ms,
         .ts = ts_ms,
         .opcode = opcode,
         .name = loconet_opcode_to_string(opcode),
-        .fields = {.encode = api_map_packet_fields, .context = message},
+        .fields = {.write = api_map_packet_fields, .context = message},
     };
     api_map_hex(message->data, message->size, out->bytes, sizeof(out->bytes));
 }
