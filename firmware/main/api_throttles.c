@@ -7,10 +7,8 @@
 #include "gateway.h"
 
 esp_err_t api_list_throttles(httpd_req_t *const req) {
-    const ThrottleTable table = gateway_lock()->throttles;
-    gateway_unlock();
     ApiMapThrottleCursor cursor;
-    const ApiThrottleList throttles = api_map_throttles(&cursor, &table);
+    const ApiThrottleList throttles = api_map_throttles(&cursor, &gateway_state()->throttles, &gateway_read_lock);
     return api_list_throttles_ok(req, &throttles);
 }
 

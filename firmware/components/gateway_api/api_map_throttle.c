@@ -43,16 +43,27 @@ void api_map_throttle(const Throttle *const throttle, ApiThrottle *const out) {
     api_map_functions(throttle->functions, out->functions);
 }
 
-static bool api_map_next_throttle(void *const context, ApiThrottle *const out) {
-    ApiMapThrottleCursor *const cursor = context;
+static bool api_map_throttle_at(ApiMapThrottleCursor *const cursor, ApiThrottle *const out) {
     while (cursor->next < THROTTLE_CAPACITY && !cursor->table->throttles[cursor->next].active) cursor->next++;
     if (cursor->next >= THROTTLE_CAPACITY) return false;
     api_map_throttle(&cursor->table->throttles[cursor->next++], out);
     return true;
 }
 
-ApiThrottleList api_map_throttles(ApiMapThrottleCursor *const cursor, const ThrottleTable *const table) {
-    *cursor = (ApiMapThrottleCursor){.table = table, .next = 0};
+static bool api_map_next_throttle(void *const context, ApiThrottle *const out) {
+    ApiMapThrottleCursor *const cursor = context;
+    api_map_take(cursor->lock);
+    const bool found = api_map_throttle_at(cursor, out);
+    api_map_give(cursor->lock);
+    return found;
+}
+
+ApiThrottleList api_map_throttles(
+    ApiMapThrottleCursor *const cursor,
+    const ThrottleTable *const table,
+    const ApiMapLock *const lock
+) {
+    *cursor = (ApiMapThrottleCursor){.table = table, .lock = lock, .next = 0};
     return (ApiThrottleList){.context = cursor, .next = api_map_next_throttle};
 }
 

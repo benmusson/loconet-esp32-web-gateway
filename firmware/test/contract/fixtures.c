@@ -229,19 +229,40 @@ static cJSON *events(const ApiStatus *const status) {
 
 static void add_lists(cJSON *const fixtures) {
     ApiMapSnapshotCursors cursors;
-    const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout);
-    const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles);
-    const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets);
+    const ApiSlotList slots = api_map_slots(&cursors.slots, &state.layout, NULL);
+    const ApiThrottleList throttles = api_map_throttles(&cursors.throttles, &state.throttles, NULL);
+    const ApiPacketList packets = api_map_packets(&cursors.packets, &state.packets, NULL);
     cJSON_AddItemToObject(fixtures, "Slot", json_written(api_slot_list_write, &slots));
     cJSON_AddItemToObject(fixtures, "Throttle", json_written(api_throttle_list_write, &throttles));
     cJSON_AddItemToObject(fixtures, "Packet", json_written(api_packet_list_write, &packets));
 }
 
+static const ApiStatus *snapshot_status;
+
+static void read_snapshot_status(ApiStatus *const out) {
+    *out = *snapshot_status;
+}
+
+static void read_no_lights(ApiLightsStatus *const out) {
+    *out = (ApiLightsStatus){0};
+}
+
+static void release_piece(void *const block) {
+    free(block);
+}
+
 static cJSON *snapshot_json(const ApiStatus *const status) {
-    ApiMapSnapshotCursors cursors;
-    ApiSnapshot snapshot;
-    api_map_snapshot(&state, status, 70, &cursors, &snapshot);
-    return json_of(&api_snapshot_codec, &snapshot);
+    snapshot_status = status;
+    const ApiMapSnapshotSource source = {
+        .state = &state,
+        .lock = NULL,
+        .ts_ms = 70,
+        .status = read_snapshot_status,
+        .lights = read_no_lights,
+        .allocate = malloc,
+        .release = release_piece,
+    };
+    return json_written(api_map_snapshot_write, &source);
 }
 
 #define FIXTURE_MINUTE (4 * 24 * 60 + 17 * 60 + 5)

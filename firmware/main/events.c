@@ -49,29 +49,25 @@ esp_err_t events_start(const httpd_handle_t server) {
     return created == ESP_OK ? esp_timer_start_periodic(timer, EVENTS_STATUS_INTERVAL_US) : created;
 }
 
-static bool events_write_snapshot(const void *const value, ApiCodecWriter *const writer) {
-    return api_codec_write(&api_snapshot_codec, value, writer, NULL);
+static void events_read_status(ApiStatus *const out) {
+    status_read(out, events_clients());
 }
 
-typedef struct EventsSnapshot {
-    Status status;
-    ApiMapSnapshotCursors cursors;
-    ApiSnapshot snapshot;
-} EventsSnapshot;
+static void *events_allocate(const size_t size) {
+    return perf_malloc(PERF_TAG_EVENTS, size);
+}
 
 static esp_err_t events_send_snapshot(httpd_req_t *const req) {
-    EventsSnapshot *const parts = perf_malloc(PERF_TAG_EVENTS, sizeof(EventsSnapshot));
-    GatewayState *const state = parts ? gateway_copy() : NULL;
-    if (!state) {
-        perf_free(parts);
-        return ESP_ERR_NO_MEM;
-    }
-    status_read(&parts->status, events_clients());
-    api_map_snapshot(state, &parts->status, device_uptime_ms(), &parts->cursors, &parts->snapshot);
-    gateway_lights_status(&parts->snapshot.lights);
-    const esp_err_t result = web_server_websocket_send(req, events_write_snapshot, &parts->snapshot);
-    perf_free(state);
-    perf_free(parts);
+    const ApiMapSnapshotSource source = {
+        .state = gateway_state(),
+        .lock = &gateway_read_lock,
+        .ts_ms = device_uptime_ms(),
+        .status = events_read_status,
+        .lights = gateway_lights_status,
+        .allocate = events_allocate,
+        .release = perf_free,
+    };
+    const esp_err_t result = web_server_websocket_send(req, api_map_snapshot_write, &source);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());
     return result;
 }

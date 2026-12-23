@@ -5,11 +5,13 @@
 
 #include <stddef.h>
 
+#include "api_map_lock.h"
 #include "api_types.h"
 #include "packets.h"
 
 typedef struct ApiMapPacketCursor {
     const Packets *packets;
+    const ApiMapLock *lock;
     uint8_t next;
     Packet current;
 } ApiMapPacketCursor;
@@ -20,8 +22,9 @@ void api_map_hex(const uint8_t *bytes, size_t count, char *out, size_t size);
 /** @brief Map a packet. Its decoded fields are built from @p message when encoded, so it must outlive @p out. */
 void api_map_packet(const LocoNetMessageRaw *message, int64_t ts_ms, ApiPacket *out);
 
-/** @brief The packets kept, oldest first, encoded from @p cursor, which must outlive the list. */
-ApiPacketList api_map_packets(ApiMapPacketCursor *cursor, const Packets *packets);
+/** @brief The packets kept, oldest first, each read under @p lock, encoded from @p cursor, which must outlive the list.
+ */
+ApiPacketList api_map_packets(ApiMapPacketCursor *cursor, const Packets *packets, const ApiMapLock *lock);
 
 void api_map_transmit(
     const LocoNetMessageRaw *message,

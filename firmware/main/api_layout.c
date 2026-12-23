@@ -1,12 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdlib.h>
-
 #include "api_map_layout.h"
 #include "api_reply.h"
 #include "api_routes.h"
 #include "gateway.h"
-#include "perf_counters.h"
 
 esp_err_t api_get_power(httpd_req_t *const req) {
     ApiPower power;
@@ -25,13 +22,9 @@ esp_err_t api_set_power(httpd_req_t *const req, const ApiSetPowerBody *const bod
 }
 
 esp_err_t api_list_slots(httpd_req_t *const req) {
-    GatewayState *const state = gateway_copy();
-    if (!state) return api_reply_no_memory(req);
     ApiMapLayoutCursor cursor;
-    const ApiSlotList slots = api_map_slots(&cursor, &state->layout);
-    const esp_err_t result = api_list_slots_ok(req, &slots);
-    perf_free(state);
-    return result;
+    const ApiSlotList slots = api_map_slots(&cursor, &gateway_state()->layout, &gateway_read_lock);
+    return api_list_slots_ok(req, &slots);
 }
 
 esp_err_t api_scan_slots(httpd_req_t *const req) {
@@ -53,13 +46,9 @@ esp_err_t api_get_slot(httpd_req_t *const req, const uint8_t number) {
 }
 
 esp_err_t api_list_switches(httpd_req_t *const req) {
-    GatewayState *const state = gateway_copy();
-    if (!state) return api_reply_no_memory(req);
     ApiMapLayoutCursor cursor;
-    const ApiSwitchList switches = api_map_switches(&cursor, &state->layout);
-    const esp_err_t result = api_list_switches_ok(req, &switches);
-    perf_free(state);
-    return result;
+    const ApiSwitchList switches = api_map_switches(&cursor, &gateway_state()->layout, &gateway_read_lock);
+    return api_list_switches_ok(req, &switches);
 }
 
 esp_err_t api_get_switch(httpd_req_t *const req, const uint16_t address) {
@@ -80,11 +69,7 @@ esp_err_t api_set_switch(httpd_req_t *const req, const uint16_t address, const A
 }
 
 esp_err_t api_list_sensors(httpd_req_t *const req) {
-    GatewayState *const state = gateway_copy();
-    if (!state) return api_reply_no_memory(req);
     ApiMapLayoutCursor cursor;
-    const ApiSensorList sensors = api_map_sensors(&cursor, &state->layout);
-    const esp_err_t result = api_list_sensors_ok(req, &sensors);
-    perf_free(state);
-    return result;
+    const ApiSensorList sensors = api_map_sensors(&cursor, &gateway_state()->layout, &gateway_read_lock);
+    return api_list_sensors_ok(req, &sensors);
 }

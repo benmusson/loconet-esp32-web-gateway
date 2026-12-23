@@ -3,6 +3,7 @@
 #ifndef GATEWAY_H
 #define GATEWAY_H
 
+#include "api_map_lock.h"
 #include "api_types.h"
 #include "esp_err.h"
 #include "gateway_state.h"
@@ -18,9 +19,14 @@ GatewayState *gateway_lock(void);
 
 void gateway_unlock(void);
 
-/** @brief A copy of the state, taken under the lock, to encode without holding it. The caller frees it; NULL when out
- * of memory. */
-GatewayState *gateway_copy(void);
+/**
+ * @brief The state, to be read only under gateway_read_lock: lists copy one entry at a time while holding it and send
+ *        with it released.
+ */
+const GatewayState *gateway_state(void);
+
+/** @brief The gateway lock, for the API's lists. */
+extern const ApiMapLock gateway_read_lock;
 
 LocoNetSendResult gateway_send(const LocoNetMessageRaw *message);
 

@@ -62,13 +62,15 @@ void gateway_unlock(void) {
     xSemaphoreGive(gateway.lock);
 }
 
-GatewayState *gateway_copy(void) {
-    GatewayState *const copy = perf_malloc(PERF_TAG_LOCONET, sizeof(GatewayState));
-    if (!copy) return NULL;
-    *copy = *gateway_lock();
-    gateway_unlock();
-    return copy;
+const GatewayState *gateway_state(void) {
+    return &gateway.state;
 }
+
+static void gateway_take(void) {
+    gateway_lock();
+}
+
+const ApiMapLock gateway_read_lock = {.take = gateway_take, .give = gateway_unlock};
 
 LocoNetSendResult gateway_send(const LocoNetMessageRaw *const message) {
     return loconet_send(&gateway.loconet, message);

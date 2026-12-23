@@ -3,7 +3,10 @@
 #ifndef API_MAP_SNAPSHOT_H
 #define API_MAP_SNAPSHOT_H
 
+#include <stddef.h>
+
 #include "api_map_layout.h"
+#include "api_map_lock.h"
 #include "api_map_packet.h"
 #include "api_map_throttle.h"
 #include "api_types.h"
@@ -18,13 +21,24 @@ typedef struct ApiMapSnapshotCursors {
     ApiMapPacketCursor packets;
 } ApiMapSnapshotCursors;
 
-/** @brief The first message on /api/events. @p state, @p status and @p cursors must outlive @p out. */
-void api_map_snapshot(
-    const GatewayState *state,
-    const ApiStatus *status,
-    int64_t ts_ms,
-    ApiMapSnapshotCursors *cursors,
-    ApiSnapshot *out
-);
+/**
+ * @brief Where the first message on /api/events comes from. Each table is read an entry at a time under @c lock, and
+ *        power and the train each under one hold of it, so the snapshot isn't one instant; the events that follow it
+ *        correct anything that changed while it was sent.
+ */
+typedef struct ApiMapSnapshotSource {
+    const GatewayState *state;
+    const ApiMapLock *lock;
+    int64_t ts_ms;
+    void (*status)(ApiStatus *out);
+    void (*lights)(ApiLightsStatus *out);
+    /** @brief Room for one piece at a time: the status, the train or the lights. */
+    void *(*allocate)(size_t size);
+    void (*release)(void *block);
+} ApiMapSnapshotSource;
+
+/** @brief Write the snapshot @p source, an ApiMapSnapshotSource, describes, a piece at a time; false when out of
+ * memory. */
+bool api_map_snapshot_write(const void *source, ApiCodecWriter *writer);
 
 #endif

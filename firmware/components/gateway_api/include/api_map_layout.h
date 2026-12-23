@@ -5,12 +5,14 @@
 
 #include <stddef.h>
 
+#include "api_map_lock.h"
 #include "api_types.h"
 #include "layout.h"
 
 /** @brief How far a list of switches or sensors has been encoded. */
 typedef struct ApiMapLayoutCursor {
     const Layout *layout;
+    const ApiMapLock *lock;
     size_t next;
 } ApiMapLayoutCursor;
 
@@ -36,11 +38,11 @@ void api_map_switch(const LayoutSwitch *switch_, ApiSwitch *out);
 
 void api_map_sensor(const LayoutSensor *sensor, ApiSensor *out);
 
-/** @brief The slots seen on the bus, encoded from @p cursor, which must outlive the list. */
-ApiSlotList api_map_slots(ApiMapLayoutCursor *cursor, const Layout *layout);
+/** @brief The slots seen on the bus, each read under @p lock, encoded from @p cursor, which must outlive the list. */
+ApiSlotList api_map_slots(ApiMapLayoutCursor *cursor, const Layout *layout, const ApiMapLock *lock);
 
-ApiSwitchList api_map_switches(ApiMapLayoutCursor *cursor, const Layout *layout);
+ApiSwitchList api_map_switches(ApiMapLayoutCursor *cursor, const Layout *layout, const ApiMapLock *lock);
 
-ApiSensorList api_map_sensors(ApiMapLayoutCursor *cursor, const Layout *layout);
+ApiSensorList api_map_sensors(ApiMapLayoutCursor *cursor, const Layout *layout, const ApiMapLock *lock);
 
 #endif

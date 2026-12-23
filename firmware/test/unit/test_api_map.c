@@ -37,7 +37,7 @@ static void a_slot_list_holds_only_slots_seen(void) {
         layout_apply(&layout, &read, i);
     }
     ApiMapLayoutCursor cursor;
-    const ApiSlotList list = api_map_slots(&cursor, &layout);
+    const ApiSlotList list = api_map_slots(&cursor, &layout, NULL);
     cJSON *const json = json_written(api_slot_list_write, &list);
     TEST_ASSERT(cJSON_GetArraySize(json) == 2);
     TEST_ASSERT(member(cJSON_GetArrayItem(json, 0), "slot")->valueint == 3);

@@ -50,6 +50,7 @@ add_executable(gateway_tests
     unit/test_perf.c
     unit/test_api_codec_stream.c
     unit/test_api_map.c
+    unit/test_api_map_snapshot.c
     unit/test_api_map_train.c
     unit/test_train_saved.c
     unit/train_harness.c

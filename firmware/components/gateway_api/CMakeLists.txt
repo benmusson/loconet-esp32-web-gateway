@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "api_map_layout.c"
+        "api_map_lock.c"
         "api_map_packet.c"
         "api_map_packet_fields.c"
         "api_map_snapshot.c"

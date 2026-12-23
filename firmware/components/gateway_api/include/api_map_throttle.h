@@ -5,18 +5,20 @@
 
 #include <stddef.h>
 
+#include "api_map_lock.h"
 #include "api_types.h"
 #include "throttle.h"
 
 typedef struct ApiMapThrottleCursor {
     const ThrottleTable *table;
+    const ApiMapLock *lock;
     size_t next;
 } ApiMapThrottleCursor;
 
 void api_map_throttle(const Throttle *throttle, ApiThrottle *out);
 
-/** @brief The throttles in use, encoded from @p cursor, which must outlive the list. */
-ApiThrottleList api_map_throttles(ApiMapThrottleCursor *cursor, const ThrottleTable *table);
+/** @brief The throttles in use, each read under @p lock, encoded from @p cursor, which must outlive the list. */
+ApiThrottleList api_map_throttles(ApiMapThrottleCursor *cursor, const ThrottleTable *table, const ApiMapLock *lock);
 
 ThrottleDrive api_map_throttle_drive(const ApiDriveThrottleBody *body);
 

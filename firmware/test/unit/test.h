@@ -44,5 +44,6 @@ extern const TestSuite lights_moments_tests;
 extern const TestSuite village_saved_tests;
 extern const TestSuite api_codec_stream_tests;
 extern const TestSuite perf_tests;
+extern const TestSuite api_map_snapshot_tests;
 
 #endif

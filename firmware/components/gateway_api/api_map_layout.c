@@ -128,8 +128,7 @@ void api_map_sensor(const LayoutSensor *const sensor, ApiSensor *const out) {
     };
 }
 
-static bool api_map_next_slot(void *const context, ApiSlot *const out) {
-    ApiMapLayoutCursor *const cursor = context;
+static bool api_map_slot_at(ApiMapLayoutCursor *const cursor, ApiSlot *const out) {
     const LayoutSlot *const slots = cursor->layout->slots;
     while (cursor->next <= LAYOUT_SLOT_LAST && !slots[cursor->next].seen) cursor->next++;
     if (cursor->next > LAYOUT_SLOT_LAST) return false;
@@ -137,31 +136,61 @@ static bool api_map_next_slot(void *const context, ApiSlot *const out) {
     return true;
 }
 
-static bool api_map_next_switch(void *const context, ApiSwitch *const out) {
-    ApiMapLayoutCursor *const cursor = context;
+static bool api_map_switch_at(ApiMapLayoutCursor *const cursor, ApiSwitch *const out) {
     if (cursor->next >= cursor->layout->switch_count) return false;
     api_map_switch(&cursor->layout->switches[cursor->next++], out);
     return true;
 }
 
-static bool api_map_next_sensor(void *const context, ApiSensor *const out) {
-    ApiMapLayoutCursor *const cursor = context;
+static bool api_map_sensor_at(ApiMapLayoutCursor *const cursor, ApiSensor *const out) {
     if (cursor->next >= cursor->layout->sensor_count) return false;
     api_map_sensor(&cursor->layout->sensors[cursor->next++], out);
     return true;
 }
 
-ApiSlotList api_map_slots(ApiMapLayoutCursor *const cursor, const Layout *const layout) {
-    *cursor = (ApiMapLayoutCursor){.layout = layout, .next = LAYOUT_SLOT_FIRST};
+static bool api_map_next_slot(void *const context, ApiSlot *const out) {
+    ApiMapLayoutCursor *const cursor = context;
+    api_map_take(cursor->lock);
+    const bool found = api_map_slot_at(cursor, out);
+    api_map_give(cursor->lock);
+    return found;
+}
+
+static bool api_map_next_switch(void *const context, ApiSwitch *const out) {
+    ApiMapLayoutCursor *const cursor = context;
+    api_map_take(cursor->lock);
+    const bool found = api_map_switch_at(cursor, out);
+    api_map_give(cursor->lock);
+    return found;
+}
+
+static bool api_map_next_sensor(void *const context, ApiSensor *const out) {
+    ApiMapLayoutCursor *const cursor = context;
+    api_map_take(cursor->lock);
+    const bool found = api_map_sensor_at(cursor, out);
+    api_map_give(cursor->lock);
+    return found;
+}
+
+ApiSlotList api_map_slots(ApiMapLayoutCursor *const cursor, const Layout *const layout, const ApiMapLock *const lock) {
+    *cursor = (ApiMapLayoutCursor){.layout = layout, .lock = lock, .next = LAYOUT_SLOT_FIRST};
     return (ApiSlotList){.context = cursor, .next = api_map_next_slot};
 }
 
-ApiSwitchList api_map_switches(ApiMapLayoutCursor *const cursor, const Layout *const layout) {
-    *cursor = (ApiMapLayoutCursor){.layout = layout, .next = 0};
+ApiSwitchList api_map_switches(
+    ApiMapLayoutCursor *const cursor,
+    const Layout *const layout,
+    const ApiMapLock *const lock
+) {
+    *cursor = (ApiMapLayoutCursor){.layout = layout, .lock = lock, .next = 0};
     return (ApiSwitchList){.context = cursor, .next = api_map_next_switch};
 }
 
-ApiSensorList api_map_sensors(ApiMapLayoutCursor *const cursor, const Layout *const layout) {
-    *cursor = (ApiMapLayoutCursor){.layout = layout, .next = 0};
+ApiSensorList api_map_sensors(
+    ApiMapLayoutCursor *const cursor,
+    const Layout *const layout,
+    const ApiMapLock *const lock
+) {
+    *cursor = (ApiMapLayoutCursor){.layout = layout, .lock = lock, .next = 0};
     return (ApiSensorList){.context = cursor, .next = api_map_next_sensor};
 }

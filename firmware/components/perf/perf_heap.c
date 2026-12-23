@@ -26,7 +26,6 @@ const char *const perf_tag_names[PERF_TAG_COUNT] = {
     [PERF_TAG_HTTP] = "http",
     [PERF_TAG_STORE] = "store",
     [PERF_TAG_WEATHER] = "weather",
-    [PERF_TAG_LOCONET] = "loconet",
     [PERF_TAG_SYSTEM] = "system",
 };
 
