@@ -95,6 +95,7 @@ import {
   WorkTiming,
 } from './schemas'
 
+export * from './problems'
 export * from './schemas'
 
 /** The LocoNet web gateway's API: the single source for its OpenAPI document, C route table and UI types. */

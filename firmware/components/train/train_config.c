@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stddef.h>
+#include <string.h>
 
 #include "train.h"
 
@@ -43,6 +44,30 @@ static const ApiTrainFunction *train_lights_function(const TrainLoco *const loco
     return NULL;
 }
 
+static bool train_any_station(const TrainConfig *const config) {
+    for (uint8_t i = 0; i < train_zone_count(config); i++) {
+        if (config->zones[i].station) return true;
+    }
+    return false;
+}
+
+static const char *train_speed_problem(const TrainConfig *const config) {
+    const uint8_t limit = config->train.speed_limit;
+    if (config->timetable.leisurely_speed > limit) return "leisurely_speed is more than speed_limit";
+    if (config->timetable.regular_speed > limit) return "regular_speed is more than speed_limit";
+    if (config->timetable.express_speed > limit) return "express_speed is more than speed_limit";
+    return NULL;
+}
+
+static bool train_days_apart(const ApiTrainSchedule *const schedule) {
+    if (!schedule->enabled) return true;
+    for (size_t i = 0; i < sizeof(schedule->days) / sizeof(schedule->days[0]); i++) {
+        const ApiTrainDay *const day = &schedule->days[i];
+        if (day->enabled && strcmp(day->start, day->stop) == 0) return false;
+    }
+    return true;
+}
+
 const char *train_config_problem(const TrainConfig *const config) {
     const ApiTrainFunction *const lights = train_lights_function(&config->train);
     if (!train_sensors_unique(config)) return "Two zones share a sensor";
@@ -50,6 +75,10 @@ const char *train_config_problem(const TrainConfig *const config) {
     if (!train_function_numbers_unique(&config->train)) return "Two functions share a number";
     if (train_lights_count(&config->train) > 1) return "More than one function is the lights";
     if (lights && lights->momentary) return "The lights function is momentary";
+    if (!train_any_station(config)) return "No zone is a station";
+    const char *const speed = train_speed_problem(config);
+    if (speed) return speed;
+    if (!train_days_apart(&config->schedule)) return "A scheduled day starts and stops at the same time";
     return NULL;
 }
 
