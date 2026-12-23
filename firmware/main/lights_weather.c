@@ -26,7 +26,6 @@
 #define WEATHER_NO_DAY INT32_MIN
 #define WEATHER_PERCENT_LIMIT 100
 #define WEATHER_PATH_SIZE 40
-#define WEATHER_NUMBER_SIZE 24
 
 static const char *TAG = "weather";
 
@@ -77,12 +76,9 @@ static void weather_url(const WeatherRead *const read, char *const out, const si
 static int weather_cloud_at(const char *const body, const int hour) {
     char path[WEATHER_PATH_SIZE];
     snprintf(path, sizeof(path), "hourly.cloud_cover.%d", hour);
-    char found[WEATHER_NUMBER_SIZE];
-    if (!api_codec_find(body, path, found, sizeof(found))) return LIGHTS_MOMENTS_NO_CLOUD;
-    char *end = NULL;
-    const long cloud = strtol(found, &end, 10);
-    const bool whole = end != found && *end == '\0';
-    return whole && cloud >= 0 && cloud <= WEATHER_PERCENT_LIMIT ? (int)cloud : LIGHTS_MOMENTS_NO_CLOUD;
+    int64_t cloud = 0;
+    if (!api_codec_find_integer(body, path, &cloud)) return LIGHTS_MOMENTS_NO_CLOUD;
+    return cloud >= 0 && cloud <= WEATHER_PERCENT_LIMIT ? (int)cloud : LIGHTS_MOMENTS_NO_CLOUD;
 }
 
 static void weather_task(void *const argument) {

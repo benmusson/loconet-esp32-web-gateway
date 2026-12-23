@@ -311,6 +311,9 @@ char *api_codec_print_saved(const ApiCodecSaved *saved, const void *value);
  */
 bool api_codec_find(const char *text, const char *path, char *out, size_t size);
 
+/** @brief The whole number at @p path in the JSON @p text, as api_codec_find() finds it. False when there is none. */
+bool api_codec_find_integer(const char *text, const char *path, int64_t *out);
+
 /** @brief Called with each string of a JSON array, decoded. */
 typedef void (*ApiCodecEachString)(void *context, const char *item);
 

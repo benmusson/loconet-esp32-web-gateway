@@ -1,9 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "api_codec_private.h"
+
+#define API_CODEC_INTEGER_TEXT_SIZE 24
+#define API_CODEC_DECIMAL 10
 
 static bool api_codec_segment(const char **const path, char *const out, const size_t size) {
     const char *const end = strchr(*path, '.');
@@ -52,4 +56,15 @@ bool api_codec_find(const char *const text, const char *const path, char *const 
         }
     }
     return api_codec_reader_take(&reader, out, size);
+}
+
+bool api_codec_find_integer(const char *const text, const char *const path, int64_t *const out) {
+    char found[API_CODEC_INTEGER_TEXT_SIZE];
+    if (!api_codec_find(text, path, found, sizeof(found))) return false;
+    char *end = NULL;
+    errno = 0;
+    const long long value = strtoll(found, &end, API_CODEC_DECIMAL);
+    if (end == found || *end != '\0' || errno == ERANGE) return false;
+    *out = value;
+    return true;
 }

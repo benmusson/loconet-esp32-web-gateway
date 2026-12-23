@@ -81,6 +81,24 @@ static void a_value_is_found_by_its_path(void) {
     TEST_ASSERT(!api_codec_find(sample, "nothing", found, sizeof(found)));
 }
 
+static void a_whole_number_is_found_by_its_path(void) {
+    int64_t value = 0;
+    TEST_ASSERT(api_codec_find_integer(sample, "track.zones.0.sensor", &value) && value == 3);
+    TEST_ASSERT(api_codec_find_integer("{\"a\":-12}", "a", &value) && value == -12);
+    TEST_ASSERT(!api_codec_find_integer(sample, "unknown.n", &value));
+    TEST_ASSERT(!api_codec_find_integer("{\"a\":99999999999999999999}", "a", &value));
+    TEST_ASSERT(!api_codec_find_integer("{\"a\":true}", "a", &value) && !api_codec_find_integer("{}", "a", &value));
+}
+
+static void a_saved_version_must_be_a_whole_number(void) {
+    ApiVillageConfig config;
+    ApiError error;
+    const ApiCodecSaved saved = {.type = &api_village_config_codec, .version = 2, .pack = NULL, .problem = NULL};
+    TEST_ASSERT(api_codec_parse_saved(&saved, "{\"version\":2}", &config, &error));
+    TEST_ASSERT(!api_codec_parse_saved(&saved, "{\"version\":\"2x\"}", &config, &error));
+    TEST_ASSERT(!api_codec_parse_saved(&saved, "{\"version\":2.5}", &config, &error));
+}
+
 static bool network_reads(const char *const text) {
     ApiSetNetworkBody body;
     ApiError error;
@@ -113,6 +131,8 @@ static const Test tests[] = {
     {.name = "what is written reads back the same", .run = what_is_written_reads_back_the_same},
     {.name = "a value is found by its path", .run = a_value_is_found_by_its_path},
     {.name = "only JSON text is read", .run = only_json_text_is_read},
+    {.name = "a whole number is found by its path", .run = a_whole_number_is_found_by_its_path},
+    {.name = "a saved version must be a whole number", .run = a_saved_version_must_be_a_whole_number},
 };
 
 const TestSuite api_codec_stream_tests = {.name = "api codec stream", .tests = tests, .count = TEST_COUNT(tests)};

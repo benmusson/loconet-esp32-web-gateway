@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 #include <stdio.h>
-#include <stdlib.h>
+#include <limits.h>
 
 #include "api_codec_private.h"
 
@@ -39,11 +39,14 @@ bool api_codec_parse_saved(
     ApiError *const error
 ) {
     char found[API_CODEC_VERSION_SIZE];
-    const int version = api_codec_find(text, "version", found, sizeof(found)) ? atoi(found) : 1;
+    int64_t version = 1;
+    const bool stated = api_codec_find(text, "version", found, sizeof(found));
+    if (stated && !api_codec_find_integer(text, "version", &version)) version = 0;
+    if (version < 0 || version > INT_MAX) version = 0;
     const char *at = text;
     ApiCodecReader reader;
     api_codec_reader_text(&reader, &at);
-    return api_codec_read_saved(saved, &reader, version, out, error);
+    return api_codec_read_saved(saved, &reader, (int)version, out, error);
 }
 
 bool api_codec_write_saved(const ApiCodecSaved *const saved, const void *const value, ApiCodecWriter *const writer) {
