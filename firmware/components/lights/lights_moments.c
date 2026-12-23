@@ -51,7 +51,7 @@ static bool moments_crossed(const MomentsStep *const step, const int16_t target)
 }
 
 int16_t lights_moments_dusk(const LightsConfig *const config, const LightsMomentsClock *const clock) {
-    const ApiLightsDusk *const dusk = &config->moments.dusk;
+    const ApiLightsDusk *const dusk = &config->settings.moments.dusk;
     if (!dusk->enabled || !clock->known || clock->sunset == LIGHTS_MOMENTS_NO_TIME) return LIGHTS_MOMENTS_NO_TIME;
     const int cloud = dusk->weather && clock->cloud_cover >= 0 ? clock->cloud_cover : 0;
     const int start = clock->sunset - dusk->before_sunset_min - API_DUSK_WEATHER_MIN * cloud / MOMENTS_PERCENT;
@@ -99,7 +99,7 @@ static int16_t moments_on_at(const MomentsStep *const step, const uint8_t house)
 static int16_t moments_off_at(const MomentsStep *const step, const uint8_t house) {
     const ApiVillageSchedule *const schedule = &step->config->houses[house].lights.schedule;
     if (schedule->has_off) return moments_minute(schedule->off);
-    const ApiLightsOut *const lights_out = &step->config->moments.lights_out;
+    const ApiLightsOut *const lights_out = &step->config->settings.moments.lights_out;
     return lights_out->enabled ? moments_minute(lights_out->time) : LIGHTS_MOMENTS_NO_TIME;
 }
 
@@ -153,7 +153,8 @@ static void moments_start(MomentsStep *const step, const ApiLightsMoment moment)
 }
 
 static uint16_t moments_gap_s(const LightsConfig *const config, const ApiLightsMoment moment) {
-    return moment == API_LIGHTS_MOMENT_DUSK ? config->moments.dusk.gap_s : config->moments.lights_out.gap_s;
+    return moment == API_LIGHTS_MOMENT_DUSK ? config->settings.moments.dusk.gap_s
+                                            : config->settings.moments.lights_out.gap_s;
 }
 
 static void moments_sequence_step(MomentsStep *const step) {
@@ -188,7 +189,7 @@ static void moments_cross_schedules(MomentsStep *const step) {
 
 static void moments_cross(MomentsStep *const step) {
     moments_cross_schedules(step);
-    const ApiLightsOut *const lights_out = &step->config->moments.lights_out;
+    const ApiLightsOut *const lights_out = &step->config->settings.moments.lights_out;
     if (lights_out->enabled && moments_crossed(step, moments_minute(lights_out->time))) {
         moments_start(step, API_LIGHTS_MOMENT_LIGHTS_OUT);
     }

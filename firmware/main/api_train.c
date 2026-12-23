@@ -2,10 +2,12 @@
 
 #include "api_map_train.h"
 #include "api_reply.h"
+#include "api_settings.h"
 #include "api_routes.h"
 #include "control.h"
 #include "device.h"
 #include "gateway.h"
+#include "train_settings.h"
 
 typedef void (*ApiTrainCommand)(Train *out);
 
@@ -64,25 +66,18 @@ esp_err_t api_learn_train(httpd_req_t *const req) {
     return api_learn_train_accepted(req, &reply);
 }
 
-static void api_train_settings(ApiTrainSettings *const out) {
-    const GatewayState *const state = gateway_lock();
-    out->saved = state->train_saved;
-    out->config = state->train.config;
-    gateway_unlock();
+static esp_err_t api_train_settings_got(httpd_req_t *const req, const void *const reply) {
+    return api_get_train_settings_ok(req, reply);
+}
+
+static esp_err_t api_train_settings_set(httpd_req_t *const req, const void *const reply) {
+    return api_set_train_settings_ok(req, reply);
 }
 
 esp_err_t api_get_train_settings(httpd_req_t *const req) {
-    ApiTrainSettings reply;
-    api_train_settings(&reply);
-    return api_get_train_settings_ok(req, &reply);
+    return api_settings_get(req, &train_settings, api_train_settings_got);
 }
 
 esp_err_t api_set_train_settings(httpd_req_t *const req, const TrainConfig *const body) {
-    const char *const problem = train_config_problem(body);
-    if (problem) return api_reply_bad_request(req, problem);
-    const ControlResult result = control_configure_train(body);
-    if (result != CONTROL_OK) return api_reply_control_error(req, result);
-    ApiTrainSettings reply;
-    api_train_settings(&reply);
-    return api_set_train_settings_ok(req, &reply);
+    return api_settings_put(req, &train_settings, body, api_train_settings_set, "The train settings can't be saved");
 }

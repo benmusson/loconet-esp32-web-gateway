@@ -20,10 +20,7 @@ typedef struct LightsHouse {
 /** @brief The board, the village's location and moments, and the houses in order of their first LED. House i is WLED
  * segment i. */
 typedef struct LightsConfig {
-    ApiLightsWled wled;
-    bool has_location;
-    ApiLightsLocation location;
-    ApiLightsMoments moments;
+    ApiLightsConfig settings;
     LightsHouse houses[LIGHTS_HOUSE_LIMIT];
     size_t houses_count;
 } LightsConfig;

@@ -19,7 +19,7 @@
 #include "gateway_train.h"
 #include "loconet_esp32.h"
 #include "network_time.h"
-#include "train_store.h"
+#include "train_settings.h"
 #include "perf_counters.h"
 #include "task_stacks.h"
 
@@ -298,12 +298,11 @@ esp_err_t gateway_start(const GatewayEventSink sink) {
     gateway.lock = xSemaphoreCreateMutex();
     gateway.inbox = xQueueCreate(GATEWAY_INBOX_SIZE, sizeof(GatewayInbound));
     if (!gateway.lock || !gateway.inbox) return ESP_ERR_NO_MEM;
-    TrainConfig *const train = perf_malloc(PERF_TAG_TRAIN, sizeof(TrainConfig));
-    if (!train) return ESP_ERR_NO_MEM;
-    const bool train_saved = train_store_load(train);
+    const esp_err_t settings = train_settings_start();
+    if (settings != ESP_OK) return settings;
+    const TrainConfig *const train = train_settings_config();
     network_time_set_zone(train->schedule.time_zone);
-    gateway_state_init(&gateway.state, gateway_throttle_id(), train, train_saved, esp_random());
-    perf_free(train);
+    gateway_state_init(&gateway.state, gateway_throttle_id(), train, esp_random());
     const esp_err_t attached = gateway_attach_port();
     if (attached != ESP_OK) return attached;
     const BaseType_t created = xTaskCreate(

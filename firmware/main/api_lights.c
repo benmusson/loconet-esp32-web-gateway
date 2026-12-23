@@ -4,8 +4,10 @@
 
 #include "api_reply.h"
 #include "api_routes.h"
+#include "api_settings.h"
 #include "gateway_lights.h"
 #include "lights_discover.h"
+#include "lights_settings.h"
 #include "perf_counters.h"
 
 #define API_LIGHTS_NO_HOUSE "No building with lights has that id"
@@ -106,24 +108,18 @@ esp_err_t api_discover_lights(httpd_req_t *const req) {
     return result;
 }
 
-typedef esp_err_t (*ApiLightsSettingsReply)(httpd_req_t *req, const ApiLightsSettings *body);
+static esp_err_t api_lights_settings_got(httpd_req_t *const req, const void *const reply) {
+    return api_get_lights_settings_ok(req, reply);
+}
 
-static esp_err_t api_lights_settings_reply(httpd_req_t *const req, const ApiLightsSettingsReply reply) {
-    ApiLightsSettings *const settings = perf_malloc(PERF_TAG_LIGHTS, sizeof(ApiLightsSettings));
-    if (!settings) return api_reply_no_memory(req);
-    gateway_lights_settings(settings);
-    const esp_err_t result = reply(req, settings);
-    perf_free(settings);
-    return result;
+static esp_err_t api_lights_settings_set(httpd_req_t *const req, const void *const reply) {
+    return api_set_lights_settings_ok(req, reply);
 }
 
 esp_err_t api_get_lights_settings(httpd_req_t *const req) {
-    return api_lights_settings_reply(req, api_get_lights_settings_ok);
+    return api_settings_get(req, &lights_settings, api_lights_settings_got);
 }
 
 esp_err_t api_set_lights_settings(httpd_req_t *const req, const ApiLightsConfig *const body) {
-    const char *const problem = gateway_lights_problem(body);
-    if (problem) return api_reply_bad_request(req, problem);
-    if (gateway_lights_configure(body) != ESP_OK) return api_reply_internal(req, "The lights settings can't be saved");
-    return api_lights_settings_reply(req, api_set_lights_settings_ok);
+    return api_settings_put(req, &lights_settings, body, api_lights_settings_set, "The lights settings can't be saved");
 }

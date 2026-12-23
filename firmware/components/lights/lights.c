@@ -7,11 +7,7 @@
 #define LIGHTS_SETUP (LIGHTS_PENDING_BOUNDS | LIGHTS_PENDING_ON | LIGHTS_PENDING_LOOK)
 
 void lights_default_config(LightsConfig *const out) {
-    *out = (LightsConfig){
-        .wled = api_lights_config_default.wled,
-        .moments = api_lights_config_default.moments,
-        .houses_count = 0,
-    };
+    *out = (LightsConfig){.settings = api_lights_config_default, .houses_count = 0};
 }
 
 static uint8_t lights_house_count(const Lights *const lights) {

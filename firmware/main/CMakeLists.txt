@@ -11,8 +11,6 @@ idf_component_register(
         "events.c"
         "status.c"
         "leds.c"
-        "train_store.c"
-        "lights_store.c"
         "lights_fetch.c"
         "lights_socket.c"
         "lights_clock.c"
@@ -20,15 +18,18 @@ idf_component_register(
         "lights_discover.c"
         "gateway_lights.c"
         "gateway_lights_link.c"
-        "village_store.c"
         "json_store.c"
+        "settings_esp.c"
+        "train_settings.c"
+        "lights_settings.c"
+        "village_settings.c"
+        "api_settings.c"
         "status_tasks.c"
         "task_stacks.c"
         "api_performance.c"
         "performance_memory.c"
         "performance_tasks.c"
         "performance_flash.c"
-        "gateway_village.c"
         "api_reply.c"
         "api_status.c"
         "api_layout.c"
@@ -41,6 +42,7 @@ idf_component_register(
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
         loconet-esp32
+        settings
         perf
         api_codec
         api_types

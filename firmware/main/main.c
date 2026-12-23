@@ -6,7 +6,7 @@
 #include "esp_netif.h"
 #include "events.h"
 #include "gateway.h"
-#include "gateway_village.h"
+#include "village_settings.h"
 #include "leds.h"
 #include "log_ring.h"
 #include "network_time.h"
@@ -61,7 +61,7 @@ void app_main(void) {
     ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
     ESP_ERROR_CHECK(network_time_start());
     const esp_err_t gateway = gateway_start(events_publish);
-    const esp_err_t village = gateway_village_start();
+    const esp_err_t village = village_settings_start();
     const esp_err_t web = main_start_web();
     if (gateway != ESP_OK) ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
     if (village != ESP_OK) ESP_LOGE(TAG, "The village and its lights failed to start: %s", esp_err_to_name(village));

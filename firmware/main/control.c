@@ -6,7 +6,6 @@
 #include "gateway.h"
 #include "gateway_train.h"
 #include "network_time.h"
-#include "train_store.h"
 
 static ControlResult control_from_send(const LocoNetSendResult result) {
     switch (result) {
@@ -201,15 +200,4 @@ void control_learn_train(TrainLearn *const out) {
 void control_train_learn(TrainLearn *const out) {
     *out = gateway_lock()->learn;
     gateway_unlock();
-}
-
-ControlResult control_configure_train(const TrainConfig *const config) {
-    if (!train_config_valid(config)) return CONTROL_BAD_REQUEST;
-    if (train_store_save(config) != ESP_OK) return CONTROL_INTERNAL;
-    network_time_set_zone(config->schedule.time_zone);
-    GatewayState *const state = gateway_lock();
-    gateway_train_apply(state, train_configure(&state->train, config));
-    state->train_saved = true;
-    gateway_unlock();
-    return CONTROL_OK;
 }

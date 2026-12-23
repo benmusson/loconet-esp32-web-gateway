@@ -38,16 +38,9 @@ typedef struct GatewayState {
     int64_t last_packet_ms;
     Train train;
     TrainLearn learn;
-    bool train_saved;
 } GatewayState;
 
 /** @param train_seed Seeds the train's timetable choices. */
-void gateway_state_init(
-    GatewayState *state,
-    uint16_t throttle_id,
-    const TrainConfig *train,
-    bool train_saved,
-    uint32_t train_seed
-);
+void gateway_state_init(GatewayState *state, uint16_t throttle_id, const TrainConfig *train, uint32_t train_seed);
 
 #endif

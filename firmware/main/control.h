@@ -54,10 +54,4 @@ void control_learn_train(TrainLearn *out);
 /** @brief How learning the track stands. */
 void control_train_learn(TrainLearn *out);
 
-/**
- * @brief Save and apply a new train configuration.
- * @return CONTROL_BAD_REQUEST when train_config_valid() refuses it, CONTROL_INTERNAL when it can't be saved.
- */
-ControlResult control_configure_train(const TrainConfig *config);
-
 #endif

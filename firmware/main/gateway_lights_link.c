@@ -42,8 +42,10 @@ static LightsLink lights_link;
 
 static LightsTarget link_target(void) {
     const Lights *const lights = gateway_lights_lock();
-    LightsTarget target = {.enabled = lights->config.wled.enabled && lights->config.wled.address[0] != '\0'};
-    strlcpy(target.address, lights->config.wled.address, sizeof(target.address));
+    LightsTarget target = {
+        .enabled = lights->config.settings.wled.enabled && lights->config.settings.wled.address[0] != '\0'
+    };
+    strlcpy(target.address, lights->config.settings.wled.address, sizeof(target.address));
     gateway_lights_unlock();
     return target;
 }
@@ -125,7 +127,10 @@ typedef struct LinkPlace {
 
 static LinkPlace link_place(void) {
     const Lights *const lights = gateway_lights_lock();
-    const LinkPlace place = {.known = lights->config.has_location, .location = lights->config.location};
+    const LinkPlace place = {
+        .known = lights->config.settings.has_location,
+        .location = lights->config.settings.location
+    };
     gateway_lights_unlock();
     return place;
 }
@@ -136,7 +141,7 @@ static void link_moments(void) {
     lights_clock_read(place.known ? &place.location : NULL, &clock);
     Lights *const lights = gateway_lights_lock();
     const LightsWeatherAsk ask = {
-        .wanted = lights->config.moments.dusk.weather && place.known && clock.known,
+        .wanted = lights->config.settings.moments.dusk.weather && place.known && clock.known,
         .location = place.location,
         .day = clock.day,
         .minute = clock.minute,

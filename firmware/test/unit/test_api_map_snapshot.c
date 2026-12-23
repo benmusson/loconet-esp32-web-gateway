@@ -39,7 +39,7 @@ static void apply(const LocoNetMessageRaw *const message, const int64_t now_ms) 
 static void build_state(void) {
     TrainConfig train;
     train_default_config(&train);
-    gateway_state_init(&state, 0x1234, &train, false, 7);
+    gateway_state_init(&state, 0x1234, &train, 7);
     LocoNetMessageRaw message = message_power_on();
     apply(&message, 5);
     for (uint16_t address = 1; address <= 40; address++) {

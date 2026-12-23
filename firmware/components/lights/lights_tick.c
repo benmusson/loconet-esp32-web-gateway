@@ -84,7 +84,7 @@ static void lights_clock_text(const int16_t minute, char out[6]) {
 
 void lights_sky(const Lights *const lights, ApiLightsSky *const out) {
     const LightsMomentsClock *const clock = &lights->clock;
-    const ApiLightsMoments *const moments = &lights->config.moments;
+    const ApiLightsMoments *const moments = &lights->config.settings.moments;
     const int16_t dusk = lights_moments_dusk(&lights->config, clock);
     ApiLightsMoment moment = API_LIGHTS_MOMENT_DUSK;
     const bool has_moment = lights_moments_now(&lights->moments, &moment);

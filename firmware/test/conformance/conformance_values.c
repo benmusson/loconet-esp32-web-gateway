@@ -45,13 +45,7 @@ static bool conformance_houses(const cJSON *const houses, LightsConfig *const ou
 }
 
 bool conformance_lights_config_of(const cJSON *const patch, const cJSON *const houses, LightsConfig *const out) {
-    ApiLightsConfig settings;
-    if (!conformance_patched(&api_lights_config_codec, &api_lights_config_default, patch, &settings)) return false;
-    *out = (LightsConfig){
-        .wled = settings.wled,
-        .has_location = settings.has_location,
-        .location = settings.location,
-        .moments = settings.moments,
-    };
+    *out = (LightsConfig){.houses_count = 0};
+    if (!conformance_patched(&api_lights_config_codec, &api_lights_config_default, patch, &out->settings)) return false;
     return conformance_houses(houses, out);
 }

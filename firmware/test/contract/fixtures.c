@@ -26,7 +26,7 @@ static void build_layout(void) {
     TrainConfig train;
     train_default_config(&train);
     loop_zones(&train);
-    gateway_state_init(&state, 0x1234, &train, false, 7);
+    gateway_state_init(&state, 0x1234, &train, 7);
     LocoNetMessageRaw message = message_power_on();
     apply(&message, 5);
     message = message_switch_request(12, LOCONET_SWITCH_DIRECTION_THROWN);

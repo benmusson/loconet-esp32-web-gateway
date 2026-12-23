@@ -1,16 +1,21 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include "api_reply.h"
 #include "api_routes.h"
-#include "gateway_village.h"
+#include "api_settings.h"
+#include "village_settings.h"
+
+static esp_err_t api_village_got(httpd_req_t *const req, const void *const reply) {
+    return api_get_village_ok(req, reply);
+}
+
+static esp_err_t api_village_set(httpd_req_t *const req, const void *const reply) {
+    return api_set_village_ok(req, reply);
+}
 
 esp_err_t api_get_village(httpd_req_t *const req) {
-    return gateway_village_reply(req, api_get_village_ok);
+    return api_settings_get(req, &village_settings, api_village_got);
 }
 
 esp_err_t api_set_village(httpd_req_t *const req, const ApiVillageConfig *const body) {
-    const char *const problem = gateway_village_problem(body);
-    if (problem) return api_reply_bad_request(req, problem);
-    if (gateway_village_configure(body) != ESP_OK) return api_reply_internal(req, "The village can't be saved");
-    return gateway_village_reply(req, api_set_village_ok);
+    return api_settings_put(req, &village_settings, body, api_village_set, "The village can't be saved");
 }

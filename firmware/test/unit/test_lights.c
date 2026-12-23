@@ -19,7 +19,7 @@ static LightsHouse house(const uint16_t building, const uint16_t first_led) {
 }
 
 static LightsConfig village(const uint8_t count) {
-    LightsConfig config = {.wled = {.enabled = true, .address = "wled.local"}, .houses_count = count};
+    LightsConfig config = {.settings = {.wled = {.enabled = true, .address = "wled.local"}}, .houses_count = count};
     for (uint8_t i = 0; i < count; i++) config.houses[i] = house((uint16_t)(i + 1), (uint16_t)(i * 7));
     return config;
 }
@@ -95,9 +95,9 @@ static void a_configuration_is_checked(void) {
     config = village(32);
     const ApiLightsBoard small = {.led_count = 400, .segment_limit = 16};
     TEST_ASSERT(strcmp(lights_config_problem(&config, &small), "More houses than the board has segments") == 0);
-    config.wled.address[0] = '\0';
+    config.settings.wled.address[0] = '\0';
     TEST_ASSERT(strcmp(lights_config_problem(&config, NULL), "Enter the board’s address") == 0);
-    config.wled.enabled = false;
+    config.settings.wled.enabled = false;
     TEST_ASSERT(lights_config_problem(&config, NULL) == NULL);
 }
 
@@ -241,7 +241,7 @@ static void lit_buildings_become_houses_by_first_led(void) {
     const ApiLightsConfig settings = {.wled = {.enabled = true, .address = "wled.local"}};
     LightsConfig config;
     TEST_ASSERT(lights_config_compose(&settings, &layout, &config) == NULL);
-    TEST_ASSERT(config.houses_count == 2 && config.wled.enabled);
+    TEST_ASSERT(config.houses_count == 2 && config.settings.wled.enabled);
     TEST_ASSERT(config.houses[0].building == 6 && config.houses[1].building == 4);
     layout.buildings_count = 33;
     for (uint16_t i = 0; i < 33; i++) layout.buildings[i] = lit_building((uint16_t)(i + 1), (uint16_t)(i * 7));

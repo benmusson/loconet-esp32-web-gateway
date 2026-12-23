@@ -45,13 +45,7 @@ const char *lights_config_compose(
     const ApiVillageConfig *const village,
     LightsConfig *const out
 ) {
-    *out = (LightsConfig){
-        .wled = settings->wled,
-        .has_location = settings->has_location,
-        .location = settings->location,
-        .moments = settings->moments,
-        .houses_count = 0,
-    };
+    *out = (LightsConfig){.settings = *settings, .houses_count = 0};
     for (size_t i = 0; i < village->buildings_count; i++) {
         const ApiVillageBuilding *const building = &village->buildings[i];
         if (!building->has_lights) continue;
@@ -69,7 +63,7 @@ const char *lights_wled_problem(const ApiLightsWled *const wled) {
 }
 
 const char *lights_config_problem(const LightsConfig *const config, const ApiLightsBoard *const board) {
-    const char *const wled = lights_wled_problem(&config->wled);
+    const char *const wled = lights_wled_problem(&config->settings.wled);
     if (wled) return wled;
     if (lights_any_overlap(config)) return "Two houses share LEDs";
     if (!board) return NULL;

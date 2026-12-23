@@ -2,20 +2,17 @@
 
 #include "gateway_lights.h"
 
-#include <stdlib.h>
-
 #include "device.h"
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "gateway.h"
 #include "gateway_lights_private.h"
-#include "lights_store.h"
+#include "lights_settings.h"
 #include "perf_counters.h"
 
 typedef struct GatewayLights {
     Lights lights;
-    bool saved;
     SemaphoreHandle_t lock;
 } GatewayLights;
 
@@ -31,28 +28,13 @@ void gateway_lights_unlock(void) {
 }
 
 void gateway_lights_publish(void) {
-    ApiEvent *const event = perf_malloc(PERF_TAG_LIGHTS, sizeof(ApiEvent));
-    if (!event) return;
-    event->type = API_EVENT_LIGHTS;
-    gateway_lights_status(&event->as.lights.lights);
-    gateway_emit(event);
-    perf_free(event);
+    ApiEvent *const event = gateway_event_new(API_EVENT_LIGHTS);
+    if (event) gateway_lights_status(&event->as.lights.lights);
+    gateway_emit_new(event);
 }
 
 void gateway_lights_status(ApiLightsStatus *const out) {
     lights_status(gateway_lights_lock(), out);
-    gateway_lights_unlock();
-}
-
-void gateway_lights_settings(ApiLightsSettings *const out) {
-    const Lights *const lights = gateway_lights_lock();
-    out->saved = gateway_lights.saved;
-    out->config = (ApiLightsConfig){
-        .wled = lights->config.wled,
-        .has_location = lights->config.has_location,
-        .location = lights->config.location,
-        .moments = lights->config.moments,
-    };
     gateway_lights_unlock();
 }
 
@@ -67,18 +49,12 @@ static const char *gateway_lights_check(const LightsConfig *const config) {
 static void gateway_lights_current_houses(LightsConfig *const out, const ApiLightsConfig *const settings) {
     *out = gateway_lights_lock()->config;
     gateway_lights_unlock();
-    out->wled = settings->wled;
-    out->has_location = settings->has_location;
-    out->location = settings->location;
-    out->moments = settings->moments;
+    out->settings = *settings;
 }
 
 static const char *gateway_lights_current_board(LightsConfig *const out, const ApiVillageConfig *const village) {
-    ApiLightsSettings *const settings = perf_malloc(PERF_TAG_LIGHTS, sizeof(ApiLightsSettings));
-    if (!settings) return "Out of memory";
-    gateway_lights_settings(settings);
-    const char *const problem = lights_config_compose(&settings->config, village, out);
-    perf_free(settings);
+    const char *const problem = lights_config_compose(&gateway_lights_lock()->config.settings, village, out);
+    gateway_lights_unlock();
     return problem;
 }
 
@@ -108,17 +84,12 @@ static void gateway_lights_use(const LightsConfig *const config) {
     gateway_lights_publish();
 }
 
-esp_err_t gateway_lights_configure(const ApiLightsConfig *const settings) {
+void gateway_lights_use_settings(const ApiLightsConfig *const settings) {
     LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    if (!config) return ESP_ERR_NO_MEM;
-    const esp_err_t saved = lights_store_save(settings);
-    if (saved == ESP_OK) {
-        gateway_lights_current_houses(config, settings);
-        gateway_lights.saved = true;
-        gateway_lights_use(config);
-    }
+    if (!config) return;
+    gateway_lights_current_houses(config, settings);
+    gateway_lights_use(config);
     perf_free(config);
-    return saved;
 }
 
 void gateway_lights_use_village(const ApiVillageConfig *const village) {
@@ -129,38 +100,68 @@ void gateway_lights_use_village(const ApiVillageConfig *const village) {
     perf_free(config);
 }
 
-void gateway_lights_switch(const bool on, ApiLightsStatus *const out) {
+typedef struct GatewayLightsRequest {
+    uint16_t building;
+    bool on;
+    LightsHouseResult result;
+} GatewayLightsRequest;
+
+typedef bool (*GatewayLightsAction)(Lights *lights, GatewayLightsRequest *request);
+
+static void gateway_lights_act(
+    const GatewayLightsAction action,
+    GatewayLightsRequest *const request,
+    ApiLightsStatus *const out
+) {
     Lights *const lights = gateway_lights_lock();
-    lights_switch(lights, on);
+    const bool changed = action(lights, request);
     lights_status(lights, out);
     gateway_lights_unlock();
-    gateway_lights_publish();
+    if (changed) gateway_lights_publish();
+}
+
+static bool gateway_lights_switch_village(Lights *const lights, GatewayLightsRequest *const request) {
+    lights_switch(lights, request->on);
+    return true;
+}
+
+static bool gateway_lights_switch_one(Lights *const lights, GatewayLightsRequest *const request) {
+    request->result =
+        lights_switch_house(lights, request->building, request->on) ? LIGHTS_HOUSE_STARTED : LIGHTS_HOUSE_MISSING;
+    return request->result == LIGHTS_HOUSE_STARTED;
+}
+
+static bool gateway_lights_find_one(Lights *const lights, GatewayLightsRequest *const request) {
+    request->result = lights_find(lights, request->building, device_uptime_ms());
+    return false;
+}
+
+static bool gateway_lights_party_one(Lights *const lights, GatewayLightsRequest *const request) {
+    request->result = lights_party(lights, request->building, device_uptime_ms());
+    return request->result == LIGHTS_HOUSE_STARTED;
+}
+
+void gateway_lights_switch(const bool on, ApiLightsStatus *const out) {
+    GatewayLightsRequest request = {.on = on};
+    gateway_lights_act(gateway_lights_switch_village, &request, out);
 }
 
 bool gateway_lights_switch_house(const uint16_t building, const bool on, ApiLightsStatus *const out) {
-    Lights *const lights = gateway_lights_lock();
-    const bool switched = lights_switch_house(lights, building, on);
-    lights_status(lights, out);
-    gateway_lights_unlock();
-    if (switched) gateway_lights_publish();
-    return switched;
+    GatewayLightsRequest request = {.building = building, .on = on};
+    gateway_lights_act(gateway_lights_switch_one, &request, out);
+    return request.result == LIGHTS_HOUSE_STARTED;
 }
 
 LightsHouseResult gateway_lights_find(const uint16_t building, ApiLightsStatus *const out) {
-    Lights *const lights = gateway_lights_lock();
-    const LightsHouseResult result = lights_find(lights, building, device_uptime_ms());
-    lights_status(lights, out);
-    gateway_lights_unlock();
-    return result;
+    GatewayLightsRequest request = {.building = building};
+    gateway_lights_act(gateway_lights_find_one, &request, out);
+    return request.result;
 }
 
 LightsHouseResult gateway_lights_party(const uint16_t building, ApiLightsStatus *const out) {
-    Lights *const lights = gateway_lights_lock();
-    const LightsHouseResult result = lights_party(lights, building, device_uptime_ms());
-    lights_status(lights, out);
-    gateway_lights_unlock();
-    if (result == LIGHTS_HOUSE_STARTED) gateway_lights_publish();
-    return result;
+    GatewayLightsRequest request = {.building = building};
+    gateway_lights_act(gateway_lights_party_one, &request, out);
+    return request.result;
 }
 
 LightsEffects *gateway_lights_effects(void) {
@@ -173,15 +174,12 @@ LightsEffects *gateway_lights_effects(void) {
 
 esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
     gateway_lights.lock = xSemaphoreCreateMutex();
-    ApiLightsConfig *const settings = perf_malloc(PERF_TAG_LIGHTS, sizeof(ApiLightsConfig));
     LightsConfig *const config = perf_malloc(PERF_TAG_LIGHTS, sizeof(LightsConfig));
-    const bool ready = gateway_lights.lock && settings && config;
+    const bool ready = gateway_lights.lock && config && lights_settings_start() == ESP_OK;
     if (ready) {
-        gateway_lights.saved = lights_store_load(settings);
-        if (lights_config_compose(settings, village, config)) config->houses_count = 0;
+        if (lights_config_compose(lights_settings_config(), village, config)) config->houses_count = 0;
         lights_init(&gateway_lights.lights, config, esp_random());
     }
-    perf_free(settings);
     perf_free(config);
     return ready ? gateway_lights_link_start() : ESP_ERR_NO_MEM;
 }

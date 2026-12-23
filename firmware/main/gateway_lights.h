@@ -15,14 +15,12 @@ esp_err_t gateway_lights_start(const ApiVillageConfig *village);
 
 void gateway_lights_status(ApiLightsStatus *out);
 
-void gateway_lights_settings(ApiLightsSettings *out);
-
 /** @brief What is wrong with the board's settings and today's houses, checked against the board while it is
  * connected, or NULL. */
 const char *gateway_lights_problem(const ApiLightsConfig *settings);
 
-/** @brief Save and use the board's settings. */
-esp_err_t gateway_lights_configure(const ApiLightsConfig *settings);
+/** @brief Use the board's settings with today's houses, once they are saved. */
+void gateway_lights_use_settings(const ApiLightsConfig *settings);
 
 /** @brief What is wrong with the lights of @p village on today's board, checked against it while it is connected,
  * or NULL. */
