@@ -53,6 +53,6 @@ LightsHouseResult gateway_lights_party(uint16_t building, ApiLightsStatus *out);
 void gateway_lights_tick(int64_t now_ms);
 
 /** @brief Copy the board's effects into @p out. */
-void gateway_lights_effects(LightsEffects *out);
+void gateway_lights_effects(WledEffects *out);
 
 #endif

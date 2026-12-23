@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "lights_ws.h"
-#include "lights_ws_frame.h"
+#include "wled_ws.h"
+#include "wled_ws_frame.h"
 
 #define WS_PORT_LIMIT 65535
 #define WS_DECIMAL 10
@@ -17,13 +17,13 @@ static const char ws_base64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstu
 static const char ws_head_end[] = "\r\n\r\n";
 static const char ws_switching[] = "HTTP/1.1 101";
 
-bool lights_ws_address(const char *const address, char host[LIGHTS_WS_HOST_SIZE], uint16_t *const port) {
+bool wled_ws_address(const char *const address, char host[WLED_WS_HOST_SIZE], uint16_t *const port) {
     const char *const colon = strchr(address, ':');
     const size_t host_length = colon ? (size_t)(colon - address) : strlen(address);
-    if (host_length == 0 || host_length >= LIGHTS_WS_HOST_SIZE) return false;
+    if (host_length == 0 || host_length >= WLED_WS_HOST_SIZE) return false;
     memcpy(host, address, host_length);
     host[host_length] = '\0';
-    *port = LIGHTS_WS_DEFAULT_PORT;
+    *port = WLED_WS_DEFAULT_PORT;
     if (!colon) return true;
     char *end;
     const long number = strtol(colon + 1, &end, WS_DECIMAL);
@@ -32,10 +32,10 @@ bool lights_ws_address(const char *const address, char host[LIGHTS_WS_HOST_SIZE]
     return true;
 }
 
-void lights_ws_key(const uint8_t random[LIGHTS_WS_KEY_BYTES], char out[LIGHTS_WS_KEY_SIZE]) {
+void wled_ws_key(const uint8_t random[WLED_WS_KEY_BYTES], char out[WLED_WS_KEY_SIZE]) {
     size_t length = 0;
-    for (size_t i = 0; i < LIGHTS_WS_KEY_BYTES; i += WS_BASE64_GROUP) {
-        const size_t count = LIGHTS_WS_KEY_BYTES - i < WS_BASE64_GROUP ? LIGHTS_WS_KEY_BYTES - i : WS_BASE64_GROUP;
+    for (size_t i = 0; i < WLED_WS_KEY_BYTES; i += WS_BASE64_GROUP) {
+        const size_t count = WLED_WS_KEY_BYTES - i < WS_BASE64_GROUP ? WLED_WS_KEY_BYTES - i : WS_BASE64_GROUP;
         uint32_t group = 0;
         for (size_t j = 0; j < WS_BASE64_GROUP; j++) {
             group = (group << WS_BYTE_BITS) | (j < count ? random[i + j] : 0u);
@@ -48,7 +48,7 @@ void lights_ws_key(const uint8_t random[LIGHTS_WS_KEY_BYTES], char out[LIGHTS_WS
     out[length] = '\0';
 }
 
-size_t lights_ws_request(char *const out, const size_t size, const char *const address, const char *const key) {
+size_t wled_ws_request(char *const out, const size_t size, const char *const address, const char *const key) {
     const int length = snprintf(
         out,
         size,
@@ -60,7 +60,7 @@ size_t lights_ws_request(char *const out, const size_t size, const char *const a
     return length < 0 || (size_t)length >= size ? 0 : (size_t)length;
 }
 
-size_t lights_ws_head_end(const char *const data, const size_t length) {
+size_t wled_ws_head_end(const char *const data, const size_t length) {
     const size_t marker = strlen(ws_head_end);
     for (size_t i = 0; i + marker <= length; i++) {
         if (memcmp(data + i, ws_head_end, marker) == 0) return i + marker;
@@ -68,7 +68,7 @@ size_t lights_ws_head_end(const char *const data, const size_t length) {
     return 0;
 }
 
-bool lights_ws_head_accepted(const char *const data, const size_t length) {
+bool wled_ws_head_accepted(const char *const data, const size_t length) {
     const size_t status = strlen(ws_switching);
     return length > status && memcmp(data, ws_switching, status) == 0 && (data[status] == ' ' || data[status] == '\r');
 }
@@ -91,20 +91,20 @@ static size_t ws_length_field(uint8_t *const out, const size_t length) {
     return 1 + WS_LONG_BYTES;
 }
 
-size_t lights_ws_frame(
+size_t wled_ws_frame(
     uint8_t *const out,
     const size_t size,
-    const LightsWsOpcode opcode,
+    const WledWsOpcode opcode,
     const uint8_t *const payload,
     const size_t length,
-    const uint8_t mask[LIGHTS_WS_MASK_BYTES]
+    const uint8_t mask[WLED_WS_MASK_BYTES]
 ) {
-    uint8_t header[LIGHTS_WS_HEADER_LIMIT] = {(uint8_t)(WS_FIN | opcode)};
+    uint8_t header[WLED_WS_HEADER_LIMIT] = {(uint8_t)(WS_FIN | opcode)};
     size_t header_length = 1 + ws_length_field(header + 1, length);
-    memcpy(header + header_length, mask, LIGHTS_WS_MASK_BYTES);
-    header_length += LIGHTS_WS_MASK_BYTES;
+    memcpy(header + header_length, mask, WLED_WS_MASK_BYTES);
+    header_length += WLED_WS_MASK_BYTES;
     if (header_length + length > size) return 0;
     memcpy(out, header, header_length);
-    for (size_t i = 0; i < length; i++) out[header_length + i] = payload[i] ^ mask[i % LIGHTS_WS_MASK_BYTES];
+    for (size_t i = 0; i < length; i++) out[header_length + i] = payload[i] ^ mask[i % WLED_WS_MASK_BYTES];
     return header_length + length;
 }

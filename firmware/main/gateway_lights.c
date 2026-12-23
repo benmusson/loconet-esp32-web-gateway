@@ -13,8 +13,9 @@
 #include "lights_clock.h"
 #include "lights_settings.h"
 #include "outbound_http.h"
-#include "outbound_weather.h"
+#include "weather.h"
 #include "perf_counters.h"
+#include "task_stacks.h"
 
 typedef struct GatewayLights {
     Lights lights;
@@ -67,7 +68,7 @@ void gateway_lights_tick(const int64_t now_ms) {
     LightsMomentsClock clock;
     lights_clock_read(place.known ? &place.location : NULL, &clock);
     Lights *const lights = gateway_lights_lock();
-    const bool changed = lights_tick_schedule(lights, &clock, outbound_weather_room);
+    const bool changed = lights_tick_schedule(lights, &clock, weather_room);
     const bool due = lights_due(lights, now_ms) || lights->weather.asked;
     gateway_lights_unlock();
     if (changed) gateway_lights_publish();
@@ -194,10 +195,16 @@ LightsHouseResult gateway_lights_party(const uint16_t building, ApiLightsStatus 
     return request.result;
 }
 
-void gateway_lights_effects(LightsEffects *const out) {
+void gateway_lights_effects(WledEffects *const out) {
     *out = gateway_lights_lock()->effects;
     gateway_lights_unlock();
 }
+
+static const OutboundLights gateway_lights_outbound = {
+    .lock = gateway_lights_lock,
+    .unlock = gateway_lights_unlock,
+    .publish = gateway_lights_publish,
+};
 
 void gateway_lights_init(void) {
     gateway_lights.lock = xSemaphoreCreateMutexStatic(&gateway_lights.lock_storage);
@@ -214,5 +221,9 @@ esp_err_t gateway_lights_start(const ApiVillageConfig *const village) {
     }
     lights_init(lights, &gateway_lights.work, esp_random());
     gateway_lights_unlock();
-    return outbound_http_start();
+    return outbound_http_start(
+        &gateway_lights_outbound,
+        task_table[TASK_OUTBOUND_HTTP].name,
+        task_table[TASK_OUTBOUND_HTTP].stack
+    );
 }

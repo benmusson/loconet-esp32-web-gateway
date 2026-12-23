@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include "outbound_weather.h"
+#include "weather.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +8,7 @@
 #include "api_codec.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "lights_fetch.h"
+#include "http_fetch.h"
 #include "lights_moments.h"
 
 #define WEATHER_URL_SIZE 192
@@ -20,7 +20,7 @@
 
 static const char *TAG = "weather";
 
-bool outbound_weather_room(void) {
+bool weather_room(void) {
     return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) >= WEATHER_FREE_HEAP
         && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) >= WEATHER_LARGEST_BLOCK;
 }
@@ -48,10 +48,10 @@ static int8_t weather_cloud_at(const char *const body, const int hour) {
     return cloud >= 0 && cloud <= WEATHER_PERCENT_LIMIT ? (int8_t)cloud : LIGHTS_MOMENTS_NO_CLOUD;
 }
 
-int8_t outbound_weather_read(const LightsWeatherRequest *const request, char *const body, const size_t size) {
+int8_t weather_read(const LightsWeatherRequest *const request, char *const body, const size_t size) {
     char url[WEATHER_URL_SIZE];
     weather_url(&request->location, url, sizeof(url));
-    const bool fetched = lights_fetch_url(url, body, size) == ESP_OK;
+    const bool fetched = http_fetch_url(url, body, size) == ESP_OK;
     const int8_t cloud = fetched ? weather_cloud_at(body, request->hour) : LIGHTS_MOMENTS_NO_CLOUD;
     if (cloud == LIGHTS_MOMENTS_NO_CLOUD) {
         ESP_LOGW(TAG, "No cloud cover from Open-Meteo; dusk keeps to sunset");

@@ -11,7 +11,7 @@
 #include "messages.h"
 #include "train_harness.h"
 #include "train_learn.h"
-#include "wled_effects.h"
+#include "wled_effect_names.h"
 
 static GatewayState state;
 
@@ -510,7 +510,7 @@ static cJSON *lights_statuses(void) {
     lights_init(&fixture_lights, &config, 1);
     cJSON *const array = cJSON_CreateArray();
     cJSON_AddItemToArray(array, lights_status_json());
-    lights_effects_parse(wled_effects_0_14, &fixture_lights.effects);
+    wled_effects_parse(wled_effects_0_14, &fixture_lights.effects);
     lights_connected(&fixture_lights, &fixture_board);
     lights_switch_house(&fixture_lights, 2, false);
     cJSON_AddItemToArray(array, lights_status_json());
@@ -530,9 +530,9 @@ static cJSON *lights_statuses(void) {
 
 static cJSON *lights_effects(void) {
     cJSON *const array = cJSON_CreateArray();
-    LightsEffectCursor cursor = {.offset = 0, .id = 0};
+    WledEffectCursor cursor = {.offset = 0, .id = 0};
     ApiLightsEffect effect;
-    while (lights_effects_next(&fixture_lights.effects, &cursor, &effect)) {
+    while (wled_effects_next(&fixture_lights.effects, &cursor, &effect)) {
         if (effect.id % 40 == 0 || effect.id == 102)
             cJSON_AddItemToArray(array, json_of(&api_lights_effect_codec, &effect));
     }

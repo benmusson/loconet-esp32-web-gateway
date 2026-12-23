@@ -37,7 +37,7 @@ static void conformance_connect(Lights *const lights, const cJSON *const board, 
     const cJSON *const version = cJSON_GetObjectItem(board, "version");
     if (cJSON_IsString(version)) snprintf(read.version, sizeof(read.version), "%s", version->valuestring);
     char *const names = cJSON_PrintUnformatted(effects);
-    if (names) lights_effects_parse(names, &lights->effects);
+    if (names) wled_effects_parse(names, &lights->effects);
     free(names);
     lights_connected(lights, &read);
 }

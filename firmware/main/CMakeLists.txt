@@ -11,13 +11,8 @@ idf_component_register(
         "events.c"
         "status.c"
         "leds.c"
-        "lights_fetch.c"
-        "lights_socket.c"
         "lights_clock.c"
-        "outbound_weather.c"
-        "lights_discover.c"
         "gateway_lights.c"
-        "outbound_http.c"
         "json_store.c"
         "settings_esp.c"
         "train_settings.c"
@@ -50,7 +45,9 @@ idf_component_register(
         api_types
         loconet_state
         train
+        wled
         lights
+        outbound_http
         village
         gateway_state
         api_map
@@ -68,8 +65,6 @@ idf_component_register(
         app_update
         bootloader_support
         esp_partition
-        esp_http_client
-        mdns
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

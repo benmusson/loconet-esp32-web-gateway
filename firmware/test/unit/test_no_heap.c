@@ -32,7 +32,7 @@ static _Alignas(8) unsigned char scratch[SCRATCH_SIZE];
 static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
 static Lights lights;
 static LightsConfig lights_config;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 
 static size_t encode_event(void) {
     size_t length = 0;

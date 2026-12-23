@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include "lights_socket.h"
+#include "wled_socket.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -22,19 +22,19 @@
 #define SOCKET_US_PER_MS 1000
 #define SOCKET_RANDOM_BYTES 4
 #define SOCKET_BYTE_BITS 8
-#define SOCKET_CONTROL_FRAME (LIGHTS_WS_CONTROL_LIMIT + LIGHTS_WS_HEADER_LIMIT)
+#define SOCKET_CONTROL_FRAME (WLED_WS_CONTROL_LIMIT + WLED_WS_HEADER_LIMIT)
 
-void lights_socket_init(LightsSocket *const socket, uint32_t (*const random)(void)) {
+void wled_socket_init(WledSocket *const socket, uint32_t (*const random)(void)) {
     socket->fd = SOCKET_CLOSED;
     socket->random = random;
-    lights_ws_reader_init(&socket->reader);
+    wled_ws_reader_init(&socket->reader);
 }
 
-bool lights_socket_is_open(const LightsSocket *const socket) {
+bool wled_socket_is_open(const WledSocket *const socket) {
     return socket->fd != SOCKET_CLOSED;
 }
 
-void lights_socket_close(LightsSocket *const socket) {
+void wled_socket_close(WledSocket *const socket) {
     if (socket->fd != SOCKET_CLOSED) close(socket->fd);
     socket->fd = SOCKET_CLOSED;
 }
@@ -72,9 +72,9 @@ static bool socket_connect(const int fd, const struct addrinfo *const address, c
 }
 
 static int socket_dial(const char *const address, const uint32_t timeout_ms) {
-    char host[LIGHTS_WS_HOST_SIZE];
+    char host[WLED_WS_HOST_SIZE];
     uint16_t port;
-    if (!lights_ws_address(address, host, &port)) return SOCKET_CLOSED;
+    if (!wled_ws_address(address, host, &port)) return SOCKET_CLOSED;
     char port_text[SOCKET_PORT_SIZE];
     snprintf(port_text, sizeof(port_text), "%u", port);
     const struct addrinfo hints = {.ai_family = AF_INET, .ai_socktype = SOCK_STREAM};
@@ -89,7 +89,7 @@ static int socket_dial(const char *const address, const uint32_t timeout_ms) {
     return fd < 0 ? SOCKET_CLOSED : fd;
 }
 
-static void socket_random_bytes(LightsSocket *const socket, uint8_t *const out, const size_t count) {
+static void socket_random_bytes(WledSocket *const socket, uint8_t *const out, const size_t count) {
     for (size_t i = 0; i < count; i += SOCKET_RANDOM_BYTES) {
         const uint32_t value = socket->random();
         for (size_t j = 0; j < SOCKET_RANDOM_BYTES && i + j < count; j++) {
@@ -108,19 +108,19 @@ static bool socket_send_all(const int fd, const uint8_t *const data, const size_
     return true;
 }
 
-static bool socket_send_request(LightsSocket *const socket, const char *const address) {
-    uint8_t random[LIGHTS_WS_KEY_BYTES];
+static bool socket_send_request(WledSocket *const socket, const char *const address) {
+    uint8_t random[WLED_WS_KEY_BYTES];
     socket_random_bytes(socket, random, sizeof(random));
-    char key[LIGHTS_WS_KEY_SIZE];
-    lights_ws_key(random, key);
+    char key[WLED_WS_KEY_SIZE];
+    wled_ws_key(random, key);
     char request[SOCKET_REQUEST_SIZE];
-    const size_t length = lights_ws_request(request, sizeof(request), address, key);
+    const size_t length = wled_ws_request(request, sizeof(request), address, key);
     return length > 0 && socket_send_all(socket->fd, (const uint8_t *)request, length);
 }
 
-static bool socket_skip(LightsSocket *const socket, const uint8_t *data, size_t length);
+static bool socket_skip(WledSocket *const socket, const uint8_t *data, size_t length);
 
-static bool socket_read_head(LightsSocket *const socket) {
+static bool socket_read_head(WledSocket *const socket) {
     char *const head = (char *)socket->buffer;
     size_t length = 0;
     for (;;) {
@@ -128,75 +128,75 @@ static bool socket_read_head(LightsSocket *const socket) {
         const ssize_t got = recv(socket->fd, head + length, sizeof(socket->buffer) - length, 0);
         if (got <= 0) return false;
         length += (size_t)got;
-        const size_t end = lights_ws_head_end(head, length);
+        const size_t end = wled_ws_head_end(head, length);
         if (end == 0) continue;
-        if (!lights_ws_head_accepted(head, end)) return false;
+        if (!wled_ws_head_accepted(head, end)) return false;
         return socket_skip(socket, socket->buffer + end, length - end);
     }
 }
 
-bool lights_socket_open(LightsSocket *const socket, const char *const address, const uint32_t timeout_ms) {
-    lights_socket_close(socket);
-    lights_ws_reader_init(&socket->reader);
+bool wled_socket_open(WledSocket *const socket, const char *const address, const uint32_t timeout_ms) {
+    wled_socket_close(socket);
+    wled_ws_reader_init(&socket->reader);
     socket->fd = socket_dial(address, timeout_ms);
     if (socket->fd == SOCKET_CLOSED) return false;
     if (socket_send_request(socket, address) && socket_read_head(socket)) return true;
-    lights_socket_close(socket);
+    wled_socket_close(socket);
     return false;
 }
 
 static bool socket_send_frame(
-    LightsSocket *const socket,
+    WledSocket *const socket,
     uint8_t *const out,
     const size_t size,
-    const LightsWsOpcode opcode,
+    const WledWsOpcode opcode,
     const uint8_t *const payload,
     const size_t length
 ) {
-    uint8_t mask[LIGHTS_WS_MASK_BYTES];
+    uint8_t mask[WLED_WS_MASK_BYTES];
     socket_random_bytes(socket, mask, sizeof(mask));
-    const size_t frame = lights_ws_frame(out, size, opcode, payload, length, mask);
+    const size_t frame = wled_ws_frame(out, size, opcode, payload, length, mask);
     return frame > 0 && socket_send_all(socket->fd, out, frame);
 }
 
-static bool socket_pong(LightsSocket *const socket) {
+static bool socket_pong(WledSocket *const socket) {
     uint8_t frame[SOCKET_CONTROL_FRAME];
-    const LightsWsReader *const reader = &socket->reader;
-    return socket_send_frame(socket, frame, sizeof(frame), LIGHTS_WS_PONG, reader->control, reader->control_length);
+    const WledWsReader *const reader = &socket->reader;
+    return socket_send_frame(socket, frame, sizeof(frame), WLED_WS_PONG, reader->control, reader->control_length);
 }
 
-static bool socket_skip(LightsSocket *const socket, const uint8_t *data, size_t length) {
+static bool socket_skip(WledSocket *const socket, const uint8_t *data, size_t length) {
     while (length > 0) {
         size_t used = 0;
-        const LightsWsEvent event = lights_ws_read(&socket->reader, data, length, &used);
+        const WledWsEvent event = wled_ws_read(&socket->reader, data, length, &used);
         data += used;
         length -= used;
-        if (event == LIGHTS_WS_READ_CLOSE || event == LIGHTS_WS_READ_BAD) return false;
-        if (event == LIGHTS_WS_READ_PING && !socket_pong(socket)) return false;
+        if (event == WLED_WS_READ_CLOSE || event == WLED_WS_READ_BAD) return false;
+        if (event == WLED_WS_READ_PING && !socket_pong(socket)) return false;
     }
     return true;
 }
 
-bool lights_socket_poll(LightsSocket *const socket) {
+bool wled_socket_poll(WledSocket *const socket) {
     if (socket->fd == SOCKET_CLOSED) return false;
     for (int reads = 0; reads < SOCKET_POLL_READS; reads++) {
         const ssize_t got = recv(socket->fd, socket->buffer, sizeof(socket->buffer), MSG_DONTWAIT);
         if (got < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) return true;
         if (got <= 0 || !socket_skip(socket, socket->buffer, (size_t)got)) {
-            lights_socket_close(socket);
+            wled_socket_close(socket);
             return false;
         }
     }
     return true;
 }
 
-bool lights_socket_send_text(LightsSocket *const socket, const char *const text, const size_t length) {
-    if (socket->fd == SOCKET_CLOSED || length > LIGHTS_MESSAGE_LIMIT) return false;
+bool wled_socket_send_text(WledSocket *const socket, const char *const text, const size_t length) {
+    if (socket->fd == SOCKET_CLOSED || length > WLED_MESSAGE_LIMIT) return false;
     return socket_send_frame(
         socket,
         socket->buffer,
         sizeof(socket->buffer),
-        LIGHTS_WS_TEXT,
+        WLED_WS_TEXT,
         (const uint8_t *)text,
         length
     );

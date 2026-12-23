@@ -4,7 +4,7 @@
 
 #include "lights.h"
 #include "test.h"
-#include "wled_effects.h"
+#include "wled_effect_names.h"
 
 #define SCHEDULE_DAY 20809
 #define SCHEDULE_SUNSET 1000
@@ -18,7 +18,7 @@ static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .seg
 
 static Lights lights;
 static LightsConfig config;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 static bool roomy;
 
 static bool room(void) {
@@ -35,7 +35,7 @@ static void setup(void) {
         config.houses[i].lights.first_led = (uint16_t)(i * 7);
     }
     lights_init(&lights, &config, 7);
-    lights_effects_parse(wled_effects_0_14, &lights.effects);
+    wled_effects_parse(wled_effects_0_14, &lights.effects);
     lights_connected(&lights, &board);
     while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
     roomy = true;

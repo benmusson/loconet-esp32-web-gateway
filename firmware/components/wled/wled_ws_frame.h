@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#ifndef LIGHTS_WS_FRAME_H
-#define LIGHTS_WS_FRAME_H
+#ifndef WLED_WS_FRAME_H
+#define WLED_WS_FRAME_H
 
 #define WS_FIN 0x80u
 #define WS_MASKED 0x80u

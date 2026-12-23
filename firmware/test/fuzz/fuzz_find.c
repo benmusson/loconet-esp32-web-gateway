@@ -7,6 +7,7 @@
 #include "api_codec.h"
 #include "fuzz.h"
 #include "lights.h"
+#include "wled_board.h"
 
 #define FUZZ_FOUND_SIZE 32
 
@@ -40,7 +41,7 @@ void fuzz_find(const uint8_t *const data, const size_t size) {
         FUZZ_REQUIRE(memchr(found, '\0', room) != NULL);
     }
     ApiLightsBoard board;
-    if (lights_board_parse(text, &board)) {
+    if (wled_board_parse(text, &board)) {
         FUZZ_REQUIRE(memchr(board.version, '\0', sizeof(board.version)) != NULL && board.led_count >= 0);
     }
     free(found);

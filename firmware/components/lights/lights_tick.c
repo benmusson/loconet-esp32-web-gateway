@@ -31,8 +31,8 @@ static int16_t lights_party_effect(Lights *const lights) {
     int ids[LIGHTS_PARTY_EFFECT_COUNT];
     uint32_t count = 0;
     for (size_t i = 0; i < LIGHTS_PARTY_EFFECT_COUNT; i++) {
-        const int id = lights_effect_id(&lights->effects, lights_party_effects[i]);
-        if (id != LIGHTS_EFFECT_NONE) ids[count++] = id;
+        const int id = wled_effect_id(&lights->effects, lights_party_effects[i]);
+        if (id != WLED_EFFECT_NONE) ids[count++] = id;
     }
     if (count == 0) return LIGHTS_PARTY_FALLBACK;
     return (int16_t)ids[lights_moments_random(&lights->moments, count)];

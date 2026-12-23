@@ -40,7 +40,7 @@ function(idf_component_register)
     set(COMPONENT_LIB ${name} PARENT_SCOPE)
 endfunction()
 
-foreach(component array_count local_clock xorshift perf api_codec settings api_types loconet_state train lights village gateway_state api_map)
+foreach(component array_count local_clock xorshift perf api_codec settings api_types loconet_state train wled lights village gateway_state api_map)
     add_subdirectory(${GATEWAY_COMPONENTS}/${component} ${component})
 endforeach()
 
@@ -67,12 +67,13 @@ add_executable(gateway_tests
     unit/test_train_service.c
     unit/test_train_plan.c
     unit/test_train_learn.c
-    unit/wled_effects.c
+    unit/wled_effect_names.c
     unit/test_lights.c
     unit/test_lights_saved.c
     unit/test_lights_message.c
     unit/test_lights_schedule.c
-    unit/test_lights_ws.c
+    unit/test_wled_ws.c
+    unit/test_wled.c
     unit/test_lights_moments.c
     unit/test_village_saved.c
     unit/test_saved_forms.c
@@ -91,7 +92,7 @@ gateway_host_target(gateway_tests)
 add_test(NAME gateway_tests COMMAND gateway_tests)
 
 add_executable(
-    contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effects.c unit/train_harness.c unit/json_codec.c
+    contract_fixtures contract/fixtures.c unit/messages.c unit/wled_effect_names.c unit/train_harness.c unit/json_codec.c
 )
 target_include_directories(contract_fixtures PRIVATE unit)
 target_link_libraries(contract_fixtures PRIVATE api_map lights village cjson)

@@ -5,12 +5,12 @@
 
 #include "lights.h"
 #include "test.h"
-#include "wled_effects.h"
+#include "wled_effect_names.h"
 
 static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
 
 static Lights lights;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 
 static LightsHouse house(const uint16_t building, const uint16_t first_led) {
     LightsHouse built = {.building = building, .lights = api_village_lights_default};
@@ -27,7 +27,7 @@ static LightsConfig village(const uint8_t count) {
 static void connect(const uint8_t count) {
     const LightsConfig config = village(count);
     lights_init(&lights, &config, 1);
-    lights_effects_parse(wled_effects_0_14, &lights.effects);
+    wled_effects_parse(wled_effects_0_14, &lights.effects);
     lights_connected(&lights, &board);
 }
 
@@ -37,51 +37,6 @@ static size_t next(const int64_t now_ms) {
 
 static void drain(void) {
     while (next(0) > 0) continue;
-}
-
-static void the_effect_list_reads_wled_0_14(void) {
-    LightsEffects effects;
-    TEST_ASSERT(lights_effects_parse(wled_effects_0_14, &effects));
-    TEST_ASSERT(effects.count == 187);
-    TEST_ASSERT(lights_effect_id(&effects, "Candle Multi") == 102);
-    TEST_ASSERT(lights_effect_id(&effects, "Solid") == 0 && lights_effect_id(&effects, "Blink") == 1);
-    TEST_ASSERT(lights_effect_id(&effects, "Akemi") == 186);
-    TEST_ASSERT(lights_effect_id(&effects, "Nothing") == LIGHTS_EFFECT_NONE);
-}
-
-static void the_effect_list_leaves_out_placeholders(void) {
-    LightsEffects effects;
-    TEST_ASSERT(lights_effects_parse(" [\"Solid\", \"RSVD\",\"-\",\"Say \\\"hi\\\"\"] ", &effects));
-    TEST_ASSERT(effects.count == 4);
-    LightsEffectCursor cursor = {.offset = 0, .id = 0};
-    ApiLightsEffect effect;
-    TEST_ASSERT(lights_effects_next(&effects, &cursor, &effect) && effect.id == 0);
-    TEST_ASSERT(lights_effects_next(&effects, &cursor, &effect) && effect.id == 3);
-    TEST_ASSERT(strcmp(effect.name, "Say \"hi\"") == 0);
-    TEST_ASSERT(!lights_effects_next(&effects, &cursor, &effect));
-    TEST_ASSERT(!lights_effects_parse("{\"Solid\"}", &effects) && !lights_effects_parse("[\"Solid", &effects));
-}
-
-static void an_effect_name_decodes_its_escapes_and_is_cut_whole(void) {
-    LightsEffects effects;
-    TEST_ASSERT(lights_effects_parse(
-        "[\"Caf\\u00e9 \\ud83c\\udf84\", "
-        "\"\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u00e9\\u"
-        "00e9\\u00e9\"]",
-        &effects
-    ));
-    TEST_ASSERT(effects.count == 2 && lights_effect_id(&effects, "Caf\xc3\xa9 \xf0\x9f\x8e\x84") == 0);
-    LightsEffectCursor cursor = {.offset = 0, .id = 0};
-    ApiLightsEffect effect;
-    TEST_ASSERT(lights_effects_next(&effects, &cursor, &effect) && lights_effects_next(&effects, &cursor, &effect));
-    TEST_ASSERT(effect.id == 1 && strlen(effect.name) % 2 == 0 && strlen(effect.name) < sizeof(effect.name));
-}
-
-static void the_board_reads_from_its_info(void) {
-    ApiLightsBoard read;
-    TEST_ASSERT(lights_board_parse("{\"ver\":\"0.14.0\",\"leds\":{\"count\":224,\"maxseg\":32,\"rgbw\":true}}", &read));
-    TEST_ASSERT(strcmp(read.version, "0.14.0") == 0 && read.led_count == 224 && read.segment_limit == 32);
-    TEST_ASSERT(!lights_board_parse("{\"leds\":{}}", &read) && !lights_board_parse("nope", &read));
 }
 
 static void a_configuration_is_checked(void) {
@@ -121,7 +76,7 @@ static void a_long_setup_is_split_into_messages_that_fit(void) {
     int messages = 0;
     int items = 0;
     for (size_t length = next(0); length > 0; length = next(0)) {
-        TEST_ASSERT(length <= LIGHTS_MESSAGE_LIMIT && strcmp(message + length - 2, "]}") == 0);
+        TEST_ASSERT(length <= WLED_MESSAGE_LIMIT && strcmp(message + length - 2, "]}") == 0);
         for (const char *at = strstr(message, "{\"id\":"); at; at = strstr(at + 1, "{\"id\":")) items++;
         messages++;
     }
@@ -249,11 +204,6 @@ static void lit_buildings_become_houses_by_first_led(void) {
 }
 
 static const Test tests[] = {
-    {.name = "the effect list reads WLED 0.14", .run = the_effect_list_reads_wled_0_14},
-    {.name = "the effect list leaves out placeholders", .run = the_effect_list_leaves_out_placeholders},
-    {.name = "an effect name decodes its escapes and is cut whole",
-     .run = an_effect_name_decodes_its_escapes_and_is_cut_whole},
-    {.name = "the board reads from its info", .run = the_board_reads_from_its_info},
     {.name = "a configuration is checked", .run = a_configuration_is_checked},
     {.name = "connecting sets up each house then clears the rest",
      .run = connecting_sets_up_each_house_then_clears_the_rest},

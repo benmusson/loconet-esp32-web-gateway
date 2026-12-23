@@ -5,7 +5,7 @@
 
 #include "lights.h"
 #include "test.h"
-#include "wled_effects.h"
+#include "wled_effect_names.h"
 
 #define MESSAGE_START "{\"on\":true,\"tt\":10,\"seg\":["
 #define MESSAGE_END "]}"
@@ -17,7 +17,7 @@
 static const ApiLightsBoard board = {.version = "0.14.0", .led_count = 224, .segment_limit = 32};
 
 static Lights lights;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 
 static void connect(const uint8_t count) {
     LightsConfig config = {.settings = {.wled = {.enabled = true, .address = "wled.local"}}, .houses_count = count};
@@ -26,7 +26,7 @@ static void connect(const uint8_t count) {
         config.houses[i].lights.first_led = (uint16_t)(i * 7);
     }
     lights_init(&lights, &config, 1);
-    lights_effects_parse(wled_effects_0_14, &lights.effects);
+    wled_effects_parse(wled_effects_0_14, &lights.effects);
     lights_connected(&lights, &board);
     while (lights_next_message(&lights, 0, message, sizeof(message)) > 0) continue;
 }
@@ -85,13 +85,13 @@ static void a_party_shows_its_effect(void) {
 }
 
 static size_t expected_from(const uint8_t first, char *const out, uint8_t *const next) {
-    size_t length = (size_t)snprintf(out, LIGHTS_MESSAGE_LIMIT + 1, MESSAGE_START);
+    size_t length = (size_t)snprintf(out, WLED_MESSAGE_LIMIT + 1, MESSAGE_START);
     uint8_t id = first;
     for (; id < LIGHTS_HOUSE_LIMIT; id++) {
         char item[ITEM_SIZE];
         const size_t item_length = setup_item(id, item);
         const size_t comma = id > first ? 1 : 0;
-        if (length + comma + item_length + strlen(MESSAGE_END) > LIGHTS_MESSAGE_LIMIT) break;
+        if (length + comma + item_length + strlen(MESSAGE_END) > WLED_MESSAGE_LIMIT) break;
         if (comma) out[length++] = ',';
         memcpy(out + length, item, item_length + 1);
         length += item_length;
@@ -105,7 +105,7 @@ static void a_full_message_spills_into_the_next(void) {
     connect(LIGHTS_HOUSE_LIMIT);
     const uint8_t all = LIGHTS_PENDING_BOUNDS | LIGHTS_PENDING_ON | LIGHTS_PENDING_LOOK;
     memset(lights.pending, all, sizeof(lights.pending));
-    char expected[LIGHTS_MESSAGE_LIMIT + 1];
+    char expected[WLED_MESSAGE_LIMIT + 1];
     uint8_t next = 0;
     const size_t first_length = expected_from(0, expected, &next);
     TEST_ASSERT(next > 0 && next < LIGHTS_HOUSE_LIMIT);
@@ -145,7 +145,7 @@ static void a_refused_item_leaves_the_message_and_its_flags(void) {
     const char start[] = MESSAGE_START;
     const size_t fits_one = strlen(start) + first_length + strlen(MESSAGE_END);
     const size_t length = lights_next_message(&lights, 0, message, fits_one + 1);
-    char expected[LIGHTS_MESSAGE_LIMIT + 1];
+    char expected[WLED_MESSAGE_LIMIT + 1];
     snprintf(expected, sizeof(expected), "%s%s%s", start, first, MESSAGE_END);
     TEST_ASSERT(length == fits_one && strcmp(message, expected) == 0);
     TEST_ASSERT(lights.pending[0] == 0 && lights.pending[1] == all);

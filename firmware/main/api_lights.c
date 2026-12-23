@@ -4,7 +4,7 @@
 #include "api_routes.h"
 #include "api_settings.h"
 #include "gateway_lights.h"
-#include "lights_discover.h"
+#include "wled_discover.h"
 #include "lights_settings.h"
 #include "web_server.h"
 
@@ -12,8 +12,8 @@
 #define API_LIGHTS_NOT_CONNECTED "The lights board isn't connected"
 
 typedef struct ApiLightsEffectWalk {
-    const LightsEffects *effects;
-    LightsEffectCursor cursor;
+    const WledEffects *effects;
+    WledEffectCursor cursor;
 } ApiLightsEffectWalk;
 
 esp_err_t api_get_lights(httpd_req_t *const req) {
@@ -64,11 +64,11 @@ esp_err_t api_start_house_party(httpd_req_t *const req, const uint16_t building)
 
 static bool api_lights_next_effect(void *const context, ApiLightsEffect *const out) {
     ApiLightsEffectWalk *const walk = context;
-    return lights_effects_next(walk->effects, &walk->cursor, out);
+    return wled_effects_next(walk->effects, &walk->cursor, out);
 }
 
 esp_err_t api_list_lights_effects(httpd_req_t *const req) {
-    LightsEffects *const effects = web_server_scratch(sizeof(LightsEffects));
+    WledEffects *const effects = web_server_scratch(sizeof(WledEffects));
     if (!effects) return api_reply_no_memory(req);
     gateway_lights_effects(effects);
     ApiLightsEffectWalk walk = {.effects = effects, .cursor = {.offset = 0, .id = 0}};
@@ -77,7 +77,7 @@ esp_err_t api_list_lights_effects(httpd_req_t *const req) {
 }
 
 typedef struct ApiLightsFound {
-    ApiLightsController controllers[LIGHTS_DISCOVER_LIMIT];
+    ApiLightsController controllers[WLED_DISCOVER_LIMIT];
     size_t count;
     size_t next;
 } ApiLightsFound;
@@ -92,7 +92,7 @@ static bool api_lights_next_controller(void *const context, ApiLightsController 
 esp_err_t api_discover_lights(httpd_req_t *const req) {
     ApiLightsFound *const found = web_server_scratch(sizeof(ApiLightsFound));
     if (!found) return api_reply_no_memory(req);
-    found->count = lights_discover(found->controllers, LIGHTS_DISCOVER_LIMIT);
+    found->count = wled_discover(found->controllers, WLED_DISCOVER_LIMIT);
     found->next = 0;
     const ApiLightsControllerList list = {.context = found, .next = api_lights_next_controller};
     return api_discover_lights_ok(req, &list);

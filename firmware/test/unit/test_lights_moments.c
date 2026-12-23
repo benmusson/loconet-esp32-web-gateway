@@ -204,7 +204,7 @@ static void nothing_happens_without_a_clock(void) {
 }
 
 static Lights lights;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 
 static void a_moment_brings_the_village_back_on(void) {
     setup(false);

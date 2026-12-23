@@ -9,11 +9,11 @@
 
 #include "api_types.h"
 #include "lights_config.h"
-#include "lights_effects.h"
+#include "wled_effects.h"
+#include "wled_message.h"
 #include "lights_moments.h"
 #include "lights_weather.h"
 
-#define LIGHTS_MESSAGE_LIMIT 1428
 #define LIGHTS_TICK_MS 100
 #define LIGHTS_FIND_MS 3000
 #define LIGHTS_TRANSITION 10
@@ -48,7 +48,7 @@ typedef struct Lights {
     uint8_t fade[LIGHTS_HOUSE_LIMIT];
     bool connected;
     ApiLightsBoard board;
-    LightsEffects effects;
+    WledEffects effects;
     LightsMoments moments;
     LightsMomentsClock clock;
     LightsWeather weather;
@@ -107,15 +107,12 @@ bool lights_tick_schedule(Lights *lights, LightsMomentsClock *clock, LightsWeath
 bool lights_due(const Lights *lights, int64_t now_ms);
 
 /**
- * @brief The next message for the board's WebSocket, with as much of what is pending as fits in LIGHTS_MESSAGE_LIMIT
+ * @brief The next message for the board's WebSocket, with as much of what is pending as fits in WLED_MESSAGE_LIMIT
  *        bytes and @p size - 1. Send at most one every LIGHTS_TICK_MS.
  * @return Its length, or 0 when there is nothing to send.
  */
 size_t lights_next_message(Lights *lights, int64_t now_ms, char *out, size_t size);
 
 void lights_status(const Lights *lights, ApiLightsStatus *out);
-
-/** @brief Read the body of GET /json/info: WLED's version, LED count and segment limit. */
-bool lights_board_parse(const char *text, ApiLightsBoard *out);
 
 #endif
