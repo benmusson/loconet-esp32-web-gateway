@@ -81,11 +81,38 @@ static void a_value_is_found_by_its_path(void) {
     TEST_ASSERT(!api_codec_find(sample, "nothing", found, sizeof(found)));
 }
 
+static bool network_reads(const char *const text) {
+    ApiSetNetworkBody body;
+    ApiError error;
+    return api_codec_read_text(&api_set_network_body_codec, text, &body, API_CODEC_STRICT, &error);
+}
+
+static bool address_reads(const char *const text) {
+    ApiAcquireThrottleBody body;
+    ApiError error;
+    return api_codec_read_text(&api_acquire_throttle_body_codec, text, &body, API_CODEC_STRICT, &error);
+}
+
+static void only_json_text_is_read(void) {
+    TEST_ASSERT(network_reads("{\"ssid\":\"caf\xc3\xa9 \xe2\x82\xac \xf0\x9f\x8e\x84\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"\xc0\xaf\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"\xed\xa0\x80\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"\xf4\x90\x80\x80\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"\xff\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"\xe2\x82\"}"));
+    TEST_ASSERT(!network_reads("{\"ssid\":\"a\tb\"}"));
+    TEST_ASSERT(address_reads("{\"address\":30}") && address_reads("{\"address\":3e1}"));
+    TEST_ASSERT(!address_reads("{\"address\":03}") && !address_reads("{\"address\":+3}"));
+    TEST_ASSERT(!address_reads("{\"address\":3.}") && !address_reads("{\"address\":.5}"));
+    TEST_ASSERT(!address_reads("{\"address\":-}") && !address_reads("{\"address\":1e}"));
+}
+
 static const Test tests[] = {
     {.name = "a byte at a time reads as a chunk at a time", .run = a_byte_at_a_time_reads_as_a_chunk_at_a_time},
     {.name = "broken JSON is refused and marked", .run = broken_json_is_refused_and_marked},
     {.name = "what is written reads back the same", .run = what_is_written_reads_back_the_same},
     {.name = "a value is found by its path", .run = a_value_is_found_by_its_path},
+    {.name = "only JSON text is read", .run = only_json_text_is_read},
 };
 
 const TestSuite api_codec_stream_tests = {.name = "api codec stream", .tests = tests, .count = TEST_COUNT(tests)};
