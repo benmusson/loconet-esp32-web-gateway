@@ -108,25 +108,27 @@ export function nextStart(
 }
 
 /**
- * The schedule as the status reports it: whether it applies and is active, when the active
- * window stops, or when the next one starts.
+ * The schedule as the status reports it, as the firmware's api_map_schedule does: whether it applies, whether it was
+ * active at the last tick, when the active window stops, or when the next one starts.
  * @param schedule The schedule.
  * @param known Whether the schedule is on and the time is known.
+ * @param active Whether a window held the minute at the last tick.
  * @param minute The minute of the week, or null.
  */
 export function scheduleView(
   schedule: TrainSchedule,
   known: boolean,
+  active: boolean,
   minute: number | null
 ): TrainStatus['schedule'] {
   if (!known || minute === null) {
-    return { enabled: false, active: false, starts: null, stops: null }
+    return { enabled: known, active, starts: null, stops: null }
   }
   const day = activeDay(schedule, minute)
   const next = day === null ? nextStart(schedule, minute) : null
   return {
     enabled: true,
-    active: day !== null,
+    active,
     starts:
       next === null ? null : { day: weekdayOf(next), time: clockText(next) },
     stops: day === null ? null : schedule.days[day].stop,

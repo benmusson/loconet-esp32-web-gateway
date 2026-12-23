@@ -56,6 +56,7 @@ export const trainStatus = (train: Train, now: number): TrainStatus => ({
   schedule: scheduleView(
     train.config.schedule,
     train.schedule_known,
+    train.schedule_active,
     train.minute
   ),
   time: train.minute === null ? null : clockText(train.minute),

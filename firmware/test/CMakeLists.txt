@@ -65,7 +65,6 @@ add_executable(gateway_tests
     unit/test_lights.c
     unit/test_lights_saved.c
     unit/test_lights_ws.c
-    unit/test_lights_sun.c
     unit/test_lights_moments.c
     unit/test_village_saved.c
     unit/village_worst.c
@@ -84,5 +83,20 @@ add_executable(
 target_include_directories(contract_fixtures PRIVATE unit)
 target_link_libraries(contract_fixtures PRIVATE gateway_api lights village cjson)
 gateway_host_target(contract_fixtures)
+
+add_executable(
+    conformance
+    conformance/conformance.c
+    conformance/conformance_match.c
+    conformance/conformance_values.c
+    conformance/conformance_pure.c
+    conformance/conformance_train.c
+    conformance/conformance_lights.c
+    unit/json_codec.c
+)
+target_include_directories(conformance PRIVATE unit ${GATEWAY_COMPONENTS}/train)
+target_link_libraries(conformance PRIVATE train lights gateway_api cjson)
+gateway_host_target(conformance)
+add_test(NAME conformance COMMAND conformance ${CMAKE_CURRENT_SOURCE_DIR}/vectors)
 
 include(fuzz/fuzz.cmake)

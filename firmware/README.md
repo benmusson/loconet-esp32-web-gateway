@@ -34,6 +34,12 @@ and run them, then check the encoders' output against the API schemas. `npm run 
 compiler; on Windows, run it in WSL or a Linux container. `npm run test:host -- -DGATEWAY_SANITIZE=ON` adds the
 address and undefined behaviour sanitizers, as CI does.
 
+The simulator is a TypeScript port of the train and lights cores, so the two are held to the same answers by the JSON
+files in `test/vectors`: the pure functions both have, train settings and what is wrong with them, and train and
+lights scenarios of steps with the status expected after each. The `conformance` host test replays them against the
+C, and the simulator's tests replay them against its port. A change on either side that the other doesn't make fails
+one of them.
+
 ## Fuzzing
 
 Every request body and every setting read from NVS goes through the firmware's own streaming JSON reader, so it is

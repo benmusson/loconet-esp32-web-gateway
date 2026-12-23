@@ -1,0 +1,441 @@
+[
+  {
+    "name": "the schema's defaults",
+    "config": {},
+    "problem": null
+  },
+  {
+    "name": "the board's saved settings",
+    "config": {
+      "train": {
+        "address": 2,
+        "speed_limit": 80,
+        "functions": [
+          {
+            "number": 0,
+            "label": "Lights",
+            "momentary": false,
+            "lights": true
+          }
+        ]
+      },
+      "zones": [
+        {
+          "name": "Zone 1",
+          "sensor": 1,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 2",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 4",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 5",
+          "sensor": 5,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 6",
+          "sensor": 6,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 7",
+          "sensor": 7,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Zone 8",
+          "sensor": 8,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ],
+      "timetable": {
+        "regular_speed": 40,
+        "leisurely_speed": 25,
+        "express_speed": 60,
+        "dwell_min_s": 15,
+        "dwell_max_s": 45,
+        "reverse_percent": 30,
+        "extra_laps_percent": 25,
+        "extra_laps_max": 2,
+        "pace_percent": 50
+      },
+      "schedule": {
+        "enabled": true,
+        "days": [
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          }
+        ],
+        "time_zone": "EST5EDT,M3.2.0,M11.1.0"
+      }
+    },
+    "problem": null
+  },
+  {
+    "name": "two zones on one sensor",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 2,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 2,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "problem": "Two zones share a sensor"
+  },
+  {
+    "name": "the shortest wait longer than the longest",
+    "config": {
+      "timetable": {
+        "dwell_min_s": 60,
+        "dwell_max_s": 30
+      }
+    },
+    "problem": "dwell_min_s is more than dwell_max_s"
+  },
+  {
+    "name": "two buttons on one function",
+    "config": {
+      "train": {
+        "functions": [
+          {
+            "number": 0,
+            "label": "Lights",
+            "momentary": false,
+            "lights": true
+          },
+          {
+            "number": 0,
+            "label": "Horn",
+            "momentary": false,
+            "lights": false
+          }
+        ]
+      }
+    },
+    "problem": "Two functions share a number"
+  },
+  {
+    "name": "two lights buttons",
+    "config": {
+      "train": {
+        "functions": [
+          {
+            "number": 0,
+            "label": "Lights",
+            "momentary": false,
+            "lights": true
+          },
+          {
+            "number": 1,
+            "label": "Lamp",
+            "momentary": false,
+            "lights": true
+          }
+        ]
+      }
+    },
+    "problem": "More than one function is the lights"
+  },
+  {
+    "name": "a momentary lights button",
+    "config": {
+      "train": {
+        "functions": [
+          {
+            "number": 0,
+            "label": "Lights",
+            "momentary": true,
+            "lights": true
+          }
+        ]
+      }
+    },
+    "problem": "The lights function is momentary"
+  },
+  {
+    "name": "no station",
+    "config": {
+      "zones": [
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "problem": "No zone is a station"
+  },
+  {
+    "name": "an express speed over the limit",
+    "config": {
+      "train": {
+        "speed_limit": 50
+      }
+    },
+    "problem": "express_speed is more than speed_limit"
+  },
+  {
+    "name": "a leisurely speed over the limit names it first",
+    "config": {
+      "train": {
+        "speed_limit": 10
+      }
+    },
+    "problem": "leisurely_speed is more than speed_limit"
+  },
+  {
+    "name": "a scheduled day that starts as it stops",
+    "config": {
+      "schedule": {
+        "enabled": true,
+        "days": [
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "18:00",
+            "stop": "18:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          }
+        ]
+      }
+    },
+    "problem": "A scheduled day starts and stops at the same time"
+  },
+  {
+    "name": "that day while the schedule is off",
+    "config": {
+      "schedule": {
+        "enabled": false,
+        "days": [
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "18:00",
+            "stop": "18:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          }
+        ]
+      }
+    },
+    "problem": null
+  },
+  {
+    "name": "that day while the day is off",
+    "config": {
+      "schedule": {
+        "enabled": true,
+        "days": [
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": false,
+            "start": "18:00",
+            "stop": "18:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          }
+        ]
+      }
+    },
+    "problem": null
+  },
+  {
+    "name": "a shared sensor is found before a missing station",
+    "config": {
+      "zones": [
+        {
+          "name": "A",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "B",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "problem": "Two zones share a sensor"
+  }
+]

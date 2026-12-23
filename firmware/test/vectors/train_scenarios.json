@@ -1,0 +1,3583 @@
+[
+  {
+    "name": "the timetable finds the train and runs to the next station",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "seed": 7,
+    "steps": [
+      {
+        "at": 0,
+        "start": true,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 2000,
+        "sensor": 2,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 2100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "arriving",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 20,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [
+              {
+                "from": null,
+                "to": 3,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "express",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "leisurely",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 9000,
+        "sensor": 3,
+        "expect": {
+          "train": {
+            "state": "arriving",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 20,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [
+              {
+                "from": null,
+                "to": 3,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": 3000
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 2,
+                "departs_in_ms": 30000,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "express",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "leisurely",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 9100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "arriving",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 20,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 7000,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [
+              {
+                "from": null,
+                "to": 3,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": 2900
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 2,
+                "departs_in_ms": 29900,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "express",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "leisurely",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 20000,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "boarding",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 1,
+            "problem": null,
+            "message": null,
+            "running_ms": 17900,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 2,
+                "departs_in_ms": 27000,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "express",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "forward",
+                "pace": "leisurely",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "leisurely",
+                "laps": 2,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 20100,
+        "stop": true,
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 1,
+            "problem": null,
+            "message": null,
+            "running_ms": 17900,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "driving by hand",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "seed": 3,
+    "steps": [
+      {
+        "at": 0,
+        "drive": {
+          "speed": 30,
+          "direction": "reverse",
+          "functions": {
+            "0": true,
+            "3": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "reverse",
+            "zone": null,
+            "next_zone": null,
+            "speed": 30,
+            "functions": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "reverse",
+            "zone": null,
+            "next_zone": null,
+            "speed": 30,
+            "functions": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 500,
+        "sensor": 4,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "reverse",
+            "zone": 4,
+            "next_zone": 3,
+            "speed": 30,
+            "functions": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 500,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 600,
+        "drive": {
+          "speed": 0
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "reverse",
+            "zone": 4,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 500,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 700,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "reverse",
+            "zone": 4,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 600,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 500,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "the schedule starts and finishes the timetable",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ],
+      "schedule": {
+        "enabled": true,
+        "days": [
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          },
+          {
+            "enabled": true,
+            "start": "17:00",
+            "stop": "21:00"
+          }
+        ]
+      }
+    },
+    "seed": 11,
+    "steps": [
+      {
+        "at": 0,
+        "tick": {
+          "minute": 1019,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": true,
+              "active": false,
+              "starts": {
+                "day": "monday",
+                "time": "17:00"
+              },
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 1000,
+        "tick": {
+          "minute": 1020,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": true,
+              "active": true,
+              "starts": null,
+              "stops": "21:00"
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 2000,
+        "sensor": 1,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": true,
+              "active": true,
+              "starts": null,
+              "stops": "21:00"
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 3000,
+        "tick": {
+          "minute": 1021,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "running",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": true,
+              "active": true,
+              "starts": null,
+              "stops": "21:00"
+            },
+            "timetable": [
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "reverse",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "reverse",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              },
+              {
+                "from": 3,
+                "to": 1,
+                "direction": "reverse",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 4000,
+        "tick": {
+          "minute": 1260,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "running",
+            "mode": "timetable",
+            "finishing": true,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 1000,
+            "schedule": {
+              "enabled": true,
+              "active": false,
+              "starts": {
+                "day": "tuesday",
+                "time": "17:00"
+              },
+              "stops": null
+            },
+            "timetable": [
+              {
+                "from": 1,
+                "to": 3,
+                "direction": "forward",
+                "pace": "regular",
+                "laps": 0,
+                "departs_in_ms": null,
+                "arrives_in_ms": null
+              }
+            ],
+            "zones": [
+              {
+                "entered_ms": 2000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "power off stalls a running train",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "seed": 5,
+    "steps": [
+      {
+        "at": 0,
+        "start": true,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 500,
+        "sensor": 2,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 500,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 600,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true,
+            "power_off": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "stalled",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": "power_off",
+            "message": "Stopped: track power went off",
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 500,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "learning a lap",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "seed": 1,
+    "steps": [
+      {
+        "at": 0,
+        "learn": true,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 0,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 0,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 1000,
+        "sensor": 1,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 1,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 3000,
+        "sensor": 2,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 3000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 2,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 5000,
+        "sensor": 3,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 3000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 3,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 7000,
+        "sensor": 4,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 4,
+            "next_zone": 1,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 3000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 7000,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "warming",
+            "problem": null,
+            "seen": 4,
+            "lap_ms": null,
+            "sections": []
+          }
+        }
+      },
+      {
+        "at": 9000,
+        "sensor": 1,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 3000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 7000,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "measuring",
+            "problem": null,
+            "seen": 1,
+            "lap_ms": null,
+            "sections": [
+              {
+                "address": 1,
+                "entered_ms": 0,
+                "cleared_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 9100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "running",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 1,
+            "next_zone": 2,
+            "speed": 40,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 9000,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": 9000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 3000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 7000,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          },
+          "learn": {
+            "state": "measuring",
+            "problem": null,
+            "seen": 1,
+            "lap_ms": null,
+            "sections": [
+              {
+                "address": 1,
+                "entered_ms": 0,
+                "cleared_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "finishing at the next station",
+    "config": {
+      "zones": [
+        {
+          "name": "Station 1",
+          "sensor": 1,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Bend",
+          "sensor": 2,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Station 2",
+          "sensor": 3,
+          "station": true,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        },
+        {
+          "name": "Back",
+          "sensor": 4,
+          "station": false,
+          "approach_speed": 20,
+          "stop_delay_s": 3,
+          "timeout_s": 30
+        }
+      ]
+    },
+    "seed": 9,
+    "steps": [
+      {
+        "at": 0,
+        "start": true,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": null,
+            "next_zone": null,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 1000,
+        "sensor": 2,
+        "expect": {
+          "train": {
+            "state": "starting",
+            "mode": "timetable",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 1100,
+        "finish": {
+          "lights_off": true
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 2,
+            "next_zone": 3,
+            "speed": 0,
+            "functions": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 5000,
+        "sensor": 3,
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 0,
+            "functions": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 5100,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 0,
+            "functions": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "at": 15000,
+        "tick": {
+          "minute": null,
+          "link": {
+            "held": true
+          }
+        },
+        "expect": {
+          "train": {
+            "state": "stopped",
+            "mode": "manual",
+            "finishing": false,
+            "direction": "forward",
+            "zone": 3,
+            "next_zone": 4,
+            "speed": 0,
+            "functions": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "trips": 0,
+            "problem": null,
+            "message": null,
+            "running_ms": 0,
+            "schedule": {
+              "enabled": false,
+              "active": false,
+              "starts": null,
+              "stops": null
+            },
+            "timetable": [],
+            "zones": [
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 1000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": 5000,
+                "last_ms": null,
+                "average_ms": null
+              },
+              {
+                "entered_ms": null,
+                "last_ms": null,
+                "average_ms": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

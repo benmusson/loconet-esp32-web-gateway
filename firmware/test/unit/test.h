@@ -39,7 +39,6 @@ extern const TestSuite train_plan_tests;
 extern const TestSuite lights_tests;
 extern const TestSuite lights_saved_tests;
 extern const TestSuite lights_ws_tests;
-extern const TestSuite lights_sun_tests;
 extern const TestSuite lights_moments_tests;
 extern const TestSuite village_saved_tests;
 extern const TestSuite api_codec_stream_tests;
