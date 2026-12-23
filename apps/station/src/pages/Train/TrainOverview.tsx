@@ -1,14 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type {
-  TrainConfig,
-  TrainStatus,
-  TrainZone,
-} from '@loconet-web-gateway/api'
+import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
 import {
   ErrorText,
   formatDuration,
   SPEED_MAX,
+  useTrainZones,
   zoneName,
 } from '@loconet-web-gateway/common'
 import { Badge, LinkButton } from '@loconet-web-gateway/ui'
@@ -24,8 +21,6 @@ import useZoneLabel from '../../hooks/useZoneLabel'
 import trainStateLook from '../../utils/trainStateLook'
 import TripStat from './TripStat'
 
-const NO_ZONES: TrainZone[] = []
-
 export interface TrainOverviewProps {
   train: TrainStatus
   config: TrainConfig | null
@@ -40,7 +35,7 @@ export default function TrainOverview({ train, config }: TrainOverviewProps) {
   const power = useGateway((state) => state.power.state)
   const look = trainStateLook(train.state, power)
   const moving = train.state !== 'stopped'
-  const zones = config?.zones ?? NO_ZONES
+  const zones = useTrainZones()
   const schedule = scheduleLook(config?.schedule ?? null, train, useZoneLabel())
 
   return (

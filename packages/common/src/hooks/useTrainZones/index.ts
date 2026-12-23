@@ -1,2 +1,2 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-export { default } from './useVillageScenery'
+export { default } from './useTrainZones'
