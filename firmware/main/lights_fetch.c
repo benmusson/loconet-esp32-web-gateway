@@ -8,7 +8,7 @@
 
 #define LIGHTS_FETCH_URL_SIZE 96
 #define LIGHTS_FETCH_TIMEOUT_MS 3000
-#define LIGHTS_FETCH_URL_TIMEOUT_MS 10000
+#define LIGHTS_FETCH_URL_TIMEOUT_MS 2000
 #define LIGHTS_FETCH_OK 200
 
 static esp_err_t lights_fetch_body(esp_http_client_handle_t client, char *const body, const size_t size) {

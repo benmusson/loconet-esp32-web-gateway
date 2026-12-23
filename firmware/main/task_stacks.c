@@ -12,7 +12,6 @@ const TaskInfo task_table[TASK_COUNT] = {
     [TASK_GATEWAY] = {.name = "gateway", .stack = 7168},
     [TASK_LIGHTS] = {.name = "lights", .stack = 5120},
     [TASK_LEDS] = {.name = "leds", .stack = 3072},
-    [TASK_WEATHER] = {.name = "weather", .stack = TASK_WEATHER_STACK},
     [TASK_HTTPD] = {.name = "httpd", .stack = WEB_SERVER_STACK_SIZE},
     [TASK_OTA_HEALTH] = {.name = OTA_UPDATE_HEALTH_TASK_NAME, .stack = OTA_UPDATE_HEALTH_STACK_SIZE},
     [TASK_MAIN] = {.name = "main", .stack = CONFIG_ESP_MAIN_TASK_STACK_SIZE},

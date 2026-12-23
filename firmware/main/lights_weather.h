@@ -24,11 +24,11 @@ typedef struct LightsWeatherAsk {
     int16_t dusk;
 } LightsWeatherAsk;
 
-/** @brief Start a read when one is due. Never waits. */
-void lights_weather_consider(const LightsWeatherAsk *ask);
-
-/** @brief Start the weather's own task, which waits until a reading is asked for. Call once while booting. */
-void lights_weather_start(void);
+/**
+ * @brief Read the weather when a reading is due, into @p body, @p size bytes the caller owns. Waits for the reading,
+ *        at most a few seconds, so call it from the task that keeps the link to the board, between messages.
+ */
+void lights_weather_consider(const LightsWeatherAsk *ask, char *body, size_t size);
 
 /** @brief Today's cloud cover at dusk in percent, or LIGHTS_MOMENTS_NO_CLOUD. */
 int8_t lights_weather_cloud(int32_t day);

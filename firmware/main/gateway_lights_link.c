@@ -146,7 +146,7 @@ static void link_moments(void) {
     const bool changed = lights_tick_moments(lights, &clock);
     gateway_lights_unlock();
     if (changed) gateway_lights_publish();
-    lights_weather_consider(&ask);
+    lights_weather_consider(&ask, lights_link.body, sizeof(lights_link.body));
 }
 
 static void link_step(void) {
@@ -180,7 +180,6 @@ static void link_task(void *const argument) {
 }
 
 esp_err_t gateway_lights_link_start(void) {
-    lights_weather_start();
     lights_link.socket.fd = -1;
     lights_link.socket.random = esp_random;
     lights_link.backoff_ms = LINK_FIRST_RETRY_MS;

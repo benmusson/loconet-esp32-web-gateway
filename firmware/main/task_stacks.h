@@ -10,7 +10,6 @@ typedef enum TaskId {
     TASK_GATEWAY = 0,
     TASK_LIGHTS,
     TASK_LEDS,
-    TASK_WEATHER,
     TASK_HTTPD,
     TASK_OTA_HEALTH,
     TASK_MAIN,
@@ -25,9 +24,6 @@ typedef enum TaskId {
     TASK_IDLE1,
     TASK_COUNT,
 } TaskId;
-
-/** @brief The weather task's stack, which is static, so its size is known when the gateway is built. */
-#define TASK_WEATHER_STACK 4096
 
 /** @brief A task's name, as xTaskCreate is given it, and its stack in bytes; 0 when ESP-IDF doesn't say. */
 typedef struct TaskInfo {
