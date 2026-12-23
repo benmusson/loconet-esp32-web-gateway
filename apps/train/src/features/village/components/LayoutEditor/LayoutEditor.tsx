@@ -16,7 +16,7 @@ import useLayoutHistory from '../../hooks/useLayoutHistory'
 import useMapGestures from '../../hooks/useMapGestures'
 import usePickedSheet from '../../hooks/usePickedSheet'
 import useSceneryEditor from '../../hooks/useSceneryEditor'
-import useVillageDraft from '../../hooks/useVillageDraft'
+import type { VillageDraft } from '../../hooks/useVillageDraft'
 import useVillageEditor from '../../hooks/useVillageEditor'
 import { toWorld } from '../../utils/editorCamera'
 import editorReducer, {
@@ -35,6 +35,7 @@ import ZoomButtons from '../ZoomButtons'
 import './layoutEditor.css'
 
 export interface LayoutEditorProps {
+  village: VillageDraft
   zones: readonly TrainZone[]
   open: number | 'new' | null
   onClose: () => void
@@ -52,13 +53,14 @@ const WIDE = '(min-width: 900px)'
  * open. Every change saves as it is made.
  */
 export default function LayoutEditor({
+  village,
   zones,
   open,
   onClose,
   onAdded,
   onZones,
 }: LayoutEditorProps) {
-  const history = useLayoutHistory(useVillageDraft())
+  const history = useLayoutHistory(village)
   const wide = useMediaQuery(WIDE)
   const safe = useSafeArea()
   const { root, setRoot, panel, setPanel, target, frame, size } =

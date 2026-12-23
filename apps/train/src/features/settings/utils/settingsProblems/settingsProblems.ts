@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
-import type { TrainConfig } from '@loconet-web-gateway/api'
+import type { TrainConfig, VillageConfig } from '@loconet-web-gateway/api'
 import { WEEKDAYS, weekdayName } from '@loconet-web-gateway/common'
-import type { FormErrors } from '../../../../utils/formErrors'
 
+import { FIELD_LABELS } from '../../../../utils/fieldLabels'
+import fieldPattern from '../../../../utils/fieldPattern'
+import type { FormErrors } from '../../../../utils/formErrors'
+import buildingName from '../../../village/utils/buildingName'
+import villagePath from '../../../village/utils/villagePath'
+import buttonName from '../buttonName'
+import placeName from '../placeName'
 import settingsPath from '../settingsPath'
 
 /** One thing to fix before the settings can be saved, and where to fix it. */
@@ -14,54 +19,53 @@ export interface SettingsProblem {
   link: string | null
 }
 
-const FIELDS: Record<string, string> = {
-  'train.address': 'Train number',
-  'train.speed_limit': 'Top speed',
-  'train.functions': 'Buttons',
-  zones: 'Places',
-  'timetable.dwell_min_s': 'Shortest wait',
-  'timetable.dwell_max_s': 'Longest wait',
-  'timetable.leisurely_speed': 'Leisurely speed',
-  'timetable.regular_speed': 'Regular speed',
-  'timetable.express_speed': 'Express speed',
-  'timetable.reverse_percent': 'Changing direction',
-  'timetable.extra_laps_percent': 'Extra laps',
-  'timetable.extra_laps_max': 'Most extra laps',
-  'timetable.pace_percent': 'Leisurely or express',
-  'schedule.time_zone': 'Time zone',
+/** The settings being edited that name the places, buttons and buildings a problem is about. */
+export interface ProblemSources {
+  train: TrainConfig
+  village: VillageConfig | null
 }
 
-const PLACE_FIELDS: Record<string, string> = {
-  name: 'name',
-  sensor: 'track spot',
-  approach_speed: 'arrival speed',
-  stop_delay_s: 'wait before stopping',
-  timeout_s: 'time to cross',
+interface Item {
+  list: RegExp
+  name: (index: number, sources: ProblemSources) => string
+  link: (index: number, sources: ProblemSources) => string
 }
 
-const BUTTON_FIELDS: Record<string, string> = {
-  label: 'label',
-  number: 'button on the train',
-  momentary: 'hold to use',
-}
+const ITEMS: Item[] = [
+  {
+    list: /^zones\.(\d+)\./,
+    name: (index, { train }) => placeName(train.zones[index], index + 1),
+    link: (index) => settingsPath('places', index + 1),
+  },
+  {
+    list: /^train\.functions\.(\d+)\./,
+    name: (index, { train }) =>
+      buttonName(train.train.functions[index], index + 1),
+    link: (index) => settingsPath('buttons', index + 1),
+  },
+  {
+    list: /^schedule\.days\.(\d+)\./,
+    name: (index) => weekdayName(WEEKDAYS[index]),
+    link: () => settingsPath('schedule'),
+  },
+  {
+    list: /^buildings\.(\d+)\./,
+    name: (index, { village }) => {
+      const building = village?.buildings[index]
+      return building ? buildingName(building) : `Building ${index + 1}`
+    },
+    link: (index, { village }) => villagePath(village?.buildings[index]?.id),
+  },
+]
 
-const DAY_FIELDS: Record<string, string> = {
-  start: 'start',
-  stop: 'stop',
-}
-
-function dayProblem(path: string, message: string): SettingsProblem | null {
-  const match = /^schedule\.days\.(\d+)\.(\w+)$/.exec(path)
-  if (!match) return null
-  const [, at, field] = match
-  const day = weekdayName(WEEKDAYS[Number(at)])
-  return {
-    path,
-    title: `${day}: ${DAY_FIELDS[field] ?? field}`,
-    message,
-    link: settingsPath('schedule'),
-  }
-}
+const GROUPS: [RegExp, string][] = [
+  [/^moments\.dusk\./, 'Dusk'],
+  [/^moments\.lights_out\./, 'Lights out'],
+  [/^moments\.night_life\./, 'Night life'],
+  [/^moments\.house_party\./, 'House party'],
+  [/^location\./, 'Village location'],
+  [/^wled\./, 'Light Controller'],
+]
 
 const PAGES: [RegExp, string][] = [
   [/^schedule\.time_zone$/, settingsPath('clock')],
@@ -70,56 +74,63 @@ const PAGES: [RegExp, string][] = [
   [/^timetable\./, settingsPath('timetable', 'speeds')],
   [/^train\./, settingsPath('train')],
   [/^zones/, settingsPath('places')],
+  [/^wled\./, settingsPath('controller')],
+  [/^(moments|location)\./, settingsPath('lights', 'moments')],
+  [/^buildings$/, settingsPath('lights')],
+  [/^(track|scenery)/, villagePath()],
 ]
 
-const pageFor = (path: string): string | null =>
-  PAGES.find(([pattern]) => pattern.test(path))?.[1] ?? null
+const lowerFirst = (label: string) =>
+  /^[A-Z](?![A-Z])/.test(label)
+    ? label.charAt(0).toLowerCase() + label.slice(1)
+    : label
+
+function fieldWords(path: string): string {
+  return FIELD_LABELS[fieldPattern(path)] ?? path.split('.').at(-1) ?? path
+}
 
 function itemProblem(
   path: string,
   message: string,
-  config: TrainConfig
+  sources: ProblemSources
 ): SettingsProblem | null {
-  const match = /^(zones|train\.functions)\.(\d+)\.(\w+)$/.exec(path)
-  if (!match) return null
-  const [, list, at, field] = match
-  const number = Number(at) + 1
-  if (list === 'zones') {
-    const name = config.zones[number - 1]?.name.trim() || `Place ${number}`
+  for (const item of ITEMS) {
+    const match = item.list.exec(path)
+    if (!match) continue
+    const index = Number(match[1])
     return {
       path,
-      title: `${name}: ${PLACE_FIELDS[field] ?? field}`,
+      title: `${item.name(index, sources)}: ${lowerFirst(fieldWords(path))}`,
       message,
-      link: settingsPath('places', number),
+      link: item.link(index, sources),
     }
   }
-  const label =
-    config.train.functions[number - 1]?.label.trim() || `Button ${number}`
+  return null
+}
+
+function fieldProblem(path: string, message: string): SettingsProblem {
+  const group = GROUPS.find(([pattern]) => pattern.test(path))?.[1]
+  const label = FIELD_LABELS[fieldPattern(path)] ?? path
   return {
     path,
-    title: `${label}: ${BUTTON_FIELDS[field] ?? field}`,
+    title: group ? `${group}: ${lowerFirst(fieldWords(path))}` : label,
     message,
-    link: settingsPath('buttons', number),
+    link: PAGES.find(([pattern]) => pattern.test(path))?.[1] ?? null,
   }
 }
 
 /**
- * The problems that stop the settings saving, in words, each with the page to fix it on.
- * @param errors The errors from `validateConfig`.
- * @param config The settings being edited.
+ * The problems that stop the settings saving, in words, each with the page to fix it on: a place, button, day or
+ * building named first, a moment or the Light Controller before its setting.
+ * @param errors The errors of the settings being edited, the train's from `validateConfig`.
+ * @param sources The train settings and the village being edited.
  */
 export default function settingsProblems(
   errors: FormErrors,
-  config: TrainConfig
+  sources: ProblemSources
 ): SettingsProblem[] {
   return Object.entries(errors).map(
     ([path, message]) =>
-      itemProblem(path, message, config) ??
-      dayProblem(path, message) ?? {
-        path,
-        title: FIELDS[path] ?? path,
-        message,
-        link: pageFor(path),
-      }
+      itemProblem(path, message, sources) ?? fieldProblem(path, message)
   )
 }

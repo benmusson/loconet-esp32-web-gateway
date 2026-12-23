@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig, TrainFunction } from '@loconet-web-gateway/api'
+import type { TrainConfig } from '@loconet-web-gateway/api'
 import { useBack } from '@loconet-web-gateway/ui'
-import { useRef } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate } from 'react-router'
 
 import ButtonDetail from '../../features/settings/components/ButtonDetail'
-import detailNumber from '../../features/settings/utils/detailNumber'
+import useListDetail from '../../features/settings/hooks/useListDetail'
+import buttonName from '../../features/settings/utils/buttonName'
 import lightsAt from '../../features/settings/utils/lightsAt'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import replaceAt from '../../utils/replaceAt'
@@ -17,20 +17,16 @@ export default function ButtonPage() {
   const { draft, errors, onChange } = useSettingsContext()
   const goBack = useBack()
   const { train } = draft
-  const number = detailNumber(useParams().number, train.functions.length)
-  const last = useRef<{ index: number; button: TrainFunction } | null>(null)
-  if (number !== null) {
-    last.current = { index: number - 1, button: train.functions[number - 1] }
-  }
-  if (last.current === null) {
+  const shown = useListDetail(train.functions)
+  if (shown === null) {
     return <Navigate to={settingsPath('train')} replace />
   }
-  const { index, button } = last.current
+  const { index, item: button } = shown
   const changeButtons = (functions: TrainConfig['train']['functions']) =>
     onChange({ ...draft, train: { ...train, functions } })
   return (
     <DetailScreen
-      title={button.label.trim() || `Button ${index + 1}`}
+      title={buttonName(button, index + 1)}
       back={{ label: 'Train', href: settingsPath('train') }}
     >
       <ButtonDetail

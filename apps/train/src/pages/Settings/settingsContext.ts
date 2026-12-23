@@ -2,7 +2,9 @@
 
 import type { TrainConfig } from '@loconet-web-gateway/api'
 import { useOutletContext } from 'react-router'
+import type { LightsDraft } from '../../features/lights/hooks/useLightsDraft'
 import type { SettingsProblem } from '../../features/settings/utils/settingsProblems'
+import type { VillageDraft } from '../../features/village/hooks/useVillageDraft'
 import type { FormErrors } from '../../utils/formErrors'
 
 /**
@@ -15,6 +17,8 @@ export interface SettingsContext {
   errors: FormErrors
   problems: SettingsProblem[]
   onChange: (config: TrainConfig) => void
+  lights: LightsDraft
+  village: VillageDraft
   onRestored: () => void
   onHold: (discard: (() => void) | null) => void
 }

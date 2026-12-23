@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import PlaceBadge from '../../components/PlaceBadge'
 import StepperRow from '../../components/StepperRow'
+import placeName from '../../features/settings/utils/placeName'
 import numberedZones from '../../utils/numberedZones'
 import rangeAt from '../../utils/rangeAt'
 import replaceAt from '../../utils/replaceAt'
@@ -56,7 +57,7 @@ export default function SetupStops({
               onChange={(name) => update(number - 1, { ...zone, name })}
             >
               <StationCheck
-                place={zone.name || `Place ${number}`}
+                place={placeName(zone, number)}
                 checked={zone.station}
                 onCheckedChange={(station) =>
                   update(number - 1, { ...zone, station })
@@ -83,7 +84,7 @@ export default function SetupStops({
           places.map(({ zone, number }) => (
             <StepperRow
               key={number}
-              label={zone.name || `Place ${number}`}
+              label={placeName(zone, number)}
               value={zone.sensor}
               range={rangeAt('zones.*.sensor')}
               error={errors[`zones.${number - 1}.sensor`]}

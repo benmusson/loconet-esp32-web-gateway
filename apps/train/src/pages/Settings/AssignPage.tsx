@@ -4,12 +4,12 @@ import { useNavigate } from 'react-router'
 
 import newLights from '../../features/lights/utils/newLights'
 import settingsPath from '../../features/settings/utils/settingsPath'
-import useVillageDraft from '../../features/village/hooks/useVillageDraft'
 import buildingName from '../../features/village/utils/buildingName'
 import buildingStyleDetail from '../../features/village/utils/buildingStyleDetail'
 import villagePath from '../../features/village/utils/villagePath'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
+import { useSettingsContext } from './settingsContext'
 
 const LIGHTS = { label: 'Lights', href: settingsPath('lights') }
 
@@ -18,7 +18,7 @@ const LIGHTS = { label: 'Lights', href: settingsPath('lights') }
  * opens on it to set them.
  */
 export default function AssignPage() {
-  const { value, onSave } = useVillageDraft()
+  const { value, onSave } = useSettingsContext().village
   const navigate = useNavigate()
   if (!value) return null
   const { buildings } = value
