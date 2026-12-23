@@ -7,6 +7,7 @@
 #include "train_harness.h"
 #include "train_plan.h"
 #include "train_route.h"
+#include "xorshift.h"
 
 #define TRIP_SAMPLES 200
 #define CROSSING_MS (10 * SECOND_MS)

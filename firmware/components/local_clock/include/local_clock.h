@@ -15,10 +15,4 @@ int clock_minute(const char *text);
 /** @brief Write a minute of the day, or of the week, as HH:MM. */
 void clock_text(int minute, char out[CLOCK_TEXT_SIZE]);
 
-/** @brief A usable xorshift32 state for @p seed, which may be 0. */
-uint32_t xorshift_seed(uint32_t seed);
-
-/** @brief The next xorshift32 value, advancing @p state. */
-uint32_t xorshift_next(uint32_t *state);
-
 #endif

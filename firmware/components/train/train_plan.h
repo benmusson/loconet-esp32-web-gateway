@@ -3,7 +3,7 @@
 #ifndef TRAIN_PLAN_H
 #define TRAIN_PLAN_H
 
-#include "local_clock.h"
+#include "xorshift.h"
 #include "train.h"
 
 /** @brief A random trip leaving from where @p previous ends. */

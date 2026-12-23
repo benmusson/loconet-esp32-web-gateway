@@ -6,6 +6,7 @@
 #include "train_motion.h"
 #include "train_plan.h"
 #include "train_route.h"
+#include "xorshift.h"
 
 static const TrainOutput train_changed = {.changed = true};
 

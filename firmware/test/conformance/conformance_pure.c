@@ -11,6 +11,7 @@
 #include "train_clock.h"
 #include "train_plan.h"
 #include "train_route.h"
+#include "xorshift.h"
 
 #define CONFORMANCE_NAME_SIZE 96
 

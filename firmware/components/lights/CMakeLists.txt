@@ -15,7 +15,7 @@ idf_component_register(
         "lights_ws.c"
         "lights_ws_reader.c"
     INCLUDE_DIRS "include"
-    REQUIRES api_types api_codec array_count local_clock
+    REQUIRES api_types api_codec array_count local_clock xorshift
 )
 
 if(NOT ESP_PLATFORM)

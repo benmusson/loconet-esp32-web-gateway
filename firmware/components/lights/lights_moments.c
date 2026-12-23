@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "lights_moments_private.h"
+#include "xorshift.h"
 
 #define MOMENTS_MS_PER_SECOND 1000
 #define MOMENTS_CATCH_UP_MIN 5
