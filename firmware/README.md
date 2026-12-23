@@ -34,6 +34,23 @@ and run them, then check the encoders' output against the API schemas. `npm run 
 compiler; on Windows, run it in WSL or a Linux container. `npm run test:host -- -DGATEWAY_SANITIZE=ON` adds the
 address and undefined behaviour sanitizers, as CI does.
 
+## Fuzzing
+
+Every request body and every setting read from NVS goes through the firmware's own streaming JSON reader, so it is
+fuzzed with libFuzzer. There are four targets in `test/fuzz`: request bodies through each generated codec, handed
+over a byte at a time, in 256-byte chunks and in random chunks, then written back out and read again; the settings
+stores reading NVS heads, parts and the single string or blob older firmware saved; saved settings text read by
+version; and path lookups in replies from a WLED board or the weather service.
+
+`test/fuzz/fuzz.sh` builds the targets with clang, the address and undefined behaviour sanitizers, runs them side by
+side for 15 minutes each and merges what they found into `test/fuzz/corpus`. `FUZZ_SECONDS`, `FUZZ_FORKS` and
+`FUZZ_TARGETS` change how long, how many processes per target and which targets. It needs clang with libFuzzer, as
+the `loconet-host-tools` image has. An input that once broke something goes in `test/fuzz/regressions`, named for
+what it found.
+
+The host tests replay both folders on every run, with no fuzzing, and read four 10 MB inputs that must each finish
+within a few seconds, to catch reading that slows down as input grows.
+
 ## Status LEDs
 
 | LED | GPIO | Meaning |

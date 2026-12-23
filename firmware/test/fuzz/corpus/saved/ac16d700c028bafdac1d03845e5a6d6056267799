@@ -1,0 +1,1 @@
+{"wled":{"enabled":true,"address":"wled-sim.local:5501"},"location":{"name":"Trenton, Ohio, United States","latitude":3948,"longitude":-8446},"moments":{"dusk":{"enabled":true,"before_sunset_min":20,"gap_s":30,"weather":false},"lights_out":{"enabled":true,"time":"23:00","gap_s":45},"nightn":4},"house_party":{"enabled":false,"every_min":90,"party_min":3}},"version":2}

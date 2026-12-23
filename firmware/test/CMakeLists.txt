@@ -16,7 +16,10 @@ get_filename_component(GATEWAY_COMPONENTS "${CMAKE_CURRENT_SOURCE_DIR}/../compon
 function(gateway_host_target target)
     set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    if(GATEWAY_SANITIZE)
+    if(GATEWAY_FUZZ)
+        target_compile_options(${target} PRIVATE -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all)
+        target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+    elseif(GATEWAY_SANITIZE)
         target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all)
         target_link_options(${target} PRIVATE -fsanitize=address,undefined)
     endif()
@@ -81,3 +84,5 @@ add_executable(
 target_include_directories(contract_fixtures PRIVATE unit)
 target_link_libraries(contract_fixtures PRIVATE gateway_api lights village cjson)
 gateway_host_target(contract_fixtures)
+
+include(fuzz/fuzz.cmake)
