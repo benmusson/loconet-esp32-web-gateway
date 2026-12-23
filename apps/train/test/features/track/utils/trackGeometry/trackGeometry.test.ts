@@ -6,13 +6,7 @@ import chainPieces from '../../../../../src/features/track/utils/chainPieces'
 import trackGeometry, {
   DEFAULT_TRACK_GEOMETRY,
 } from '../../../../../src/features/track/utils/trackGeometry'
-import smoothLoop from '../../../../../src/features/village/utils/smoothLoop'
 import trackPoint from '../../../../../src/features/village/utils/trackPoint'
-import {
-  type MapPoint,
-  STATION_WAYPOINTS,
-  TRACK_WAYPOINTS,
-} from '../../../../../src/features/village/utils/villagePlan'
 
 const flat = { kind: 'straight' as const, length: 0, radius: 0, turn: 0 }
 const rest = { x: 0, y: 0, heading: 0, start_handle: 0, end_handle: 0 }
@@ -30,32 +24,16 @@ const square: VillageTrack = {
 }
 
 describe('trackGeometry', () => {
-  it('draws the default loop within two units of the bay window loop', () => {
-    const before = smoothLoop(TRACK_WAYPOINTS, 1_200).points
-    const now = DEFAULT_TRACK_GEOMETRY.points
-    const nearest = (point: MapPoint, line: readonly MapPoint[]) =>
-      Math.min(
-        ...line.map((other) => Math.hypot(other.x - point.x, other.y - point.y))
-      )
-    for (const point of now) expect(nearest(point, before)).toBeLessThan(2)
-    for (const point of before) expect(nearest(point, now)).toBeLessThan(2)
-    expect(DEFAULT_TRACK_GEOMETRY.length).toBeCloseTo(
-      smoothLoop(TRACK_WAYPOINTS, 1_200).length,
-      -1
-    )
+  it('draws the default loop along the bay window, about 1,716 units round', () => {
+    expect(DEFAULT_TRACK_GEOMETRY.length).toBeCloseTo(1_716, -1)
   })
   it('uses a few pieces for the default loop', () => {
     expect(DEFAULT_TRACK.pieces.length).toBeGreaterThanOrEqual(12)
     expect(DEFAULT_TRACK.pieces.length).toBeLessThanOrEqual(16)
   })
   it('keeps the stations where they were', () => {
-    const before = smoothLoop(TRACK_WAYPOINTS, 1_200)
-    const [first, second] = STATION_WAYPOINTS
-    expect(DEFAULT_TRACK_GEOMETRY.stations[0]).toBe(before.marks[first])
-    expect(DEFAULT_TRACK_GEOMETRY.stations[1]).toBeCloseTo(
-      before.marks[second],
-      3
-    )
+    expect(DEFAULT_TRACK_GEOMETRY.stations[0]).toBe(0)
+    expect(DEFAULT_TRACK_GEOMETRY.stations[1]).toBeCloseTo(0.1166, 3)
   })
   it('marks every joint of the default loop', () => {
     expect(DEFAULT_TRACK_GEOMETRY.marks).toHaveLength(

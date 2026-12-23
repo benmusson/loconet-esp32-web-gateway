@@ -28,22 +28,11 @@ bool village_saved_check(const VillageConfig *config, ApiError *error);
  */
 #define VILLAGE_SAVED_MOST 24576
 
-/**
- * @brief Read a layout saved by this or an older version a chunk at a time, unpacking each item of a list that was
- *        saved as an array of its values. A missing value takes the default the API schema gives it.
- * @param version The version it was saved by.
- * @param error Receives why the layout can't be used.
- */
-bool village_saved_read(ApiCodecReader *reader, int version, VillageConfig *out, ApiError *error);
-
 /** @brief Read a layout saved as one text, its version in the text; 1 when it has none. */
 bool village_saved_parse(const char *text, VillageConfig *out, ApiError *error);
 
-/** @brief Write the layout as JSON a chunk at a time, each item of its lists packed, with its version last. */
-bool village_saved_write(const VillageConfig *config, ApiCodecWriter *writer);
-
-/** @brief The layout as one JSON text, as village_saved_write() writes it. The caller frees it; NULL when out of
- * memory. */
+/** @brief The layout as one JSON text, each item of its lists packed, with its version last. The caller frees it;
+ * NULL when out of memory. */
 char *village_saved_print(const VillageConfig *config);
 
 #endif
