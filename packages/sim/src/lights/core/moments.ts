@@ -45,7 +45,10 @@ export function duskMinute(
 ): number | null {
   const { dusk } = setup.moments
   if (!dusk.enabled || !clock.known || clock.sunset === null) return null
-  const cloud = dusk.weather && clock.cloudCover !== null ? clock.cloudCover : 0
+  const cloud =
+    dusk.weather && clock.cloudCover !== null && clock.cloudCover >= 0
+      ? clock.cloudCover
+      : 0
   const start =
     clock.sunset -
     dusk.before_sunset_min -

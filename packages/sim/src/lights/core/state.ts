@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { LightsBoard, LightsStatus } from '@loconet-web-gateway/api'
+import {
+  LIGHTS_HOUSE_LIMIT,
+  type LightsBoard,
+  type LightsStatus,
+} from '@loconet-web-gateway/api'
 
 import { createMoments } from './moments.ts'
 import { lightsSky } from './tick.ts'
@@ -8,7 +12,6 @@ import { lightsSky } from './tick.ts'
 import {
   BOUNDS,
   CLEAR,
-  DEFAULT_SEGMENT_LIMIT,
   FIND_MS,
   type Lights,
   type LightsSetup,
@@ -19,12 +22,17 @@ import {
 import { switchedByHand } from './visits.ts'
 
 const segmentLimit = (lights: Lights) =>
-  lights.board?.segment_limit ?? DEFAULT_SEGMENT_LIMIT
+  Math.min(lights.board?.segment_limit ?? 0, LIGHTS_HOUSE_LIMIT)
+
+function pendingSetUp(lights: Lights, id: number): number {
+  if (!lights.connected) return 0
+  if (id < lights.config.houses.length) return BOUNDS | ON | LOOK
+  return id < segmentLimit(lights) ? CLEAR : 0
+}
 
 function setUp(lights: Lights): void {
-  const count = lights.config.houses.length
-  lights.pending = Array.from({ length: segmentLimit(lights) }, (_, id) =>
-    id < count ? BOUNDS | ON | LOOK : CLEAR
+  lights.pending = Array.from({ length: LIGHTS_HOUSE_LIMIT }, (_, id) =>
+    pendingSetUp(lights, id)
   )
   lights.fade = lights.pending.map(() => TRANSITION)
 }

@@ -6,7 +6,7 @@ import { effectId } from './effects.ts'
 import { duskMinute, momentNow, stepMoments } from './moments.ts'
 import { type Change, type MomentsClock, randomBelow } from './momentsStep.ts'
 import { mark } from './state.ts'
-import { type Lights, LOOK, ON, TRANSITION } from './types.ts'
+import { type Lights, LOOK, ON, PERCENT_LIMIT, TRANSITION } from './types.ts'
 import { startParty } from './visits.ts'
 
 const SEQUENCE_FADE = 30
@@ -76,7 +76,13 @@ const clockText = (minute: number) =>
 export function lightsSky(lights: Lights): LightsSky {
   const { clock, config } = lights
   const dusk = duskMinute(config, clock)
-  const cloud = config.moments.dusk.weather ? clock.cloudCover : null
+  const cloud =
+    config.moments.dusk.weather &&
+    clock.cloudCover !== null &&
+    clock.cloudCover >= 0 &&
+    clock.cloudCover <= PERCENT_LIMIT
+      ? clock.cloudCover
+      : null
   return {
     moment: momentNow(lights.moments),
     sunset:
