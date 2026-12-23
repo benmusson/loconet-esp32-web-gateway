@@ -4,16 +4,16 @@
 #include "test.h"
 
 static void a_tag_counts_what_it_holds_and_its_peak(void) {
-    const PerfHeld before = perf_held(PERF_TAG_WEATHER);
-    char *const first = perf_malloc(PERF_TAG_WEATHER, 100);
-    char *const second = perf_calloc(PERF_TAG_WEATHER, 10, 30);
+    const PerfHeld before = perf_held(PERF_TAG_STORE);
+    char *const first = perf_malloc(PERF_TAG_STORE, 100);
+    char *const second = perf_calloc(PERF_TAG_STORE, 10, 30);
     TEST_ASSERT(first && second && second[299] == 0);
-    TEST_ASSERT(perf_held(PERF_TAG_WEATHER).current == before.current + 400);
+    TEST_ASSERT(perf_held(PERF_TAG_STORE).current == before.current + 400);
     perf_free(first);
-    TEST_ASSERT(perf_held(PERF_TAG_WEATHER).current == before.current + 300);
+    TEST_ASSERT(perf_held(PERF_TAG_STORE).current == before.current + 300);
     perf_free(second);
     perf_free(NULL);
-    const PerfHeld after = perf_held(PERF_TAG_WEATHER);
+    const PerfHeld after = perf_held(PERF_TAG_STORE);
     TEST_ASSERT(after.current == before.current && after.peak >= before.current + 400);
     TEST_ASSERT(perf_held(PERF_TAG_TRAIN).current == 0);
 }

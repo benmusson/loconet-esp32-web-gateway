@@ -112,7 +112,6 @@ const HOLDERS = [
   { tag: 'events', current: 1536, peak: 9472 },
   { tag: 'http', current: 0, peak: 12800 },
   { tag: 'store', current: 0, peak: 6400 },
-  { tag: 'weather', current: 0, peak: 4096 },
   { tag: 'system', current: 0, peak: 8192 },
 ]
 

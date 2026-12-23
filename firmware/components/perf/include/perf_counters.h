@@ -14,7 +14,6 @@ typedef enum PerfTag {
     PERF_TAG_EVENTS,
     PERF_TAG_HTTP,
     PERF_TAG_STORE,
-    PERF_TAG_WEATHER,
     PERF_TAG_SYSTEM,
     PERF_TAG_COUNT,
 } PerfTag;
