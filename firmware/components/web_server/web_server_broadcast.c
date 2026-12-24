@@ -43,7 +43,29 @@ static void web_server_close_websockets(const httpd_handle_t server) {
     }
 }
 
-static void web_server_send_text(const httpd_handle_t server, const char *const text, const size_t size) {
+typedef struct WebServerStalled {
+    int fds[CONFIG_LWIP_MAX_SOCKETS];
+    size_t count;
+} WebServerStalled;
+
+static bool web_server_stalled_has(const WebServerStalled *const stalled, const int fd) {
+    for (size_t i = 0; i < stalled->count; i++) {
+        if (stalled->fds[i] == fd) return true;
+    }
+    return false;
+}
+
+static void web_server_stall(const httpd_handle_t server, WebServerStalled *const stalled, const int fd) {
+    httpd_sess_trigger_close(server, fd);
+    if (stalled->count < CONFIG_LWIP_MAX_SOCKETS) stalled->fds[stalled->count++] = fd;
+}
+
+static void web_server_send_text(
+    const httpd_handle_t server,
+    const char *const text,
+    const size_t size,
+    WebServerStalled *const stalled
+) {
     int fds[CONFIG_LWIP_MAX_SOCKETS];
     const size_t clients = web_server_clients(server, fds);
     httpd_ws_frame_t frame = {
@@ -53,11 +75,11 @@ static void web_server_send_text(const httpd_handle_t server, const char *const 
         .len = size,
     };
     for (size_t i = 0; i < clients; i++) {
-        if (!web_server_is_websocket(server, fds[i])) continue;
+        if (!web_server_is_websocket(server, fds[i]) || web_server_stalled_has(stalled, fds[i])) continue;
         if (httpd_ws_send_frame_async(server, fds[i], &frame) == ESP_OK) {
             httpd_sess_update_lru_counter(server, fds[i]);
         } else {
-            httpd_sess_trigger_close(server, fds[i]);
+            web_server_stall(server, stalled, fds[i]);
         }
     }
 }
@@ -85,8 +107,9 @@ static void web_server_broadcast_work(void *const argument) {
     const char *text = NULL;
     size_t size = 0;
     bool resync = false;
+    WebServerStalled stalled = {.count = 0};
     while (web_server_next_text(&text, &size, &resync)) {
-        web_server_send_text(server, text, size);
+        web_server_send_text(server, text, size, &stalled);
         web_server_sent_text();
     }
     if (resync) web_server_close_websockets(server);
