@@ -97,6 +97,13 @@ web server closes every event stream once the ring has drained. Each client reco
 snapshot, so none goes on with a gap. One queued job on the web server's task sends every waiting message in order,
 each to every client, and frees a message's room only after that.
 
+ESP-IDF's own heap use is bounded in `sdkconfig.defaults`. Each TCP connection holds at most 2,880 bytes it has
+sent but not had acknowledged, and takes at most 2,880 unread bytes in; Wi-Fi keeps at most 16 frames waiting in each
+direction. Parallel requests cost the most: with the defaults, six at once left about 6 KB of heap free, and with the
+event streams and WLED busy as well, under 2 KB. With these limits, two event streams, eight requests at a time and
+page loads together leave about 30 KB free. The train app's first load from an idle board takes about 0.8 s
+instead of 0.5 s.
+
 Only boot may allocate: reading settings saved by much older firmware, as one string, takes a block for as long as
 the read. After boot, `perf_malloc()` counts every call and logs the first for each holder. The Performance page
 shows the count as "Allocations since boot finished", next to who holds the heap, along with the dropped events. It

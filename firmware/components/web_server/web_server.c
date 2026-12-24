@@ -71,6 +71,12 @@ static esp_err_t web_server_run(httpd_req_t *const req) {
     return handler(req);
 }
 
+static esp_err_t web_server_websocket_handler(httpd_req_t *const req) {
+    const esp_err_t result = web_server_run(req);
+    web_server_websocket_outrank_requests(req->handle);
+    return result;
+}
+
 static esp_err_t web_server_route_handler(httpd_req_t *const req) {
     const int64_t started_us = perf_now_us();
     web_server_allow_any_origin(req);
@@ -110,7 +116,7 @@ esp_err_t web_server_start(httpd_handle_t *const out, const size_t routes) {
 
 static esp_err_t web_server_register_one(const httpd_handle_t server, const httpd_uri_t *const route) {
     httpd_uri_t wrapped = *route;
-    wrapped.handler = route->is_websocket ? web_server_run : web_server_route_handler;
+    wrapped.handler = route->is_websocket ? web_server_websocket_handler : web_server_route_handler;
     wrapped.user_ctx = (void *)route->handler;
     return httpd_register_uri_handler(server, &wrapped);
 }
