@@ -12,7 +12,6 @@ typedef struct WebServerBroadcasts {
     _Alignas(4) uint8_t bytes[WEB_SERVER_BROADCAST_BYTES];
     FrameRing ring;
     ApiCodecWriter writer;
-    httpd_handle_t server;
     SemaphoreHandle_t lock;
     StaticSemaphore_t lock_storage;
     uint32_t drops;
@@ -95,7 +94,6 @@ static bool web_server_push_locked(const httpd_handle_t server, const ApiCodecWr
         broadcasts->drops++;
         broadcasts->resync = true;
     }
-    broadcasts->server = server;
     const bool queue = !broadcasts->queued;
     broadcasts->queued = true;
     return queue;
