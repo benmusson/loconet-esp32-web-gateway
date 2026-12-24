@@ -54,7 +54,11 @@ static void web_server_send_text(const httpd_handle_t server, const char *const 
     };
     for (size_t i = 0; i < clients; i++) {
         if (!web_server_is_websocket(server, fds[i])) continue;
-        if (httpd_ws_send_frame_async(server, fds[i], &frame) == ESP_OK) httpd_sess_update_lru_counter(server, fds[i]);
+        if (httpd_ws_send_frame_async(server, fds[i], &frame) == ESP_OK) {
+            httpd_sess_update_lru_counter(server, fds[i]);
+        } else {
+            httpd_sess_trigger_close(server, fds[i]);
+        }
     }
 }
 

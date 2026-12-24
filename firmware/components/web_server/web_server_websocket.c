@@ -2,11 +2,16 @@
 
 #include <string.h>
 
+#include "lwip/sockets.h"
+
 #include "sdkconfig.h"
 #include "web_server.h"
 #include "web_server_sessions.h"
 
 #define WEB_SERVER_FRAME_DISCARD_SIZE 128
+#define WEB_SERVER_STREAM_SEND_TIMEOUT_MS 1000
+#define WEB_SERVER_MS_PER_S 1000
+#define WEB_SERVER_US_PER_MS 1000
 
 size_t web_server_clients(const httpd_handle_t server, int *const fds) {
     size_t count = CONFIG_LWIP_MAX_SOCKETS;
@@ -34,6 +39,14 @@ void web_server_websocket_outrank_requests(const httpd_handle_t server) {
     for (size_t i = 0; i < clients; i++) {
         if (web_server_is_websocket(server, fds[i])) httpd_sess_update_lru_counter(server, fds[i]);
     }
+}
+
+void web_server_websocket_opened(httpd_req_t *const req) {
+    const struct timeval timeout = {
+        .tv_sec = WEB_SERVER_STREAM_SEND_TIMEOUT_MS / WEB_SERVER_MS_PER_S,
+        .tv_usec = (WEB_SERVER_STREAM_SEND_TIMEOUT_MS % WEB_SERVER_MS_PER_S) * WEB_SERVER_US_PER_MS,
+    };
+    setsockopt(httpd_req_to_sockfd(req), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 }
 
 typedef struct WebServerFragments {

@@ -73,6 +73,7 @@ static esp_err_t web_server_run(httpd_req_t *const req) {
 
 static esp_err_t web_server_websocket_handler(httpd_req_t *const req) {
     const esp_err_t result = web_server_run(req);
+    if (req->method == HTTP_GET && result == ESP_OK) web_server_websocket_opened(req);
     web_server_websocket_outrank_requests(req->handle);
     return result;
 }

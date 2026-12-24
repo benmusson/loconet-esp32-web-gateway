@@ -95,7 +95,8 @@ and saving settings always puts them to use. ESP-IDF still allocates for Wi-Fi, 
 When the ring has no room for an event, or an event is longer than 2 KB, the event is dropped and counted, and the
 web server closes every event stream once the ring has drained. Each client reconnects and starts again from a fresh
 snapshot, so none goes on with a gap. One queued job on the web server's task sends every waiting message in order,
-each to every client, and frees a message's room only after that.
+each to every client, and frees a message's room only after that. An event stream waits at most 1 s for a client to
+take a message; a client that stops reading is closed on its own and reconnects, so it can't hold up the others.
 
 ESP-IDF's own heap use is bounded in `sdkconfig.defaults`. Each TCP connection holds at most 4,320 bytes it has
 sent but not had acknowledged (3 segments), and Wi-Fi keeps at most 16 frames waiting in each direction. Parallel

@@ -15,6 +15,12 @@
  */
 void web_server_websocket_outrank_requests(httpd_handle_t server);
 
+/**
+ * @brief Give a stream that has just opened a short send timeout, so a client that stops reading holds up the
+ *        broadcasts for at most WEB_SERVER_STREAM_SEND_TIMEOUT_MS. Page and asset responses keep the server's own.
+ */
+void web_server_websocket_opened(httpd_req_t *req);
+
 /** @brief Fill @p fds with the server's open sessions; returns how many. */
 size_t web_server_clients(httpd_handle_t server, int *fds);
 
