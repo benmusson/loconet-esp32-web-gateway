@@ -54,7 +54,7 @@ static void moments_visit(MomentsStep *const step, const ApiLightsMoment moment)
     uint32_t pick = lights_moments_random(step->moments, candidates);
     for (uint8_t house = 0; house < step->config->houses_count; house++) {
         if (!moments_can_visit(step, house, party) || pick-- > 0) continue;
-        const ApiLightsMoments *const settings = &step->config->moments;
+        const ApiLightsMoments *const settings = &step->config->settings.moments;
         const uint32_t stay_min = party ? settings->house_party.party_min : settings->night_life.stay_min;
         step->moments->visits[house] = (LightsVisit){
             .active = true,
@@ -86,10 +86,10 @@ static void moments_chance(
 }
 
 void moments_chances(MomentsStep *const step) {
-    const ApiLightsMoments *const settings = &step->config->moments;
+    const ApiLightsMoments *const settings = &step->config->settings.moments;
     const int16_t minute = step->clock->minute;
-    const int16_t lights_out = moments_minute(settings->lights_out.time);
-    const bool night = moments_in_window(minute, lights_out, moments_minute(settings->night_life.until));
+    const int16_t lights_out = (int16_t)clock_minute(settings->lights_out.time);
+    const bool night = moments_in_window(minute, lights_out, (int16_t)clock_minute(settings->night_life.until));
     const bool evening = step->dusk != LIGHTS_MOMENTS_NO_TIME && moments_in_window(minute, step->dusk, lights_out);
     LightsMoments *const moments = step->moments;
     moments_chance(
@@ -121,7 +121,7 @@ void lights_moments_party(
     *visit = (LightsVisit){
         .active = true,
         .moment = API_LIGHTS_MOMENT_HOUSE_PARTY,
-        .until_ms = now_ms + (int64_t)config->moments.house_party.party_min * MOMENTS_MS_PER_MINUTE,
+        .until_ms = now_ms + (int64_t)config->settings.moments.house_party.party_min * MOMENTS_MS_PER_MINUTE,
         .was_on = was_on,
     };
     out->items[0] =

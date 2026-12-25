@@ -6,11 +6,18 @@ import type {
   TrainPace,
   TrainTimetable,
 } from '@loconet-web-gateway/api'
-
-import { TIMETABLE_LENGTH } from './constants.ts'
-import { type RandomState, randomBelow, randomChance } from './random.ts'
+import { type RandomState, randomBelow } from '../../core/random.ts'
+import { PERCENT_MAX, TIMETABLE_LENGTH } from './constants.ts'
 import { stationAhead, zoneConfig, zoneCount } from './route.ts'
 import type { Train, TrainTrip } from './types.ts'
+
+/**
+ * True with the given chance.
+ * @param state The random state.
+ * @param percent The chance in percent.
+ */
+const randomChance = (state: RandomState, percent: number) =>
+  randomBelow(state, PERCENT_MAX) < percent
 
 const isStation = (config: TrainConfig, zone: number) =>
   zoneConfig(config, zone).station

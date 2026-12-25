@@ -8,6 +8,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./rules": "./src/rules/index.ts",
     "./schemaChecker": "./src/schemaChecker/index.ts"
   },
   "scripts": {

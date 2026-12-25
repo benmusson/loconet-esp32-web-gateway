@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { VillageBuilding } from '@loconet-web-gateway/api'
+import type { VillageBuilding } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 import { List, TextFieldRow } from '@loconet-web-gateway/ui'
 import { useEffect, useRef } from 'react'
 
@@ -29,7 +30,7 @@ export default function BuildingNameField({
         label="Name"
         error={error}
         value={building.name}
-        maxLength={VillageBuilding.properties.name.maxLength}
+        maxLength={rules.VillageBuilding.properties.name.maxLength}
         placeholder={VILLAGE_STYLES[building.style].label}
         inputRef={input}
         onChange={(name) => onChange({ ...building, name })}

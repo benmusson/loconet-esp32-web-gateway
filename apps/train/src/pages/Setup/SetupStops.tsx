@@ -5,11 +5,15 @@ import { useState } from 'react'
 
 import PlaceBadge from '../../components/PlaceBadge'
 import StepperRow from '../../components/StepperRow'
-import { RANGES, ZONE_NAME_LENGTH } from '../../utils/configLimits'
+import placeName from '../../features/settings/utils/placeName'
 import numberedZones from '../../utils/numberedZones'
+import rangeAt from '../../utils/rangeAt'
 import replaceAt from '../../utils/replaceAt'
+import ruleAt from '../../utils/ruleAt'
 import StationCheck from './StationCheck'
 import type { SetupStepProps } from './setupStep'
+
+const NAME_LENGTH = ruleAt('zones.*.name')?.maxLength
 
 /**
  * Setup step 4: name the places in the order the train passes them and pick the stations the
@@ -46,14 +50,14 @@ export default function SetupStops({
               leading={<PlaceBadge number={number} station={zone.station} />}
               error={errors[`${path}.name`] ?? errors[`${path}.sensor`]}
               value={zone.name}
-              maxLength={ZONE_NAME_LENGTH}
+              maxLength={NAME_LENGTH}
               placeholder={`Place ${number}`}
               align="start"
               inputLabel={`Name of place ${number}`}
               onChange={(name) => update(number - 1, { ...zone, name })}
             >
               <StationCheck
-                place={zone.name || `Place ${number}`}
+                place={placeName(zone, number)}
                 checked={zone.station}
                 onCheckedChange={(station) =>
                   update(number - 1, { ...zone, station })
@@ -80,9 +84,9 @@ export default function SetupStops({
           places.map(({ zone, number }) => (
             <StepperRow
               key={number}
-              label={zone.name || `Place ${number}`}
+              label={placeName(zone, number)}
               value={zone.sensor}
-              range={RANGES.sensor}
+              range={rangeAt('zones.*.sensor')}
               error={errors[`zones.${number - 1}.sensor`]}
               onValueChange={(sensor) =>
                 update(number - 1, { ...zone, sensor })

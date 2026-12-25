@@ -27,8 +27,8 @@ export const MESSAGE_INTERVAL_MS = 100
 export const FIND_MS = 3000
 /** The board's fade for a change by hand, in tenths of a second. */
 export const TRANSITION = 10
-/** The segments to clear when the board hasn't said how many it has. */
-export const DEFAULT_SEGMENT_LIMIT = 32
+/** The most a percentage can be, such as the cloud cover the weather gives. */
+export const PERCENT_LIMIT = 100
 
 /** A building of the village with lights, by its id. */
 export interface LightsHouse {

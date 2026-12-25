@@ -2,15 +2,9 @@
 import type { VillageConfig } from '@loconet-web-gateway/api'
 import { gateway, villageQuery } from '@loconet-web-gateway/common'
 
-import { queryClient } from './queryClient'
+import { saveInto } from './saveInto'
 
-/**
- * Save the village layout, and keep what the gateway returns.
- * @param config The layout to save.
- */
-export async function saveVillage(config: VillageConfig) {
-  queryClient.setQueryData(
-    villageQuery.queryKey,
-    await gateway.setVillage(config)
-  )
-}
+/** Save the village layout, and keep what the gateway returns. */
+export const saveVillage = saveInto(villageQuery, (config: VillageConfig) =>
+  gateway.setVillage(config)
+)

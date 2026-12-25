@@ -3,35 +3,28 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { ClockTime, Direction, Milliseconds } from './common'
+import {
+  TRAIN_DAYS,
+  TRAIN_EXTRA_LAPS_LIMIT,
+  TRAIN_FUNCTION_LIMIT,
+  TRAIN_LEARN_LIMIT,
+  TRAIN_MESSAGE_LENGTH,
+  TRAIN_TIMETABLE_LENGTH,
+  TRAIN_ZONE_LIMIT,
+} from './limits'
 import { FunctionChanges, LocoAddress, ThrottleSpeed } from './throttle'
-
-export const TRAIN_ZONE_LIMIT = 8
-export const TRAIN_FUNCTION_LIMIT = 8
-export const TRAIN_TIMETABLE_LENGTH = 4
-export const TRAIN_EXTRA_LAPS_LIMIT = 3
-
-export const TRAIN_MESSAGE_LENGTH = 95
-export const TRAIN_DAYS = 7
 
 const percent = (description: string, value: number) =>
   Type.Integer({ minimum: 0, maximum: 100, description, default: value })
 
-const defaultStations: Record<number, string> = {
-  2: 'Station 1',
-  4: 'Station 2',
-}
-
-const defaultZones = Array.from({ length: TRAIN_ZONE_LIMIT }, (_, index) => {
-  const number = index + 1
-  return {
-    name: defaultStations[number] ?? `Zone ${number}`,
-    sensor: number,
-    station: number in defaultStations,
-    approach_speed: 20,
-    stop_delay_s: 3,
-    timeout_s: 30,
-  }
-})
+const defaultZones = [2, 4].map((sensor, index) => ({
+  name: `Station ${index + 1}`,
+  sensor,
+  station: true,
+  approach_speed: 20,
+  stop_delay_s: 3,
+  timeout_s: 30,
+}))
 
 export const TrainZone = Type.Object(
   {
@@ -395,6 +388,83 @@ export const TrainStatus = Type.Object(
   { $id: 'TrainStatus' }
 )
 export type TrainStatus = Static<typeof TrainStatus>
+
+export const TrainLearnSection = Type.Object(
+  {
+    address: Type.Integer({
+      minimum: 1,
+      maximum: 2048,
+      description: 'The OPC_INPUT_REP address of the section’s detector.',
+    }),
+    entered_ms: Type.Integer({
+      minimum: 0,
+      description:
+        'When the train entered it, counted from the start of the measured lap.',
+    }),
+    cleared_ms: Type.Union([Type.Integer({ minimum: 0 }), Type.Null()], {
+      description:
+        'When the section last reported clear, counted from the start of the measured lap. Null while it never has.',
+    }),
+  },
+  { $id: 'TrainLearnSection' }
+)
+export type TrainLearnSection = Static<typeof TrainLearnSection>
+
+export const TrainLearnState = Type.Union(
+  [
+    Type.Literal('idle'),
+    Type.Literal('warming'),
+    Type.Literal('measuring'),
+    Type.Literal('done'),
+    Type.Literal('failed'),
+  ],
+  {
+    $id: 'TrainLearnState',
+    description:
+      'warming: the first lap, until the first section reports again. measuring: the second lap, recorded. done: back at the first section and stopped.',
+  }
+)
+export type TrainLearnState = Static<typeof TrainLearnState>
+
+export const TrainLearnProblem = Type.Union(
+  [
+    Type.Literal('timeout'),
+    Type.Literal('stopped'),
+    Type.Literal('too_many'),
+    Type.Null(),
+  ],
+  {
+    description:
+      'Why learning failed. timeout: no section reported in time. stopped: the train was stopped, taken over or lost power. too_many: more sections than the gateway records.',
+  }
+)
+export type TrainLearnProblem = Static<typeof TrainLearnProblem>
+
+export const TrainLearn = Type.Object(
+  {
+    state: TrainLearnState,
+    problem: TrainLearnProblem,
+    seen: Type.Integer({
+      minimum: 0,
+      description: 'Sections the train has entered so far in this lap.',
+    }),
+    lap_ms: Type.Union([Type.Integer({ minimum: 0 }), Type.Null()], {
+      description:
+        'How long the measured lap took, from the first section to the first section again. Null until done.',
+    }),
+    sections: Type.Array(TrainLearnSection, {
+      maxItems: TRAIN_LEARN_LIMIT,
+      description:
+        'The measured lap: each section in the order the train entered it, from the first.',
+    }),
+  },
+  {
+    $id: 'TrainLearn',
+    description:
+      'Learning the track: the gateway runs the train forward at regular speed for two laps, the first to warm up, and records the second.',
+  }
+)
+export type TrainLearn = Static<typeof TrainLearn>
 
 export const TrainDrive = Type.Object(
   {

@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.editor-notice-place {
+  position: absolute;
+  right: var(--ui-space-4);
+  left: var(--ui-space-4);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.editor-notice {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-full);
+  background: rgb(20 24 40 / 82%);
+  color: #fff;
+  font-size: var(--ui-text-footnote);
+  text-align: center;
+}

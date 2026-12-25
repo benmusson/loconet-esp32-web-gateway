@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { LightsMoment, LightsSky } from '@loconet-web-gateway/api'
-
+import { clockText } from '../../core/clock.ts'
+import { randomBelow } from '../../core/random.ts'
 import { effectId } from './effects.ts'
 import { duskMinute, momentNow, stepMoments } from './moments.ts'
-import { type Change, type MomentsClock, randomBelow } from './momentsStep.ts'
+import type { Change, MomentsClock } from './momentsStep.ts'
 import { mark } from './state.ts'
-import { type Lights, LOOK, ON, TRANSITION } from './types.ts'
+import { type Lights, LOOK, ON, PERCENT_LIMIT, TRANSITION } from './types.ts'
 import { startParty } from './visits.ts'
 
 const SEQUENCE_FADE = 30
@@ -66,9 +67,6 @@ function apply(lights: Lights, { house, kind, moment }: Change): void {
   }
 }
 
-const clockText = (minute: number) =>
-  `${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
-
 /**
  * Today's moments as the status reports them.
  * @param lights The lights.
@@ -76,7 +74,13 @@ const clockText = (minute: number) =>
 export function lightsSky(lights: Lights): LightsSky {
   const { clock, config } = lights
   const dusk = duskMinute(config, clock)
-  const cloud = config.moments.dusk.weather ? clock.cloudCover : null
+  const cloud =
+    config.moments.dusk.weather &&
+    clock.cloudCover !== null &&
+    clock.cloudCover >= 0 &&
+    clock.cloudCover <= PERCENT_LIMIT
+      ? clock.cloudCover
+      : null
   return {
     moment: momentNow(lights.moments),
     sunset:

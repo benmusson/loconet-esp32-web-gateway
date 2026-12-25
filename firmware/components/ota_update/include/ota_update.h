@@ -16,6 +16,12 @@
 
 #include "esp_http_server.h"
 
+/** @brief The stack of the task that waits for new firmware to prove healthy. */
+#define OTA_UPDATE_HEALTH_STACK_SIZE 3072
+
+/** @brief The name of that task. */
+#define OTA_UPDATE_HEALTH_TASK_NAME "ota_health"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -38,11 +44,13 @@ typedef struct OtaUpdateWritten {
     char partition[OTA_UPDATE_PARTITION_NAME_SIZE];
 } OtaUpdateWritten;
 
+#define OTA_UPDATE_CHUNK_SIZE 4096
+
 /**
- * @brief Write the app image in the request body to the next OTA partition and boot from it next.
- *        The caller restarts the device.
+ * @brief Write the app image in the request body to the next OTA partition and boot from it next, read through
+ *        @p chunk, OTA_UPDATE_CHUNK_SIZE bytes the caller owns. The caller restarts the device.
  */
-OtaUpdateResult ota_update_receive(httpd_req_t *req, OtaUpdateWritten *out);
+OtaUpdateResult ota_update_receive(httpd_req_t *req, uint8_t *chunk, OtaUpdateWritten *out);
 
 /** @brief A sentence describing @p result, for an error reply. */
 const char *ota_update_result_message(OtaUpdateResult result);

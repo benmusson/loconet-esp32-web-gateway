@@ -4,6 +4,9 @@
 
 #include "lights.h"
 
+#define LIGHTS_TEXT(value) #value
+#define LIGHTS_NUMBER_TEXT(value) LIGHTS_TEXT(value)
+
 static uint32_t lights_house_end(const LightsHouse *const house) {
     return (uint32_t)house->lights.first_led + house->lights.led_count;
 }
@@ -42,17 +45,12 @@ const char *lights_config_compose(
     const ApiVillageConfig *const village,
     LightsConfig *const out
 ) {
-    *out = (LightsConfig){
-        .wled = settings->wled,
-        .has_location = settings->has_location,
-        .location = settings->location,
-        .moments = settings->moments,
-        .houses_count = 0,
-    };
+    *out = (LightsConfig){.settings = *settings, .houses_count = 0};
     for (size_t i = 0; i < village->buildings_count; i++) {
         const ApiVillageBuilding *const building = &village->buildings[i];
         if (!building->has_lights) continue;
-        if (out->houses_count == LIGHTS_HOUSE_LIMIT) return "More than 32 buildings have lights";
+        if (out->houses_count == LIGHTS_HOUSE_LIMIT)
+            return "More than " LIGHTS_NUMBER_TEXT(API_LIGHTS_HOUSE_LIMIT) " buildings have lights";
         out->houses[out->houses_count++] = (LightsHouse){.building = building->id, .lights = building->lights};
     }
     qsort(out->houses, out->houses_count, sizeof(LightsHouse), lights_by_first_led);
@@ -65,7 +63,7 @@ const char *lights_wled_problem(const ApiLightsWled *const wled) {
 }
 
 const char *lights_config_problem(const LightsConfig *const config, const ApiLightsBoard *const board) {
-    const char *const wled = lights_wled_problem(&config->wled);
+    const char *const wled = lights_wled_problem(&config->settings.wled);
     if (wled) return wled;
     if (lights_any_overlap(config)) return "Two houses share LEDs";
     if (!board) return NULL;

@@ -40,14 +40,28 @@ export const Milliseconds = Type.Integer({
   description: 'Milliseconds since the gateway started.',
 })
 
-export const ErrorCode = Type.Union([
-  Type.Literal('bad_request'),
-  Type.Literal('not_found'),
-  Type.Literal('conflict'),
-  Type.Literal('queue_full'),
-  Type.Literal('throttles_full'),
-  Type.Literal('internal'),
-])
+export const ErrorCode = Type.Union(
+  [
+    Type.Literal('bad_request'),
+    Type.Literal('not_found'),
+    Type.Literal('conflict'),
+    Type.Literal('queue_full'),
+    Type.Literal('throttles_full'),
+    Type.Literal('internal'),
+  ],
+  { $id: 'ErrorCode' }
+)
+export type ErrorCode = Static<typeof ErrorCode>
+
+/** The HTTP status each error code goes out with. */
+export const errorStatuses = {
+  bad_request: 400,
+  not_found: 404,
+  conflict: 409,
+  queue_full: 503,
+  throttles_full: 503,
+  internal: 500,
+} as const satisfies Record<ErrorCode, number>
 
 export const ApiError = Type.Object(
   {

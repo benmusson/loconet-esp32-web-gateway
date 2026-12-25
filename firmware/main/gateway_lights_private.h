@@ -14,7 +14,4 @@ void gateway_lights_unlock(void);
 /** @brief Send the lights status to every client as a lights event. */
 void gateway_lights_publish(void);
 
-/** @brief Start the task that connects to the board, sends what is pending and reconnects. */
-esp_err_t gateway_lights_link_start(void);
-
 #endif

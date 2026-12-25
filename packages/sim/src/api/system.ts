@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { performance } from '../performance.ts'
 import { gatewayTime, status } from '../status.ts'
 import { wallClock } from '../wallClock.ts'
 import type { Handlers } from './handlers.ts'
@@ -34,6 +35,7 @@ export const systemHandlers = {
   },
   installFirmware: () => reply(202, FIRMWARE),
   restart: () => reply(202),
+  getPerformance: () => reply(200, performance()),
   getLog: () => ({ status: 200, text: LOG }),
   getCrashDump: () => notFound('No crash dump is stored'),
   deleteCrashDump: () => reply(204),

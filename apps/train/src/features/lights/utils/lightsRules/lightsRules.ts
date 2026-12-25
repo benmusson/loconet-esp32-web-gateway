@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { LightsBoard, LightsConfig } from '@loconet-web-gateway/api'
 
-/** What is wrong with settings, keyed by field path such as `wled.address`. */
-export type LightsErrors = Record<string, string>
+import type { FormErrors } from '../../../../utils/formErrors'
 
 /**
  * The rule the gateway also checks for the board on its own: an address while the board is in use. The houses' LEDs
@@ -13,7 +12,7 @@ export type LightsErrors = Record<string, string>
 export default function lightsRules(
   config: LightsConfig,
   _board: LightsBoard | null
-): LightsErrors {
+): FormErrors {
   return config.wled.enabled && config.wled.address.trim() === ''
     ? { 'wled.address': 'Enter the Light Controller’s name or address.' }
     : {}

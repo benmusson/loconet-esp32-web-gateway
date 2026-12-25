@@ -6,6 +6,7 @@
 #include "api_map_packet.h"
 #include "api_map_throttle.h"
 #include "messages.h"
+#include "json_codec.h"
 #include "test.h"
 
 static Layout layout;
@@ -20,7 +21,7 @@ static void f9_to_f12_are_null_until_seen(void) {
     layout_apply(&layout, &read, 30);
     ApiSlot slot;
     api_map_slot(&layout.slots[3], &slot);
-    cJSON *const json = api_slot_to_json(&slot);
+    cJSON *const json = json_of(&api_slot_codec, &slot);
     const cJSON *const functions = member(json, "functions");
     TEST_ASSERT(cJSON_GetArraySize(functions) == 13);
     TEST_ASSERT(cJSON_IsBool(cJSON_GetArrayItem(functions, 8)) && cJSON_IsNull(cJSON_GetArrayItem(functions, 9)));
@@ -36,8 +37,8 @@ static void a_slot_list_holds_only_slots_seen(void) {
         layout_apply(&layout, &read, i);
     }
     ApiMapLayoutCursor cursor;
-    const ApiSlotList list = api_map_slots(&cursor, &layout);
-    cJSON *const json = api_slot_list_to_json(&list);
+    const ApiSlotList list = api_map_slots(&cursor, &layout, NULL);
+    cJSON *const json = json_written(api_slot_list_write, &list);
     TEST_ASSERT(cJSON_GetArraySize(json) == 2);
     TEST_ASSERT(member(cJSON_GetArrayItem(json, 0), "slot")->valueint == 3);
     TEST_ASSERT(member(cJSON_GetArrayItem(json, 1), "slot")->valueint == 7);
@@ -48,7 +49,7 @@ static void a_packet_has_its_bytes_and_decoded_fields(void) {
     const LocoNetMessageRaw request = message_switch_request(12, LOCONET_SWITCH_DIRECTION_THROWN);
     ApiPacket packet;
     api_map_packet(&request, 50, &packet);
-    cJSON *const json = api_packet_to_json(&packet);
+    cJSON *const json = json_of(&api_packet_codec, &packet);
     const cJSON *const fields = member(json, "fields");
     TEST_ASSERT(strcmp(member(json, "name")->valuestring, "SW_REQ") == 0);
     TEST_ASSERT(strncmp(member(json, "bytes")->valuestring, "B0 0B", 5) == 0);

@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { train, trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { describe, expect, it } from 'vitest'
-
-import { VILLAGE_TRACK } from '../../../../../src/features/village/utils/trackPoint'
+import { DEFAULT_TRACK_GEOMETRY } from '../../../../../src/features/track/utils/trackGeometry'
 import trainFraction from '../../../../../src/features/village/utils/trainFraction'
 import { PLATFORM } from '../../../../../src/features/village/utils/zoneProgress'
 import zoneSpan from '../../../../../src/features/village/utils/zoneSpan'
 
 const config = trainConfig()
-const span = (zone: number) => zoneSpan(zone, config.zones, VILLAGE_TRACK)
+const span = (zone: number) =>
+  zoneSpan(zone, config.zones, DEFAULT_TRACK_GEOMETRY)
 const width = (zone: number) => span(zone).end - span(zone).start
 
 function at(overrides: NonNullable<Parameters<typeof train>[0]>, now = 2_000) {
@@ -20,7 +20,7 @@ function at(overrides: NonNullable<Parameters<typeof train>[0]>, now = 2_000) {
       departure: null,
     },
     config,
-    VILLAGE_TRACK,
+    DEFAULT_TRACK_GEOMETRY,
     now
   )
 }
@@ -55,7 +55,7 @@ describe('trainFraction', () => {
           departure: null,
         },
         config,
-        VILLAGE_TRACK,
+        DEFAULT_TRACK_GEOMETRY,
         0,
         true
       )

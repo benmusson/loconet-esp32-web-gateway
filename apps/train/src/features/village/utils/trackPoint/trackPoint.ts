@@ -1,12 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import smoothLoop from '../smoothLoop'
-import {
-  HORIZON,
-  PLAN_HEIGHT,
-  PLAN_WIDTH,
-  STATION_WAYPOINTS,
-  TRACK_WAYPOINTS,
-} from '../villagePlan'
+import type { TrackZone } from '@loconet-web-gateway/api'
+
+import { headingDelta, lerp } from '../../../../utils/geometry'
 
 export interface TrackPoint {
   x: number
@@ -21,34 +16,9 @@ export interface TrackGeometry {
   points: TrackPoint[]
   length: number
   stations: [number, number]
+  marks: number[]
+  zones: TrackZone[]
 }
-
-const SAMPLES = 1_200
-
-const degrees = (radians: number) => (radians * 180) / Math.PI
-
-function buildTrack(): TrackGeometry {
-  const loop = smoothLoop(TRACK_WAYPOINTS, SAMPLES)
-  const count = loop.points.length
-  const points = loop.points.map((point, index) => {
-    const before = loop.points[(index - 1 + count) % count]
-    const after = loop.points[(index + 1) % count]
-    const angle = degrees(Math.atan2(after.y - before.y, after.x - before.x))
-    return { ...point, angle }
-  })
-  const [first, second] = STATION_WAYPOINTS
-  return {
-    width: PLAN_WIDTH,
-    height: PLAN_HEIGHT,
-    horizon: HORIZON,
-    points,
-    length: loop.length,
-    stations: [loop.marks[first], loop.marks[second]],
-  }
-}
-
-/** The loop along the bay window, drawn as it is seen from the room. */
-export const VILLAGE_TRACK: TrackGeometry = buildTrack()
 
 /**
  * The length of the track all the way round, in drawing units.
@@ -57,9 +27,6 @@ export const VILLAGE_TRACK: TrackGeometry = buildTrack()
 export function trackLength(geometry: TrackGeometry): number {
   return geometry.length
 }
-
-const turnBetween = (from: number, to: number) =>
-  ((((to - from) % 360) + 540) % 360) - 180
 
 /**
  * A point on the track at a fraction of the way round, with the direction of travel in degrees.
@@ -79,8 +46,7 @@ export default function trackPoint(
   const a = points[index]
   const b = points[(index + 1) % points.length]
   return {
-    x: a.x + (b.x - a.x) * share,
-    y: a.y + (b.y - a.y) * share,
-    angle: a.angle + turnBetween(a.angle, b.angle) * share,
+    ...lerp(a, b, share),
+    angle: a.angle + headingDelta(a.angle, b.angle) * share,
   }
 }

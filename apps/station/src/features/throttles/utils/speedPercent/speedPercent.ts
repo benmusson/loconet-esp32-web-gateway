@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import clampSpeed, { SPEED_MAX } from '../../../../utils/clampSpeed'
+import { clampSpeed, SPEED_MAX } from '@loconet-web-gateway/common'
 
 /**
  * A speed as a whole percentage of full speed.

@@ -28,6 +28,14 @@ export interface ApiTag {
   description: string
 }
 
+/** The error body every failing operation sends, and the HTTP status of each of its codes. */
+export interface ApiErrors {
+  /** An object holding one string enum, the code, and one string, the message, at any depth. */
+  body: TSchema
+  /** The HTTP status of each code. */
+  statuses: Readonly<Record<string, number>>
+}
+
 export interface ApiDefinition {
   title: string
   version: string
@@ -37,4 +45,7 @@ export interface ApiDefinition {
   tags: readonly ApiTag[]
   schemas: readonly TSchema[]
   routes: readonly ApiRoute[]
+  /** Whole-number limits the firmware shares, such as LIGHTS_HOUSE_LIMIT, each a `#define API_<name>` in C. */
+  limits?: Readonly<Record<string, number>>
+  errors: ApiErrors
 }

@@ -1,16 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { ErrorText, gateway } from '@loconet-web-gateway/common'
+import { ErrorText } from '@loconet-web-gateway/common'
 import { Badge, Button, Card, Icon, Section } from '@loconet-web-gateway/ui'
-import { useMutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 
 import EmptyPanel from '../../components/EmptyPanel'
 import FunctionPills from '../../components/FunctionPills'
+import ScanSlotsButton from '../../components/ScanSlotsButton'
 import useAcquire from '../../features/throttles/hooks/useAcquire'
 import isLocoSlot from '../../features/throttles/utils/isLocoSlot'
 import slotSpeedText from '../../features/throttles/utils/slotSpeedText'
 import useGateway from '../../hooks/useGateway'
+import useScanSlots from '../../hooks/useScanSlots'
 import humanize from '../../utils/humanize'
 import sortedBy from '../../utils/sortedBy'
 
@@ -21,7 +22,7 @@ import sortedBy from '../../utils/sortedBy'
 export default function LayoutLocos() {
   const slots = useGateway((state) => state.slots)
   const throttles = useGateway((state) => state.throttles)
-  const scanSlots = useMutation({ mutationFn: () => gateway.scanSlots() })
+  const scanSlots = useScanSlots()
   const take = useAcquire()
   const busy = scanSlots.isPending || take.isPending
   const locos = useMemo(
@@ -31,16 +32,7 @@ export default function LayoutLocos() {
       ),
     [slots, throttles]
   )
-  const scan = (
-    <Button
-      size="sm"
-      icon="refresh"
-      disabled={busy}
-      onClick={() => scanSlots.mutate()}
-    >
-      Scan slots
-    </Button>
-  )
+  const scan = <ScanSlotsButton scan={scanSlots} disabled={take.isPending} />
 
   return (
     <Section

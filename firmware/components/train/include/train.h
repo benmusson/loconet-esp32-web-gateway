@@ -8,8 +8,9 @@
 
 #include "api_types.h"
 #include "loconet.h"
+#include "throttle.h"
 
-#define TRAIN_TIMETABLE_LENGTH 4
+#define TRAIN_TIMETABLE_LENGTH API_TRAIN_TIMETABLE_LENGTH
 #define TRAIN_PERCENT_MAX 100
 #define TRAIN_NO_ZONE 0
 #define TRAIN_MINUTE_UNKNOWN (-1)
@@ -36,7 +37,7 @@ typedef ApiTrainLoco TrainLoco;
 typedef ApiTrainConfig TrainConfig;
 
 /** @brief The most zones the schema allows. */
-#define TRAIN_ZONE_LIMIT ((uint8_t)(sizeof(((TrainConfig *)0)->zones) / sizeof(TrainZone)))
+#define TRAIN_ZONE_LIMIT API_TRAIN_ZONE_LIMIT
 
 typedef enum TrainState {
     TRAIN_STOPPED = 0,
@@ -93,14 +94,8 @@ typedef struct TrainLink {
     bool power_off;
 } TrainLink;
 
-typedef struct TrainDriveRequest {
-    bool set_speed;
-    uint8_t speed;
-    bool set_direction;
-    LocoNetDirection direction;
-    uint32_t function_mask;
-    uint32_t functions;
-} TrainDriveRequest;
+/** @brief A drive request for the train: a throttle drive, whose emergency stop the train doesn't take. */
+typedef ThrottleDrive TrainDriveRequest;
 
 /** @brief What the gateway should do with the throttle after a call. */
 typedef struct TrainOutput {
@@ -157,6 +152,8 @@ typedef struct Train {
     bool finish_lights_off;
     /** @brief The local minute of the week from Monday 00:00, or TRAIN_MINUTE_UNKNOWN. */
     int16_t minute;
+    /** @brief Learning the track drives the train, so its stall timers wait. */
+    bool learning;
 } Train;
 
 /** @brief The defaults the API schema gives TrainConfig. */

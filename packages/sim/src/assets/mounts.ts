@@ -42,7 +42,7 @@ export function resolve(mounts: Mount[], path: string): Resolution {
     return {
       kind: 'file',
       path: file,
-      immutable: relative.startsWith('assets/'),
+      immutable: path.startsWith('/assets/'),
     }
   }
   const index = join(mount.root, 'index.html')

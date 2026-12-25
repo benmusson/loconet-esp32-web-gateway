@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainConfig } from '@loconet-web-gateway/api'
 
-import validateConfig, {
-  type ConfigErrors,
-} from '../../../../utils/validateConfig'
+import type { TrainConfig } from '@loconet-web-gateway/api'
+import type { FormErrors } from '../../../../utils/formErrors'
+
+import validateConfig from '../../../../utils/validateConfig'
 import type { WizardStep } from '../nextStep'
 
 const checkedFields: Record<WizardStep, RegExp> = {
@@ -25,7 +25,7 @@ const checkedFields: Record<WizardStep, RegExp> = {
 export default function stepErrors(
   step: WizardStep,
   config: TrainConfig
-): ConfigErrors {
+): FormErrors {
   return Object.fromEntries(
     Object.entries(validateConfig(config)).filter(([path]) =>
       checkedFields[step].test(path)

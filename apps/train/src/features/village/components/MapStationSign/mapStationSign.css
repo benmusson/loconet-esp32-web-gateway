@@ -83,7 +83,7 @@
 .village-map[data-view="overview"]
   .map-label[data-kind="station"]
   .map-label-lift {
-  transform: scale(var(--map-sign-boost, 1));
+  transform: scale(min(var(--map-sign-boost, 1), var(--map-sign-room, 1)));
 }
 
 .village-map[data-view="overview"]

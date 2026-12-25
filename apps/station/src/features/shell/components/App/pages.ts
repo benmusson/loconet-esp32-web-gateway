@@ -8,6 +8,7 @@ export const pageLabels = {
   layout: 'Layout',
   monitor: 'Monitor',
   system: 'System',
+  performance: 'Performance',
   api: 'API',
 }
 
@@ -22,6 +23,7 @@ export const pageIcons: Record<PageId, AnyIconName> = {
   train: 'train',
   monitor: 'activity',
   system: 'cpu',
+  performance: 'chartBar',
   api: 'code',
 }
 
@@ -32,4 +34,4 @@ export const phonePageIds: PageId[] = [
   'monitor',
 ]
 
-export const morePageIds: PageId[] = ['layout', 'system', 'api']
+export const morePageIds: PageId[] = ['layout', 'system', 'performance', 'api']

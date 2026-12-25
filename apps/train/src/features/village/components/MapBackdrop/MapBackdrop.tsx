@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
+import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import MapGround from '../MapGround'
 import MapSky from '../MapSky'
 import MapTrack from '../MapTrack'
@@ -11,6 +11,7 @@ import './mapBackdrop.css'
  * settings are on their way. Decorative.
  */
 export default function MapBackdrop() {
+  const geometry = useTrackGeometry()
   return (
     <figure className="village-map map-backdrop" aria-hidden>
       <svg

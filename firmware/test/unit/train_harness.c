@@ -2,15 +2,35 @@
 
 #include "train_harness.h"
 
+#include <stdio.h>
+
 const TrainLink held = {.held = true};
 const TrainLink released = {.held = false};
 
 Train train;
 int64_t now;
 
+void loop_zones(TrainConfig *const config) {
+    const TrainZone zone = config->zones[0];
+    config->zones_count = LOOP_ZONES;
+    for (uint8_t i = 0; i < LOOP_ZONES; i++) {
+        const uint8_t number = (uint8_t)(i + 1);
+        TrainZone *const out = &config->zones[i];
+        *out = (TrainZone){
+            .sensor = number,
+            .station = number == STATION_ONE || number == STATION_TWO,
+            .approach_speed = zone.approach_speed,
+            .stop_delay_s = zone.stop_delay_s,
+            .timeout_s = zone.timeout_s,
+        };
+        snprintf(out->name, sizeof(out->name), "Zone %u", number);
+    }
+}
+
 TrainConfig calm_config(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     config.timetable.reverse_percent = 0;
     config.timetable.extra_laps_percent = 0;
     config.timetable.pace_percent = 0;

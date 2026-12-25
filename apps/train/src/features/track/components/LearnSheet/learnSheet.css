@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.learn-sheet-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--ui-space-2);
+}
+
+.learn-sheet-actions > * {
+  flex: 1;
+  max-width: 220px;
+}

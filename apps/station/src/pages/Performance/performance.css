@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.performance-subtitle {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.performance-cpu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.performance-core {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.performance-core .performance-subtitle {
+  margin: 0;
+}
+
+.load-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.load-history-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--load-slots), 1fr);
+  align-items: end;
+  height: 48px;
+  padding: 2px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-muted);
+}
+
+.load-history-columns > span {
+  min-height: 1px;
+  background: var(--station-accent);
+}

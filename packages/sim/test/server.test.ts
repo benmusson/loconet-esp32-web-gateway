@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { AddressInfo } from 'node:net'
-import { api, LightsConfig } from '@loconet-web-gateway/api'
+import { api, DEFAULT_TRACK, LightsConfig } from '@loconet-web-gateway/api'
 import type { ApiRoute } from '@loconet-web-gateway/api-tools'
 import { Value } from '@sinclair/typebox/value'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -44,6 +44,8 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   startTrain: {},
   finishTrain: {},
   stopTrain: {},
+  getTrainLearn: {},
+  learnTrain: {},
   getTrainSettings: {},
   setTrainSettings: { body: villageConfig(() => false) },
   getNetwork: {},
@@ -53,6 +55,7 @@ const EXAMPLES: Record<keyof Handlers, Example> = {
   setTimeSettings: { body: { network: true, server: 'time.example.org' } },
   installFirmware: { body: 'firmware' },
   restart: {},
+  getPerformance: {},
   getLog: {},
   getCrashDump: { status: 404 },
   deleteCrashDump: {},
@@ -120,6 +123,34 @@ describe('the simulated gateway', () => {
     }
   }, 15_000)
 
+  it('words its errors as the firmware does', async () => {
+    const texts = [
+      [
+        await call('get', '/api/slots/99'),
+        "This slot hasn't been seen on the bus",
+      ],
+      [
+        await call('get', '/api/switches/999'),
+        "This switch hasn't been seen on the bus",
+      ],
+      [
+        await call('get', '/api/throttles/1234'),
+        'The gateway holds no throttle for this loco',
+      ],
+      [
+        await call('patch', '/api/throttles/0', { functions: { 12: true } }),
+        'F9 to F28 need a DCC address; loco 0 has none',
+      ],
+      [
+        await call('put', '/api/lights/buildings/999', { on: true }),
+        'No building with lights has that id',
+      ],
+    ] as const
+    for (const [answer, message] of texts) {
+      expect(answer.body.error.message).toBe(message)
+    }
+  })
+
   it('refuses a bad drive request and bad settings', async () => {
     const drive = await call('patch', '/api/train', { speed: 300 })
     expect(
@@ -157,6 +188,9 @@ describe('the simulated gateway', () => {
     const [first, second, third] = exampleVillage().buildings
     const twice = await call('put', '/api/village', {
       buildings: [first, { ...second, id: first.id }],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     })
     expect(twice).toMatchObject({
       status: 400,
@@ -167,6 +201,9 @@ describe('the simulated gateway', () => {
         third,
         { ...second, lights: { ...third.lights, first_led: 3 } },
       ],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     })
     expect(sharing).toMatchObject({
       status: 400,
@@ -275,6 +312,9 @@ describe('the simulated gateway', () => {
         { ...example[5], lights: { ...example[5].lights, first_led: 0 } },
         example[0],
       ],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
     }
     await checked('setVillage', 'put', '/api/village', village)
     await checked('setLightsSettings', 'put', '/api/lights/settings', config)

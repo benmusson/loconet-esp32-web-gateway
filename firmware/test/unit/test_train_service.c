@@ -28,8 +28,8 @@ static TrainSchedule every_day(const int start, const int stop) {
     TrainSchedule schedule = api_train_config_default.schedule;
     schedule.enabled = true;
     for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) {
-        train_clock_text(start, schedule.days[day].start);
-        train_clock_text(stop, schedule.days[day].stop);
+        clock_text(start, schedule.days[day].start);
+        clock_text(stop, schedule.days[day].stop);
     }
     return schedule;
 }

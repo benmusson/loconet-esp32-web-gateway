@@ -3,7 +3,7 @@ import type { LightsOut } from '@loconet-web-gateway/api'
 import { FieldRow, List, SwitchRow, TimeField } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
-import momentRanges from '../../utils/momentRanges'
+import useFieldBinder from '../../../../hooks/useFieldBinder'
 
 export interface LightsOutGroupProps {
   lightsOut: LightsOut
@@ -19,6 +19,12 @@ export default function LightsOutGroup({
   errors,
   onChange,
 }: LightsOutGroupProps) {
+  const field = useFieldBinder(
+    lightsOut,
+    onChange,
+    errors,
+    'moments.lights_out'
+  )
   return (
     <List
       header="Lights out"
@@ -31,22 +37,14 @@ export default function LightsOutGroup({
       />
       {lightsOut.enabled && (
         <>
-          <FieldRow label="Time" error={errors['moments.lights_out.time']}>
+          <FieldRow label="Time" error={field.error('time')}>
             <TimeField
               label="Lights out time"
               value={lightsOut.time}
               onChange={(time) => onChange({ ...lightsOut, time })}
             />
           </FieldRow>
-          <StepperRow
-            label="Between buildings"
-            value={lightsOut.gap_s}
-            range={momentRanges.lightsOutGap}
-            step={GAP_STEP}
-            unit="s"
-            error={errors['moments.lights_out.gap_s']}
-            onValueChange={(gap_s) => onChange({ ...lightsOut, gap_s })}
-          />
+          <StepperRow {...field.number('gap_s')} step={GAP_STEP} unit="s" />
         </>
       )}
     </List>

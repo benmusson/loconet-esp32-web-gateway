@@ -59,6 +59,8 @@ export interface CStruct extends CUsage {
   defaults?: JsonObject
   /** Every required field has a default. */
   complete: boolean
+  /** The frozen order a packed saved form keeps the values in, from the schema's `packed`. */
+  packed?: string[]
 }
 
 export interface CEnum {
@@ -89,6 +91,8 @@ export type CNamed = CStruct | CEnum | CList | CUnion
 /** The C types for an API, each after the types it uses. */
 export interface CModel {
   types: CNamed[]
+  /** The API's limits, by name. */
+  limits?: Readonly<Record<string, number>>
 }
 
 /** An integer path parameter. */
@@ -125,7 +129,20 @@ export interface CRoute {
   replies: CReply[]
 }
 
+/** The C error body, `ApiErrorBody`, and where its code and message sit in it. */
+export interface CErrors {
+  body: CStruct
+  code: CEnum
+  /** The member path to the code, such as `error.code`. */
+  codeMember: string
+  /** The member path to the message. */
+  messageMember: string
+  /** The HTTP status of each code. */
+  statuses: Readonly<Record<string, number>>
+}
+
 /** The C types and routes for an API. */
 export interface CApi extends CModel {
   routes: CRoute[]
+  errors: CErrors
 }

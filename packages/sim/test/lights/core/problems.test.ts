@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { DEFAULT_TRACK } from '@loconet-web-gateway/api'
 import { describe, expect, it } from 'vitest'
 
 import {
   composeLights,
   lightsConfigProblem,
+  usableLights,
 } from '../../../src/lights/core/index.ts'
 import { BOARD, config, house, settings } from '../houses.ts'
 
@@ -60,7 +62,12 @@ describe('composeLights', () => {
   it('makes the lit buildings houses in order of their first LED', () => {
     const { setup, problem } = composeLights(
       { ...settings(), wled },
-      { buildings: [lit(4, 30), { ...lit(5, 0), lights: null }, lit(6, 2)] }
+      {
+        buildings: [lit(4, 30), { ...lit(5, 0), lights: null }, lit(6, 2)],
+        track: DEFAULT_TRACK,
+        scenery: [],
+        scenery_saved: true,
+      }
     )
     expect(problem).toBeNull()
     expect(setup.houses.map(({ building }) => building)).toEqual([6, 4])
@@ -70,8 +77,14 @@ describe('composeLights', () => {
     const buildings = Array.from({ length: 33 }, (_, index) =>
       lit(index + 1, index * 7)
     )
-    expect(composeLights({ ...settings(), wled }, { buildings }).problem).toBe(
-      'More than 32 buildings have lights'
+    const composed = composeLights(
+      { ...settings(), wled },
+      { buildings, track: DEFAULT_TRACK, scenery: [], scenery_saved: true }
     )
+    expect(composed.problem).toBe('More than 32 buildings have lights')
+    expect(composed.setup.houses.map(({ building }) => building)).toEqual(
+      Array.from({ length: 32 }, (_, index) => index + 1)
+    )
+    expect(usableLights(composed).houses).toEqual([])
   })
 })

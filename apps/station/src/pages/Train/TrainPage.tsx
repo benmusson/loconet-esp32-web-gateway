@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { TrainZone } from '@loconet-web-gateway/api'
-import { trainSettingsQuery } from '@loconet-web-gateway/common'
+import { trainSettingsQuery, useTrainZones } from '@loconet-web-gateway/common'
 import { Alert, Button } from '@loconet-web-gateway/ui'
 import { useQuery } from '@tanstack/react-query'
 
@@ -15,8 +14,6 @@ import ZoneTimeline from './ZoneTimeline'
 import ZoneTrack from './ZoneTrack'
 import './train.css'
 
-const NO_ZONES: TrainZone[] = []
-
 /**
  * The Christmas Train for power users: live state, the timetable, its zones with crossing times
  * and sensor hits, and its raw controls.
@@ -25,7 +22,7 @@ export default function TrainPage() {
   const train = useGateway((state) => state.train)
   const settings = useQuery(trainSettingsQuery)
   const config = settings.data?.config ?? null
-  const zones = config?.zones ?? NO_ZONES
+  const zones = useTrainZones()
   const visits = useZoneVisits(zones)
 
   if (!train) {

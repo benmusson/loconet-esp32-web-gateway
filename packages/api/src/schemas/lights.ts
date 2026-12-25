@@ -1,10 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { type Static, Type } from '@sinclair/typebox'
-
+import { LIGHTS_HOUSE_LIMIT } from './limits'
 import { LightsLocation, LightsMoments, LightsSky } from './moments'
-
-export const LIGHTS_HOUSE_LIMIT = 32
-export const LIGHTS_LED_LIMIT = 1500
 
 const Channel = Type.Integer({ minimum: 0, maximum: 255 })
 
@@ -44,7 +41,7 @@ export const LightsLook = Type.Object(
         'A WLED effect by name, as GET /api/lights/effects lists them. An effect the board doesn’t have shows as Solid.',
     }),
   },
-  { $id: 'LightsLook' }
+  { $id: 'LightsLook', packed: ['color', 'brightness', 'effect'] }
 )
 export type LightsLook = Static<typeof LightsLook>
 

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type VillageBuilding, VillageLights } from '@loconet-web-gateway/api'
+import type { VillageBuilding, VillageLights } from '@loconet-web-gateway/api'
 import { List, SwitchRow } from '@loconet-web-gateway/ui'
 
 import StepperRow from '../../../../components/StepperRow'
-import type { Range } from '../../../../utils/configLimits'
+import rangeAt from '../../../../utils/rangeAt'
 import BuildingScheduleField from '../../../lights/components/BuildingScheduleField'
 import FindHouseRow from '../../../lights/components/FindHouseRow'
 import PartyRow from '../../../lights/components/PartyRow'
@@ -15,13 +15,6 @@ export interface BuildingLightsFieldProps {
   onChange: (building: VillageBuilding) => void
   onEnable: (on: boolean) => void
 }
-
-const LIGHTS = VillageLights.properties
-
-const range = (schema: { minimum?: number; maximum?: number }): Range => ({
-  min: schema.minimum ?? 0,
-  max: schema.maximum ?? 0,
-})
 
 function footer(lit: boolean, findable: boolean): string {
   if (!lit) {
@@ -62,14 +55,14 @@ export default function BuildingLightsField({
             <StepperRow
               label="First LED"
               value={lights.first_led}
-              range={range(LIGHTS.first_led)}
+              range={rangeAt('buildings.*.lights.first_led')}
               error={errors.firstLed}
               onValueChange={(first_led) => change({ first_led })}
             />
             <StepperRow
               label="LED count"
               value={lights.led_count}
-              range={range(LIGHTS.led_count)}
+              range={rangeAt('buildings.*.lights.led_count')}
               error={errors.ledCount}
               onValueChange={(led_count) => change({ led_count })}
             />

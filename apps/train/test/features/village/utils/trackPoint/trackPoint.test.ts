@@ -1,19 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
-
+import { DEFAULT_TRACK_GEOMETRY } from '../../../../../src/features/track/utils/trackGeometry'
 import trackPoint, {
   trackLength,
-  VILLAGE_TRACK,
 } from '../../../../../src/features/village/utils/trackPoint'
 
 const around = (steps: number) =>
   Array.from({ length: steps }, (_, step) =>
-    trackPoint(step / steps, VILLAGE_TRACK)
+    trackPoint(step / steps, DEFAULT_TRACK_GEOMETRY)
   )
 
 describe('trackPoint', () => {
   it('starts at the first station on the front straight, heading right', () => {
-    const point = trackPoint(0, VILLAGE_TRACK)
+    const point = trackPoint(0, DEFAULT_TRACK_GEOMETRY)
     expect(point.x).toBeCloseTo(378)
     expect(point.y).toBeCloseTo(170)
     expect(point.angle).toBeCloseTo(0)
@@ -37,9 +36,9 @@ describe('trackPoint', () => {
     expect(area).toBeLessThan(0)
   })
   it('passes the second station on the slant towards the room', () => {
-    const [first, second] = VILLAGE_TRACK.stations
+    const [first, second] = DEFAULT_TRACK_GEOMETRY.stations
     expect(first).toBe(0)
-    const point = trackPoint(second, VILLAGE_TRACK)
+    const point = trackPoint(second, DEFAULT_TRACK_GEOMETRY)
     expect(point.x).toBeCloseTo(556)
     expect(point.y).toBeCloseTo(228)
     expect(point.angle).toBeGreaterThan(30)
@@ -48,9 +47,9 @@ describe('trackPoint', () => {
   it('stays inside its drawing and below the sky', () => {
     for (const point of around(100)) {
       expect(point.x).toBeGreaterThan(0)
-      expect(point.x).toBeLessThan(VILLAGE_TRACK.width)
-      expect(point.y).toBeGreaterThan(VILLAGE_TRACK.horizon)
-      expect(point.y).toBeLessThan(VILLAGE_TRACK.height)
+      expect(point.x).toBeLessThan(DEFAULT_TRACK_GEOMETRY.width)
+      expect(point.y).toBeGreaterThan(DEFAULT_TRACK_GEOMETRY.horizon)
+      expect(point.y).toBeLessThan(DEFAULT_TRACK_GEOMETRY.height)
     }
   })
   it('turns smoothly, never sharply between nearby points', () => {
@@ -62,22 +61,22 @@ describe('trackPoint', () => {
     })
   })
   it('measures its length from the evenly spaced points', () => {
-    const points = around(VILLAGE_TRACK.points.length)
+    const points = around(DEFAULT_TRACK_GEOMETRY.points.length)
     const step = Math.hypot(
       points[1].x - points[0].x,
       points[1].y - points[0].y
     )
-    expect(trackLength(VILLAGE_TRACK)).toBeCloseTo(
-      step * VILLAGE_TRACK.points.length,
+    expect(trackLength(DEFAULT_TRACK_GEOMETRY)).toBeCloseTo(
+      step * DEFAULT_TRACK_GEOMETRY.points.length,
       -1
     )
   })
   it('wraps fractions outside 0..1', () => {
-    expect(trackPoint(1.25, VILLAGE_TRACK)).toEqual(
-      trackPoint(0.25, VILLAGE_TRACK)
+    expect(trackPoint(1.25, DEFAULT_TRACK_GEOMETRY)).toEqual(
+      trackPoint(0.25, DEFAULT_TRACK_GEOMETRY)
     )
-    expect(trackPoint(-0.75, VILLAGE_TRACK).x).toBeCloseTo(
-      trackPoint(0.25, VILLAGE_TRACK).x
+    expect(trackPoint(-0.75, DEFAULT_TRACK_GEOMETRY).x).toBeCloseTo(
+      trackPoint(0.25, DEFAULT_TRACK_GEOMETRY).x
     )
   })
 })

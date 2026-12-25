@@ -23,7 +23,7 @@ const timerActions: Partial<
 
 function tickTimers(train: Train, now: number): boolean {
   const action = timerActions[train.state]
-  if (!action || now < train.deadline_ms) return false
+  if (!action || train.learning || now < train.deadline_ms) return false
   action(train, now)
   return true
 }

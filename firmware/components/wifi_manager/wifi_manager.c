@@ -80,7 +80,7 @@ static void wifi_manager_open_access_point(void) {
     esp_wifi_set_config(WIFI_IF_AP, &config);
     esp_netif_ip_info_t ip;
     esp_netif_get_ip_info(wifi_manager.access_point, &ip);
-    snprintf(status->access_point_ip, sizeof(status->access_point_ip), IPSTR, IP2STR(&ip.ip));
+    esp_ip4addr_ntoa(&ip.ip, status->access_point_ip, sizeof(status->access_point_ip));
     status->access_point_active = true;
     ESP_LOGW(TAG, "Setup access point \"%s\" open at http://%s/", status->access_point_ssid, status->access_point_ip);
 }
@@ -159,7 +159,7 @@ static void wifi_manager_on_got_ip(
     xSemaphoreTake(wifi_manager.lock, portMAX_DELAY);
     wifi_manager.failures = 0;
     status->station_connected = true;
-    snprintf(status->station_ip, sizeof(status->station_ip), IPSTR, IP2STR(&event->ip_info.ip));
+    esp_ip4addr_ntoa(&event->ip_info.ip, status->station_ip, sizeof(status->station_ip));
     wifi_manager_close_access_point();
     xSemaphoreGive(wifi_manager.lock);
     wifi_manager_confirm_trial();

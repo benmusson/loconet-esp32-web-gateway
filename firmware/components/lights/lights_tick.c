@@ -3,17 +3,17 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "array_count.h"
 #include "lights_private.h"
 
 #define LIGHTS_SEQUENCE_FADE 30
 #define LIGHTS_NIGHT_LIFE_FADE 20
 #define LIGHTS_PARTY_FALLBACK 9
-#define LIGHTS_MINUTES_PER_HOUR 60
 #define LIGHTS_PERCENT_LIMIT 100
 
 static const char *const lights_party_effects[] =
     {"Rainbow", "Colorloop", "Theater Rainbow", "Colorwaves", "Pride 2015"};
-#define LIGHTS_PARTY_EFFECT_COUNT (sizeof(lights_party_effects) / sizeof(lights_party_effects[0]))
+#define LIGHTS_PARTY_EFFECT_COUNT ARRAY_COUNT(lights_party_effects)
 
 static uint8_t lights_fade_of(const ApiLightsMoment moment) {
     switch (moment) {
@@ -31,8 +31,8 @@ static int16_t lights_party_effect(Lights *const lights) {
     int ids[LIGHTS_PARTY_EFFECT_COUNT];
     uint32_t count = 0;
     for (size_t i = 0; i < LIGHTS_PARTY_EFFECT_COUNT; i++) {
-        const int id = lights_effect_id(&lights->effects, lights_party_effects[i]);
-        if (id != LIGHTS_EFFECT_NONE) ids[count++] = id;
+        const int id = wled_effect_id(&lights->effects, lights_party_effects[i]);
+        if (id != WLED_EFFECT_NONE) ids[count++] = id;
     }
     if (count == 0) return LIGHTS_PARTY_FALLBACK;
     return (int16_t)ids[lights_moments_random(&lights->moments, count)];
@@ -77,25 +77,23 @@ static void lights_apply_all(Lights *const lights, const LightsChanges *const ch
     for (size_t i = 0; i < changes->count; i++) lights_apply(lights, &changes->items[i]);
 }
 
-static void lights_clock_text(const int16_t minute, char out[6]) {
-    const unsigned of_day = (unsigned)minute % LIGHTS_MINUTES_PER_DAY;
-    snprintf(out, 6, "%02u:%02u", of_day / LIGHTS_MINUTES_PER_HOUR, of_day % LIGHTS_MINUTES_PER_HOUR);
-}
-
 void lights_sky(const Lights *const lights, ApiLightsSky *const out) {
     const LightsMomentsClock *const clock = &lights->clock;
-    const ApiLightsMoments *const moments = &lights->config.moments;
+    const ApiLightsMoments *const moments = &lights->config.settings.moments;
     const int16_t dusk = lights_moments_dusk(&lights->config, clock);
+    ApiLightsMoment moment = API_LIGHTS_MOMENT_DUSK;
+    const bool has_moment = lights_moments_now(&lights->moments, &moment);
     *out = (ApiLightsSky){
-        .has_moment = lights_moments_now(&lights->moments, &out->moment),
+        .has_moment = has_moment,
+        .moment = moment,
         .has_sunset = clock->known && clock->sunset != LIGHTS_MOMENTS_NO_TIME,
         .has_dusk = dusk != LIGHTS_MOMENTS_NO_TIME,
         .has_cloud_cover =
             moments->dusk.weather && clock->cloud_cover >= 0 && clock->cloud_cover <= LIGHTS_PERCENT_LIMIT,
         .cloud_cover = (uint8_t)(clock->cloud_cover < 0 ? 0 : clock->cloud_cover),
     };
-    if (out->has_sunset) lights_clock_text(clock->sunset, out->sunset);
-    if (out->has_dusk) lights_clock_text(dusk, out->dusk);
+    if (out->has_sunset) clock_text(clock->sunset, out->sunset);
+    if (out->has_dusk) clock_text(dusk, out->dusk);
 }
 
 static bool lights_sky_same(const ApiLightsSky *const a, const ApiLightsSky *const b) {

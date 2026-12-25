@@ -29,10 +29,21 @@
   vector-effect: non-scaling-stroke;
 }
 
-.editor-outline[data-kind="carried"] {
-  stroke-dasharray: none;
+.editor-outline[data-kind="stranded"] {
+  stroke: var(--ui-danger);
+  stroke-dasharray: 2 2;
 }
 
-.editor-ghost {
-  opacity: 0.35;
+.editor-beyond {
+  fill: rgb(4 8 24 / 55%);
+  pointer-events: none;
+}
+
+.editor-edge {
+  fill: none;
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }

@@ -16,9 +16,19 @@ describe('zoneTravelMs', () => {
       6_000
     )
   })
-  it('falls back to the last crossing', () => {
-    expect(zoneTravelMs(train({ speed: 40, zones: timed }), 2, config)).toBe(
-      4_000
+  it('falls back to the mean of the timed zones, as the firmware does', () => {
+    const three = [
+      ...timed,
+      { entered_ms: null, last_ms: null, average_ms: 9_000 },
+    ]
+    expect(zoneTravelMs(train({ speed: 40, zones: three }), 2, config)).toBe(
+      7_500
+    )
+  })
+  it('scales from the regular speed within the speed limit', () => {
+    const slow = trainConfig({ train: { ...config.train, speed_limit: 20 } })
+    expect(zoneTravelMs(train({ speed: 20, zones: timed }), 1, slow)).toBe(
+      6_000
     )
   })
   it('scales to the speed', () => {

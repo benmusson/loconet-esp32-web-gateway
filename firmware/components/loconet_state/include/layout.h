@@ -39,11 +39,12 @@ typedef struct LayoutSwitch {
     int64_t updated_ms;
 } LayoutSwitch;
 
+/** @brief A sensor as last reported, its source a LocoNetInputSource and its state a LocoNetInputState, kept small. */
 typedef struct LayoutSensor {
-    uint16_t address;
-    LocoNetInputSource source;
-    LocoNetInputState state;
     int64_t updated_ms;
+    uint16_t address;
+    uint8_t source;
+    uint8_t state;
 } LayoutSensor;
 
 typedef struct Layout {

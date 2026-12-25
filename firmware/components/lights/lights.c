@@ -7,11 +7,7 @@
 #define LIGHTS_SETUP (LIGHTS_PENDING_BOUNDS | LIGHTS_PENDING_ON | LIGHTS_PENDING_LOOK)
 
 void lights_default_config(LightsConfig *const out) {
-    *out = (LightsConfig){
-        .wled = api_lights_config_default.wled,
-        .moments = api_lights_config_default.moments,
-        .houses_count = 0,
-    };
+    *out = (LightsConfig){.settings = api_lights_config_default, .houses_count = 0};
 }
 
 static uint8_t lights_house_count(const Lights *const lights) {
@@ -48,6 +44,7 @@ void lights_init(Lights *const lights, const LightsConfig *const config, const u
     for (uint8_t i = 0; i < LIGHTS_HOUSE_LIMIT; i++) lights->house_on[i] = true;
     lights_stop_parties(lights);
     lights_moments_init(&lights->moments, seed);
+    lights_weather_init(&lights->weather);
 }
 
 int lights_house_index(const LightsConfig *const config, const uint16_t building) {

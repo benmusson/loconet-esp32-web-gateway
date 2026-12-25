@@ -7,8 +7,8 @@ import { notFound, reply } from './reply.ts'
 
 const SLOT_COUNT = 119
 
-const notSeen = (what: string) =>
-  notFound(`${what} hasn't been seen on the bus`)
+const notSeen = (what: 'slot' | 'switch') =>
+  notFound(`This ${what} hasn't been seen on the bus`)
 
 /** Track power, slots, switches and sensors. */
 export const layoutHandlers = {
@@ -21,12 +21,12 @@ export const layoutHandlers = {
   scanSlots: () => reply(202, { slots: SLOT_COUNT }),
   getSlot: (number) => {
     const slot = trainWorld.slot()
-    return number === slot.slot ? reply(200, slot) : notSeen(`Slot ${number}`)
+    return number === slot.slot ? reply(200, slot) : notSeen('slot')
   },
   listSwitches: () => reply(200, [...switches.values()]),
   getSwitch: (address) => {
     const known = switches.get(address)
-    return known ? reply(200, known) : notSeen(`Switch ${address}`)
+    return known ? reply(200, known) : notSeen('switch')
   },
   setSwitch: (address, { direction }) => {
     throwSwitch(address, direction)

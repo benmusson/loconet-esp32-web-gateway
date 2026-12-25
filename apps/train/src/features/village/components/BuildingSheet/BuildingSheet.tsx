@@ -1,15 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { VillageBuilding } from '@loconet-web-gateway/api'
-import { Button, Tray } from '@loconet-web-gateway/ui'
-
-import Groups from '../../../../components/Groups'
 import buildingName from '../../utils/buildingName'
 import BuildingDisplayField from '../BuildingDisplayField'
 import BuildingLightsField from '../BuildingLightsField'
 import BuildingNameField from '../BuildingNameField'
 import BuildingRemoveField from '../BuildingRemoveField'
 import BuildingStyleField from '../BuildingStyleField'
-import './buildingSheet.css'
+import MapSheet from '../MapSheet'
 
 export interface BuildingSheetProps {
   building: VillageBuilding
@@ -48,41 +45,33 @@ export default function BuildingSheet({
 }: BuildingSheetProps) {
   const error = (field: string) => errors[`buildings.${index}.${field}`]
   return (
-    <Tray
-      label={buildingName(building)}
+    <MapSheet
+      title={buildingName(building)}
       detents={detents}
       detent={detent}
-      onDetentChange={onDetentChange}
       container={container}
-      className="building-sheet"
+      onDetentChange={onDetentChange}
+      onDone={onDone}
     >
-      <div className="building-sheet-head">
-        <h2 className="building-sheet-title">{buildingName(building)}</h2>
-        <Button variant="ghost" size="sm" onClick={onDone}>
-          Done
-        </Button>
-      </div>
-      <Groups className="building-sheet-groups">
-        <BuildingNameField
-          building={building}
-          error={error('name')}
-          focus={focusName}
-          onChange={(next) => onChange(next, true)}
-        />
-        <BuildingStyleField building={building} onChange={onChange} />
-        <BuildingDisplayField building={building} onChange={onChange} />
-        <BuildingLightsField
-          building={building}
-          errors={{
-            firstLed: error('lights.first_led'),
-            ledCount: error('lights.led_count'),
-          }}
-          findable={findable}
-          onChange={onChange}
-          onEnable={onEnableLights}
-        />
-        <BuildingRemoveField onRemove={onRemove} />
-      </Groups>
-    </Tray>
+      <BuildingNameField
+        building={building}
+        error={error('name')}
+        focus={focusName}
+        onChange={(next) => onChange(next, true)}
+      />
+      <BuildingStyleField building={building} onChange={onChange} />
+      <BuildingDisplayField building={building} onChange={onChange} />
+      <BuildingLightsField
+        building={building}
+        errors={{
+          firstLed: error('lights.first_led'),
+          ledCount: error('lights.led_count'),
+        }}
+        findable={findable}
+        onChange={onChange}
+        onEnable={onEnableLights}
+      />
+      <BuildingRemoveField onRemove={onRemove} />
+    </MapSheet>
   )
 }

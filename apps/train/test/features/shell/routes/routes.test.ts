@@ -27,10 +27,10 @@ describe('routes', () => {
       'settings',
       'button',
     ])
-    expect(matched('/settings/village/arrange')).toEqual([
+    expect(matched('/settings/village/layout')).toEqual([
       'app',
       'settings',
-      'arrange',
+      'layout',
     ])
     expect(matched('/settings/village')).toEqual([
       'app',

@@ -3,8 +3,7 @@ import { type Static, Type } from '@sinclair/typebox'
 
 import withDefault from '../utils/withDefault'
 import { ClockTime } from './common'
-
-export const DUSK_WEATHER_MIN = 30
+import { DUSK_WEATHER_MIN } from './limits'
 
 const minutes = (
   minimum: number,

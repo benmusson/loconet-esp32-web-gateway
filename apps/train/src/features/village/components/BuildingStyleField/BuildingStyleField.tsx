@@ -2,7 +2,9 @@
 import type { VillageBuilding } from '@loconet-web-gateway/api'
 import { List, StatusRow } from '@loconet-web-gateway/ui'
 
-import StylePicker from '../StylePicker'
+import { STYLE_ORDER, VILLAGE_STYLES } from '../../utils/villageStyles'
+import PicturePicker from '../PicturePicker'
+import StyleThumb from '../StyleThumb'
 
 export interface BuildingStyleFieldProps {
   building: VillageBuilding
@@ -16,10 +18,15 @@ export default function BuildingStyleField({
 }: BuildingStyleFieldProps) {
   return (
     <List header="Style">
-      <StatusRow className="style-row">
-        <StylePicker
-          style={building.style}
-          mirror={building.mirror}
+      <StatusRow className="picture-row">
+        <PicturePicker
+          label="Style"
+          choices={STYLE_ORDER.map((style) => ({
+            value: style,
+            label: VILLAGE_STYLES[style].label,
+            picture: <StyleThumb style={style} mirror={building.mirror} />,
+          }))}
+          value={building.style}
           onChange={(style) => onChange({ ...building, style })}
         />
       </StatusRow>

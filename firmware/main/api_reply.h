@@ -3,16 +3,8 @@
 #ifndef API_REPLY_H
 #define API_REPLY_H
 
+#include "api_routes.h"
 #include "control.h"
-#include "esp_http_server.h"
-
-esp_err_t api_reply_bad_request(httpd_req_t *req, const char *message);
-
-esp_err_t api_reply_not_found(httpd_req_t *req, const char *message);
-
-esp_err_t api_reply_conflict(httpd_req_t *req, const char *message);
-
-esp_err_t api_reply_internal(httpd_req_t *req, const char *message);
 
 esp_err_t api_reply_no_memory(httpd_req_t *req);
 

@@ -18,4 +18,7 @@ describe('newZone', () => {
   it('starts at sensor 1 for the first zone', () => {
     expect(newZone([]).sensor).toBe(1)
   })
+  it('uses a section it is given and names the zone after it', () => {
+    expect(newZone([], 12)).toMatchObject({ name: 'Section 12', sensor: 12 })
+  })
 })

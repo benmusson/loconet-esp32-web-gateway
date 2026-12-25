@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { TrainZone } from '@loconet-web-gateway/api'
 import { useBack } from '@loconet-web-gateway/ui'
-import { useRef } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate } from 'react-router'
 
 import PlaceDetail from '../../features/settings/components/PlaceDetail'
-import detailNumber from '../../features/settings/utils/detailNumber'
+import useListDetail from '../../features/settings/hooks/useListDetail'
+import placeName from '../../features/settings/utils/placeName'
 import settingsPath from '../../features/settings/utils/settingsPath'
 import replaceAt from '../../utils/replaceAt'
 import DetailScreen from './DetailScreen'
@@ -15,17 +14,14 @@ import { useSettingsContext } from './settingsContext'
 export default function PlacePage() {
   const { draft, errors, onChange } = useSettingsContext()
   const goBack = useBack()
-  const number = detailNumber(useParams().number, draft.zones.length)
-  const last = useRef<{ number: number; zone: TrainZone } | null>(null)
-  if (number !== null) last.current = { number, zone: draft.zones[number - 1] }
-  if (last.current === null) {
+  const shown = useListDetail(draft.zones)
+  if (shown === null) {
     return <Navigate to={settingsPath('places')} replace />
   }
-  const { zone } = last.current
-  const index = last.current.number - 1
+  const { index, item: zone } = shown
   return (
     <DetailScreen
-      title={zone.name.trim() || `Place ${index + 1}`}
+      title={placeName(zone, index + 1)}
       back={{ label: 'Places and stations', href: settingsPath('places') }}
     >
       <PlaceDetail

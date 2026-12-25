@@ -1,0 +1,588 @@
+{
+  "sun_day": [
+    {
+      "date": [1970, 1, 1],
+      "day": 0
+    },
+    {
+      "date": [1969, 12, 31],
+      "day": -1
+    },
+    {
+      "date": [2000, 3, 1],
+      "day": 11017
+    },
+    {
+      "date": [2026, 12, 22],
+      "day": 20809
+    }
+  ],
+  "sunset": [
+    {
+      "name": "London at midwinter",
+      "date": [2026, 12, 21],
+      "latitude": 5151,
+      "longitude": -13,
+      "minute": 953,
+      "within": 2
+    },
+    {
+      "name": "Chicago at midwinter",
+      "date": [2026, 12, 22],
+      "latitude": 4188,
+      "longitude": -8763,
+      "minute": 1343,
+      "within": 2
+    },
+    {
+      "name": "Cape Town at midsummer",
+      "date": [2026, 12, 21],
+      "latitude": -3387,
+      "longitude": 15121,
+      "minute": 545,
+      "within": 2
+    },
+    {
+      "name": "New York, after midnight UTC",
+      "date": [2026, 6, 21],
+      "latitude": 4071,
+      "longitude": -7401,
+      "minute": 1471,
+      "within": 2
+    },
+    {
+      "name": "Tromso in polar night",
+      "date": [2026, 12, 21],
+      "latitude": 6965,
+      "longitude": 1896,
+      "minute": null,
+      "within": 0
+    },
+    {
+      "name": "Svalbard under the midnight sun",
+      "date": [2026, 6, 21],
+      "latitude": 7800,
+      "longitude": 1560,
+      "minute": null,
+      "within": 0
+    }
+  ],
+  "xorshift": [
+    {
+      "seed": 1,
+      "values": [270369, 67634689, 2647435461, 307599695, 2398689233]
+    },
+    {
+      "seed": 0,
+      "values": [1359758873, 3761132862, 2075758394]
+    },
+    {
+      "seed": 123456789,
+      "values": [2714967881, 2238813396, 1250077441]
+    }
+  ],
+  "clock": [
+    {
+      "minute": 0,
+      "text": "00:00"
+    },
+    {
+      "minute": 1025,
+      "text": "17:05"
+    },
+    {
+      "minute": 1439,
+      "text": "23:59"
+    },
+    {
+      "minute": 2465,
+      "text": "17:05"
+    }
+  ],
+  "schedule": [
+    {
+      "name": "inside Monday's window",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            }
+          ]
+        }
+      },
+      "minute": 1050,
+      "expect": {
+        "active_day": 0,
+        "next_start": 2460
+      }
+    },
+    {
+      "name": "before Monday's window",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            }
+          ]
+        }
+      },
+      "minute": 960,
+      "expect": {
+        "active_day": null,
+        "next_start": 1020
+      }
+    },
+    {
+      "name": "at the stop time",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            }
+          ]
+        }
+      },
+      "minute": 1260,
+      "expect": {
+        "active_day": null,
+        "next_start": 2460
+      }
+    },
+    {
+      "name": "Sunday's window runs past midnight into Monday",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "22:00",
+              "stop": "02:00"
+            }
+          ]
+        }
+      },
+      "minute": 60,
+      "expect": {
+        "active_day": 6,
+        "next_start": 1020
+      }
+    },
+    {
+      "name": "only Wednesday, seen on Thursday",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": true,
+              "start": "08:30",
+              "stop": "09:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            }
+          ]
+        }
+      },
+      "minute": 4920,
+      "expect": {
+        "active_day": null,
+        "next_start": 3390
+      }
+    },
+    {
+      "name": "no day enabled",
+      "config": {
+        "schedule": {
+          "enabled": true,
+          "days": [
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            },
+            {
+              "enabled": false,
+              "start": "17:00",
+              "stop": "21:00"
+            }
+          ]
+        }
+      },
+      "minute": 500,
+      "expect": {
+        "active_day": null,
+        "next_start": null
+      }
+    }
+  ],
+  "zones": [
+    {
+      "name": "forward from the last zone wraps to the first",
+      "config": {
+        "zones": [
+          {
+            "name": "Station 1",
+            "sensor": 1,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Bend",
+            "sensor": 2,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Station 2",
+            "sensor": 3,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Back",
+            "sensor": 4,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          }
+        ]
+      },
+      "zone": 4,
+      "direction": "forward",
+      "to": 2,
+      "expect": {
+        "ahead": 1,
+        "distance": 2
+      }
+    },
+    {
+      "name": "reverse from the first zone wraps to the last",
+      "config": {
+        "zones": [
+          {
+            "name": "Station 1",
+            "sensor": 1,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Bend",
+            "sensor": 2,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Station 2",
+            "sensor": 3,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Back",
+            "sensor": 4,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          }
+        ]
+      },
+      "zone": 1,
+      "direction": "reverse",
+      "to": 3,
+      "expect": {
+        "ahead": 4,
+        "distance": 2
+      }
+    },
+    {
+      "name": "to the same zone is a full lap",
+      "config": {
+        "zones": [
+          {
+            "name": "Station 1",
+            "sensor": 1,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Bend",
+            "sensor": 2,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Station 2",
+            "sensor": 3,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Back",
+            "sensor": 4,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          }
+        ]
+      },
+      "zone": 2,
+      "direction": "forward",
+      "to": 2,
+      "expect": {
+        "ahead": 3,
+        "distance": 4
+      }
+    },
+    {
+      "name": "nowhere has nothing ahead",
+      "config": {
+        "zones": [
+          {
+            "name": "Station 1",
+            "sensor": 1,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Bend",
+            "sensor": 2,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Station 2",
+            "sensor": 3,
+            "station": true,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          },
+          {
+            "name": "Back",
+            "sensor": 4,
+            "station": false,
+            "approach_speed": 20,
+            "stop_delay_s": 3,
+            "timeout_s": 30
+          }
+        ]
+      },
+      "zone": null,
+      "direction": "forward",
+      "expect": {
+        "ahead": null
+      }
+    }
+  ]
+}

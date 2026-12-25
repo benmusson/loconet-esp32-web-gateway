@@ -1,27 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-#include <stdlib.h>
 #include <string.h>
+
+#include "lwip/sockets.h"
 
 #include "sdkconfig.h"
 #include "web_server.h"
 #include "web_server_sessions.h"
 
 #define WEB_SERVER_FRAME_DISCARD_SIZE 128
+#define WEB_SERVER_STREAM_SEND_TIMEOUT_MS 1000
+#define WEB_SERVER_MS_PER_S 1000
+#define WEB_SERVER_US_PER_MS 1000
 
-typedef struct WebServerBroadcast {
-    httpd_handle_t server;
-    size_t size;
-    char text[];
-} WebServerBroadcast;
-
-static size_t web_server_clients(const httpd_handle_t server, int *const fds) {
+size_t web_server_clients(const httpd_handle_t server, int *const fds) {
     size_t count = CONFIG_LWIP_MAX_SOCKETS;
     if (httpd_get_client_list(server, &count, fds) != ESP_OK) return 0;
     return count;
 }
 
-static bool web_server_is_websocket(const httpd_handle_t server, const int fd) {
+bool web_server_is_websocket(const httpd_handle_t server, const int fd) {
     return httpd_ws_get_fd_info(server, fd) == HTTPD_WS_CLIENT_WEBSOCKET;
 }
 
@@ -43,44 +41,43 @@ void web_server_websocket_outrank_requests(const httpd_handle_t server) {
     }
 }
 
-static httpd_ws_frame_t web_server_text_frame(const char *const text, const size_t size) {
-    const httpd_ws_frame_t frame = {
-        .final = true,
-        .type = HTTPD_WS_TYPE_TEXT,
-        .payload = (uint8_t *)text,
-        .len = size,
+void web_server_websocket_opened(httpd_req_t *const req) {
+    const struct timeval timeout = {
+        .tv_sec = WEB_SERVER_STREAM_SEND_TIMEOUT_MS / WEB_SERVER_MS_PER_S,
+        .tv_usec = (WEB_SERVER_STREAM_SEND_TIMEOUT_MS % WEB_SERVER_MS_PER_S) * WEB_SERVER_US_PER_MS,
     };
-    return frame;
+    setsockopt(httpd_req_to_sockfd(req), SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 }
 
-static void web_server_broadcast_work(void *const argument) {
-    WebServerBroadcast *const broadcast = argument;
-    int fds[CONFIG_LWIP_MAX_SOCKETS];
-    const size_t clients = web_server_clients(broadcast->server, fds);
-    httpd_ws_frame_t frame = web_server_text_frame(broadcast->text, broadcast->size);
-    for (size_t i = 0; i < clients; i++) {
-        if (!web_server_is_websocket(broadcast->server, fds[i])) continue;
-        if (httpd_ws_send_frame_async(broadcast->server, fds[i], &frame) == ESP_OK) {
-            httpd_sess_update_lru_counter(broadcast->server, fds[i]);
-        }
-    }
-    free(broadcast);
+typedef struct WebServerFragments {
+    httpd_req_t *req;
+    bool started;
+} WebServerFragments;
+
+static bool web_server_send_fragment(void *const context, const char *const text, const size_t length) {
+    WebServerFragments *const fragments = context;
+    httpd_ws_frame_t frame = {
+        .final = false,
+        .fragmented = true,
+        .type = fragments->started ? HTTPD_WS_TYPE_CONTINUE : HTTPD_WS_TYPE_TEXT,
+        .payload = (uint8_t *)text,
+        .len = length,
+    };
+    fragments->started = true;
+    return httpd_ws_send_frame(fragments->req, &frame) == ESP_OK;
 }
 
-void web_server_websocket_broadcast(const httpd_handle_t server, const char *const text) {
-    if (web_server_websocket_count(server) == 0) return;
-    const size_t size = strlen(text);
-    WebServerBroadcast *const broadcast = malloc(sizeof(WebServerBroadcast) + size);
-    if (!broadcast) return;
-    broadcast->server = server;
-    broadcast->size = size;
-    memcpy(broadcast->text, text, size);
-    if (httpd_queue_work(server, web_server_broadcast_work, broadcast) != ESP_OK) free(broadcast);
-}
-
-esp_err_t web_server_websocket_send(httpd_req_t *const req, const char *const text) {
-    httpd_ws_frame_t frame = web_server_text_frame(text, strlen(text));
-    return httpd_ws_send_frame(req, &frame);
+esp_err_t web_server_websocket_send(httpd_req_t *const req, const ApiCodecWrite write, const void *const value) {
+    WebServerFragments fragments = {.req = req, .started = false};
+    if (!api_codec_stream(web_server_writer(), write, value, web_server_send_fragment, &fragments)) return ESP_FAIL;
+    httpd_ws_frame_t last = {
+        .final = true,
+        .fragmented = true,
+        .type = fragments.started ? HTTPD_WS_TYPE_CONTINUE : HTTPD_WS_TYPE_TEXT,
+        .payload = NULL,
+        .len = 0,
+    };
+    return httpd_ws_send_frame(req, &last);
 }
 
 esp_err_t web_server_websocket_discard(httpd_req_t *const req) {

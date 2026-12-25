@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Power, SwitchDirection } from '@loconet-web-gateway/api'
-import type { PowerCommand } from '@loconet-web-gateway/common'
+import type {
+  TrainCommand as GatewayTrainCommand,
+  PowerCommand,
+} from '@loconet-web-gateway/common'
 
 import inAddressRange, {
   LOCO_ADDRESSES,
@@ -17,7 +20,7 @@ export type PaletteAction =
   | { kind: 'power'; command: PowerCommand }
   | { kind: 'train'; command: TrainCommand }
 
-export type TrainCommand = 'start' | 'finish' | 'stop' | 'reverse'
+export type TrainCommand = GatewayTrainCommand | 'reverse'
 
 export interface PaletteCommand {
   id: string

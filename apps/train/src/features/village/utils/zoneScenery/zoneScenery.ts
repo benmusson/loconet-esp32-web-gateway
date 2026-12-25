@@ -96,7 +96,11 @@ export default function zoneScenery(
   const sign = along(point, across, ARRIVAL_CLEAR + reach(ARRIVAL, across))
   const arrival = {
     x: clamp(sign.x, ARRIVAL.halfWidth, geometry.width - ARRIVAL.halfWidth),
-    y: clamp(sign.y, ARRIVAL.halfHeight, geometry.height - ARRIVAL.halfHeight),
+    y: clamp(
+      sign.y,
+      geometry.horizon + ARRIVAL.halfHeight,
+      geometry.height - ARRIVAL.halfHeight
+    ),
   }
   return {
     building: { x: building.x, y: building.y + rise },

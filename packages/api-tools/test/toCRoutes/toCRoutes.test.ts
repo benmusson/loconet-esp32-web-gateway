@@ -25,15 +25,15 @@ describe('toCRoutes', () => {
       'esp_err_t api_create_item_created(httpd_req_t *req, const ApiItemList *body);'
     )
     expect(source).toContain(
-      'return web_server_send_json(req, "201 Created", api_item_list_to_json(body));'
+      'return web_server_send_with(req, "201 Created", api_item_list_write, body);'
     )
   })
-  it('parses parameters and bodies before the handler runs', () => {
+  it('parses parameters and streams bodies before the handler runs', () => {
     expect(source).toContain(
-      'if (!api_codec_path_integer(req->uri, "id", 1, 1000, &id, &error)) return api_route_reject(req, &error);'
+      '    if (!api_codec_path_integer(req->uri, "id", 1, 1000, &id, &error)) {\n        return api_reply_error(req, API_ERROR_CODE_BAD_REQUEST, error.message);\n    }'
     )
     expect(source).toContain(
-      'const bool parsed = api_item_from_json(json, &body, &error);'
+      'web_server_read_codec(req, API_CREATE_ITEM_BODY_LIMIT, &api_item_codec, &body, &error)'
     )
     expect(source).toContain('return api_create_item(req, &body);')
     expect(source).toMatch(/#define API_CREATE_ITEM_BODY_LIMIT \d+/)
@@ -52,6 +52,8 @@ describe('toCRoutes', () => {
   it('includes the types and counts the route table', () => {
     expect(header).toContain('#include "api_types.h"')
     expect(header).toContain('extern const size_t api_routes_count;')
+    expect(header).toMatch(/#define API_ROUTE_COUNT \d+/)
+    expect(source).toContain('== API_ROUTE_COUNT, "API_ROUTE_COUNT is stale");')
     expect(source.startsWith(`${start[0]}\n\n#include "api_routes.h"`)).toBe(
       true
     )

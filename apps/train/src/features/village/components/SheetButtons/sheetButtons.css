@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.sheet-buttons {
+  display: flex;
+  gap: var(--ui-space-2);
+}
+
+.sheet-buttons > * {
+  flex: 1;
+  min-width: 0;
+}

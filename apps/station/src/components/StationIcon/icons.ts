@@ -2,6 +2,7 @@
 import {
   Activity,
   ArrowUpRight,
+  ChartBar,
   Clock,
   Code,
   Cpu,
@@ -23,6 +24,7 @@ import {
 export const stationIcons = {
   activity: Activity,
   arrowUpRight: ArrowUpRight,
+  chartBar: ChartBar,
   clock: Clock,
   code: Code,
   cpu: Cpu,

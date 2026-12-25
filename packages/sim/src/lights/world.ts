@@ -8,7 +8,7 @@ import type {
   VillageConfig,
 } from '@loconet-web-gateway/api'
 
-import type { Flags } from '../train/settings.ts'
+import type { Flags } from '../options.ts'
 import { readBoard } from './board.ts'
 import {
   composeLights,
@@ -29,6 +29,7 @@ import {
   switchVillage,
   tickLights,
   tickMoments,
+  usableLights,
 } from './core/index.ts'
 import { createLightsStore } from './settings.ts'
 
@@ -75,7 +76,7 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
   const { flags, now, sky, report, log = console.warn } = options
   const store = createLightsStore(flags, options.address)
   const lights = createLights(
-    composeLights(store.config, options.village).setup
+    usableLights(composeLights(store.config, options.village))
   )
   let socket: WebSocket | null = null
   let connecting = false
@@ -187,7 +188,10 @@ export function createLightsWorld(options: LightsWorldOptions): LightsWorld {
     configure,
     villageProblem,
     useVillage: (village) => {
-      configureLights(lights, composeLights(store.config, village).setup)
+      configureLights(
+        lights,
+        usableLights(composeLights(store.config, village))
+      )
       publish()
     },
     switchVillage: (on) => {

@@ -48,6 +48,14 @@ describe('trainReducer', () => {
     ])
     expect(state.trainAt).toBe(9_000)
   })
+  it('takes the train a write returned like an event', () => {
+    const state = trainReducer(
+      receive(initialTrainState, snapshot({ train: train({ zone: 1 }) }), 0),
+      { type: 'trainResponse', train: train({ zone: 2 }), receivedAt: 4_000 }
+    )
+    expect(state.trainAt).toBe(4_000)
+    expect(state.zoneEntries.at(-1)).toEqual({ zone: 2, at: 4_000 })
+  })
   it('starts the history again with a new snapshot', () => {
     let state = receive(
       initialTrainState,
@@ -90,6 +98,28 @@ describe('trainReducer', () => {
     )
     expect(state.spotsSeen).toEqual([{ address: 4, at: 7_000 }])
     expect(state.sensors[4].state).toBe('off')
+  })
+  it('remembers sections that saw the train while it ran', () => {
+    const report = (address: number) => ({
+      type: 'sensor' as const,
+      sensor: {
+        address,
+        source: 'aux' as const,
+        state: 'on' as const,
+        updated_ms: 7_000,
+      },
+    })
+    let state = receive(
+      initialTrainState,
+      snapshot({ train: train({ state: 'stopped' }) }),
+      0
+    )
+    state = receive(state, report(3), 1_000)
+    expect(state.sectionsRunning).toEqual([])
+    state = receive(state, snapshot({ train: train({ state: 'running' }) }), 0)
+    state = receive(state, report(12), 2_000)
+    state = receive(state, report(12), 3_000)
+    expect(state.sectionsRunning).toEqual([12])
   })
   it('keeps the gateway state from the common reducer', () => {
     const state = trainReducer(initialTrainState, {

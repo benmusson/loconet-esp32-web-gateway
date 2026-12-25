@@ -10,9 +10,9 @@ import { useState } from 'react'
 
 import PendingActions from '../../../../components/PendingActions'
 import usePendingChanges from '../../../../hooks/usePendingChanges'
+import rangeAt from '../../../../utils/rangeAt'
 import useTownSearch from '../../hooks/useTownSearch'
 import coordinate, { coordinateText } from '../../utils/coordinate'
-import momentRanges from '../../utils/momentRanges'
 import townLocation, { townName } from '../../utils/townLocation'
 
 export interface VillageTownGroupProps {
@@ -47,8 +47,14 @@ export default function VillageTownGroup({
   const [name, setName] = useState('')
   const towns = useTownSearch(name)
   const typed = usePendingChanges(typedOf(location), sameTyped)
-  const latitude = coordinate(typed.value.latitude, momentRanges.latitude)
-  const longitude = coordinate(typed.value.longitude, momentRanges.longitude)
+  const latitude = coordinate(
+    typed.value.latitude,
+    rangeAt('location.latitude')
+  )
+  const longitude = coordinate(
+    typed.value.longitude,
+    rangeAt('location.longitude')
+  )
   const pick = (next: LightsLocation) => {
     onChange(next)
     setName('')

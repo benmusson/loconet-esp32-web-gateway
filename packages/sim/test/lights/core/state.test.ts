@@ -7,6 +7,7 @@ import {
   connectLights,
   createLights,
   disconnectLights,
+  lightsSky,
   lightsStatus,
   nextMessage,
   switchHouse,
@@ -59,5 +60,25 @@ describe('lights state', () => {
     nextMessage(lights)
     configureLights(lights, config([house(1, 3)]))
     expect(nextMessage(lights)).toContain('{"id":0,"start":3,"stop":10,"grp":1')
+  })
+
+  it('sets up every house and clears no more than 32 segments, whatever the board says', () => {
+    const lights = createLights(
+      config([house(1, 0), house(2, 7), house(3, 14)])
+    )
+    connectLights(lights, { ...BOARD, segment_limit: 2 }, EFFECTS)
+    expect(lights.pending.slice(0, 4)).toEqual([7, 7, 7, 0])
+    connectLights(lights, { ...BOARD, segment_limit: 100 }, EFFECTS)
+    expect(lights.pending).toHaveLength(32)
+    expect(lights.pending.slice(3).every((flags) => flags === 8)).toBe(true)
+  })
+
+  it('reports cloud cover only from 0 to 100', () => {
+    const lights = createLights(config([]))
+    lights.config.moments.dusk.weather = true
+    lights.clock = { ...lights.clock, cloudCover: 150 }
+    expect(lightsSky(lights).cloud_cover).toBeNull()
+    lights.clock = { ...lights.clock, cloudCover: 40 }
+    expect(lightsSky(lights).cloud_cover).toBe(40)
   })
 })

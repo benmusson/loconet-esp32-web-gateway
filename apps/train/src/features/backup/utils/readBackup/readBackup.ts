@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { LightsConfig, VillageConfig } from '@loconet-web-gateway/api'
-import { Value } from '@sinclair/typebox/value'
+import type { LightsConfig } from '@loconet-web-gateway/api'
+import { type Rule, rules } from '@loconet-web-gateway/api/rules'
 
 import upgradeConfig from '../../../../utils/upgradeConfig'
+import upgradeVillage from '../../../../utils/upgradeVillage'
 import validateConfig from '../../../../utils/validateConfig'
 import { BACKUP_KIND, type BackupContents } from '../backupFile'
 
@@ -14,14 +15,13 @@ function failure(error: string): BackupResult {
   return { config: null, village: null, lights: null, saved: null, error }
 }
 
-const checked = <T>(
-  schema: Parameters<typeof Value.Check>[0],
-  value: unknown
-) => (Value.Check(schema, value) ? (value as T) : null)
+const checked = <T>(rule: Rule, value: unknown) =>
+  rule.check(value) ? (value as T) : null
 
 /**
  * What a backup file holds, ready to restore: its train settings brought up to date and checked, and its village and
- * lights when it has them (older backups don't), or why it can't be used.
+ * lights when it has them (older backups don't; a village from before the track gets the default loop), or why it
+ * can't be used.
  * @param text The file's text.
  */
 export default function readBackup(text: string): BackupResult {
@@ -47,8 +47,8 @@ export default function readBackup(text: string): BackupResult {
   }
   return {
     config,
-    village: checked<VillageConfig>(VillageConfig, file.village),
-    lights: checked<LightsConfig>(LightsConfig, file.lights),
+    village: upgradeVillage(file.village),
+    lights: checked<LightsConfig>(rules.LightsConfig, file.lights),
     saved: typeof file.saved === 'string' ? file.saved : null,
     error: null,
   }

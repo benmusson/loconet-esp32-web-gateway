@@ -11,6 +11,7 @@ export interface PlacedSprite {
   y: number
   scale: number
   tint: number
+  mirror: boolean
   box: MapBox
 }
 
@@ -28,7 +29,9 @@ function placeAll(geometry: TrackGeometry): PlacedSprite[] {
     if (!clearOfTrack(box, geometry, RAIL_CLEAR)) return []
     const key = `${kind}-${planX}-${planY}`
     const base = middle.y + halfHeight
-    return [{ key, kind, x: middle.x, y: base, scale, tint, box }]
+    return [
+      { key, kind, x: middle.x, y: base, scale, tint, mirror: false, box },
+    ]
   })
 }
 

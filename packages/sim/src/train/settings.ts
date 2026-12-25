@@ -2,9 +2,7 @@
 
 import { TrainConfig } from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
-
-/** Whether the simulator was started with a flag, such as `fresh` for `--fresh`. */
-export type Flags = (name: string) => boolean
+import type { Flags } from '../options.ts'
 
 /** The saved train settings, as `GET /api/train/settings` returns them. */
 export interface SettingsStore {

@@ -1,7 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { api } from '@loconet-web-gateway/api'
-import { toC, toOpenApi, toTsOperations } from '@loconet-web-gateway/api-tools'
+import {
+  checkedSchemas,
+  createdSchemas,
+} from '@loconet-web-gateway/api/ruleSchemas'
+import {
+  toC,
+  toOpenApi,
+  toTsOperations,
+  toTsRules,
+} from '@loconet-web-gateway/api-tools'
 
 import type { Files } from './syncFiles'
 
@@ -20,13 +29,23 @@ function notice(hash: string): string[] {
 }
 
 /**
- * Generate the API's C types, codecs and routes, the web apps' operations table and the OpenAPI document.
+ * Generate the API's C types, codecs and routes, the web apps' operations table and schema rules, and the OpenAPI
+ * document.
  * @param hash The hash of the API's inputs, named in each file's header.
  */
 export function apiFiles(hash: string): ApiFiles {
   return {
     c: toC(api, notice(hash)),
-    ts: { 'operations.ts': toTsOperations(api, notice(hash)) },
+    ts: {
+      'operations.ts': toTsOperations(api, notice(hash)),
+      'rules.ts': toTsRules(
+        api.license,
+        notice(hash),
+        checkedSchemas,
+        createdSchemas,
+        '../../packages/api/src/schemas'
+      ),
+    },
     openApi: `${JSON.stringify(toOpenApi(api), null, 2)}\n`,
   }
 }

@@ -9,6 +9,7 @@
 #include "packets.h"
 #include "throttle.h"
 #include "train.h"
+#include "train_learn.h"
 
 #define GATEWAY_PULSE_CAPACITY 16
 #define GATEWAY_SWITCH_PULSE_MS 200
@@ -36,16 +37,10 @@ typedef struct GatewayState {
     SlotScan scan;
     int64_t last_packet_ms;
     Train train;
-    bool train_saved;
+    TrainLearn learn;
 } GatewayState;
 
 /** @param train_seed Seeds the train's timetable choices. */
-void gateway_state_init(
-    GatewayState *state,
-    uint16_t throttle_id,
-    const TrainConfig *train,
-    bool train_saved,
-    uint32_t train_seed
-);
+void gateway_state_init(GatewayState *state, uint16_t throttle_id, const TrainConfig *train, uint32_t train_seed);
 
 #endif

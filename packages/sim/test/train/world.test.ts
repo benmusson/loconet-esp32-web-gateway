@@ -46,6 +46,39 @@ describe('createTrainWorld', () => {
     expectValid(sim)
   })
 
+  it('learns every section of the layout in two laps', () => {
+    const sim = fakeWorld(['fresh', 'fast'])
+    expect(sim.world.learn().state).toBe('warming')
+    sim.advance(30_000)
+    expect(sim.world.learning().state).toBe('measuring')
+    sim.advance(2 * MINUTE)
+    const learned = sim.world.learning()
+    expect(learned.state).toBe('done')
+    expect(learned.sections.map(({ address }) => address)).toEqual([
+      3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2,
+    ])
+    expect(
+      learned.sections
+        .slice(0, -1)
+        .every(({ cleared_ms }) => cleared_ms !== null)
+    ).toBe(true)
+    expect(sim.world.status().state).toBe('stopped')
+    expectValid(sim)
+    expect(schemaErrors('TrainLearn', learned)).toBeNull()
+  })
+
+  it('stops learning when the train is stopped', () => {
+    const sim = fakeWorld()
+    sim.world.learn()
+    sim.advance(10_000)
+    sim.world.stop()
+    sim.advance(1_000)
+    expect(sim.world.learning()).toMatchObject({
+      state: 'failed',
+      problem: 'stopped',
+    })
+  })
+
   it('runs trips between the stations and estimates them', () => {
     const sim = fakeWorld(['fast'])
     sim.world.start()

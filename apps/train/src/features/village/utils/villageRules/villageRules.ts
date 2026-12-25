@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type {
-  LightsBoard,
-  VillageBuilding,
-  VillageConfig,
-  VillageLights,
+
+import {
+  LIGHTS_HOUSE_LIMIT,
+  type LightsBoard,
+  type VillageBuilding,
+  type VillageConfig,
+  type VillageLights,
 } from '@loconet-web-gateway/api'
+import type { FormErrors } from '../../../../utils/formErrors'
 
-import type { LightsErrors } from '../../../lights/utils/lightsRules'
 import buildingName from '../buildingName'
-
-const HOUSE_LIMIT = 32
 
 interface Lit {
   building: VillageBuilding
@@ -27,8 +27,8 @@ function litBuildings(buildings: readonly VillageBuilding[]): Lit[] {
   )
 }
 
-function overlapErrors(lit: readonly Lit[]): LightsErrors {
-  const errors: LightsErrors = {}
+function overlapErrors(lit: readonly Lit[]): FormErrors {
+  const errors: FormErrors = {}
   const order = [...lit].sort((a, b) => a.lights.first_led - b.lights.first_led)
   let reach: Lit | null = null
   for (const item of order) {
@@ -41,8 +41,8 @@ function overlapErrors(lit: readonly Lit[]): LightsErrors {
   return errors
 }
 
-function boardErrors(lit: readonly Lit[], board: LightsBoard): LightsErrors {
-  const errors: LightsErrors = {}
+function boardErrors(lit: readonly Lit[], board: LightsBoard): FormErrors {
+  const errors: FormErrors = {}
   for (const item of lit) {
     if (end(item) > board.led_count) {
       errors[firstLed(item.index)] =
@@ -62,13 +62,15 @@ function boardErrors(lit: readonly Lit[], board: LightsBoard): LightsErrors {
  * @param board The board as the gateway last read it, or null.
  */
 export default function villageRules(
-  config: VillageConfig,
+  config: Pick<VillageConfig, 'buildings'>,
   board: LightsBoard | null
-): LightsErrors {
+): FormErrors {
   const lit = litBuildings(config.buildings)
   return {
-    ...(lit.length > HOUSE_LIMIT
-      ? { buildings: `Give lights to ${HOUSE_LIMIT} buildings or fewer.` }
+    ...(lit.length > LIGHTS_HOUSE_LIMIT
+      ? {
+          buildings: `Give lights to ${LIGHTS_HOUSE_LIMIT} buildings or fewer.`,
+        }
       : {}),
     ...(board ? boardErrors(lit, board) : {}),
     ...overlapErrors(lit),

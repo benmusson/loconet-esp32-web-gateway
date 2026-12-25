@@ -17,6 +17,8 @@ export function status(overrides: Partial<Status['system']> = {}): Status {
       uptime_ms: 10_000,
       free_heap: 120_000,
       min_free_heap: 100_000,
+      largest_free_block: 60_000,
+      tasks: [{ name: 'gateway', min_free_stack: 3_800 }],
       reset_reason: 'power_on',
       partition: 'ota_0',
       ota_state: 'valid',

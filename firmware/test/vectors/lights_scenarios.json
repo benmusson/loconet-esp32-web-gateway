@@ -1,0 +1,706 @@
+[
+  {
+    "name": "switching by hand",
+    "settings": {},
+    "houses": [
+      {
+        "building": 3,
+        "lights": {
+          "first_led": 0,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 5,
+        "lights": {
+          "first_led": 7,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 8,
+        "lights": {
+          "first_led": 14,
+          "led_count": 7
+        }
+      }
+    ],
+    "seed": 1,
+    "steps": [
+      {
+        "switch": false,
+        "building": 5,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "switch": false,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": false,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "switch": true,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "switch": true,
+        "building": 99,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "finding and parties need the board",
+    "settings": {},
+    "houses": [
+      {
+        "building": 3,
+        "lights": {
+          "first_led": 0,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 5,
+        "lights": {
+          "first_led": 7,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 8,
+        "lights": {
+          "first_led": 14,
+          "led_count": 7
+        }
+      }
+    ],
+    "seed": 2,
+    "steps": [
+      {
+        "at": 1000,
+        "find": 3,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          },
+          "answer": "not_connected"
+        }
+      },
+      {
+        "at": 1000,
+        "party": 3,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          },
+          "answer": "not_connected"
+        }
+      },
+      {
+        "at": 2000,
+        "connect": {
+          "version": "0.14.0",
+          "led_count": 224,
+          "segment_limit": 32
+        },
+        "effects": [
+          "Solid",
+          "Blink",
+          "Breathe",
+          "Candle",
+          "Fire Flicker",
+          "Twinkle"
+        ],
+        "expect": {
+          "lights": {
+            "connected": true,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": {
+              "version": "0.14.0",
+              "led_count": 224,
+              "segment_limit": 32
+            },
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "at": 2100,
+        "find": 3,
+        "expect": {
+          "lights": {
+            "connected": true,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": {
+              "version": "0.14.0",
+              "led_count": 224,
+              "segment_limit": 32
+            },
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          },
+          "answer": "started"
+        }
+      },
+      {
+        "at": 2200,
+        "find": 42,
+        "expect": {
+          "lights": {
+            "connected": true,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": {
+              "version": "0.14.0",
+              "led_count": 224,
+              "segment_limit": 32
+            },
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          },
+          "answer": "missing"
+        }
+      },
+      {
+        "at": 2300,
+        "party": 8,
+        "expect": {
+          "lights": {
+            "connected": true,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": {
+              "version": "0.14.0",
+              "led_count": 224,
+              "segment_limit": 32
+            },
+            "sky": {
+              "moment": "house_party",
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          },
+          "answer": "started"
+        }
+      },
+      {
+        "disconnect": true,
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": "house_party",
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "dusk lights the village at sunset",
+    "settings": {
+      "moments": {
+        "dusk": {
+          "enabled": true
+        },
+        "lights_out": {
+          "enabled": true
+        },
+        "night_life": {
+          "enabled": true
+        },
+        "house_party": {
+          "enabled": true
+        }
+      }
+    },
+    "houses": [
+      {
+        "building": 3,
+        "lights": {
+          "first_led": 0,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 5,
+        "lights": {
+          "first_led": 7,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 8,
+        "lights": {
+          "first_led": 14,
+          "led_count": 7
+        }
+      }
+    ],
+    "seed": 4,
+    "steps": [
+      {
+        "clock": {
+          "now_ms": 0,
+          "known": true,
+          "day": 20809,
+          "minute": 900,
+          "sunset": 990,
+          "cloud_cover": 50
+        },
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": false
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": false
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": "16:30",
+              "dusk": "16:10",
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "clock": {
+          "now_ms": 60000,
+          "known": true,
+          "day": 20809,
+          "minute": 1000,
+          "sunset": 990,
+          "cloud_cover": 50
+        },
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": "16:30",
+              "dusk": "16:10",
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "clock": {
+          "now_ms": 4000000,
+          "known": true,
+          "day": 20809,
+          "minute": 1060,
+          "sunset": 990,
+          "cloud_cover": 150
+        },
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": "house_party",
+              "sunset": "16:30",
+              "dusk": "16:10",
+              "cloud_cover": null
+            }
+          }
+        }
+      },
+      {
+        "clock": {
+          "now_ms": 9000000,
+          "known": true,
+          "day": 20809,
+          "minute": 1430,
+          "sunset": 990,
+          "cloud_cover": 50
+        },
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": false
+              },
+              {
+                "building": 5,
+                "on": false
+              },
+              {
+                "building": 8,
+                "on": false
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": "16:30",
+              "dusk": "16:10",
+              "cloud_cover": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "a clock that isn't set",
+    "settings": {
+      "moments": {
+        "dusk": {
+          "enabled": true
+        },
+        "lights_out": {
+          "enabled": true
+        },
+        "night_life": {
+          "enabled": true
+        },
+        "house_party": {
+          "enabled": true
+        }
+      }
+    },
+    "houses": [
+      {
+        "building": 3,
+        "lights": {
+          "first_led": 0,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 5,
+        "lights": {
+          "first_led": 7,
+          "led_count": 7
+        }
+      },
+      {
+        "building": 8,
+        "lights": {
+          "first_led": 14,
+          "led_count": 7
+        }
+      }
+    ],
+    "seed": 6,
+    "steps": [
+      {
+        "clock": {
+          "now_ms": 0,
+          "known": false,
+          "day": 0,
+          "minute": 0
+        },
+        "expect": {
+          "lights": {
+            "connected": false,
+            "on": true,
+            "houses": [
+              {
+                "building": 3,
+                "on": true
+              },
+              {
+                "building": 5,
+                "on": true
+              },
+              {
+                "building": 8,
+                "on": true
+              }
+            ],
+            "board": null,
+            "sky": {
+              "moment": null,
+              "sunset": null,
+              "dusk": null,
+              "cloud_cover": null
+            }
+          }
+        }
+      }
+    ]
+  }
+]

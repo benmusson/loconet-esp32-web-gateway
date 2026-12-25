@@ -1,5 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { type ValueError, ValueErrorType } from '@sinclair/typebox/errors'
+import {
+  type SchemaError,
+  SchemaErrorType,
+} from '@loconet-web-gateway/api/rules'
+
+/** The words a field uses in place of the usual ones, such as what its list holds. */
+export interface SchemaWords {
+  items?: string
+  fewest?: string
+  empty?: string
+  pattern?: string
+}
 
 interface Limits {
   minimum?: number
@@ -8,32 +19,36 @@ interface Limits {
   maxItems?: number
 }
 
+const CHECK = 'Check this setting.'
+
 /**
  * What a value that breaks the API schema needs, in words to show beside its field.
  * @param error The schema's complaint.
- * @param items What a list holds, such as `buildings`, for a list that is too long.
+ * @param words The field's own words: what its list holds, what an empty text or list or one in the wrong form needs.
  */
 export default function schemaMessage(
-  error: ValueError,
-  items: string
+  error: SchemaError,
+  words: SchemaWords = {}
 ): string {
-  const limits = error.schema as Limits
+  const limits: Limits = error.schema
   switch (error.type) {
-    case ValueErrorType.Integer:
-    case ValueErrorType.IntegerMinimum:
-    case ValueErrorType.IntegerMaximum:
-    case ValueErrorType.Number:
+    case SchemaErrorType.Integer:
+    case SchemaErrorType.IntegerMinimum:
+    case SchemaErrorType.IntegerMaximum:
+    case SchemaErrorType.Number:
       return `Enter a whole number from ${limits.minimum} to ${limits.maximum}.`
-    case ValueErrorType.StringMinLength:
-      return 'Enter a name.'
-    case ValueErrorType.StringMaxLength:
+    case SchemaErrorType.StringMinLength:
+      return words.empty ?? 'Enter a name.'
+    case SchemaErrorType.StringPattern:
+      return words.pattern ?? CHECK
+    case SchemaErrorType.StringMaxLength:
       return `Use ${limits.maxLength} characters or fewer.`
-    case ValueErrorType.StringPattern:
-      return 'Use letters, digits, dots and dashes, and a colon before a port.'
-    case ValueErrorType.ArrayMaxItems:
-      return `Use ${limits.maxItems} ${items} or fewer.`
+    case SchemaErrorType.ArrayMinItems:
+      return words.fewest ?? CHECK
+    case SchemaErrorType.ArrayMaxItems:
+      return `Use ${limits.maxItems} ${words.items ?? 'items'} or fewer.`
     default:
-      return 'Check this setting.'
+      return CHECK
   }
 }
 
@@ -41,5 +56,5 @@ export default function schemaMessage(
  * A schema complaint's field path in the app's form, such as `buildings.2.lights.first_led`.
  * @param error The schema's complaint.
  */
-export const schemaPath = (error: ValueError) =>
+export const schemaPath = (error: SchemaError) =>
   error.path.split('/').filter(Boolean).join('.')

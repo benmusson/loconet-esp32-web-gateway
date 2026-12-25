@@ -1,16 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  LightsConfig,
-  type LightsStatus,
-  type LightsWled,
-} from '@loconet-web-gateway/api'
+import type { LightsStatus, LightsWled } from '@loconet-web-gateway/api'
+import { defaults, rules } from '@loconet-web-gateway/api/rules'
 import {
   List,
   StatusRow,
   SwitchRow,
+  schemaInputProps,
   TextFieldRow,
 } from '@loconet-web-gateway/ui'
-import { Value } from '@sinclair/typebox/value'
 
 import PendingActions from '../../../../components/PendingActions'
 import usePendingChanges from '../../../../hooks/usePendingChanges'
@@ -27,8 +24,10 @@ export interface LightsBoardGroupProps {
   onSaveAddress: (address: string) => void
 }
 
-const ADDRESS_LENGTH = 63
-const DEFAULTS = Value.Create(LightsConfig)
+const ADDRESS = schemaInputProps(
+  rules.LightsConfig.properties.wled.properties.address
+)
+const DEFAULTS = defaults.LightsConfig
 
 /**
  * The WLED Light Controller that drives the buildings' LEDs: whether the gateway uses it, its address on the network
@@ -72,7 +71,7 @@ export default function LightsBoardGroup({
         kind="address"
         error={error}
         value={address}
-        maxLength={ADDRESS_LENGTH}
+        maxLength={ADDRESS.maxLength}
         placeholder={
           chosen || typed.pending
             ? 'wled-village.local or 192.168.1.50'

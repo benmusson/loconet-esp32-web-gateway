@@ -35,7 +35,7 @@ async function settingsLoaded() {
 
 /**
  * The app's routes: home at the root, the settings with a page for the speeds and chances, the clock, the test lap,
- * each place and each button, the village lights and their moments, the village, arranging it and each building, the first-time setup,
+ * each place and each button, the village lights and their moments, the village, its layout of track and buildings, the first-time setup,
  * and driving the train by hand. Each top-level page declares how it enters (the settings and the setup rise as
  * sheets, driving pushes in); every page inside the settings pushes. The settings, the setup and driving load on
  * first use, and wait for the train settings, the village and the lights before they open, so no page changes size
@@ -112,9 +112,9 @@ export const routes: RouteObject[] = [
             lazy: settingsPage('BuildingsPage'),
           },
           {
-            id: 'arrange',
-            path: 'village/arrange',
-            lazy: settingsPage('ArrangePage'),
+            id: 'layout',
+            path: 'village/layout',
+            lazy: settingsPage('LayoutPage'),
           },
           { path: '*', element: <Navigate to="/settings" replace /> },
         ],

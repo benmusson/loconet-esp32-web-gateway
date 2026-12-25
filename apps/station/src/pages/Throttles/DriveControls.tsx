@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Throttle } from '@loconet-web-gateway/api'
-import { ErrorText } from '@loconet-web-gateway/common'
-import { Button, Slider } from '@loconet-web-gateway/ui'
-
+import { ErrorText, SPEED_MAX } from '@loconet-web-gateway/common'
+import { Button } from '@loconet-web-gateway/ui'
 import DirectionToggle from '../../components/DirectionToggle'
 import FunctionGrid from '../../components/FunctionGrid'
+import SpeedSlider from '../../components/SpeedSlider'
 import useLiveThrottle from '../../features/throttles/hooks/useLiveThrottle'
 import useThrottleDriver from '../../features/throttles/hooks/useThrottleDriver'
 import useTrainFunctionNames from '../../features/throttles/hooks/useTrainFunctionNames'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import functionChange from '../../utils/functionChange'
 import SpeedGauge from './SpeedGauge'
 
@@ -43,16 +42,10 @@ export default function DriveControls({
             aria-label="Slower"
             onClick={() => driver.setSpeed(driver.speed - 1)}
           />
-          <Slider
-            size="lg"
-            min={0}
-            max={SPEED_MAX}
-            value={driver.speed}
+          <SpeedSlider
+            driver={driver}
+            limit={SPEED_MAX}
             aria-label={`Speed of loco ${throttle.address}`}
-            aria-valuetext={`${driver.speed} of ${SPEED_MAX}`}
-            onValueChange={driver.setSpeed}
-            onDragStart={driver.startDrag}
-            onDragEnd={driver.endDrag}
           />
           <Button
             size="lg"

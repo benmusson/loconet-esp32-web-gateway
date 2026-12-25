@@ -1,11 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import { describe, expect, it } from 'vitest'
-
+import { DEFAULT_TRACK_GEOMETRY } from '../../../../../src/features/track/utils/trackGeometry'
 import carKeyframes from '../../../../../src/features/village/utils/carKeyframes'
-import {
-  trackLength,
-  VILLAGE_TRACK,
-} from '../../../../../src/features/village/utils/trackPoint'
+import { trackLength } from '../../../../../src/features/village/utils/trackPoint'
 
 const corner = 0.3
 
@@ -18,7 +15,7 @@ describe('carKeyframes', () => {
         { ms: 1_000, fraction: 0.2 },
       ],
       { behind: 0, turns: true },
-      VILLAGE_TRACK
+      DEFAULT_TRACK_GEOMETRY
     )
     expect(frames.map((frame) => frame.offset)).toEqual([0, 0.5, 1])
     expect(frames[0].transform).toMatch(
@@ -27,9 +24,9 @@ describe('carKeyframes', () => {
   })
   it('puts a car further back along the track', () => {
     const [frame] = carKeyframes(
-      [{ ms: 0, fraction: 50 / trackLength(VILLAGE_TRACK) }],
+      [{ ms: 0, fraction: 50 / trackLength(DEFAULT_TRACK_GEOMETRY) }],
       { behind: 29, turns: true },
-      VILLAGE_TRACK
+      DEFAULT_TRACK_GEOMETRY
     )
     const x = Number(/translate\(([\d.]+)px/.exec(String(frame.transform))?.[1])
     expect(x).toBeCloseTo(378 + 50 - 29, 0)
@@ -38,7 +35,7 @@ describe('carKeyframes', () => {
     const [frame] = carKeyframes(
       [{ ms: 0, fraction: corner }],
       { behind: -13, turns: false },
-      VILLAGE_TRACK
+      DEFAULT_TRACK_GEOMETRY
     )
     expect(String(frame.transform)).not.toContain('rotate')
   })
@@ -50,7 +47,7 @@ describe('carKeyframes', () => {
         { ms: 200, fraction: 0.01 },
       ],
       { behind: 0, turns: true },
-      VILLAGE_TRACK
+      DEFAULT_TRACK_GEOMETRY
     )
     const angles = frames.map((frame) =>
       Number(/rotate\((-?[\d.]+)deg/.exec(String(frame.transform))?.[1])

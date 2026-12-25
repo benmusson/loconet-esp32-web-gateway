@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { LightsLocation } from '@loconet-web-gateway/api'
+import type { LightsLocation } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 
 /** A town as Open-Meteo's geocoding search returns it. */
 export interface Town {
@@ -11,7 +12,7 @@ export interface Town {
   country?: string
 }
 
-const NAME_LENGTH = LightsLocation.properties.name.maxLength ?? 0
+const NAME_LENGTH = rules.LightsLocation.properties.name.maxLength ?? 0
 const HUNDREDTHS = 100
 
 /**

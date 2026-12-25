@@ -21,9 +21,14 @@ apps/train/index.html
 apps/train/package.json
 apps/train/tsconfig.json
 apps/train/vite.config.ts
+apps/bundle/vite.config.ts
+apps/bundle/englishOnly.ts
+apps/bundle/paintBeforeStyles.ts
+apps/bundle/sharedChunks.ts
 apps/station/src
 apps/station/public
 apps/station/index.html
 apps/station/package.json
 apps/station/tsconfig.json
 apps/station/vite.config.ts
+generated/memory.json

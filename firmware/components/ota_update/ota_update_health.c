@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+#include "array_count.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
@@ -8,7 +9,6 @@
 #include "ota_update.h"
 
 #define OTA_UPDATE_CHECK_INTERVAL_MS 1000
-#define OTA_UPDATE_HEALTH_STACK_SIZE 3072
 #define OTA_UPDATE_HEALTH_PRIORITY 3
 #define OTA_UPDATE_ROLLBACK_LOG_DELAY_MS 200
 #define OTA_UPDATE_NEVER (-1)
@@ -44,7 +44,7 @@ static esp_ota_img_states_t ota_update_running_state(void) {
 
 const char *ota_update_state(void) {
     const esp_ota_img_states_t state = ota_update_running_state();
-    for (size_t i = 0; i < sizeof(ota_update_state_names) / sizeof(ota_update_state_names[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(ota_update_state_names); i++) {
         if (ota_update_state_names[i].state == state) return ota_update_state_names[i].name;
     }
     return "undefined";
@@ -93,7 +93,7 @@ void ota_update_confirm_when_healthy(
     ESP_LOGW(TAG, "Running new firmware from %s; it rolls back unless healthy", ota_update_partition());
     xTaskCreate(
         ota_update_health_task,
-        "ota_health",
+        OTA_UPDATE_HEALTH_TASK_NAME,
         OTA_UPDATE_HEALTH_STACK_SIZE,
         NULL,
         OTA_UPDATE_HEALTH_PRIORITY,

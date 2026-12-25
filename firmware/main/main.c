@@ -6,12 +6,14 @@
 #include "esp_netif.h"
 #include "events.h"
 #include "gateway.h"
-#include "gateway_village.h"
+#include "gateway_lights.h"
+#include "village_settings.h"
 #include "leds.h"
 #include "log_ring.h"
 #include "network_time.h"
 #include "nvs_flash.h"
 #include "ota_update.h"
+#include "perf_counters.h"
 #include "web_server.h"
 #include "wifi_manager.h"
 
@@ -19,6 +21,8 @@
 #define MAIN_ROLLBACK_DEADLINE_MS 120000
 
 static const char *TAG = "main";
+
+static bool main_web_started;
 
 static const WifiManagerConfig main_wifi_config = {
     .access_point_prefix = "LocoNet-GW-",
@@ -36,17 +40,22 @@ static esp_err_t main_init_nvs(void) {
 
 static esp_err_t main_start_web(void) {
     httpd_handle_t server;
-    esp_err_t result = web_server_start(&server);
+    esp_err_t result = web_server_start(&server, API_ROUTE_COUNT);
     if (result == ESP_OK) result = web_server_register(server, api_routes, api_routes_count);
     if (result == ESP_OK) result = web_server_register_assets(server, web_server_assets, web_server_asset_count);
     if (result == ESP_OK) result = events_start(server);
     return result;
 }
 
-static bool main_network_healthy(void) {
+static void main_report_allocation(const PerfTag tag, const size_t size) {
+    ESP_LOGW(TAG, "The %s code took %u bytes from the heap after boot", perf_tag_names[tag], (unsigned)size);
+}
+
+static bool main_healthy(void) {
     WifiManagerStatus status;
     wifi_manager_status(&status);
-    return status.station_connected || (!status.station_configured && status.access_point_active);
+    const bool reachable = status.station_connected || (!status.station_configured && status.access_point_active);
+    return main_web_started && reachable;
 }
 
 void app_main(void) {
@@ -57,12 +66,15 @@ void app_main(void) {
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     ESP_ERROR_CHECK(wifi_manager_start(&main_wifi_config));
     ESP_ERROR_CHECK(network_time_start());
+    gateway_lights_init();
     const esp_err_t gateway = gateway_start(events_publish);
-    const esp_err_t village = gateway_village_start();
+    const esp_err_t village = village_settings_start();
     const esp_err_t web = main_start_web();
     if (gateway != ESP_OK) ESP_LOGE(TAG, "LocoNet failed to start: %s", esp_err_to_name(gateway));
     if (village != ESP_OK) ESP_LOGE(TAG, "The village and its lights failed to start: %s", esp_err_to_name(village));
-    if (web != ESP_OK) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
+    main_web_started = web == ESP_OK;
+    if (!main_web_started) ESP_LOGE(TAG, "Web server failed to start: %s", esp_err_to_name(web));
     ESP_ERROR_CHECK(leds_start(gateway != ESP_OK || web != ESP_OK));
-    ota_update_confirm_when_healthy(main_network_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
+    ota_update_confirm_when_healthy(main_healthy, MAIN_HEALTHY_FOR_MS, MAIN_ROLLBACK_DEADLINE_MS);
+    perf_boot_finished(main_report_allocation);
 }

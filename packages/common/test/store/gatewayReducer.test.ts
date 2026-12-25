@@ -120,7 +120,11 @@ describe('gatewayReducer: responses', () => {
   it('takes the train a write returned', () => {
     const stopped = train({ state: 'stopped', mode: 'manual' })
     expect(
-      gatewayReducer(synced(), { type: 'trainResponse', train: stopped }).train
+      gatewayReducer(synced(), {
+        type: 'trainResponse',
+        train: stopped,
+        receivedAt: 0,
+      }).train
     ).toBe(stopped)
   })
   it('takes the lights from a lights event and a response', () => {

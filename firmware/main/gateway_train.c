@@ -27,7 +27,7 @@ static int gateway_train_minute(void) {
     struct tm local;
     if (!network_time_local(&local)) return TRAIN_MINUTE_UNKNOWN;
     const int day = (local.tm_wday + GATEWAY_TRAIN_SUNDAY_FROM_MONDAY) % TRAIN_DAYS_PER_WEEK;
-    return train_clock_week_minute(day, local.tm_hour * TRAIN_MINUTES_PER_HOUR + local.tm_min);
+    return train_clock_week_minute(day, local.tm_hour * CLOCK_MINUTES_PER_HOUR + local.tm_min);
 }
 
 static void gateway_train_acquire(GatewayState *const state, const int64_t now_ms) {
@@ -62,21 +62,24 @@ void gateway_train_apply(GatewayState *const state, const TrainOutput output) {
     if (output.acquire) gateway_train_acquire(state, now_ms);
     if (output.drive) gateway_train_drive(state, &output);
     if (!output.changed) return;
-    ApiEvent event = {.type = API_EVENT_TRAIN};
-    api_map_train_status(&state->train, now_ms, &event.as.train.train);
-    gateway_emit(&event);
+    ApiEvent *const event = gateway_event(API_EVENT_TRAIN);
+    api_map_train_status(&state->train, now_ms, &event->as.train.train);
+    gateway_emit(event);
 }
 
 void gateway_train_sensors(GatewayState *const state, const LayoutChanges *const changes, const int64_t now_ms) {
     for (uint8_t i = 0; i < changes->count; i++) {
         const LayoutChange *const change = &changes->items[i];
         if (change->kind != LAYOUT_CHANGE_SENSOR) continue;
+        const uint16_t address = change->sensor->address;
         const bool on = change->sensor->state == LOCONET_INPUT_STATE_ON;
-        gateway_train_apply(state, train_sensor(&state->train, change->sensor->address, on, now_ms));
+        gateway_train_apply(state, train_learn_report(&state->train, &state->learn, address, on, now_ms));
+        gateway_train_apply(state, train_sensor(&state->train, address, on, now_ms));
     }
 }
 
 void gateway_train_tick(GatewayState *const state, const int64_t now_ms) {
     const TrainLink link = gateway_train_link(state);
+    gateway_train_apply(state, train_learn_tick(&state->train, &state->learn, now_ms));
     gateway_train_apply(state, train_tick(&state->train, now_ms, gateway_train_minute(), link));
 }

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import { LightsConfig } from '@loconet-web-gateway/api'
+import { DEFAULT_TRACK, LightsConfig } from '@loconet-web-gateway/api'
 import { trainConfig } from '@loconet-web-gateway/common/fixtures'
 import { Value } from '@sinclair/typebox/value'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +13,12 @@ describe('readBackup', () => {
   it('reads back a backup', () => {
     const config = trainConfig()
     const lights = Value.Create(LightsConfig)
-    const village = { buildings: [] }
+    const village = {
+      buildings: [],
+      track: DEFAULT_TRACK,
+      scenery: [],
+      scenery_saved: true,
+    }
     const { text } = backupFile(
       { config, village, lights },
       new Date('2026-01-05T12:00:00Z')
@@ -23,6 +28,30 @@ describe('readBackup', () => {
       village,
       lights,
       saved: '2026-01-05',
+      error: null,
+    })
+  })
+  it('reads a version 5 backup whose village has no track', () => {
+    const config = trainConfig()
+    const lights = Value.Create(LightsConfig)
+    const text = JSON.stringify({
+      kind: BACKUP_KIND,
+      version: 5,
+      saved: '2026-12-21',
+      config,
+      village: { buildings: [] },
+      lights,
+    })
+    expect(readBackup(text)).toEqual({
+      config,
+      village: {
+        buildings: [],
+        track: DEFAULT_TRACK,
+        scenery: [],
+        scenery_saved: false,
+      },
+      lights,
+      saved: '2026-12-21',
       error: null,
     })
   })

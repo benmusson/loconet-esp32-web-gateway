@@ -1,30 +1,28 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import type { LightsMoment } from '@loconet-web-gateway/api'
+import { DUSK_WEATHER_MIN, type LightsMoment } from '@loconet-web-gateway/api'
+import { clockMinute, MINUTES_PER_DAY } from '../../core/clock.ts'
+import { randomBelow, randomSeed } from '../../core/random.ts'
 import {
   type Change,
   emit,
   inWindow,
-  MINUTES_PER_DAY,
   type MomentsClock,
   type MomentsState,
   type MomentsStep,
-  minuteOf,
-  randomBelow,
 } from './momentsStep.ts'
 import type { LightsSetup } from './types.ts'
 import { chances, endParties, endVisit, endVisits } from './visits.ts'
 
 const CATCH_UP_MIN = 5
 const DUSK_LATE_MIN = 60
-const DUSK_WEATHER_MIN = 30
 
 /**
  * Nothing running; the first step with a known clock settles every house to its times.
  * @param seed The random choices' seed.
  */
 export const createMoments = (seed: number): MomentsState => ({
-  random: seed >>> 0 || 0x9e3779b9,
+  random: randomSeed(seed),
   settled: false,
   lastMinute: 0,
   duskDay: null,
@@ -45,7 +43,10 @@ export function duskMinute(
 ): number | null {
   const { dusk } = setup.moments
   if (!dusk.enabled || !clock.known || clock.sunset === null) return null
-  const cloud = dusk.weather && clock.cloudCover !== null ? clock.cloudCover : 0
+  const cloud =
+    dusk.weather && clock.cloudCover !== null && clock.cloudCover >= 0
+      ? clock.cloudCover
+      : 0
   const start =
     clock.sunset -
     dusk.before_sunset_min -
@@ -75,14 +76,14 @@ function crossed(step: MomentsStep, target: number): boolean {
 
 function onAt(step: MomentsStep, house: number): number | null {
   const { on } = step.setup.houses[house].lights.schedule
-  return on === null ? step.dusk : minuteOf(on)
+  return on === null ? step.dusk : clockMinute(on)
 }
 
 function offAt(step: MomentsStep, house: number): number | null {
   const { off } = step.setup.houses[house].lights.schedule
-  if (off !== null) return minuteOf(off)
+  if (off !== null) return clockMinute(off)
   const lightsOut = step.setup.moments.lights_out
-  return lightsOut.enabled ? minuteOf(lightsOut.time) : null
+  return lightsOut.enabled ? clockMinute(lightsOut.time) : null
 }
 
 function settle(step: MomentsStep): void {
@@ -136,17 +137,17 @@ function sequenceStep(step: MomentsStep): void {
 function cross(step: MomentsStep): void {
   step.setup.houses.forEach(({ lights }, house) => {
     const { on, off } = lights.schedule
-    if (on !== null && crossed(step, minuteOf(on))) {
+    if (on !== null && crossed(step, clockMinute(on))) {
       endVisit(step, house)
       emit(step, house, 'on', 'dusk')
     }
-    if (off !== null && crossed(step, minuteOf(off))) {
+    if (off !== null && crossed(step, clockMinute(off))) {
       endVisit(step, house)
       emit(step, house, 'off', 'lights_out')
     }
   })
   const lightsOut = step.setup.moments.lights_out
-  if (lightsOut.enabled && crossed(step, minuteOf(lightsOut.time))) {
+  if (lightsOut.enabled && crossed(step, clockMinute(lightsOut.time))) {
     start(step, 'lights_out')
   }
 }

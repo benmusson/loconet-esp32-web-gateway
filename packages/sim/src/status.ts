@@ -3,8 +3,8 @@
 import { counters, packets } from './bus.ts'
 import { now } from './clock.ts'
 import { THROTTLE_ID } from './throttleId.ts'
+import { localIsoTime } from './time/timeZone.ts'
 import { trainWorld } from './train/index.ts'
-import { localIsoTime } from './train/timeZone.ts'
 import { wallClock } from './wallClock.ts'
 import { clientCount } from './webSocket.ts'
 
@@ -27,6 +27,12 @@ export function status() {
       uptime_ms: now(),
       free_heap: 128000,
       min_free_heap: 118000,
+      largest_free_block: 65536,
+      tasks: [
+        { name: 'gateway', min_free_stack: 3800 },
+        { name: 'httpd', min_free_stack: 6100 },
+        { name: 'outbound_http', min_free_stack: 3300 },
+      ],
       reset_reason: 'software',
       partition: 'ota_0',
       ota_state: 'valid',

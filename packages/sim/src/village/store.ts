@@ -3,7 +3,7 @@
 import { VillageConfig, type VillageSettings } from '@loconet-web-gateway/api'
 import { Value } from '@sinclair/typebox/value'
 
-import type { Flags } from '../train/settings.ts'
+import type { Flags } from '../options.ts'
 import example from './example.json' with { type: 'json' }
 
 /**

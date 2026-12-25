@@ -70,6 +70,11 @@ run('cmake', [
 ])
 run('cmake', ['--build', build, '-j'])
 run(join(build, 'gateway_tests'))
+run(join(build, 'conformance'), [join(source, 'vectors')])
+run(join(build, 'fuzz_regress'), [
+  join(source, 'fuzz', 'corpus'),
+  join(source, 'fuzz', 'regressions'),
+])
 const { matched, failures } = checkContract(
   JSON.parse(output(join(build, 'contract_fixtures')))
 )

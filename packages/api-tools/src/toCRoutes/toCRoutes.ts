@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import type { CApi, CReply, CRoute } from '../types'
+import type { CApi, CErrors, CReply, CRoute } from '../types'
+import cErrors, { errorDeclarations } from '../utils/cErrors'
 import { cList } from '../utils/cLayout'
 import cRouteWrappers, { isWrapped, wrapperName } from '../utils/cRouteWrapper'
 import { functionPrefix, typeName } from '../utils/cSymbols'
@@ -71,12 +72,25 @@ function routeDeclarations(route: CRoute): string[] {
 }
 
 function replyBody(reply: CReply): string[] {
-  if (reply.body) {
-    const encode = `${functionPrefix(reply.body.id)}_to_json(body)`
+  if (reply.body && reply.body.kind !== 'struct') {
     return cList(
       '    ',
-      'return web_server_send_json',
-      ['req', cString(reply.statusLine), encode],
+      'return web_server_send_with',
+      [
+        'req',
+        cString(reply.statusLine),
+        `${functionPrefix(reply.body.id)}_write`,
+        'body',
+      ],
+      ';'
+    )
+  }
+  if (reply.body) {
+    const codec = `&${functionPrefix(reply.body.id)}_codec`
+    return cList(
+      '    ',
+      'return web_server_send_codec',
+      ['req', cString(reply.statusLine), codec, 'body'],
       ';'
     )
   }
@@ -103,7 +117,7 @@ function replyDefinition(reply: CReply): string[] {
   ]
 }
 
-function header(routes: CRoute[], start: string[]): string {
+function header(routes: CRoute[], errors: CErrors, start: string[]): string {
   return [
     ...start,
     '',
@@ -116,7 +130,11 @@ function header(routes: CRoute[], start: string[]): string {
     '#include "api_types.h"',
     '#include "esp_http_server.h"',
     '',
+    ...errorDeclarations(errors),
     ...routes.flatMap(routeDeclarations),
+    '/** @brief How many routes api_routes holds, each one URI handler of the server. */',
+    `#define API_ROUTE_COUNT ${routes.length}`,
+    '',
     'extern const httpd_uri_t api_routes[];',
     'extern const size_t api_routes_count;',
     '',
@@ -125,23 +143,24 @@ function header(routes: CRoute[], start: string[]): string {
   ].join('\n')
 }
 
-function source(routes: CRoute[], start: string[]): string {
-  const withBody = routes.some((route) => route.body)
+function source(routes: CRoute[], errors: CErrors, start: string[]): string {
   return [
     ...start,
     '',
     '#include "api_routes.h"',
     '',
-    ...(withBody ? ['#include <stdio.h>', '#include <stdlib.h>', ''] : []),
     '#include "web_server.h"',
     '',
-    ...cRouteWrappers(routes),
+    ...cErrors(errors),
+    ...cRouteWrappers(routes, errors),
     ...routes.flatMap((route) => route.replies.flatMap(replyDefinition)),
     'const httpd_uri_t api_routes[] = {',
     ...[...routes].sort(byMatchOrder).map(routeEntry),
     '};',
     '',
     'const size_t api_routes_count = sizeof(api_routes) / sizeof(api_routes[0]);',
+    '',
+    '_Static_assert(sizeof(api_routes) / sizeof(api_routes[0]) == API_ROUTE_COUNT, "API_ROUTE_COUNT is stale");',
     '',
   ].join('\n')
 }
@@ -150,7 +169,8 @@ function source(routes: CRoute[], start: string[]): string {
  * Generate `api_routes.h` and `api_routes.c`, the C route layer: for each operation a typed handler the
  * application writes, functions that send its success replies, and the route table `api_routes`, with
  * `api_routes_count` entries, for `httpd_register_uri_handler`. A route with path parameters or a JSON body gets
- * a wrapper that parses and checks them, and replies 400 with the problem before the handler runs. Exact paths
+ * a wrapper that parses and checks them, and replies 400 with the problem before the handler runs. Errors go out
+ * through `api_reply_error`, with the status the API gives each code. Exact paths
  * come before parameterised ones, so the server's wildcard matching tries them first.
  * @param api The C types and routes, from toCModel.
  * @param start The comment lines both files start with.
@@ -158,7 +178,7 @@ function source(routes: CRoute[], start: string[]): string {
  */
 export default function toCRoutes(api: CApi, start: string[]): CFile {
   return {
-    header: header(api.routes, start),
-    source: source(api.routes, start),
+    header: header(api.routes, api.errors, start),
+    source: source(api.routes, api.errors, start),
   }
 }

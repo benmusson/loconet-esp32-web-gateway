@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 609118aff8ddebfbe9eb3d792cc1679194fea7ec0edbb0f580826ad76426c0ba */
 
 /** Where each operation is sent, by operationId. */
 export const operations = {
@@ -84,6 +84,14 @@ export const operations = {
     method: 'POST',
     path: '/api/train/stop',
   },
+  getTrainLearn: {
+    method: 'GET',
+    path: '/api/train/learn',
+  },
+  learnTrain: {
+    method: 'POST',
+    path: '/api/train/learn',
+  },
   getTrainSettings: {
     method: 'GET',
     path: '/api/train/settings',
@@ -159,6 +167,10 @@ export const operations = {
   restart: {
     method: 'POST',
     path: '/api/system/restart',
+  },
+  getPerformance: {
+    method: 'GET',
+    path: '/api/system/performance',
   },
   getLog: {
     method: 'GET',

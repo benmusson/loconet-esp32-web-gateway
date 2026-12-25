@@ -7,6 +7,7 @@ import {
   GatewayClock,
   NetworkSettings,
   NetworkUpdate,
+  Performance,
   TimeSettings,
 } from '../schemas'
 import { badRequest, json, notFound } from './responses'
@@ -82,6 +83,15 @@ export const systemRoutes = defineRoutes('system', [
     operationId: 'restart',
     summary: 'Restart the gateway',
     responses: { 202: { description: 'Restarting in 1 s' } },
+  },
+  {
+    method: 'get',
+    path: '/api/system/performance',
+    operationId: 'getPerformance',
+    summary: 'Where memory and time go',
+    description:
+      'The heap by region and by holder, the tasks with their stacks and run times, timed work and flash use. Read it only while it is shown.',
+    responses: { 200: json('Performance', Performance) },
   },
   {
     method: 'get',

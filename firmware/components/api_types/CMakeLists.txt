@@ -5,7 +5,7 @@ file(MAKE_DIRECTORY "${API_TYPES_GENERATED}/c")
 idf_component_register(
     SRCS "${API_TYPES_GENERATED}/c/api_types.c"
     INCLUDE_DIRS "${API_TYPES_GENERATED}/c"
-    REQUIRES api_codec json
+    REQUIRES api_codec
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)

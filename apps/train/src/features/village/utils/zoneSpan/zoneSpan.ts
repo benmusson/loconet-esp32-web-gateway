@@ -1,4 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { TRACK_FRACTION } from '@loconet-web-gateway/api'
+
 import type { TrackGeometry } from '../trackPoint'
 
 export interface ZoneSpan {
@@ -9,6 +11,7 @@ export interface ZoneSpan {
 
 export interface ZoneStop {
   station: boolean
+  sensor?: number
 }
 
 const MOST_UNEVEN = 4
@@ -50,13 +53,32 @@ function loopFraction(
 
 const wrap = (fraction: number) => ((fraction % 1) + 1) % 1
 
+function learnedStarts(
+  zones: readonly ZoneStop[],
+  geometry: TrackGeometry
+): number[] | null {
+  const starts = zones.map(
+    ({ sensor }) =>
+      geometry.zones.find((learned) => learned.sensor === sensor)?.start
+  )
+  if (starts.some((start) => start === undefined)) return null
+  return starts.map((start) => (start as number) / TRACK_FRACTION)
+}
+
+function learnedSpan(zone: number, starts: number[]): ZoneSpan {
+  const start = starts[zone - 1]
+  const width = wrap(starts[zone % starts.length] - start) || 1
+  return { start, end: start + width, center: wrap(start + width / 2) }
+}
+
 /**
- * The part of the loop a zone covers, as fractions of the way round. Zones follow each other in
+ * The part of the loop a zone covers, as fractions of the way round. Where the track has learned where every zone
+ * lies, each runs from its own start to the next one's. Otherwise zones follow each other in
  * order and the first two stations sit where the real layout has its stations: the zones between
  * them share that stretch, the rest share the rest of the loop. Zones share the loop evenly when
  * that would make some far longer than others, or when there are fewer than two stations.
  * @param zone The zone number, counted from 1.
- * @param zones Every zone, in order, with whether it is a station.
+ * @param zones Every zone, in order, with whether it is a station and its sensor.
  * @param geometry The track's shape.
  * @returns The span; `end` is past `start`, and may be past 1 where a zone crosses the loop's start.
  */
@@ -65,6 +87,8 @@ export default function zoneSpan(
   zones: readonly ZoneStop[],
   geometry: TrackGeometry
 ): ZoneSpan {
+  const learned = learnedStarts(zones, geometry)
+  if (learned) return learnedSpan(zone, learned)
   const start = wrap(loopFraction(zone - 1, zones, geometry))
   const width = wrap(loopFraction(zone, zones, geometry) - start) || 1
   const center = wrap(loopFraction(zone - 0.5, zones, geometry))

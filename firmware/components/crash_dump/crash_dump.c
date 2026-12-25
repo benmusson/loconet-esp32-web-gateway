@@ -7,8 +7,6 @@
 #include "esp_core_dump.h"
 #include "esp_flash.h"
 
-#define CRASH_DUMP_CHUNK_SIZE 4096
-
 bool crash_dump_present(void) {
     size_t address;
     size_t size;
@@ -30,17 +28,13 @@ static esp_err_t crash_dump_stream(
     return httpd_resp_send_chunk(req, NULL, 0);
 }
 
-esp_err_t crash_dump_send(httpd_req_t *const req) {
+esp_err_t crash_dump_send(httpd_req_t *const req, uint8_t *const chunk) {
     size_t address;
     size_t size;
     if (esp_core_dump_image_get(&address, &size) != ESP_OK) return ESP_ERR_NOT_FOUND;
-    uint8_t *const chunk = malloc(CRASH_DUMP_CHUNK_SIZE);
-    if (!chunk) return ESP_ERR_NO_MEM;
     httpd_resp_set_type(req, "application/octet-stream");
     httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=\"crash-dump.elf\"");
-    const esp_err_t result = crash_dump_stream(req, address, size, chunk);
-    free(chunk);
-    return result;
+    return crash_dump_stream(req, address, size, chunk);
 }
 
 esp_err_t crash_dump_erase(void) {

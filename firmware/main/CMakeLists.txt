@@ -11,19 +11,22 @@ idf_component_register(
         "events.c"
         "status.c"
         "leds.c"
-        "train_store.c"
-        "lights_store.c"
-        "lights_fetch.c"
-        "lights_socket.c"
         "lights_clock.c"
-        "lights_weather.c"
-        "lights_discover.c"
         "gateway_lights.c"
-        "gateway_lights_link.c"
-        "village_store.c"
-        "gateway_village.c"
+        "json_store.c"
+        "settings_esp.c"
+        "train_settings.c"
+        "lights_settings.c"
+        "village_settings.c"
+        "api_settings.c"
+        "task_report.c"
+        "task_stacks.c"
+        "api_performance.c"
+        "performance_memory.c"
+        "performance_flash.c"
         "api_reply.c"
         "api_status.c"
+        "api_found.c"
         "api_layout.c"
         "api_throttles.c"
         "api_system.c"
@@ -34,14 +37,20 @@ idf_component_register(
     INCLUDE_DIRS "." "${GATEWAY_GENERATED}/c"
     REQUIRES
         loconet-esp32
+        array_count
+        local_clock
+        settings
+        perf
         api_codec
         api_types
         loconet_state
         train
+        wled
         lights
+        outbound_http
         village
         gateway_state
-        gateway_api
+        api_map
         web_server
         wifi_manager
         ota_update
@@ -49,14 +58,13 @@ idf_component_register(
         crash_dump
         device
         network_time
-        json
         esp_driver_gpio
         esp_timer
         esp_app_format
         nvs_flash
+        app_update
+        bootloader_support
         esp_partition
-        esp_http_client
-        mdns
 )
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
@@ -72,7 +80,10 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
 
     web_server_embed_assets(
         TARGET ${COMPONENT_LIB}
-        MOUNTS "/=${GATEWAY_ROOT}/generated/web/train" "/station/=${GATEWAY_ROOT}/generated/web/station"
+        MOUNTS
+            "/=${GATEWAY_ROOT}/generated/web/train"
+            "/station/=${GATEWAY_ROOT}/generated/web/station"
+            "/assets/=${GATEWAY_ROOT}/generated/web/assets"
         EXTRA "/openapi.json=${GATEWAY_GENERATED}/openapi.json"
         DEPENDS "${GATEWAY_GENERATED}/web.sha256" "${GATEWAY_GENERATED}/openapi.json")
 endif()

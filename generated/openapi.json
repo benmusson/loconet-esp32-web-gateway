@@ -912,6 +912,47 @@
         }
       }
     },
+    "/api/train/learn": {
+      "get": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Learning the track: how far it has got and what it recorded",
+        "operationId": "getTrainLearn",
+        "responses": {
+          "200": {
+            "description": "Learn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainLearn"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "train"
+        ],
+        "summary": "Learn the track",
+        "description": "Ends the timetable and runs the train forward at regular speed from wherever it stands for two laps, a lap being complete when the first section to report is entered again. The first lap warms up; the second is recorded, every section report counted, whether or not a zone uses it. Stops on its own after the second lap, when no section reports within the longest zone timeout, and on any stop or drive.",
+        "operationId": "learnTrain",
+        "responses": {
+          "202": {
+            "description": "Learning",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainLearn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/train/settings": {
       "get": {
         "tags": [
@@ -1667,6 +1708,28 @@
         }
       }
     },
+    "/api/system/performance": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Where memory and time go",
+        "description": "The heap by region and by holder, the tasks with their stacks and run times, timed work and flash use. Read it only while it is shown.",
+        "operationId": "getPerformance",
+        "responses": {
+          "200": {
+            "description": "Performance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Performance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/system/log": {
       "get": {
         "tags": [
@@ -2246,6 +2309,23 @@
           }
         ]
       },
+      "TaskStack": {
+        "type": "object",
+        "required": [
+          "name",
+          "min_free_stack"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "min_free_stack": {
+            "description": "The least stack the task has had left, in bytes.",
+            "type": "integer"
+          }
+        }
+      },
       "Status": {
         "type": "object",
         "required": [
@@ -2284,6 +2364,8 @@
               "uptime_ms",
               "free_heap",
               "min_free_heap",
+              "largest_free_block",
+              "tasks",
               "reset_reason",
               "partition",
               "ota_state",
@@ -2302,6 +2384,18 @@
               },
               "min_free_heap": {
                 "type": "integer"
+              },
+              "largest_free_block": {
+                "description": "The largest block of heap free in one piece, in bytes.",
+                "type": "integer"
+              },
+              "tasks": {
+                "maxItems": 16,
+                "description": "The gateway’s tasks with the least stack each has had left.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskStack"
+                }
               },
               "reset_reason": {
                 "type": "string"
@@ -2473,6 +2567,271 @@
           "clients": {
             "description": "Connected WebSocket clients.",
             "type": "integer"
+          }
+        }
+      },
+      "HeapRegion": {
+        "type": "object",
+        "required": [
+          "name",
+          "total",
+          "free",
+          "min_free",
+          "largest_block"
+        ],
+        "properties": {
+          "name": {
+            "description": "internal: all internal RAM for data; dma: the part DMA can reach; exec: RAM code can run from.",
+            "anyOf": [
+              {
+                "const": "internal",
+                "type": "string"
+              },
+              {
+                "const": "dma",
+                "type": "string"
+              },
+              {
+                "const": "exec",
+                "type": "string"
+              }
+            ]
+          },
+          "total": {
+            "minimum": 0,
+            "description": "All the region’s heap.",
+            "type": "integer"
+          },
+          "free": {
+            "minimum": 0,
+            "description": "Free now.",
+            "type": "integer"
+          },
+          "min_free": {
+            "minimum": 0,
+            "description": "The least that has been free since start.",
+            "type": "integer"
+          },
+          "largest_block": {
+            "minimum": 0,
+            "description": "The largest block free in one piece.",
+            "type": "integer"
+          }
+        }
+      },
+      "HeapHolder": {
+        "type": "object",
+        "required": [
+          "tag",
+          "current",
+          "peak"
+        ],
+        "properties": {
+          "tag": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "current": {
+            "minimum": 0,
+            "description": "Held now by the gateway’s own code under this tag.",
+            "type": "integer"
+          },
+          "peak": {
+            "minimum": 0,
+            "description": "The most held at once since start.",
+            "type": "integer"
+          }
+        }
+      },
+      "TaskRun": {
+        "type": "object",
+        "required": [
+          "name",
+          "core",
+          "stack_size",
+          "min_free_stack",
+          "run_time_us"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "core": {
+            "minimum": -1,
+            "maximum": 1,
+            "description": "The core it runs on, or -1 for either.",
+            "type": "integer"
+          },
+          "stack_size": {
+            "minimum": 0,
+            "description": "Its stack, or 0 when the gateway doesn’t know it.",
+            "type": "integer"
+          },
+          "min_free_stack": {
+            "minimum": 0,
+            "description": "The least of its stack it has had left.",
+            "type": "integer"
+          },
+          "run_time_us": {
+            "minimum": 0,
+            "description": "Time it has run since start, in microseconds; shares come from the change between two reads.",
+            "type": "integer"
+          }
+        }
+      },
+      "WorkTiming": {
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "total_us",
+          "max_us"
+        ],
+        "properties": {
+          "name": {
+            "maxLength": 23,
+            "type": "string"
+          },
+          "count": {
+            "minimum": 0,
+            "description": "Runs since start.",
+            "type": "integer"
+          },
+          "total_us": {
+            "minimum": 0,
+            "description": "Their time in all since start.",
+            "type": "integer"
+          },
+          "max_us": {
+            "minimum": 0,
+            "description": "The longest run since the last read.",
+            "type": "integer"
+          }
+        }
+      },
+      "NvsUsage": {
+        "type": "object",
+        "required": [
+          "partition",
+          "used_entries",
+          "free_entries",
+          "total_entries"
+        ],
+        "properties": {
+          "partition": {
+            "maxLength": 15,
+            "type": "string"
+          },
+          "used_entries": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "free_entries": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_entries": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        }
+      },
+      "Performance": {
+        "description": "Where the gateway’s memory and time go. Costs a little to read, so read it only while it is shown.",
+        "type": "object",
+        "required": [
+          "uptime_us",
+          "heap",
+          "holders",
+          "holder_overhead",
+          "runtime_allocations",
+          "broadcast_drops",
+          "tasks",
+          "timings",
+          "app",
+          "nvs"
+        ],
+        "properties": {
+          "uptime_us": {
+            "minimum": 0,
+            "description": "The clock the tasks’ run times count on.",
+            "type": "integer"
+          },
+          "heap": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeapRegion"
+            }
+          },
+          "holders": {
+            "maxItems": 12,
+            "description": "The gateway’s own heap by what holds it; the rest of what is used belongs to ESP-IDF, Wi-Fi, lwIP and the task stacks.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeapHolder"
+            }
+          },
+          "holder_overhead": {
+            "minimum": 0,
+            "description": "Bytes of bookkeeping each of the gateway’s own blocks carries, counted in no holder.",
+            "type": "integer"
+          },
+          "runtime_allocations": {
+            "minimum": 0,
+            "description": "Blocks the gateway’s own code took from the heap after boot finished. Its memory is static, so this stays 0.",
+            "type": "integer"
+          },
+          "broadcast_drops": {
+            "minimum": 0,
+            "description": "Events that found every broadcast slot waiting or were too long for one. Each makes every event stream reconnect and start again from a snapshot.",
+            "type": "integer"
+          },
+          "tasks": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskRun"
+            }
+          },
+          "timings": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTiming"
+            }
+          },
+          "app": {
+            "type": "object",
+            "required": [
+              "partition",
+              "size",
+              "used"
+            ],
+            "properties": {
+              "partition": {
+                "maxLength": 15,
+                "type": "string"
+              },
+              "size": {
+                "minimum": 0,
+                "description": "The app partition.",
+                "type": "integer"
+              },
+              "used": {
+                "minimum": 0,
+                "description": "The running app’s image.",
+                "type": "integer"
+              }
+            }
+          },
+          "nvs": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NvsUsage"
+            }
           }
         }
       },
@@ -3093,16 +3452,8 @@
           },
           "zones": {
             "minItems": 1,
-            "maxItems": 8,
+            "maxItems": 16,
             "default": [
-              {
-                "name": "Zone 1",
-                "sensor": 1,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
               {
                 "name": "Station 1",
                 "sensor": 2,
@@ -3112,49 +3463,9 @@
                 "timeout_s": 30
               },
               {
-                "name": "Zone 3",
-                "sensor": 3,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
                 "name": "Station 2",
                 "sensor": 4,
                 "station": true,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 5",
-                "sensor": 5,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 6",
-                "sensor": 6,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 7",
-                "sensor": 7,
-                "station": false,
-                "approach_speed": 20,
-                "stop_delay_s": 3,
-                "timeout_s": 30
-              },
-              {
-                "name": "Zone 8",
-                "sensor": 8,
-                "station": false,
                 "approach_speed": 20,
                 "stop_delay_s": 3,
                 "timeout_s": 30
@@ -3272,7 +3583,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3282,7 +3593,7 @@
           },
           "to": {
             "minimum": 1,
-            "maximum": 8,
+            "maximum": 16,
             "type": "integer"
           },
           "direction": {
@@ -3424,7 +3735,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3437,7 +3748,7 @@
             "anyOf": [
               {
                 "minimum": 1,
-                "maximum": 8,
+                "maximum": 16,
                 "type": "integer"
               },
               {
@@ -3505,7 +3816,7 @@
             ]
           },
           "zones": {
-            "maxItems": 8,
+            "maxItems": 16,
             "description": "One entry per configured zone, in order. Kept by the gateway since it started.",
             "type": "array",
             "items": {
@@ -3621,6 +3932,125 @@
               "^([0-9]|1[0-9]|2[0-8])$": {
                 "type": "boolean"
               }
+            }
+          }
+        }
+      },
+      "TrainLearnSection": {
+        "type": "object",
+        "required": [
+          "address",
+          "entered_ms",
+          "cleared_ms"
+        ],
+        "properties": {
+          "address": {
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "The OPC_INPUT_REP address of the section’s detector.",
+            "type": "integer"
+          },
+          "entered_ms": {
+            "minimum": 0,
+            "description": "When the train entered it, counted from the start of the measured lap.",
+            "type": "integer"
+          },
+          "cleared_ms": {
+            "description": "When the section last reported clear, counted from the start of the measured lap. Null while it never has.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "TrainLearnState": {
+        "description": "warming: the first lap, until the first section reports again. measuring: the second lap, recorded. done: back at the first section and stopped.",
+        "anyOf": [
+          {
+            "const": "idle",
+            "type": "string"
+          },
+          {
+            "const": "warming",
+            "type": "string"
+          },
+          {
+            "const": "measuring",
+            "type": "string"
+          },
+          {
+            "const": "done",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "type": "string"
+          }
+        ]
+      },
+      "TrainLearn": {
+        "description": "Learning the track: the gateway runs the train forward at regular speed for two laps, the first to warm up, and records the second.",
+        "type": "object",
+        "required": [
+          "state",
+          "problem",
+          "seen",
+          "lap_ms",
+          "sections"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/TrainLearnState"
+          },
+          "problem": {
+            "description": "Why learning failed. timeout: no section reported in time. stopped: the train was stopped, taken over or lost power. too_many: more sections than the gateway records.",
+            "anyOf": [
+              {
+                "const": "timeout",
+                "type": "string"
+              },
+              {
+                "const": "stopped",
+                "type": "string"
+              },
+              {
+                "const": "too_many",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seen": {
+            "minimum": 0,
+            "description": "Sections the train has entered so far in this lap.",
+            "type": "integer"
+          },
+          "lap_ms": {
+            "description": "How long the measured lap took, from the first section to the first section again. Null until done.",
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sections": {
+            "maxItems": 32,
+            "description": "The measured lap: each section in the order the train entered it, from the first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainLearnSection"
             }
           }
         }
@@ -4337,10 +4767,448 @@
           }
         }
       },
+      "VillageSceneryKind": {
+        "description": "What a piece of scenery is.",
+        "anyOf": [
+          {
+            "const": "tree",
+            "type": "string"
+          },
+          {
+            "const": "lamp",
+            "type": "string"
+          },
+          {
+            "const": "carriage",
+            "type": "string"
+          },
+          {
+            "const": "christmasTree",
+            "type": "string"
+          },
+          {
+            "const": "carolers",
+            "type": "string"
+          }
+        ]
+      },
+      "VillageScenery": {
+        "description": "A tree, lamp, carriage or other piece of scenery the user placed. It has no lights of its own.",
+        "type": "object",
+        "required": [
+          "kind",
+          "x",
+          "y",
+          "size",
+          "tint",
+          "mirror"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VillageSceneryKind"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "description": "Where it stands across the village, in map units.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "description": "Where its foot stands, in map units from the back.",
+            "type": "integer"
+          },
+          "size": {
+            "minimum": 50,
+            "maximum": 150,
+            "default": 100,
+            "description": "How large it is drawn, in percent of its usual size.",
+            "type": "integer"
+          },
+          "tint": {
+            "minimum": 0,
+            "maximum": 11,
+            "default": 0,
+            "description": "Which of its colourings it is drawn in.",
+            "type": "integer"
+          },
+          "mirror": {
+            "default": false,
+            "description": "Drawn flipped left to right.",
+            "type": "boolean"
+          }
+        }
+      },
+      "TrackPieceKind": {
+        "anyOf": [
+          {
+            "const": "straight",
+            "type": "string"
+          },
+          {
+            "const": "curve",
+            "type": "string"
+          },
+          {
+            "const": "flex",
+            "type": "string"
+          }
+        ]
+      },
+      "TrackPiece": {
+        "description": "One piece of track lying where it was put. Each kind reads only its own fields; the others stay 0. Two ends join where they meet facing each other.",
+        "type": "object",
+        "required": [
+          "kind",
+          "x",
+          "y",
+          "heading",
+          "length",
+          "radius",
+          "turn",
+          "end_x",
+          "end_y",
+          "end_heading",
+          "start_handle",
+          "end_handle"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TrackPieceKind"
+          },
+          "x": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "Where it starts across the map, in map units from the left end.",
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "maximum": 340,
+            "default": 0,
+            "description": "Where it starts down the map, in map units from the back.",
+            "type": "integer"
+          },
+          "heading": {
+            "minimum": 0,
+            "maximum": 359,
+            "default": 0,
+            "description": "The way it runs from its start, in degrees clockwise from the right on the map.",
+            "type": "integer"
+          },
+          "length": {
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 0,
+            "description": "straight: how long it is.",
+            "type": "integer"
+          },
+          "radius": {
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 0,
+            "description": "curve: its radius.",
+            "type": "integer"
+          },
+          "turn": {
+            "minimum": -360,
+            "maximum": 360,
+            "default": 0,
+            "description": "curve: how far it turns, in degrees; positive turns left as it runs from its start.",
+            "type": "integer"
+          },
+          "end_x": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: where it ends across the map.",
+            "type": "integer"
+          },
+          "end_y": {
+            "minimum": 0,
+            "maximum": 340,
+            "default": 0,
+            "description": "flex: where it ends down the map.",
+            "type": "integer"
+          },
+          "end_heading": {
+            "minimum": 0,
+            "maximum": 359,
+            "default": 0,
+            "description": "flex: the way it runs where it ends.",
+            "type": "integer"
+          },
+          "start_handle": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: how far its first handle reaches along the way it runs from its start.",
+            "type": "integer"
+          },
+          "end_handle": {
+            "minimum": 0,
+            "maximum": 800,
+            "default": 0,
+            "description": "flex: how far its second handle reaches back from where it ends.",
+            "type": "integer"
+          }
+        }
+      },
+      "TrackZone": {
+        "type": "object",
+        "required": [
+          "sensor",
+          "start"
+        ],
+        "properties": {
+          "sensor": {
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "The zone’s sensor address, which ties it to its zone.",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Where the zone begins, in 10000ths of the way round from the loop’s start, running forward.",
+            "type": "integer"
+          }
+        }
+      },
+      "VillageTrack": {
+        "description": "The single loop of track the train runs on, as the map draws it.",
+        "type": "object",
+        "required": [
+          "pieces",
+          "zones"
+        ],
+        "properties": {
+          "pieces": {
+            "maxItems": 64,
+            "default": [
+              {
+                "kind": "flex",
+                "x": 378,
+                "y": 170,
+                "heading": 0,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 430,
+                "end_y": 170,
+                "end_heading": 0,
+                "start_handle": 19,
+                "end_handle": 14
+              },
+              {
+                "kind": "flex",
+                "x": 430,
+                "y": 170,
+                "heading": 0,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 556,
+                "end_y": 228,
+                "end_heading": 49,
+                "start_handle": 76,
+                "end_handle": 83
+              },
+              {
+                "kind": "flex",
+                "x": 556,
+                "y": 228,
+                "heading": 49,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 636,
+                "end_y": 304,
+                "end_heading": 22,
+                "start_handle": 32,
+                "end_handle": 43
+              },
+              {
+                "kind": "flex",
+                "x": 636,
+                "y": 304,
+                "heading": 22,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 706,
+                "end_y": 308,
+                "end_heading": 340,
+                "start_handle": 18,
+                "end_handle": 25
+              },
+              {
+                "kind": "flex",
+                "x": 706,
+                "y": 308,
+                "heading": 340,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 728,
+                "end_y": 130,
+                "end_heading": 234,
+                "start_handle": 76,
+                "end_handle": 49
+              },
+              {
+                "kind": "flex",
+                "x": 728,
+                "y": 130,
+                "heading": 234,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 610,
+                "end_y": 92,
+                "end_heading": 180,
+                "start_handle": 55,
+                "end_handle": 44
+              },
+              {
+                "kind": "flex",
+                "x": 610,
+                "y": 92,
+                "heading": 180,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 500,
+                "end_y": 92,
+                "end_heading": 180,
+                "start_handle": 37,
+                "end_handle": 33
+              },
+              {
+                "kind": "flex",
+                "x": 500,
+                "y": 92,
+                "heading": 180,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 300,
+                "end_y": 92,
+                "end_heading": 180,
+                "start_handle": 70,
+                "end_handle": 66
+              },
+              {
+                "kind": "flex",
+                "x": 300,
+                "y": 92,
+                "heading": 180,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 200,
+                "end_y": 92,
+                "end_heading": 180,
+                "start_handle": 32,
+                "end_handle": 32
+              },
+              {
+                "kind": "flex",
+                "x": 200,
+                "y": 92,
+                "heading": 180,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 96,
+                "end_y": 103,
+                "end_heading": 156,
+                "start_handle": 31,
+                "end_handle": 37
+              },
+              {
+                "kind": "flex",
+                "x": 96,
+                "y": 103,
+                "heading": 156,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 98,
+                "end_y": 234,
+                "end_heading": 8,
+                "start_handle": 78,
+                "end_handle": 79
+              },
+              {
+                "kind": "flex",
+                "x": 98,
+                "y": 234,
+                "heading": 8,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 197,
+                "end_y": 194,
+                "end_heading": 326,
+                "start_handle": 54,
+                "end_handle": 18
+              },
+              {
+                "kind": "flex",
+                "x": 197,
+                "y": 194,
+                "heading": 326,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 320,
+                "end_y": 170,
+                "end_heading": 0,
+                "start_handle": 56,
+                "end_handle": 63
+              },
+              {
+                "kind": "flex",
+                "x": 320,
+                "y": 170,
+                "heading": 0,
+                "length": 0,
+                "radius": 0,
+                "turn": 0,
+                "end_x": 378,
+                "end_y": 170,
+                "end_heading": 0,
+                "start_handle": 17,
+                "end_handle": 20
+              }
+            ],
+            "description": "The pieces of track, in no order. The loop is the ring of joined pieces; it starts where the first of them in the list starts and runs the way that one runs. Until the pieces close a ring, the app closes the longest joined run with a flex piece. A track saved without pieces takes the default loop.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackPiece"
+            }
+          },
+          "zones": {
+            "maxItems": 16,
+            "default": [],
+            "description": "Where each zone lies along the loop, learned from the train. Empty until learned, when the app shares the loop out itself.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackZone"
+            }
+          }
+        }
+      },
       "VillageConfig": {
         "type": "object",
         "required": [
-          "buildings"
+          "buildings",
+          "track",
+          "scenery",
+          "scenery_saved"
         ],
         "properties": {
           "buildings": {
@@ -4351,6 +5219,23 @@
             "items": {
               "$ref": "#/components/schemas/VillageBuilding"
             }
+          },
+          "track": {
+            "$ref": "#/components/schemas/VillageTrack"
+          },
+          "scenery": {
+            "maxItems": 160,
+            "default": [],
+            "description": "The trees, lamps, carriages and other scenery, drawn back to front by where they stand. Not buildings: they count toward neither limit.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VillageScenery"
+            }
+          },
+          "scenery_saved": {
+            "default": false,
+            "description": "False until scenery has been saved with the layout. Until then the app lays out its own round the track.",
+            "type": "boolean"
           }
         }
       },
@@ -4362,7 +5247,7 @@
         ],
         "properties": {
           "saved": {
-            "description": "False until a layout has been saved. Until then the app draws its own village.",
+            "description": "False until a layout has been saved. Until then the app draws its own village on the default track.",
             "type": "boolean"
           },
           "config": {

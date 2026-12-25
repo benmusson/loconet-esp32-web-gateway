@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
-import { ErrorText, zoneName } from '@loconet-web-gateway/common'
+import { ErrorText, isPowered, zoneName } from '@loconet-web-gateway/common'
 import { Button, Icon } from '@loconet-web-gateway/ui'
 
 import useTrain from '../../../../hooks/useTrain'
 import useTrainCommand from '../../../../hooks/useTrainCommand'
 import finishStation from '../../../../utils/finishStation'
-import isPowered from '../../../../utils/isPowered'
 import './mainAction.css'
 
 export interface MainActionProps {

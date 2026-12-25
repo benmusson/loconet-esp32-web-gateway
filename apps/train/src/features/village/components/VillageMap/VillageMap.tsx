@@ -4,40 +4,36 @@ import type {
   TrainConfig,
   TrainStatus,
   VillageBuilding,
+  VillageScenery,
 } from '@loconet-web-gateway/api'
-import { lightsFunction, zoneName } from '@loconet-web-gateway/common'
 import {
-  REDUCED_MOTION_QUERY,
-  useElementSize,
-  useInView,
-  useMediaQuery,
-} from '@loconet-web-gateway/ui'
-import { type CSSProperties, useCallback, useMemo, useRef } from 'react'
+  isPowered,
+  isTimetableRunning,
+  lightsFunction,
+  zoneName,
+} from '@loconet-web-gateway/common'
+import type { CSSProperties } from 'react'
 
 import useTrain from '../../../../hooks/useTrain'
 import describeStatus from '../../../../utils/describeStatus'
-import isPowered from '../../../../utils/isPowered'
-import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import useVillageLights from '../../../lights/hooks/useVillageLights'
+import useTrackGeometry from '../../../track/hooks/useTrackGeometry'
 import useHouseTaps from '../../hooks/useHouseTaps'
-import useMapCamera from '../../hooks/useMapCamera'
-import useMapFocus from '../../hooks/useMapFocus'
-import usePageVisible from '../../hooks/usePageVisible'
 import useStartMoment from '../../hooks/useStartMoment'
-import useViewBoxFit from '../../hooks/useViewBoxFit'
-import useVillageBuildings from '../../hooks/useVillageBuildings'
+import useVillage from '../../hooks/useVillage'
+import useVillageCamera from '../../hooks/useVillageCamera'
 import useVillageLayout from '../../hooks/useVillageLayout'
-import cameraRig, { type CameraRig } from '../../utils/cameraRig'
-import isMoving from '../../utils/isMoving'
+import type { CameraRig } from '../../utils/cameraRig'
+import isDriving from '../../utils/isDriving'
 import litHouses from '../../utils/litHouses'
-import mapCamera, { type Insets, type Rect } from '../../utils/mapCamera'
-import { VILLAGE_TRACK as geometry } from '../../utils/trackPoint'
+import type { Insets, Rect } from '../../utils/mapCamera'
+import { MOST_SIGN_BOOST } from '../../utils/signRoom'
 import trainSound from '../../utils/trainSound'
 import MapArrival from '../MapArrival'
 import MapGround from '../MapGround'
 import MapHouseLights from '../MapHouseLights'
 import MapHouseTaps from '../MapHouseTaps'
-import MapLabels, { type LabelPart } from '../MapLabels'
+import MapLabels from '../MapLabels'
 import MapLife from '../MapLife'
 import MapRiver from '../MapRiver'
 import MapSky from '../MapSky'
@@ -55,11 +51,9 @@ export interface VillageMapProps {
 }
 
 const NO_BUILDINGS: VillageBuilding[] = []
-const SMALL_SCREEN = '(max-width: 699px)'
-const HIGH_ON_SMALL_SCREEN = 0.3
+const NO_SCENERY: VillageScenery[] = []
 const LEGIBLE_SIGN_PX = 12
 const SIGN_LETTERS_PX = 13
-const MOST_SIGN_BOOST = 2.4
 
 function signBoost(rig: CameraRig | null): number {
   if (!rig) return 1
@@ -94,45 +88,15 @@ function mapLabel(train: TrainStatus, config: TrainConfig): string {
  * everything holds still while the map is off screen or the page is hidden.
  */
 export default function VillageMap({ train, config, insets }: VillageMapProps) {
-  const small = useMediaQuery(SMALL_SCREEN)
-  const { buildings } = useVillageBuildings()
+  const { buildings, scenery } = useVillage()
+  const geometry = useTrackGeometry()
   const layout = useVillageLayout(
     config.zones,
     geometry,
     1,
-    buildings ?? NO_BUILDINGS
+    buildings ?? NO_BUILDINGS,
+    scenery ?? NO_SCENERY
   )
-  const drawing = useRef<SVGSVGElement>(null)
-  const camera = useRef<HTMLDivElement>(null)
-  const labels = useRef<LabelPart[]>([])
-  const layer = useRef<HTMLDivElement>(null)
-  const focusGroup = useRef<SVGGElement>(null)
-  const [watch, inView] = useInView<HTMLElement>()
-  const [measure, box] = useElementSize<HTMLElement>()
-  const frame = useCallback(
-    (element: HTMLElement | null) => {
-      watch(element)
-      measure(element)
-    },
-    [watch, measure]
-  )
-  const visible = usePageVisible()
-  const active = inView && visible
-  const reduced = useMediaQuery(REDUCED_MOTION_QUERY)
-  const focus = useMapFocus(
-    focusGroup,
-    geometry,
-    `${config.zones.map((zone) => `${zone.name}${zone.station}`).join('|')}`
-  )
-  const view =
-    box.width > 0 && box.height > 0
-      ? mapCamera(box, insets, focus, small ? HIGH_ON_SMALL_SCREEN : 0.5)
-      : { x: 0, y: 0, width: geometry.width, height: geometry.height }
-  useViewBoxFit(drawing, layer, view)
-  const rigText = JSON.stringify(
-    box.width > 0 ? cameraRig(box, insets, focus, view) : null
-  )
-  const rig = useMemo<CameraRig | null>(() => JSON.parse(rigText), [rigText])
   const power = useTrain((state) => state.power.state)
   const celebrating = useStartMoment(train)
   const stop = describeStatus(train, config, power).nextStopZone
@@ -140,17 +104,26 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
   const lightsOn = lights !== null && (train.functions[lights] ?? false)
   const lost = train.zone === null || train.zone > config.zones.length
   const running = isTimetableRunning(train)
-  const follow = running || isMoving(train) || train.state === 'stalled'
-  const overview = rig !== null && (reduced || !follow)
-  useMapCamera({
-    element: camera,
+  const follow = running || isDriving(train) || train.state === 'stalled'
+  const {
+    frame,
+    drawing,
+    camera,
+    layer,
     labels,
+    focusGroup,
+    box,
+    view,
     rig,
-    follow,
-    config,
-    geometry,
-    reduced,
+    overview,
     active,
+    reduced,
+  } = useVillageCamera({
+    geometry,
+    zones: layout.zones,
+    config,
+    insets,
+    follow,
   })
   const zones = layout.zones.map((laid) => ({
     ...laid,
@@ -279,7 +252,7 @@ export default function VillageMap({ train, config, insets }: VillageMapProps) {
               config={config}
               geometry={geometry}
               lightsOn={lightsOn}
-              moving={isMoving(train)}
+              moving={isDriving(train)}
               stalled={train.state === 'stalled'}
               pace={Math.min(
                 1,

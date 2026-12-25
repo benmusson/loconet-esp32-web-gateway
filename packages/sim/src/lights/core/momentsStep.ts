@@ -4,7 +4,6 @@ import type { LightsMoment } from '@loconet-web-gateway/api'
 
 import type { LightsSetup } from './types.ts'
 
-export const MINUTES_PER_DAY = 1440
 export const MS_PER_MINUTE = 60_000
 
 /** The clocks and the sky for one step, like the firmware's LightsMomentsClock. */
@@ -61,27 +60,6 @@ export interface MomentsStep {
   on: boolean[]
   out: Change[]
 }
-
-/**
- * A random number below a limit, from the same xorshift the firmware uses.
- * @param moments The moments, whose random state moves on.
- * @param below The limit, above 0.
- */
-export function randomBelow(moments: MomentsState, below: number): number {
-  let value = moments.random
-  value = (value ^ (value << 13)) >>> 0
-  value = (value ^ (value >>> 17)) >>> 0
-  value = (value ^ (value << 5)) >>> 0
-  moments.random = value
-  return value % below
-}
-
-/**
- * The minute of the day of a time as HH:MM.
- * @param text The time.
- */
-export const minuteOf = (text: string) =>
-  Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5))
 
 /**
  * Whether a minute is in a window that may run past midnight.

@@ -2,6 +2,7 @@
 import { type Static, Type } from '@sinclair/typebox'
 
 import { Milliseconds } from './common'
+import { TASK_STACK_LIMIT } from './limits'
 
 const Text = Type.String({ maxLength: 32 })
 const Address = Type.String({ maxLength: 15 })
@@ -24,6 +25,17 @@ const LocalDateTime = Type.Union(
   }
 )
 
+export const TaskStack = Type.Object(
+  {
+    name: Type.String({ maxLength: 15 }),
+    min_free_stack: Type.Integer({
+      description: 'The least stack the task has had left, in bytes.',
+    }),
+  },
+  { $id: 'TaskStack' }
+)
+export type TaskStack = Static<typeof TaskStack>
+
 export const Status = Type.Object(
   {
     firmware: Type.Object({
@@ -35,6 +47,14 @@ export const Status = Type.Object(
       uptime_ms: Milliseconds,
       free_heap: Type.Integer(),
       min_free_heap: Type.Integer(),
+      largest_free_block: Type.Integer({
+        description: 'The largest block of heap free in one piece, in bytes.',
+      }),
+      tasks: Type.Array(TaskStack, {
+        maxItems: TASK_STACK_LIMIT,
+        description:
+          'The gateway’s tasks with the least stack each has had left.',
+      }),
       reset_reason: Type.String(),
       partition: Text,
       ota_state: Type.Union([

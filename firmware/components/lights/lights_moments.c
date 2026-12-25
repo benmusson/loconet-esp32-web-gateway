@@ -3,37 +3,24 @@
 #include <string.h>
 
 #include "lights_moments_private.h"
+#include "xorshift.h"
 
 #define MOMENTS_MS_PER_SECOND 1000
 #define MOMENTS_CATCH_UP_MIN 5
 #define MOMENTS_DUSK_LATE_MIN 60
-#define MOMENTS_DUSK_WEATHER_MIN 30
 #define MOMENTS_PERCENT 100
-#define MOMENTS_MINUTES_PER_HOUR 60
 #define MOMENTS_NO_DAY INT32_MIN
-#define MOMENTS_SEED_FALLBACK 0x9e3779b9u
 
 void lights_moments_init(LightsMoments *const moments, const uint32_t seed) {
     *moments = (LightsMoments){
-        .random = seed ? seed : MOMENTS_SEED_FALLBACK,
+        .random = xorshift_seed(seed),
         .settled = false,
         .dusk_day = MOMENTS_NO_DAY,
     };
 }
 
 uint32_t lights_moments_random(LightsMoments *const moments, const uint32_t below) {
-    uint32_t value = moments->random;
-    value ^= value << 13;
-    value ^= value >> 17;
-    value ^= value << 5;
-    moments->random = value;
-    return value % below;
-}
-
-int16_t moments_minute(const char *const text) {
-    const int hours = (text[0] - '0') * 10 + (text[1] - '0');
-    const int minutes = (text[3] - '0') * 10 + (text[4] - '0');
-    return (int16_t)(hours * MOMENTS_MINUTES_PER_HOUR + minutes);
+    return xorshift_next(&moments->random) % below;
 }
 
 bool moments_in_window(const int16_t minute, const int16_t start, const int16_t stop) {
@@ -43,7 +30,7 @@ bool moments_in_window(const int16_t minute, const int16_t start, const int16_t 
 }
 
 static int moments_ahead(const int16_t from, const int16_t to) {
-    return (to - from + LIGHTS_MINUTES_PER_DAY) % LIGHTS_MINUTES_PER_DAY;
+    return (to - from + CLOCK_MINUTES_PER_DAY) % CLOCK_MINUTES_PER_DAY;
 }
 
 static bool moments_crossed(const MomentsStep *const step, const int16_t target) {
@@ -52,10 +39,10 @@ static bool moments_crossed(const MomentsStep *const step, const int16_t target)
 }
 
 int16_t lights_moments_dusk(const LightsConfig *const config, const LightsMomentsClock *const clock) {
-    const ApiLightsDusk *const dusk = &config->moments.dusk;
+    const ApiLightsDusk *const dusk = &config->settings.moments.dusk;
     if (!dusk->enabled || !clock->known || clock->sunset == LIGHTS_MOMENTS_NO_TIME) return LIGHTS_MOMENTS_NO_TIME;
     const int cloud = dusk->weather && clock->cloud_cover >= 0 ? clock->cloud_cover : 0;
-    const int start = clock->sunset - dusk->before_sunset_min - MOMENTS_DUSK_WEATHER_MIN * cloud / MOMENTS_PERCENT;
+    const int start = clock->sunset - dusk->before_sunset_min - API_DUSK_WEATHER_MIN * cloud / MOMENTS_PERCENT;
     return (int16_t)(start < 0 ? 0 : start);
 }
 
@@ -94,14 +81,14 @@ void moments_emit(
 
 static int16_t moments_on_at(const MomentsStep *const step, const uint8_t house) {
     const ApiVillageSchedule *const schedule = &step->config->houses[house].lights.schedule;
-    return schedule->has_on ? moments_minute(schedule->on) : step->dusk;
+    return schedule->has_on ? (int16_t)clock_minute(schedule->on) : step->dusk;
 }
 
 static int16_t moments_off_at(const MomentsStep *const step, const uint8_t house) {
     const ApiVillageSchedule *const schedule = &step->config->houses[house].lights.schedule;
-    if (schedule->has_off) return moments_minute(schedule->off);
-    const ApiLightsOut *const lights_out = &step->config->moments.lights_out;
-    return lights_out->enabled ? moments_minute(lights_out->time) : LIGHTS_MOMENTS_NO_TIME;
+    if (schedule->has_off) return (int16_t)clock_minute(schedule->off);
+    const ApiLightsOut *const lights_out = &step->config->settings.moments.lights_out;
+    return lights_out->enabled ? (int16_t)clock_minute(lights_out->time) : LIGHTS_MOMENTS_NO_TIME;
 }
 
 static void moments_settle(MomentsStep *const step) {
@@ -119,13 +106,6 @@ static void moments_settle(MomentsStep *const step) {
     if (step->dusk != LIGHTS_MOMENTS_NO_TIME && step->clock->minute >= step->dusk) {
         step->moments->dusk_day = step->clock->day;
     }
-}
-
-static int moments_house_index(const LightsConfig *const config, const uint16_t building) {
-    for (size_t i = 0; i < config->houses_count; i++) {
-        if (config->houses[i].building == building) return (int)i;
-    }
-    return -1;
 }
 
 static bool moments_in_sequence(const LightsHouse *const house, const ApiLightsMoment moment) {
@@ -154,7 +134,8 @@ static void moments_start(MomentsStep *const step, const ApiLightsMoment moment)
 }
 
 static uint16_t moments_gap_s(const LightsConfig *const config, const ApiLightsMoment moment) {
-    return moment == API_LIGHTS_MOMENT_DUSK ? config->moments.dusk.gap_s : config->moments.lights_out.gap_s;
+    return moment == API_LIGHTS_MOMENT_DUSK ? config->settings.moments.dusk.gap_s
+                                            : config->settings.moments.lights_out.gap_s;
 }
 
 static void moments_sequence_step(MomentsStep *const step) {
@@ -162,7 +143,7 @@ static void moments_sequence_step(MomentsStep *const step) {
     if (!sequence->running || step->clock->now_ms < sequence->step_ms) return;
     const bool lighting = sequence->moment == API_LIGHTS_MOMENT_DUSK;
     while (sequence->next < sequence->count) {
-        const int house = moments_house_index(step->config, sequence->order[sequence->next++]);
+        const int house = lights_house_index(step->config, sequence->order[sequence->next++]);
         if (house < 0 || step->on[house] == lighting) continue;
         if (!lighting) moments_end_visit(step, (uint8_t)house);
         moments_emit(step, (uint8_t)house, lighting ? LIGHTS_CHANGE_ON : LIGHTS_CHANGE_OFF, sequence->moment);
@@ -176,11 +157,11 @@ static void moments_sequence_step(MomentsStep *const step) {
 static void moments_cross_schedules(MomentsStep *const step) {
     for (uint8_t house = 0; house < step->config->houses_count; house++) {
         const ApiVillageSchedule *const schedule = &step->config->houses[house].lights.schedule;
-        if (schedule->has_on && moments_crossed(step, moments_minute(schedule->on))) {
+        if (schedule->has_on && moments_crossed(step, (int16_t)clock_minute(schedule->on))) {
             moments_end_visit(step, house);
             moments_emit(step, house, LIGHTS_CHANGE_ON, API_LIGHTS_MOMENT_DUSK);
         }
-        if (schedule->has_off && moments_crossed(step, moments_minute(schedule->off))) {
+        if (schedule->has_off && moments_crossed(step, (int16_t)clock_minute(schedule->off))) {
             moments_end_visit(step, house);
             moments_emit(step, house, LIGHTS_CHANGE_OFF, API_LIGHTS_MOMENT_LIGHTS_OUT);
         }
@@ -189,8 +170,8 @@ static void moments_cross_schedules(MomentsStep *const step) {
 
 static void moments_cross(MomentsStep *const step) {
     moments_cross_schedules(step);
-    const ApiLightsOut *const lights_out = &step->config->moments.lights_out;
-    if (lights_out->enabled && moments_crossed(step, moments_minute(lights_out->time))) {
+    const ApiLightsOut *const lights_out = &step->config->settings.moments.lights_out;
+    if (lights_out->enabled && moments_crossed(step, (int16_t)clock_minute(lights_out->time))) {
         moments_start(step, API_LIGHTS_MOMENT_LIGHTS_OUT);
     }
 }
@@ -245,7 +226,7 @@ void lights_moments_rehouse(
 ) {
     LightsVisit visits[LIGHTS_HOUSE_LIMIT] = {0};
     for (size_t i = 0; i < after->houses_count; i++) {
-        const int was = moments_house_index(before, after->houses[i].building);
+        const int was = lights_house_index(before, after->houses[i].building);
         if (was >= 0) visits[i] = moments->visits[was];
     }
     memcpy(moments->visits, visits, sizeof(visits));

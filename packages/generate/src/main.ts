@@ -5,7 +5,7 @@ import { apiFiles } from './apiFiles'
 import { stampHash } from './inputHash'
 import { generatedFolder, repositoryRoot } from './repository'
 import { type Files, syncFiles, writeIfChanged } from './syncFiles'
-import { webApps, webFiles } from './webFiles'
+import { webFiles, webFolders } from './webFiles'
 
 const generated = join(repositoryRoot, generatedFolder)
 const changed: string[] = []
@@ -26,7 +26,8 @@ const api = apiFiles(apiHash)
 sync('c', api.c)
 sync('ts', api.ts)
 write('openapi.json', api.openApi)
-for (const app of webApps) sync(`web/${app}`, await webFiles(app))
+const web = await webFiles()
+for (const folder of webFolders) sync(`web/${folder}`, web[folder])
 write('api.sha256', `${apiHash}\n`)
 write('web.sha256', `${webHash}\n`)
 

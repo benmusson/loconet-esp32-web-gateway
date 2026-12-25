@@ -124,7 +124,7 @@ function valueRule(struct: CStruct, value: CValue): ValueRule {
       return { designator: `.rule.literal = ${cString(value.value)}` }
     case 'list':
       return {
-        designator: `.rule.encode = ${functionPrefix(value.list.id)}_member`,
+        designator: `.rule.write = ${functionPrefix(value.list.id)}_write`,
       }
   }
   const bounds = struct.decode ? boundsRule(value) : undefined

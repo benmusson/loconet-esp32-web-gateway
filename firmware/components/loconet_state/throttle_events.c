@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 
+#include "array_count.h"
 #include "loco_functions.h"
 #include "throttle.h"
 #include "throttle_send.h"
@@ -177,7 +178,7 @@ static const ThrottleRoute throttle_routes[] = {
 };
 
 static ThrottleMessageHandler throttle_handler(const uint8_t opcode) {
-    for (size_t i = 0; i < sizeof(throttle_routes) / sizeof(throttle_routes[0]); i++) {
+    for (size_t i = 0; i < ARRAY_COUNT(throttle_routes); i++) {
         if (throttle_routes[i].opcode == opcode) return throttle_routes[i].handler;
     }
     return NULL;

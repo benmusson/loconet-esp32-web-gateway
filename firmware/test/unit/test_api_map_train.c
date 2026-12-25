@@ -3,7 +3,9 @@
 #include <string.h>
 
 #include "api_map_train.h"
+#include "json_codec.h"
 #include "test.h"
+#include "train_harness.h"
 #include "train_clock.h"
 
 static const cJSON *member(const cJSON *const object, const char *const name) {
@@ -15,9 +17,9 @@ static const char *text_of(const cJSON *const object, const char *const name) {
 }
 
 static bool round_trips(const TrainConfig *const config, TrainConfig *const out) {
-    cJSON *const json = api_train_config_to_json(config);
+    cJSON *const json = json_of(&api_train_config_codec, config);
     ApiError error;
-    const bool decoded = api_train_config_from_json(json, out, &error);
+    const bool decoded = json_into(&api_train_config_codec, json, out, API_CODEC_STRICT, &error);
     cJSON_Delete(json);
     return decoded;
 }
@@ -25,7 +27,7 @@ static bool round_trips(const TrainConfig *const config, TrainConfig *const out)
 static cJSON *status_json(const Train *const train, const int64_t now_ms) {
     ApiTrainStatus status;
     api_map_train_status(train, now_ms, &status);
-    return api_train_status_to_json(&status);
+    return json_of(&api_train_status_codec, &status);
 }
 
 static void the_defaults_come_from_the_schema(void) {
@@ -33,10 +35,13 @@ static void the_defaults_come_from_the_schema(void) {
     train_default_config(&config);
     TEST_ASSERT(config.train.address == 2 && config.train.speed_limit == 80 && config.train.functions_count == 1);
     TEST_ASSERT(config.train.functions[0].lights && !config.train.functions[0].momentary);
-    TEST_ASSERT(config.zones_count == TRAIN_ZONE_LIMIT);
-    TEST_ASSERT(strcmp(config.zones[1].name, "Station 1") == 0 && config.zones[1].station && !config.zones[0].station);
-    TEST_ASSERT(strcmp(config.zones[3].name, "Station 2") == 0 && config.zones[3].station);
-    TEST_ASSERT(strcmp(config.zones[4].name, "Zone 5") == 0 && config.zones[4].sensor == 5);
+    TEST_ASSERT(config.zones_count == 2 && TRAIN_ZONE_LIMIT == 16);
+    TEST_ASSERT(
+        strcmp(config.zones[0].name, "Station 1") == 0 && config.zones[0].station && config.zones[0].sensor == 2
+    );
+    TEST_ASSERT(
+        strcmp(config.zones[1].name, "Station 2") == 0 && config.zones[1].station && config.zones[1].sensor == 4
+    );
     TEST_ASSERT(config.zones[0].approach_speed == 20 && config.zones[0].timeout_s == 30);
     TEST_ASSERT(config.timetable.regular_speed == 40 && config.timetable.dwell_max_s == 45);
     TEST_ASSERT(config.schedule.days[6].enabled);
@@ -50,6 +55,7 @@ static void a_config_round_trips(void) {
     TrainConfig config;
     TrainConfig parsed;
     train_default_config(&config);
+    loop_zones(&config);
     strcpy(config.schedule.days[4].stop, "02:30");
     config.schedule.days[2].enabled = false;
     config.timetable.reverse_percent = 100;
@@ -61,9 +67,10 @@ static void the_lights_are_one_of_the_functions(void) {
     TrainConfig config;
     TrainConfig parsed;
     train_default_config(&config);
+    loop_zones(&config);
     config.train.functions[1] = (ApiTrainFunction){.number = 3, .label = "Bell", .momentary = true};
     config.train.functions_count = 2;
-    cJSON *const json = api_train_config_to_json(&config);
+    cJSON *const json = json_of(&api_train_config_codec, &config);
     const cJSON *const functions = member(member(json, "train"), "functions");
     TEST_ASSERT(cJSON_IsTrue(member(cJSON_GetArrayItem(functions, 0), "lights")));
     TEST_ASSERT(cJSON_IsFalse(member(cJSON_GetArrayItem(functions, 1), "lights")));
@@ -74,6 +81,7 @@ static void the_lights_are_one_of_the_functions(void) {
 static void the_functions_keep_their_rules(void) {
     TrainConfig config;
     train_default_config(&config);
+    loop_zones(&config);
     config.train.functions[1] = (ApiTrainFunction){.number = 0, .label = "Bell"};
     config.train.functions_count = 2;
     TEST_ASSERT(strcmp(train_config_problem(&config), "Two functions share a number") == 0);
@@ -91,6 +99,7 @@ static void a_stalled_train_names_the_zone_it_missed(void) {
     TrainConfig config;
     Train train;
     train_default_config(&config);
+    loop_zones(&config);
     strcpy(config.zones[4].name, "Church");
     train_init(&train, &config, 1);
     train.state = TRAIN_STALLED;
@@ -106,6 +115,7 @@ static void the_status_shows_the_timetable(void) {
     TrainConfig config;
     Train train;
     train_default_config(&config);
+    loop_zones(&config);
     train_init(&train, &config, 1);
     train.mode = TRAIN_MODE_TIMETABLE;
     train.state = TRAIN_BOARDING;
@@ -133,12 +143,13 @@ static void manual_mode_has_no_timetable(void) {
     TrainConfig config;
     Train train;
     train_default_config(&config);
+    loop_zones(&config);
     train_init(&train, &config, 1);
     train.plan_count = 1;
     train.minute = 17 * 60 + 5;
     cJSON *const json = status_json(&train, 0);
     TEST_ASSERT(cJSON_GetArraySize(member(json, "timetable")) == 0);
-    TEST_ASSERT(cJSON_GetArraySize(member(json, "zones")) == TRAIN_ZONE_LIMIT);
+    TEST_ASSERT(cJSON_GetArraySize(member(json, "zones")) == LOOP_ZONES);
     TEST_ASSERT(strcmp(text_of(json, "mode"), "manual") == 0 && strcmp(text_of(json, "time"), "17:05") == 0);
     TEST_ASSERT(strcmp(text_of(json, "day"), "monday") == 0);
     cJSON_Delete(json);
@@ -148,6 +159,7 @@ static Train scheduled_train(const int minute) {
     TrainConfig config;
     Train train;
     train_default_config(&config);
+    loop_zones(&config);
     config.schedule.enabled = true;
     for (int day = 0; day < TRAIN_DAYS_PER_WEEK; day++) config.schedule.days[day].enabled = day == 4 || day == 6;
     strcpy(config.schedule.days[6].stop, "01:00");

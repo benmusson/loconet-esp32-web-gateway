@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Generated from packages/api/src by npm run generate. Do not edit. */
-/* Input sha256: 3dc4889d2ec810fa1ce216b9b30e6176e4c6a4dbb2ff8789194a1b4f9b720964 */
+/* Input sha256: 609118aff8ddebfbe9eb3d792cc1679194fea7ec0edbb0f580826ad76426c0ba */
 
 #ifndef API_ROUTES_H
 #define API_ROUTES_H
@@ -10,6 +10,9 @@
 
 #include "api_types.h"
 #include "esp_http_server.h"
+
+/** @brief Reply with the error body: @p code, the HTTP status the API gives it, and @p message. */
+esp_err_t api_reply_error(httpd_req_t *req, ApiErrorCode code, const char *message);
 
 /** @brief GET /api/status: Gateway status. */
 esp_err_t api_get_status(httpd_req_t *req);
@@ -91,6 +94,14 @@ esp_err_t api_finish_train_accepted(httpd_req_t *req, const ApiTrainStatus *body
 /** @brief POST /api/train/stop: Stop the train now. */
 esp_err_t api_stop_train(httpd_req_t *req);
 esp_err_t api_stop_train_accepted(httpd_req_t *req, const ApiTrainStatus *body);
+
+/** @brief GET /api/train/learn: Learning the track: how far it has got and what it recorded. */
+esp_err_t api_get_train_learn(httpd_req_t *req);
+esp_err_t api_get_train_learn_ok(httpd_req_t *req, const ApiTrainLearn *body);
+
+/** @brief POST /api/train/learn: Learn the track. */
+esp_err_t api_learn_train(httpd_req_t *req);
+esp_err_t api_learn_train_accepted(httpd_req_t *req, const ApiTrainLearn *body);
 
 /** @brief GET /api/train/settings: The train, its zones, timetable and schedule. */
 esp_err_t api_get_train_settings(httpd_req_t *req);
@@ -175,6 +186,10 @@ esp_err_t api_install_firmware_accepted(httpd_req_t *req, const ApiInstallFirmwa
 esp_err_t api_restart(httpd_req_t *req);
 esp_err_t api_restart_accepted(httpd_req_t *req);
 
+/** @brief GET /api/system/performance: Where memory and time go. */
+esp_err_t api_get_performance(httpd_req_t *req);
+esp_err_t api_get_performance_ok(httpd_req_t *req, const ApiPerformance *body);
+
 /** @brief GET /api/system/log: Recent log output. */
 esp_err_t api_get_log(httpd_req_t *req);
 
@@ -184,6 +199,9 @@ esp_err_t api_get_crash_dump(httpd_req_t *req);
 /** @brief DELETE /api/system/crash-dump: Delete the crash dump. */
 esp_err_t api_delete_crash_dump(httpd_req_t *req);
 esp_err_t api_delete_crash_dump_no_content(httpd_req_t *req);
+
+/** @brief How many routes api_routes holds, each one URI handler of the server. */
+#define API_ROUTE_COUNT 47
 
 extern const httpd_uri_t api_routes[];
 extern const size_t api_routes_count;

@@ -9,12 +9,12 @@
 #include "freertos/task.h"
 #include "gateway.h"
 #include "wifi_manager.h"
+#include "task_stacks.h"
 
 #define LEDS_TICK_MS 20
 #define LEDS_REFRESH_TICKS 10
 #define LEDS_LOCONET_IDLE_MS 30000
 #define LEDS_FLICKER_MS 40
-#define LEDS_TASK_STACK_SIZE 3072
 #define LEDS_TASK_PRIORITY 2
 #define LEDS_SETUP_SECOND_START_MS 250
 #define LEDS_SETUP_SECOND_END_MS 350
@@ -123,6 +123,7 @@ esp_err_t leds_start(const bool fault) {
     };
     const esp_err_t configured = gpio_config(&config);
     if (configured != ESP_OK) return configured;
-    const BaseType_t created = xTaskCreate(leds_task, "leds", LEDS_TASK_STACK_SIZE, NULL, LEDS_TASK_PRIORITY, NULL);
+    const BaseType_t created =
+        xTaskCreate(leds_task, task_table[TASK_LEDS].name, task_table[TASK_LEDS].stack, NULL, LEDS_TASK_PRIORITY, NULL);
     return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }

@@ -17,6 +17,7 @@ describe('live', () => {
     dispatch({
       type: 'trainResponse',
       train: train({ state: 'stalled', message: 'no movement' }),
+      receivedAt: 0,
     })
     expect(liveState().train?.state).toBe('stalled')
   })

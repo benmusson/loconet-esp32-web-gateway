@@ -18,7 +18,7 @@ static bool on[LIGHTS_HOUSE_LIMIT];
 static LightsChanges changes;
 
 static void setup(const bool lit) {
-    config = (LightsConfig){.moments = api_lights_config_default.moments, .houses_count = MOMENTS_HOUSES};
+    config = (LightsConfig){.settings = {.moments = api_lights_config_default.moments}, .houses_count = MOMENTS_HOUSES};
     for (uint16_t i = 0; i < MOMENTS_HOUSES; i++) {
         config.houses[i] = (LightsHouse){.building = (uint16_t)(i + 1), .lights = api_village_lights_default};
     }
@@ -30,8 +30,8 @@ static LightsMomentsClock at(const int minute, const int64_t now_ms) {
     return (LightsMomentsClock){
         .now_ms = now_ms,
         .known = true,
-        .day = MOMENTS_DAY + minute / LIGHTS_MINUTES_PER_DAY,
-        .minute = (int16_t)(minute % LIGHTS_MINUTES_PER_DAY),
+        .day = MOMENTS_DAY + minute / CLOCK_MINUTES_PER_DAY,
+        .minute = (int16_t)(minute % CLOCK_MINUTES_PER_DAY),
         .sunset = MOMENTS_SUNSET,
         .cloud_cover = LIGHTS_MOMENTS_NO_CLOUD,
     };
@@ -124,7 +124,7 @@ static void a_switch_by_hand_holds_until_the_next_moment(void) {
 
 static void night_life_lights_a_dark_house_for_a_while(void) {
     setup(false);
-    config.moments.night_life.every_min = 5;
+    config.settings.moments.night_life.every_min = 5;
     step(MOMENTS_LIGHTS_OUT + 30, 0);
     int64_t lit_at = -1;
     for (int minute = 1; minute < 60 && lit_at < 0; minute++) {
@@ -132,14 +132,14 @@ static void night_life_lights_a_dark_house_for_a_while(void) {
         if (changes.count == 1 && changes.items[0].moment == API_LIGHTS_MOMENT_NIGHT_LIFE) lit_at = minute;
     }
     TEST_ASSERT(lit_at > 0 && lit_count() == 1);
-    const int64_t stay_ms = (int64_t)config.moments.night_life.stay_min * MOMENTS_MINUTE_MS;
+    const int64_t stay_ms = (int64_t)config.settings.moments.night_life.stay_min * MOMENTS_MINUTE_MS;
     step(MOMENTS_LIGHTS_OUT + 30 + (int)lit_at, lit_at * MOMENTS_MINUTE_MS + stay_ms);
     TEST_ASSERT(lit_count() == 0);
 }
 
 static void night_life_stops_in_the_morning(void) {
     setup(false);
-    config.moments.night_life.every_min = 5;
+    config.settings.moments.night_life.every_min = 5;
     step(7 * 60, 0);
     for (int minute = 1; minute < 120; minute++) step(7 * 60 + minute, minute * MOMENTS_MINUTE_MS);
     TEST_ASSERT(lit_count() == 0);
@@ -168,7 +168,7 @@ static void a_switch_by_hand_ends_a_party(void) {
 
 static void parties_start_in_the_evening(void) {
     setup(false);
-    config.moments.house_party = (ApiLightsHouseParty){.enabled = true, .every_min = 10, .party_min = 3};
+    config.settings.moments.house_party = (ApiLightsHouseParty){.enabled = true, .every_min = 10, .party_min = 3};
     step(20 * 60, 0);
     bool partied = false;
     for (int minute = 1; minute < 60; minute++) {
@@ -184,13 +184,13 @@ static void cloud_brings_dusk_forward(void) {
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == MOMENTS_DUSK);
     clock.cloud_cover = 100;
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == MOMENTS_DUSK);
-    config.moments.dusk.weather = true;
+    config.settings.moments.dusk.weather = true;
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == MOMENTS_DUSK - 30);
     clock.cloud_cover = 50;
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == MOMENTS_DUSK - 15);
     clock.sunset = LIGHTS_MOMENTS_NO_TIME;
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == LIGHTS_MOMENTS_NO_TIME);
-    config.moments.dusk.enabled = false;
+    config.settings.moments.dusk.enabled = false;
     clock.sunset = MOMENTS_SUNSET;
     TEST_ASSERT(lights_moments_dusk(&config, &clock) == LIGHTS_MOMENTS_NO_TIME);
 }
@@ -204,7 +204,7 @@ static void nothing_happens_without_a_clock(void) {
 }
 
 static Lights lights;
-static char message[LIGHTS_MESSAGE_LIMIT + 1];
+static char message[WLED_MESSAGE_LIMIT + 1];
 
 static void a_moment_brings_the_village_back_on(void) {
     setup(false);

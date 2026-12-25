@@ -9,6 +9,45 @@ const start = ['/* SPDX-License-Identifier: MIT */']
 describe('toCTypes', () => {
   const { header, source } = toCTypes(toCModel(testApi()), start)
 
+  it('defines each limit the API declares', () => {
+    const limited = toCTypes(
+      toCModel({ ...testApi(), limits: { ITEM_LIMIT: 12, NAME_LENGTH: 31 } }),
+      start
+    ).header
+    expect(limited).toContain(
+      '#define API_ITEM_LIMIT 12\n#define API_NAME_LENGTH 31'
+    )
+    expect(header).not.toContain('@name The limits')
+  })
+  it('generates the frozen order of each packed type', () => {
+    const Packed = Type.Object(
+      { a: Type.Boolean(), b: Type.Boolean() },
+      { $id: 'Packed', packed: ['b', 'a'] }
+    )
+    const packed = toCTypes(
+      toCModel({ ...testApi(), schemas: [...testApi().schemas, Packed] }),
+      start
+    )
+    expect(packed.source).toContain(
+      'static const char *const api_packed_packed_names[] = {\n    "b",\n    "a",\n};'
+    )
+    expect(packed.source).toContain(
+      '    {&api_packed_codec, {api_packed_packed_names, 2}},'
+    )
+    expect(packed.header).toContain(
+      'const ApiCodecOrder *api_packed_order(const ApiCodecType *type);'
+    )
+    expect(header).not.toContain('api_packed_order')
+  })
+  it('refuses a packed order that misses a property', () => {
+    const Packed = Type.Object(
+      { a: Type.Boolean(), b: Type.Boolean() },
+      { $id: 'Packed', packed: ['a'] }
+    )
+    expect(() =>
+      toCModel({ ...testApi(), schemas: [...testApi().schemas, Packed] })
+    ).toThrow('packed must list each property once')
+  })
   it('declares enums with their names', () => {
     expect(header).toContain('    API_KIND_SMALL = 0,')
     expect(header).toContain('#define API_KIND_COUNT 2')
@@ -19,14 +58,11 @@ describe('toCTypes', () => {
     expect(header).toContain('    bool has_note;\n    char note[16];')
     expect(header).toContain('    bool has_parent;\n    uint16_t parent;')
   })
-  it('declares the encoder and decoder of each struct', () => {
-    expect(header).toContain('cJSON *api_item_to_json(const ApiItem *value);')
-    expect(header).toContain(
-      'bool api_item_from_json(const cJSON *json, ApiItem *out, ApiError *error);'
-    )
-    expect(source).toContain(
-      'return api_codec_decode(&api_item_codec, json, out, API_CODEC_STRICT, error);'
-    )
+  it('declares the codec of each struct and no cJSON', () => {
+    expect(header).toContain('extern const ApiCodecType api_item_codec;')
+    expect(source).toContain('const ApiCodecType api_item_codec = {')
+    expect(header).not.toContain('cJSON')
+    expect(source).not.toContain('cJSON')
   })
   it('describes each field for the codec', () => {
     expect(source).toContain('        API_CODEC_MEMBER(ApiItem, id),')
@@ -36,25 +72,19 @@ describe('toCTypes', () => {
       'static const ApiCodecText api_text_1 = {.min_length = 1};'
     )
   })
-  it('gives defaults, and a lenient decoder only when every field has one', () => {
+  it('gives the defaults the schema states', () => {
     expect(source).toContain(
       'const ApiItem api_item_default = {\n    .name = "Item",\n};'
     )
-    expect(header).not.toContain('api_item_from_json_lenient')
   })
-  it('encodes a list from its iterator', () => {
+  it('writes a list from its iterator', () => {
     expect(header).toContain('    bool (*next)(void *context, ApiItem *out);')
-    expect(source).toContain(
-      'while (value->next && value->next(value->context, &item)) {'
+    expect(header).toContain(
+      'bool api_item_list_write(const void *value, ApiCodecWriter *writer);'
     )
-  })
-  it('makes a lenient decoder for a body whose fields all have defaults', () => {
-    const api = testApi()
-    api.routes[1].body = Type.Object({
-      count: Type.Integer({ minimum: 0, maximum: 9, default: 3 }),
-    })
-    const types = toCTypes(toCModel(api), start)
-    expect(types.header).toContain('api_create_item_body_from_json_lenient')
+    expect(source).toContain(
+      'while (list->next && list->next(list->context, &item)) {'
+    )
   })
   it('starts both files with the given lines', () => {
     expect(header.startsWith(`${start[0]}\n\n#ifndef API_TYPES_H`)).toBe(true)

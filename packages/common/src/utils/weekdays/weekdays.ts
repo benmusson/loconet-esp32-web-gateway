@@ -1,16 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import type { Weekday } from '@loconet-web-gateway/api'
 
-/** The days of the week from Monday, in the order the schedule lists them. */
-const WEEKDAYS: readonly Weekday[] = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-]
+const IN_ORDER: Record<Weekday, true> = {
+  monday: true,
+  tuesday: true,
+  wednesday: true,
+  thursday: true,
+  friday: true,
+  saturday: true,
+  sunday: true,
+}
+
+/** Every day of the schema's Weekday from Monday, in the order the schedule lists them. */
+const WEEKDAYS = Object.keys(IN_ORDER) as readonly Weekday[]
 
 /**
  * A day's name for people, such as `Friday`, or `Fri` when short.

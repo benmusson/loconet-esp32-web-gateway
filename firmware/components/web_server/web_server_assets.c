@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "perf_counters.h"
 #include "web_server.h"
 
 #define WEB_SERVER_INDEX "/index.html"
@@ -74,7 +75,7 @@ static esp_err_t web_server_send_asset(httpd_req_t *const req, const WebServerAs
     return httpd_resp_send(req, (const char *)asset->data, (ssize_t)asset->size);
 }
 
-static esp_err_t web_server_serve_asset(httpd_req_t *const req) {
+static esp_err_t web_server_find_and_send(httpd_req_t *const req) {
     const size_t length = strcspn(req->uri, "?#");
     const WebServerAsset *const asset = web_server_find_asset(req->uri, length);
     if (asset) return web_server_send_asset(req, asset);
@@ -83,6 +84,13 @@ static esp_err_t web_server_serve_asset(httpd_req_t *const req) {
         web_server_has_extension(req->uri, length) ? NULL : web_server_app_index(req->uri, length);
     if (!index) return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Not found");
     return web_server_send_asset(req, index);
+}
+
+static esp_err_t web_server_serve_asset(httpd_req_t *const req) {
+    const int64_t started_us = perf_now_us();
+    const esp_err_t result = web_server_find_and_send(req);
+    perf_time(PERF_TIMER_HTTP_ASSETS, started_us);
+    return result;
 }
 
 esp_err_t web_server_register_assets(

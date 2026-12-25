@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+
 import type { TrainConfig, TrainStatus } from '@loconet-web-gateway/api'
+import { isTimetableRunning } from '@loconet-web-gateway/common'
 
 import useTrain from '../../../../hooks/useTrain'
-import isTimetableRunning from '../../../../utils/isTimetableRunning'
 import announcement from '../../utils/announcement'
 import boardMessage from '../../utils/boardMessage'
 import boardRows from '../../utils/boardRows'

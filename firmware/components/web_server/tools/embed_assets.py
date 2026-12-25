@@ -4,12 +4,13 @@
 
 Usage: embed_assets.py <output .c> --mount <url prefix>=<dist dir>... [--extra <url path>=<file>]...
 
-Each mount serves a dist folder under its prefix, such as / or /station/. Files in an assets folder are
-served as immutable. The output is the same for the same input.
+Each mount serves a folder under its prefix, such as / or /station/. Files under /assets/ are served as
+immutable. JSON is written without spaces, and everything is gzipped at the highest level zlib has. The output is the same for the same input.
 """
 
 import argparse
-import gzip
+import json
+import zlib
 import mimetypes
 import os
 import sys
@@ -27,6 +28,7 @@ MIME_TYPES = {
 }
 
 BYTES_PER_LINE = 16
+GZIP_WINDOW = 16 + zlib.MAX_WBITS
 
 
 def mounted_files(prefix, dist):
@@ -40,6 +42,17 @@ def extra_files(entries):
     for entry in entries:
         url, path = entry.split('=', 1)
         yield url, path
+
+
+def gzipped(data):
+    compressor = zlib.compressobj(zlib.Z_BEST_COMPRESSION, zlib.DEFLATED, GZIP_WINDOW, 9)
+    return compressor.compress(data) + compressor.flush()
+
+
+def compact(path, data):
+    if not path.endswith('.json'):
+        return data
+    return json.dumps(json.loads(data), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
 
 def mime_type(url):
@@ -65,8 +78,8 @@ def main():
     files = list(extra_files(arguments.extra))
     for mount in arguments.mount:
         prefix, dist = mount.split('=', 1)
-        if not os.path.isfile(os.path.join(dist, 'index.html')):
-            print(f'embed_assets: {dist}/index.html is missing; build the web app first', file=sys.stderr)
+        if not os.path.isdir(dist) or not os.listdir(dist):
+            print(f'embed_assets: {dist} is empty; build the web apps first', file=sys.stderr)
             return 1
         files += mounted_files(prefix, dist)
     files.sort()
@@ -75,7 +88,7 @@ def main():
     total = 0
     for index, (url, path) in enumerate(files):
         with open(path, 'rb') as file:
-            data = gzip.compress(file.read(), compresslevel=9, mtime=0)
+            data = gzipped(compact(path, file.read()))
         total += len(data)
         immutable = 'true' if '/assets/' in url else 'false'
         lines += c_array(f'asset_{index}', data)

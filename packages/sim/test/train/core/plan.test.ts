@@ -2,23 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildPlan,
-  randomNext,
-  randomSeed,
-  tripAfter,
-} from '../../../src/train/core/index.ts'
+import { buildPlan, tripAfter } from '../../../src/train/core/index.ts'
 import { trainAt } from './trainAt.ts'
 
 describe('plan', () => {
-  it('runs xorshift32 like the firmware', () => {
-    const state = { random: randomSeed(1) }
-    expect([randomNext(state), randomNext(state), randomNext(state)]).toEqual([
-      270369, 67634689, 2647435461,
-    ])
-    expect(randomSeed(0)).toBe(0x9e3779b9)
-  })
-
   it('plans four trips between the stations from a station', () => {
     const train = trainAt(2)
     buildPlan(train, true)

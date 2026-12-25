@@ -2,7 +2,7 @@
 
 #include "events.h"
 
-#include <stdlib.h>
+#include <string.h>
 
 #include "api_map_snapshot.h"
 #include "api_routes.h"
@@ -19,6 +19,7 @@
 static const char *TAG = "events";
 
 static httpd_handle_t events_server;
+static ApiEvent events_status_event;
 
 uint32_t events_clients(void) {
     return events_server ? (uint32_t)web_server_websocket_count(events_server) : 0;
@@ -26,17 +27,16 @@ uint32_t events_clients(void) {
 
 void events_publish(const ApiEvent *const event) {
     if (events_clients() == 0) return;
-    char *const text = api_codec_print(api_event_to_json(event));
-    if (text) web_server_websocket_broadcast(events_server, text);
-    free(text);
+    web_server_websocket_broadcast(events_server, api_event_write, event);
 }
 
 static void events_publish_status(void *const argument) {
     (void)argument;
     if (events_clients() == 0) return;
-    ApiEvent event = {.type = API_EVENT_STATUS};
-    status_read(&event.as.status.status, events_clients());
-    events_publish(&event);
+    memset(&events_status_event, 0, sizeof(events_status_event));
+    events_status_event.type = API_EVENT_STATUS;
+    status_read(&events_status_event.as.status.status, events_clients());
+    events_publish(&events_status_event);
 }
 
 esp_err_t events_start(const httpd_handle_t server) {
@@ -47,25 +47,25 @@ esp_err_t events_start(const httpd_handle_t server) {
     return created == ESP_OK ? esp_timer_start_periodic(timer, EVENTS_STATUS_INTERVAL_US) : created;
 }
 
-static char *events_snapshot_text(const Status *const status) {
-    GatewayState *const state = gateway_copy();
-    if (!state) return NULL;
-    ApiMapSnapshotCursors cursors;
-    ApiSnapshot snapshot;
-    api_map_snapshot(state, status, device_uptime_ms(), &cursors, &snapshot);
-    gateway_lights_status(&snapshot.lights);
-    char *const text = api_codec_print(api_snapshot_to_json(&snapshot));
-    free(state);
-    return text;
+static void events_read_status(ApiStatus *const out) {
+    status_read(out, events_clients());
+}
+
+static void events_release(void *const block) {
+    (void)block;
 }
 
 static esp_err_t events_send_snapshot(httpd_req_t *const req) {
-    Status status;
-    status_read(&status, events_clients());
-    char *const text = events_snapshot_text(&status);
-    if (!text) return ESP_ERR_NO_MEM;
-    const esp_err_t result = web_server_websocket_send(req, text);
-    free(text);
+    const ApiMapSnapshotSource source = {
+        .state = gateway_state(),
+        .lock = &gateway_read_lock,
+        .ts_ms = device_uptime_ms(),
+        .status = events_read_status,
+        .lights = gateway_lights_status,
+        .allocate = web_server_scratch,
+        .release = events_release,
+    };
+    const esp_err_t result = web_server_websocket_send(req, api_map_snapshot_write, &source);
     ESP_LOGI(TAG, "Client connected, %u now", (unsigned)events_clients());
     return result;
 }

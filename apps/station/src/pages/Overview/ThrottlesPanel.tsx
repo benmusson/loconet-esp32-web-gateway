@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import type { Throttle } from '@loconet-web-gateway/api'
+import { SPEED_MAX } from '@loconet-web-gateway/common'
 import { Button } from '@loconet-web-gateway/ui'
 import AcquireForm from '../../features/throttles/components/AcquireForm'
 import QuickAcquire from '../../features/throttles/components/QuickAcquire'
 import useLiveThrottle from '../../features/throttles/hooks/useLiveThrottle'
 import useThrottleDriver from '../../features/throttles/hooks/useThrottleDriver'
 import useGateway from '../../hooks/useGateway'
-import { SPEED_MAX } from '../../utils/clampSpeed'
 import sortedBy from '../../utils/sortedBy'
 
 function ThrottleRow({ throttle: stored }: { throttle: Throttle }) {

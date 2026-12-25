@@ -1,22 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-import {
-  type LightsBoard,
-  VillageConfig,
-  VillageLights,
-} from '@loconet-web-gateway/api'
-import { Value } from '@sinclair/typebox/value'
+import type { LightsBoard, VillageConfig } from '@loconet-web-gateway/api'
+import { rules } from '@loconet-web-gateway/api/rules'
 
-import schemaMessage, { schemaPath } from '../../../../utils/schemaMessage'
-import type { LightsErrors } from '../../../lights/utils/lightsRules'
+import formErrors, { type FormErrors } from '../../../../utils/formErrors'
+import trimStrings from '../../../../utils/trimStrings'
 import villageRules from '../villageRules'
 
-function trimmed(config: VillageConfig): VillageConfig {
-  return {
-    buildings: config.buildings.map((building) => ({
-      ...building,
-      name: building.name.trim(),
-    })),
-  }
+const WORDS = {
+  buildings: { items: 'buildings' },
+  scenery: { items: 'pieces of scenery' },
+  'track.pieces': { items: 'pieces of track' },
+  'track.zones': { items: 'places' },
+  'buildings.*.lights.look.color': { items: 'colours' },
 }
 
 /**
@@ -28,28 +23,18 @@ function trimmed(config: VillageConfig): VillageConfig {
 export default function villageErrors(
   config: VillageConfig,
   board: LightsBoard | null
-): LightsErrors {
-  const errors = villageRules(config, board)
-  const tidy = trimmed(config)
-  for (const error of Value.Errors(VillageConfig, tidy)) {
-    if (!error.path.endsWith('/lights')) {
-      errors[schemaPath(error)] = schemaMessage(error, 'buildings')
-    }
-  }
-  tidy.buildings.forEach(({ lights }, index) => {
-    if (!lights) return
-    for (const error of Value.Errors(VillageLights, lights)) {
-      errors[`buildings.${index}.lights.${schemaPath(error)}`] = schemaMessage(
-        error,
-        'colours'
-      )
-    }
+): FormErrors {
+  return formErrors({
+    rule: rules.VillageConfig,
+    value: config,
+    extra: villageRules(config, board),
+    words: WORDS,
   })
-  return errors
 }
 
 /**
- * The village layout as it is saved: names without the spaces round them.
+ * The village layout as it is saved: its texts without the spaces round them.
  * @param config The village layout.
  */
-export const villageToSave = trimmed
+export const villageToSave = (config: VillageConfig) =>
+  trimStrings(rules.VillageConfig, config)

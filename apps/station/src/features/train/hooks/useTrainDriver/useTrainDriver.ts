@@ -1,20 +1,29 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-
 import type {
   Direction,
   TrainDrive,
   TrainStatus,
 } from '@loconet-web-gateway/api'
-import { gateway } from '@loconet-web-gateway/common'
-import { errorMessage, useCoalescedValue } from '@loconet-web-gateway/ui'
-import { useState } from 'react'
+import {
+  gateway,
+  type TrainCommand,
+  trainCommands,
+  useCoalescedSpeed,
+} from '@loconet-web-gateway/common'
+import { errorMessage } from '@loconet-web-gateway/ui'
+import {
+  useIsMutating,
+  useMutation,
+  useMutationState,
+} from '@tanstack/react-query'
+import { useCallback } from 'react'
 
 import { applyTrainResponse } from '../../../../store'
-import clampSpeed from '../../../../utils/clampSpeed'
 
 export interface TrainDriver {
   speed: number
-  error: string | null
+  commandError: string | null
+  driveError: string | null
   busy: boolean
   setSpeed: (speed: number) => void
   startDrag: () => void
@@ -26,50 +35,61 @@ export interface TrainDriver {
   stop: () => void
 }
 
-const sendSpeed = (speed: number) =>
-  applyTrainResponse(gateway.driveTrain({ speed }))
+const COMMAND_KEY = ['train', 'command']
+const DRIVE_KEY = ['train', 'drive']
+
+function useLatestError(mutationKey: string[]): string | null {
+  const error = useMutationState({
+    filters: { mutationKey },
+    select: (mutation) => mutation.state.error,
+  }).at(-1)
+  return error ? errorMessage(error) : null
+}
+
+const ignore = () => {}
 
 /**
  * Drive the Christmas Train through its own endpoints. Speed changes are coalesced like a
- * throttle's, and every response updates the store.
+ * throttle's, and every response updates the store. Every card driving the train shares the
+ * busy state of its commands, the error of the latest command, and that of the latest drive.
  * @param train The train as the store has it.
  */
 export default function useTrainDriver(train: TrainStatus): TrainDriver {
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const speed = useCoalescedValue(sendSpeed)
-  const report = (thrown: unknown) => setError(errorMessage(thrown))
-
-  const command = (request: () => Promise<TrainStatus>) => {
-    setError(null)
-    setBusy(true)
-    applyTrainResponse(request())
-      .catch(report)
-      .finally(() => setBusy(false))
-  }
-
-  const drive = (request: TrainDrive) => {
-    setError(null)
-    applyTrainResponse(gateway.driveTrain(request)).catch(report)
-  }
+  const command = useMutation({
+    mutationKey: COMMAND_KEY,
+    mutationFn: (name: TrainCommand) =>
+      applyTrainResponse(trainCommands[name]()),
+  })
+  const drive = useMutation({
+    mutationKey: DRIVE_KEY,
+    mutationFn: (request: TrainDrive) =>
+      applyTrainResponse(gateway.driveTrain(request)),
+  })
+  const sendSpeed = drive.mutateAsync
+  const speed = useCoalescedSpeed(
+    useCallback((value: number) => sendSpeed({ speed: value }), [sendSpeed])
+  )
+  const busy = useIsMutating({ mutationKey: COMMAND_KEY }) > 0
+  const commandError = useLatestError(COMMAND_KEY)
+  const driveError = useLatestError(DRIVE_KEY)
 
   return {
     speed: speed.draft ?? train.speed,
-    error,
+    commandError,
+    driveError,
     busy,
     setSpeed: (value) => {
-      setError(null)
-      speed.set(clampSpeed(value)).catch(report)
+      speed.setSpeed(value).catch(ignore)
     },
     startDrag: speed.startDrag,
     endDrag: speed.endDrag,
-    setFunction: (number, on) => drive({ functions: { [number]: on } }),
-    setDirection: (direction) => drive({ direction }),
-    start: () => command(gateway.startTrain),
-    finish: () => command(gateway.finishTrain),
+    setFunction: (number, on) => drive.mutate({ functions: { [number]: on } }),
+    setDirection: (direction) => drive.mutate({ direction }),
+    start: () => command.mutate('start'),
+    finish: () => command.mutate('finish'),
     stop: () => {
       speed.cancel()
-      command(gateway.stopTrain)
+      command.mutate('stop')
     },
   }
 }

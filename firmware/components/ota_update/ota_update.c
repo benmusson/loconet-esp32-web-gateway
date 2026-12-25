@@ -10,7 +10,6 @@
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 
-#define OTA_UPDATE_CHUNK_SIZE 4096
 #define OTA_UPDATE_HEADER_SIZE                                                                                         \
     (sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t) + sizeof(esp_app_desc_t))
 
@@ -89,14 +88,11 @@ static OtaUpdateResult ota_update_finish(OtaUpdateSession *const session, const 
     return esp_ota_set_boot_partition(session->target) == ESP_OK ? OTA_UPDATE_OK : OTA_UPDATE_WRITE_FAILED;
 }
 
-OtaUpdateResult ota_update_receive(httpd_req_t *const req, OtaUpdateWritten *const out) {
+OtaUpdateResult ota_update_receive(httpd_req_t *const req, uint8_t *const chunk, OtaUpdateWritten *const out) {
     OtaUpdateSession session = {.target = esp_ota_get_next_update_partition(NULL), .begun = false, .received = 0};
     if (!session.target) return OTA_UPDATE_NO_PARTITION;
     if (req->content_len == 0 || req->content_len > session.target->size) return OTA_UPDATE_BAD_SIZE;
-    uint8_t *const chunk = malloc(OTA_UPDATE_CHUNK_SIZE);
-    if (!chunk) return OTA_UPDATE_WRITE_FAILED;
     const OtaUpdateResult received = ota_update_receive_body(req, &session, chunk);
-    free(chunk);
     const OtaUpdateResult result = ota_update_finish(&session, received);
     if (result != OTA_UPDATE_OK) {
         ESP_LOGE(TAG, "Update failed: %s", ota_update_result_message(result));

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
+import { clockMinute } from '../../core/clock.ts'
+import { randomBelow } from '../../core/random.ts'
 import {
   type Change,
   emit,
@@ -7,8 +9,6 @@ import {
   type MomentsState,
   type MomentsStep,
   MS_PER_MINUTE,
-  minuteOf,
-  randomBelow,
 } from './momentsStep.ts'
 import type { LightsSetup } from './types.ts'
 
@@ -110,8 +110,8 @@ function chance(
 export function chances(step: MomentsStep): void {
   const { night_life, house_party, lights_out } = step.setup.moments
   const { minute } = step.clock
-  const lightsOut = minuteOf(lights_out.time)
-  const night = inWindow(minute, lightsOut, minuteOf(night_life.until))
+  const lightsOut = clockMinute(lights_out.time)
+  const night = inWindow(minute, lightsOut, clockMinute(night_life.until))
   const evening = step.dusk !== null && inWindow(minute, step.dusk, lightsOut)
   chance(
     step,
